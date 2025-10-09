@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'session_manager.dart';
 import 'register_screen.dart';
 import 'profile_screen.dart';
+import 'main.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -115,7 +116,7 @@ class HomeScreen extends StatelessWidget {
                         } else {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (context) => RegisterScreen()),
+                            MaterialPageRoute(builder: (context) => EcoMapApp()),
                           );
                         }
                       },
