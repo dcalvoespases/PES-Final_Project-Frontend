@@ -3,6 +3,9 @@ import 'session_manager.dart';
 import 'register_screen.dart';
 import 'profile_screen.dart';
 import 'main.dart';
+import 'ecotrader_screen.dart';
+import 'ecoscanner_screen.dart';
+
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -74,7 +77,10 @@ class HomeScreen extends StatelessWidget {
                     IconButton(
                       icon: const Icon(Icons.qr_code_scanner, color: Colors.white, size: 28),
                       onPressed: () {
-                        // Navegar a pantalla de escaneo (o placeholder)
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(builder: (context) => const EcoScannerScreen()),
+                        );
                       },
                     ),
 
@@ -82,7 +88,10 @@ class HomeScreen extends StatelessWidget {
                     IconButton(
                       icon: const Icon(Icons.storefront, color: Colors.white, size: 28),
                       onPressed: () {
-                        // Navegar a marketplace
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(builder: (context) => const EcoTraderScreen()),
+                        );
                       },
                     ),
 
