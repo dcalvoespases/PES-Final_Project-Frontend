@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'home.dart';
+import 'register_screen.dart';
 
 void main() {
   runApp(const EcoMapApp());
@@ -99,7 +101,10 @@ class InitialScreen extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () {
-                  // acció sense iniciar sessió
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const HomeScreen()),
+                    );
                 },
                 child: Text(
                   "Continua sense iniciar sessió",
