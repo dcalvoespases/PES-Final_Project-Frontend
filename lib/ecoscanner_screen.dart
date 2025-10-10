@@ -54,6 +54,7 @@ class _EcoScannerScreenState extends State<EcoScannerScreen> {
       appBar: AppBar(
         backgroundColor: backgroundColor,
         elevation: 0,
+        automaticallyImplyLeading: false,
         title: Center(
           child: Text(
             'Eco-Scanner',

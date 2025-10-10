@@ -6,7 +6,6 @@ import 'main.dart';
 import 'ecotrader_screen.dart';
 import 'ecoscanner_screen.dart';
 
-
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -114,18 +113,16 @@ class HomeScreen extends StatelessWidget {
                     // Perfil (comportamiento según sesión)
                     IconButton(
                       icon: const Icon(Icons.person_outline, color: Colors.white, size: 28),
-                      onPressed: () {
-                        // Comprueba sesión y navega según el resultado
+                      onPressed: () async {
                         if (SessionManager.isLoggedIn) {
-                          // Si ProfileScreen tiene constructor const y está importada, puedes usar const
                           Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (context) => ProfileScreen()),
+                            MaterialPageRoute(builder: (context) => const ProfileScreen()),
                           );
                         } else {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (context) => EcoMapApp()),
+                            MaterialPageRoute(builder: (context) => const EcoMapApp()),
                           );
                         }
                       },

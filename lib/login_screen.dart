@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'session_manager.dart';
+import 'home.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -24,7 +26,7 @@ class LoginScreen extends StatelessWidget {
                 child: IconButton(
                   icon: const Icon(Icons.arrow_back, color: Colors.white, size: 28),
                   onPressed: () {
-                    Navigator.pop(context); // vuelve a la pantalla anterior
+                    Navigator.pop(context);
                   },
                 ),
               ),
@@ -82,7 +84,21 @@ class LoginScreen extends StatelessWidget {
                 height: 50,
                 child: ElevatedButton(
                   onPressed: () {
-                    // Aquí irá la lógica de login o validación
+                    // Si hay texto en ambos campos, se inicia sesión
+                    if (usernameController.text.isNotEmpty &&
+                        passwordController.text.isNotEmpty) {
+                      SessionManager.login(); // ✅ Marca al usuario como logueado
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (context) => const HomeScreen()),
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Omple tots els camps per continuar.'),
+                        ),
+                      );
+                    }
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: darkGreen,

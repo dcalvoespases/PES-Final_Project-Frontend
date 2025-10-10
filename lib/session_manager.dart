@@ -1,11 +1,13 @@
 class SessionManager {
-  static bool isLoggedIn = false;
+  static bool _isLoggedIn = false;
+
+  static bool get isLoggedIn => _isLoggedIn;
 
   static void login() {
-    isLoggedIn = true;
+    _isLoggedIn = true;
   }
 
   static void logout() {
-    isLoggedIn = false;
+    _isLoggedIn = false;
   }
 }

@@ -59,6 +59,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
       appBar: AppBar(
         backgroundColor: backgroundColor,
         elevation: 0,
+        automaticallyImplyLeading: false,
         title: Center(
           child: Text(
             'EcoTrader',
