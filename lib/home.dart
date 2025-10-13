@@ -5,6 +5,8 @@ import 'profile_screen.dart';
 import 'main.dart';
 import 'ecotrader_screen.dart';
 import 'ecoscanner_screen.dart';
+import 'chats_screen.dart';
+
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -107,6 +109,10 @@ class HomeScreen extends StatelessWidget {
                       icon: const Icon(Icons.chat_bubble_outline, color: Colors.white, size: 28),
                       onPressed: () {
                         // Navegar a chats
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(builder: (context) => const ChatsScreen()),
+                        );
                       },
                     ),
 

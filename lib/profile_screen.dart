@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/home.dart';
 import 'session_manager.dart';
 import 'main.dart';
+import 'chats_screen.dart';
+
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});

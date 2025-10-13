@@ -3,6 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'home.dart';
 import 'ecotrader_screen.dart';
 import 'login_screen.dart';
+import 'chats_screen.dart';
+import 'session_manager.dart';
+import 'profile_screen.dart';
+import 'main.dart';
 
 class EcoScannerScreen extends StatefulWidget {
   const EcoScannerScreen({super.key});
@@ -35,12 +39,23 @@ class _EcoScannerScreenState extends State<EcoScannerScreen> {
         break;
       case 3:
         // Chats (pendiente)
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const ChatsScreen()),
+        );
         break;
       case 4:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const LoginScreen()),
-        );
+        if (SessionManager.isLoggedIn) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const ProfileScreen()),
+          );
+        } else {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const EcoMapApp()),
+          );
+        }
         break;
     }
   }

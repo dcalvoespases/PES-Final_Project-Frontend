@@ -4,6 +4,10 @@ import 'home.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 import 'ecoscanner_screen.dart';
+import 'chats_screen.dart';
+import 'session_manager.dart';
+import 'profile_screen.dart';
+import 'main.dart';
 
 class EcoTraderScreen extends StatefulWidget {
   const EcoTraderScreen({super.key});
@@ -38,14 +42,24 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
         break;
       case 3:
         // Chats
-        // (Puedes implementar más adelante)
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const ChatsScreen()),
+        );
         break;
       case 4:
         // Perfil (puede ir al login o al perfil si ya ha iniciado sesión)
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const LoginScreen()),
-        );
+        if (SessionManager.isLoggedIn) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const ProfileScreen()),
+          );
+        } else {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const EcoMapApp()),
+          );
+        }
         break;
     }
   }
