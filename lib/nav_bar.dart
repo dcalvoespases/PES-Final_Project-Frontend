@@ -12,14 +12,85 @@ class NavBar extends StatelessWidget {
 
   const NavBar({super.key, required this.currentScreen});
 
+  Widget _navItem(BuildContext context, IconData icon, String screen, {double size = 28}) {
+    bool isSelected = currentScreen == screen;
+
+    return GestureDetector(
+      onTap: () {
+        if (isSelected) return;
+
+        switch (screen) {
+          case 'scanner':
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const EcoScannerScreen()),
+            );
+            break;
+          case 'trader':
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const EcoTraderScreen()),
+            );
+            break;
+          case 'home':
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const HomeScreen()),
+            );
+            break;
+          case 'chats':
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const ChatsScreen()),
+            );
+            break;
+          case 'profile':
+            if (SessionManager.isLoggedIn) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const ProfileScreen()),
+              );
+            } else {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const EcoMapApp()),
+              );
+            }
+            break;
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: isSelected ? Colors.white : Colors.transparent,
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.white.withOpacity(0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : [],
+        ),
+        child: Icon(
+          icon,
+          size: isSelected ? size + 6 : size,
+          color: isSelected ? Colors.green[800] : Colors.white,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    const Color BarColor = Color(0xFF2E7D32);
+    const Color barColor = Color(0xFF2E7D32);
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-        color: BarColor,
+        color: barColor,
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(18),
           topRight: Radius.circular(18),
@@ -35,97 +106,11 @@ class NavBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          // Escáner
-          IconButton(
-            icon: Icon(
-              Icons.qr_code_scanner,
-              color: currentScreen == 'scanner' ? Colors.yellow : Colors.white,
-              size: 28,
-            ),
-            onPressed: () {
-              if (currentScreen != 'scanner') {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (context) => const EcoScannerScreen()),
-                );
-              }
-            },
-          ),
-
-          // Marketplace
-          IconButton(
-            icon: Icon(
-              Icons.storefront,
-              color: currentScreen == 'trader' ? Colors.yellow : Colors.white,
-              size: 28,
-            ),
-            onPressed: () {
-              if (currentScreen != 'trader') {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (context) => const EcoTraderScreen()),
-                );
-              }
-            },
-          ),
-
-          // Mapa (más grande)
-          IconButton(
-            icon: Icon(
-              Icons.map,
-              color: currentScreen == 'home' ? Colors.yellow : Colors.white,
-              size: 40,
-            ),
-            onPressed: () {
-              if (currentScreen != 'home') {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (context) => const HomeScreen()),
-                );
-              }
-            },
-          ),
-
-          // Chats
-          IconButton(
-            icon: Icon(
-              Icons.chat_bubble_outline,
-              color: currentScreen == 'chats' ? Colors.yellow : Colors.white,
-              size: 28,
-            ),
-            onPressed: () {
-              if (currentScreen != 'chats') {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (context) => const ChatsScreen()),
-                );
-              }
-            },
-          ),
-
-          // Perfil
-          IconButton(
-            icon: Icon(
-              Icons.person_outline,
-              color: currentScreen == 'profile' ? Colors.yellow : Colors.white,
-              size: 28,
-            ),
-            onPressed: () {
-              if (SessionManager.isLoggedIn) {
-                if (currentScreen != 'profile') {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => const ProfileScreen()),
-                  );
-                }
-              } else {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (context) => const EcoMapApp()),
-                );
-              }
-            },
-          ),
+          _navItem(context, Icons.qr_code_scanner, 'scanner'),
+          _navItem(context, Icons.storefront, 'trader'),
+          _navItem(context, Icons.map, 'home', size: 36),
+          _navItem(context, Icons.chat_bubble_outline, 'chats'),
+          _navItem(context, Icons.person_outline, 'profile'),
         ],
       ),
     );
