@@ -1,64 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'home.dart';
-import 'ecotrader_screen.dart';
-import 'login_screen.dart';
-import 'chats_screen.dart';
-import 'session_manager.dart';
-import 'profile_screen.dart';
-import 'main.dart';
+import 'nav_bar.dart'; // ⬅️ Importa tu clase NavBar
 
-class EcoScannerScreen extends StatefulWidget {
+class EcoScannerScreen extends StatelessWidget {
   const EcoScannerScreen({super.key});
-
-  @override
-  State<EcoScannerScreen> createState() => _EcoScannerScreenState();
-}
-
-class _EcoScannerScreenState extends State<EcoScannerScreen> {
-  int _selectedIndex = 0; // Índice del escáner (primero en la barra)
-
-  void _onItemTapped(int index) {
-    if (index == _selectedIndex) return;
-
-    switch (index) {
-      case 0:
-        // Ya estamos en Eco-Scanner
-        break;
-      case 1:
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const EcoTraderScreen()),
-        );
-        break;
-      case 2:
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-        );
-        break;
-      case 3:
-        // Chats (pendiente)
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const ChatsScreen()),
-        );
-        break;
-      case 4:
-        if (SessionManager.isLoggedIn) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const ProfileScreen()),
-          );
-        } else {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const EcoMapApp()),
-          );
-        }
-        break;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +14,7 @@ class _EcoScannerScreenState extends State<EcoScannerScreen> {
       appBar: AppBar(
         backgroundColor: backgroundColor,
         elevation: 0,
-        automaticallyImplyLeading: false,
+        automaticallyImplyLeading: false, // ❌ Sin flecha atrás
         title: Center(
           child: Text(
             'Eco-Scanner',
@@ -84,7 +29,7 @@ class _EcoScannerScreenState extends State<EcoScannerScreen> {
           IconButton(
             icon: const Icon(Icons.search, color: Colors.white),
             onPressed: () {
-              // Acción de búsqueda (opcional)
+              // 🔍 Acción de búsqueda (opcional)
             },
           ),
         ],
@@ -96,39 +41,9 @@ class _EcoScannerScreenState extends State<EcoScannerScreen> {
           style: TextStyle(color: Colors.white, fontSize: 20),
         ),
       ),
-      bottomNavigationBar: Container(
-        color: Colors.green[800],
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            IconButton(
-              icon: Icon(
-                Icons.qr_code_scanner,
-                color: _selectedIndex == 0 ? Colors.white : Colors.white70,
-                size: _selectedIndex == 0 ? 34 : 28,
-              ),
-              onPressed: () => _onItemTapped(0),
-            ),
-            IconButton(
-              icon: const Icon(Icons.storefront, color: Colors.white),
-              onPressed: () => _onItemTapped(1),
-            ),
-            IconButton(
-              icon: const Icon(Icons.map, color: Colors.white),
-              onPressed: () => _onItemTapped(2),
-            ),
-            IconButton(
-              icon: const Icon(Icons.chat_bubble_outline, color: Colors.white),
-              onPressed: () => _onItemTapped(3),
-            ),
-            IconButton(
-              icon: const Icon(Icons.person_outline, color: Colors.white),
-              onPressed: () => _onItemTapped(4),
-            ),
-          ],
-        ),
-      ),
+
+      // 🟩 Barra de navegación común
+      bottomNavigationBar: const NavBar(currentScreen: 'scanner'),
     );
   }
 }
