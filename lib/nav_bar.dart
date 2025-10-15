@@ -12,7 +12,7 @@ class NavBar extends StatelessWidget {
 
   const NavBar({super.key, required this.currentScreen});
 
-  Widget _navItem(BuildContext context, IconData icon, String screen, {double size = 28}) {
+  Widget _navItem(BuildContext context, IconData icon, String screen, {double size = 26}) {
     bool isSelected = currentScreen == screen;
 
     return GestureDetector(
@@ -76,7 +76,7 @@ class NavBar extends StatelessWidget {
         ),
         child: Icon(
           icon,
-          size: isSelected ? size + 6 : size,
+          size: isSelected ? size + 4 : size,
           color: isSelected ? Colors.green[800] : Colors.white,
         ),
       ),
@@ -88,7 +88,7 @@ class NavBar extends StatelessWidget {
     const Color barColor = Color(0xFF2E7D32);
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
         color: barColor,
         borderRadius: const BorderRadius.only(
@@ -108,7 +108,7 @@ class NavBar extends StatelessWidget {
         children: [
           _navItem(context, Icons.qr_code_scanner, 'scanner'),
           _navItem(context, Icons.storefront, 'trader'),
-          _navItem(context, Icons.map, 'home', size: 36),
+          _navItem(context, Icons.map, 'home', size: 30),
           _navItem(context, Icons.chat_bubble_outline, 'chats'),
           _navItem(context, Icons.person_outline, 'profile'),
         ],
