@@ -124,8 +124,26 @@ class ProfileScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
                     SessionManager.logout(); // 🔒 cerrar sesión
+                    await showDialog(
+                      context: context,
+                      barrierDismissible: false, // No es pot tancar tocant fora
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          title: const Text('Sessió tancada'),
+                          content: const Text('La vostra sessió s\'ha tancat correctament.'),
+                          actions: [
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                              },
+                              child: const Text('Ok'),
+                            ),
+                          ],
+                        );
+                      },
+                    );
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(builder: (context) => const EcoMapApp()),
