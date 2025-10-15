@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'home.dart';
 import 'register_screen.dart';
 import 'login_screen.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 void main() {
   runApp(const EcoMapApp());
@@ -42,7 +43,7 @@ class InitialScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const SizedBox(height: 10), // espai superior
+              const SizedBox(height: 10), // espacio superior
               Center(
                 child: Text(
                   'EcoMap',
@@ -56,79 +57,94 @@ class InitialScreen extends StatelessWidget {
               Column(
                 children: [
                   // 🔹 Botón de iniciar sesión
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => const LoginScreen()),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: lightGreen,
-                        foregroundColor: Colors.black,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                  Center(
+                    child: SizedBox(
+                      width: 320,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => const LoginScreen()),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              const Color.fromARGB(255, 83, 205, 89),
+                          foregroundColor: Colors.black,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          textStyle: GoogleFonts.montserrat(fontSize: 18),
                         ),
-                        textStyle: GoogleFonts.montserrat(fontSize: 18),
+                        child: const Text("Inicia sessió"),
                       ),
-                      child: const Text("Inicia sessió"),
                     ),
                   ),
                   const SizedBox(height: 16),
 
                   // 🔹 Botón de registro
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => const RegisterScreen()),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: darkGreen,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                  Center(
+                    child: SizedBox(
+                      width: 320,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => const RegisterScreen()),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: darkGreen,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          textStyle: GoogleFonts.montserrat(fontSize: 18),
                         ),
-                        textStyle: GoogleFonts.montserrat(fontSize: 18),
+                        child: const Text("Registra't"),
                       ),
-                      child: const Text("Registra't"),
                     ),
                   ),
-
                   const SizedBox(height: 16),
 
                   // 🌐 Botón de Google
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        // TODO: Lógica de inicio/registro con Google (Firebase Auth)
-                      },
-                      icon: Image.asset(
-                        'assets/images/google_logo.png',
-                        height: 24,
-                        width: 24,
-                      ),
-                      label: Text(
-                        "Continua amb Google",
-                        style: GoogleFonts.montserrat(
-                          color: Colors.black87,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                  Center(
+                    child: SizedBox(
+                      width: 320,
+                      height: 50,
+                      child: ElevatedButton.icon(
+                        onPressed: () async {
+                          final GoogleSignIn googleSignIn = GoogleSignIn();
+                          try {
+                            await googleSignIn.signIn();
+                          } catch (error) {
+                            print(
+                                'Error al iniciar Google Sign-In: $error');
+                          }
+                        },
+                        icon: Image.asset(
+                          'assets/images/google_logo.png',
+                          height: 24,
+                          width: 24,
                         ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                        label: Text(
+                          "Continua amb Google",
+                          style: GoogleFonts.montserrat(
+                            color: Colors.black87,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              const Color.fromARGB(255, 136, 255, 164),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                     ),
