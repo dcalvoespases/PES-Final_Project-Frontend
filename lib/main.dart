@@ -55,6 +55,7 @@ class InitialScreen extends StatelessWidget {
               ),
               Column(
                 children: [
+                  // 🔹 Botón de iniciar sesión
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -77,6 +78,8 @@ class InitialScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
+
+                  // 🔹 Botón de registro
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -98,14 +101,48 @@ class InitialScreen extends StatelessWidget {
                       child: const Text("Registra't"),
                     ),
                   ),
+
+                  const SizedBox(height: 16),
+
+                  // 🌐 Botón de Google
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        // TODO: Lógica de inicio/registro con Google (Firebase Auth)
+                      },
+                      icon: Image.asset(
+                        'assets/images/google_logo.png',
+                        height: 24,
+                        width: 24,
+                      ),
+                      label: Text(
+                        "Continua amb Google",
+                        style: GoogleFonts.montserrat(
+                          color: Colors.black87,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
+
+              // 🔹 Continuar sin iniciar sesión
               TextButton(
                 onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const HomeScreen()),
-                    );
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const HomeScreen()),
+                  );
                 },
                 child: Text(
                   "Continua sense iniciar sessió",
