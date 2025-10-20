@@ -5,7 +5,6 @@ import 'session_manager.dart';
 import 'main.dart';
 import 'chats_screen.dart';
 
-
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -125,30 +124,58 @@ class ProfileScreen extends StatelessWidget {
                 height: 50,
                 child: ElevatedButton(
                   onPressed: () async {
-                    SessionManager.logout(); // 🔒 cerrar sesión
-                    await showDialog(
+                    final bool? confirmLogout = await showDialog<bool>(
                       context: context,
-                      barrierDismissible: false, // No es pot tancar tocant fora
+                      barrierDismissible: false, // No se puede cerrar tocando fuera
                       builder: (BuildContext context) {
                         return AlertDialog(
-                          title: const Text('Sessió tancada'),
-                          content: const Text('La vostra sessió s\'ha tancat correctament.'),
+                          backgroundColor: const Color(0xFF38A83F), // Fondo verde armonizado
+                          title: const Text(
+                            'Tancar sessió',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          ),
+                          content: const Text(
+                            'Estàs segur que vols tancar la sessió?',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                          actionsAlignment: MainAxisAlignment.spaceBetween,
                           actions: [
                             TextButton(
                               onPressed: () {
-                                Navigator.of(context).pop();
+                                Navigator.of(context).pop(false); // No cerrar sesión
                               },
-                              child: const Text('Ok'),
+                              child: const Text(
+                                'Cancel·lar',
+                                style: TextStyle(color: Colors.white70),
+                              ),
+                            ),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: const Color.fromARGB(255, 7, 110, 14),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              onPressed: () {
+                                Navigator.of(context).pop(true); // Confirmar cierre
+                              },
+                              child: const Text('Sí, tancar sessió'),
                             ),
                           ],
                         );
                       },
                     );
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (context) => const EcoMapApp()),
-                      (route) => false,
-                    );
+
+                    if (confirmLogout == true) {
+                      SessionManager.logout(); // 🔒 cerrar sesión
+                      // Redirigir al HomeScreen
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => const HomeScreen()),
+                        (Route<dynamic> route) => false,
+                      );
+                    }
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: darkGreen,
