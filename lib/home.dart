@@ -1,6 +1,84 @@
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'nav_bar.dart';
+import 'package:geolocator/geolocator.dart';
+
+
+Future<Position> _getUserLocation() async {
+  bool serviceEnabled;
+  LocationPermission permission;
+
+  // Verifica si el servicio de ubicación está activado
+  serviceEnabled = await Geolocator.isLocationServiceEnabled();
+  if (!serviceEnabled) {
+    return Future.error('El servicio de ubicación está desactivado.');
+  }
+
+  // Solicita permisos
+  permission = await Geolocator.checkPermission();
+  if (permission == LocationPermission.denied) {
+    permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.denied) {
+      return Future.error('Permiso de ubicación denegado');
+    }
+  }
+
+  if (permission == LocationPermission.deniedForever) {
+    return Future.error('Permiso de ubicación denegado permanentemente');
+  }
+
+  // Retorna la ubicación actual
+  return await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high);
+}
+
+class EcoMapWidget extends StatefulWidget {
+  const EcoMapWidget({super.key});
+
+  @override
+  State<EcoMapWidget> createState() => _EcoMapWidgetState();
+}
+
+class _EcoMapWidgetState extends State<EcoMapWidget> {
+  late GoogleMapController mapController;
+
+  final LatLng _center = const LatLng(41.3891111, 2.11369445);
+
+  void _onMapCreated(GoogleMapController controller) async {
+    mapController = controller;
+
+    try {
+      // Obtener ubicación del usuario
+      final position = await _getUserLocation();
+
+      // Centrar el mapa en la ubicación
+      mapController.animateCamera(
+        CameraUpdate.newCameraPosition(
+          CameraPosition(
+            target: LatLng(position.latitude, position.longitude),
+            zoom: 16,
+          ),
+        ),
+      );
+    } catch (e) {
+      print('Error al obtener ubicación: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GoogleMap(
+      onMapCreated: _onMapCreated,
+      initialCameraPosition: CameraPosition(
+        target: _center,
+        zoom: 14.0,
+      ),
+      myLocationEnabled: true,               
+      myLocationButtonEnabled: true,
+    );
+  }
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -112,7 +190,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       body: Center(
         child: isMapSelected
-            ? const Icon(Icons.map, size: 180, color: Colors.white54)
+            ? const EcoMapWidget()
             : const Icon(Icons.list, size: 180, color: Colors.white54),
       ),
 
