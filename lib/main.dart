@@ -4,6 +4,7 @@ import 'home.dart';
 import 'register_screen.dart';
 import 'login_screen.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'recover_screen.dart';
 
 void main() {
   runApp(const EcoMapApp());
@@ -43,7 +44,7 @@ class InitialScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const SizedBox(height: 10), // espacio superior
+              const SizedBox(height: 100), // espacio superior
               Center(
                 child: Text(
                   'EcoMap',
@@ -54,6 +55,7 @@ class InitialScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 50),
               Column(
                 children: [
                   // 🔹 Botón de iniciar sesión
@@ -109,49 +111,79 @@ class InitialScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+
                   const SizedBox(height: 16),
+
+                  // 🔄 Botón de recuperar contraseña
+                  TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute( builder: (context) => const RecoverScreen()),
+                      );
+                    },
+                    style: ButtonStyle(
+                      overlayColor: MaterialStateProperty.all(
+                        Colors.transparent,
+                      ),
+                    ),
+                    child: RichText(
+                      text: TextSpan(
+                        text: "Recuperar contrasenya",
+                        style: GoogleFonts.montserrat(
+                          color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  const SizedBox(height: 80),
+
+                  Text(
+                    "o inicia sessió amb",
+                    style: GoogleFonts.montserrat(
+                      color: Colors.white,
+                      fontSize: 14,
+                    ),
+                  ),
+                
+                  const SizedBox(height: 8),
 
                   // 🌐 Botón de Google
                   Center(
                     child: SizedBox(
-                      width: 320,
+                      width: 50, // ajusta tamaño según te guste
                       height: 50,
-                      child: ElevatedButton.icon(
+                      child: ElevatedButton(
                         onPressed: () async {
                           final GoogleSignIn googleSignIn = GoogleSignIn();
                           try {
                             await googleSignIn.signIn();
                           } catch (error) {
-                            print(
-                                'Error al iniciar Google Sign-In: $error');
+                            print('Error al iniciar Google Sign-In: $error');
                           }
                         },
-                        icon: Image.asset(
-                          'assets/images/google_logo.png',
-                          height: 24,
-                          width: 24,
-                        ),
-                        label: Text(
-                          "Continua amb Google",
-                          style: GoogleFonts.montserrat(
-                            color: Colors.black87,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              const Color.fromARGB(255, 136, 255, 164),
+                          backgroundColor: Colors.white, // o el color que prefieras
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
+                          padding: EdgeInsets.zero, // quita relleno extra
+                        ),
+                        child: Image.asset(
+                          'assets/images/google_logo.png',
+                          height: 24,
+                          width: 24,
                         ),
                       ),
                     ),
                   ),
                 ],
               ),
-
+              const SizedBox(height: 20),
               // 🔹 Continuar sin iniciar sesión
               TextButton(
                 onPressed: () {
