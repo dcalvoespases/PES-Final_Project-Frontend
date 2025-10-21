@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'locale_controller.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'home.dart';
 import 'register_screen.dart';
 import 'login_screen.dart';
@@ -14,13 +16,25 @@ class EcoMapApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'EcoMap',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        textTheme: GoogleFonts.montserratTextTheme(),
-      ),
-      home: const InitialScreen(),
+    return ValueListenableBuilder<Locale>(
+      valueListenable: LocaleController.localeNotifier,
+      builder: (context, locale, child) {
+        return MaterialApp(
+          locale: locale,
+          title: 'EcoMap',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            textTheme: GoogleFonts.montserratTextTheme(),
+          ),
+          supportedLocales: const [Locale('es'), Locale('ca'), Locale('en')],
+          localizationsDelegates: [
+            GlobalWidgetsLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const InitialScreen(),
+        );
+      },
     );
   }
 }
@@ -31,9 +45,8 @@ class InitialScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
-    const Color lightGreen = Color(0xFF66BB6A);
-    const Color darkGreen = Color(0xFF1B5E20);
+  const Color backgroundColor = Color(0xFF38A83F);
+  const Color darkGreen = Color(0xFF1B5E20);
 
     return Scaffold(
       backgroundColor: backgroundColor,

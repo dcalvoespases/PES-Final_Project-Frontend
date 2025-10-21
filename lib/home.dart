@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'nav_bar.dart';
+import 'app_localizations.dart';
+import 'locale_controller.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,8 +22,8 @@ class _HomeScreenState extends State<HomeScreen> {
   List<String> selectedSiteTypes = [];
   List<String> selectedProductTypes = [];
 
-  List<String> siteTypes = ["Contenedor", "Deixalleria", "Punto limpio"];
-  List<String> productTypes = ["Plástico", "Vidrio", "Papel"];
+  List<String> siteTypes = ["site_contenedor", "site_deixalleria", "site_punto_limpio"];
+  List<String> productTypes = ["product_plastico", "product_vidrio", "product_papel"];
 
   // ---------------- Variables para búsqueda ----------------
   final TextEditingController _searchController = TextEditingController();
@@ -48,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       autofocus: true,
                       maxLength: 40,
                       decoration: InputDecoration(
-                        hintText: 'Buscar...',
+                        hintText: AppLocalizations.t('search_hint'),
                         counterText: '',
                         hintStyle: const TextStyle(color: Colors.white70),
                         filled: true,
@@ -77,87 +78,123 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // 🔽 Botón filtro
-                  Container(
-                    decoration: BoxDecoration(
-                      color: lightGreen,
-                      borderRadius: BorderRadius.circular(100),
+            : SizedBox(
+                height: 56,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Left: filtro
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: lightGreen,
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.filter_list, color: Colors.white),
+                          onPressed: () {
+                            _openFilterPanel(context);
+                          },
+                        ),
+                      ),
                     ),
-                    child: IconButton(
-                      icon: const Icon(Icons.filter_list, color: Colors.white),
-                      onPressed: () {
-                        _openFilterPanel(context);
-                      },
-                    ),
-                  ),
 
-                  // 🔀 Switch Mapa / Lista
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () => setState(() => isMapSelected = true),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: isMapSelected ? Colors.white : Colors.transparent,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              'Mapa',
-                              style: TextStyle(
-                                color: isMapSelected ? backgroundColor : Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                    // Center top: switch fijo
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: Container(
+                        margin: const EdgeInsets.only(top: 6),
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.white24,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            GestureDetector(
+                              onTap: () => setState(() => isMapSelected = true),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: isMapSelected ? Colors.white : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  AppLocalizations.t('map'),
+                                  style: TextStyle(
+                                    color: isMapSelected ? backgroundColor : Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () => setState(() => isMapSelected = false),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: !isMapSelected ? Colors.white : Colors.transparent,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              'Lista',
-                              style: TextStyle(
-                                color: !isMapSelected ? backgroundColor : Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                            GestureDetector(
+                              onTap: () => setState(() => isMapSelected = false),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: !isMapSelected ? Colors.white : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  AppLocalizations.t('list'),
+                                  style: TextStyle(
+                                    color: !isMapSelected ? backgroundColor : Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
 
-                  // 🔍 Botón búsqueda
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        isSearching = !isSearching;
-                        _searchController.clear();
-                      });
-                    },
-                    icon: Icon(
-                      isSearching ? Icons.close : Icons.search,
-                      color: Colors.white,
-                      size: 28,
+                    // Right: botones idiomas + búsqueda (alineados a la derecha), idioma más cerca de búsqueda
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Espacio pequeño para separarlo del borde
+                          const SizedBox(width: 6),
+                          // botón búsqueda
+                          IconButton(
+                            onPressed: () {
+                              setState(() {
+                                isSearching = !isSearching;
+                                _searchController.clear();
+                              });
+                            },
+                            icon: Icon(
+                              isSearching ? Icons.close : Icons.search,
+                              color: Colors.white,
+                              size: 28,
+                            ),
+                          ),
+                          // botón idioma (más cerca de búsqueda)
+                          Container(
+                            margin: const EdgeInsets.only(left: 4, right: 8),
+                            decoration: BoxDecoration(
+                              color: lightGreen,
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            child: IconButton(
+                              icon: const Icon(Icons.public, color: Colors.white),
+                              onPressed: () {
+                                _openLanguageDialog(context);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
       ),
 
@@ -203,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               selectedTime = null;
                             });
                           },
-                          child: const Text("Restablecer filtros", style: TextStyle(color: Colors.white)),
+                          child: Text(AppLocalizations.t('reset_filters'), style: const TextStyle(color: Colors.white)),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close, color: Colors.white),
@@ -222,14 +259,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 10),
-                          const Text("Tipo de sitio", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
+                          Text(AppLocalizations.t('type_site'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
                           const SizedBox(height: 10),
                           Wrap(
                             spacing: 8,
                             children: siteTypes.map((type) {
                               final isSelected = selectedSiteTypes.contains(type);
                               return ChoiceChip(
-                                label: Text(type, style: const TextStyle(color: Colors.white)),
+                                label: Text(AppLocalizations.t(type), style: const TextStyle(color: Colors.white)),
                                 selected: isSelected,
                                 selectedColor: const Color.fromARGB(255, 48, 143, 55),
                                 backgroundColor: const Color(0xFF38A83F),
@@ -247,14 +284,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(height: 20),
 
-                          const Text("Tipo de producto", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
+                          Text(AppLocalizations.t('type_product'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
                           const SizedBox(height: 10),
                           Wrap(
                             spacing: 8,
                             children: productTypes.map((type) {
                               final isSelected = selectedProductTypes.contains(type);
                               return ChoiceChip(
-                                label: Text(type, style: const TextStyle(color: Colors.white)),
+                                label: Text(AppLocalizations.t(type), style: const TextStyle(color: Colors.white)),
                                 selected: isSelected,
                                 selectedColor: const Color.fromARGB(255, 48, 143, 55),
                                 backgroundColor: const Color(0xFF38A83F),
@@ -272,12 +309,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(height: 20),
 
-                          const Text("Horario", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
+                          Text(AppLocalizations.t('schedule'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
                           const SizedBox(height: 10),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text("Abierto ahora", style: TextStyle(color: Colors.white)),
+                              Text(AppLocalizations.t('open_now'), style: const TextStyle(color: Colors.white)),
                               Switch(
                                 value: openNow,
                                 onChanged: (val) => setModalState(() => openNow = val),
@@ -288,12 +325,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: 10),
                           Row(
                             children: [
-                              const Text("Abierto en:", style: TextStyle(color: Colors.white)),
+                              Text(AppLocalizations.t('open_on'), style: const TextStyle(color: Colors.white)),
                               const SizedBox(width: 12),
                               DropdownButton<String>(
                                 dropdownColor: const Color(0xFF2E7D32),
                                 value: selectedDay,
-                                hint: const Text("Día", style: TextStyle(color: Colors.white70)),
+                                hint: Text(AppLocalizations.t('day_hint'), style: const TextStyle(color: Colors.white70)),
                                 items: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
                                     .map((day) => DropdownMenuItem(
                                           value: day,
@@ -306,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               DropdownButton<String>(
                                 dropdownColor: const Color(0xFF2E7D32),
                                 value: selectedTime,
-                                hint: const Text("Hora", style: TextStyle(color: Colors.white70)),
+                                hint: Text(AppLocalizations.t('time_hint'), style: const TextStyle(color: Colors.white70)),
                                 items: List.generate(24, (i) => "${i.toString().padLeft(2, '0')}:00")
                                     .map((time) => DropdownMenuItem(
                                           value: time,
@@ -326,6 +363,46 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             );
           },
+        );
+      },
+    );
+  }
+
+  void _openLanguageDialog(BuildContext context) async {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(AppLocalizations.t('select_language_title')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: Text(AppLocalizations.t('spanish')),
+                onTap: () {
+                  LocaleController.changeLocale(const Locale('es'));
+                  Navigator.of(context).pop();
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: Text(AppLocalizations.t('catalan')),
+                onTap: () {
+                  LocaleController.changeLocale(const Locale('ca'));
+                  Navigator.of(context).pop();
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: Text(AppLocalizations.t('english')),
+                onTap: () {
+                  LocaleController.changeLocale(const Locale('en'));
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          ),
         );
       },
     );
