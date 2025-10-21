@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'l10n/app_localizations.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'home.dart';
 
 // ---------------- REGISTER SCREEN ----------------
 class RegisterScreen extends StatefulWidget {
@@ -107,9 +109,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 10),
                       if (_errorMessage.isNotEmpty)
-                        Text(
-                          _errorMessage,
-                          style: GoogleFonts.montserrat(color: Colors.redAccent, fontSize: 14),
+                        Container(
+                          margin: const EdgeInsets.only(top: 8),
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.redAccent),
+                          ),
+                          child: Text(
+                            _errorMessage,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                       const SizedBox(height: 20),
                       SizedBox(
@@ -164,7 +180,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  void _register() {
+  void _register() async {
     setState(() {
       _errorMessage = '';
     });
@@ -193,8 +209,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
+    try {
+    await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      email: _emailController.text.trim(),
+      password: _passwordController.text.trim(),
+    );
+
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context)!.userRegistered)),
     );
+
+    // Redirigir al HomeScreen tras registro
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const HomeScreen()),
+    );
+
+  } catch (e) {
+    setState(() => _errorMessage = 'Error al registrar usuari: $e');
+  }
   }
 }
