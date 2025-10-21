@@ -4,8 +4,15 @@ import 'home.dart';
 import 'register_screen.dart';
 import 'login_screen.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'firebase_options.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const EcoMapApp());
 }
 
@@ -118,12 +125,40 @@ class InitialScreen extends StatelessWidget {
                       height: 50,
                       child: ElevatedButton.icon(
                         onPressed: () async {
-                          final GoogleSignIn googleSignIn = GoogleSignIn();
                           try {
-                            await googleSignIn.signIn();
-                          } catch (error) {
-                            print(
-                                'Error al iniciar Google Sign-In: $error');
+                            final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+
+                            if (googleUser == null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Has cancelado el inicio de sesión con Google"),
+                                  backgroundColor: Colors.orange,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                              return;
+                            }
+
+                            final GoogleSignInAuthentication googleAuth =
+                                await googleUser.authentication;
+
+                            final credential = GoogleAuthProvider.credential(
+                              accessToken: googleAuth.accessToken,
+                              idToken: googleAuth.idToken,
+                            );
+
+                              // 🔹 Inicia sesión en Firebase
+                            await FirebaseAuth.instance.signInWithCredential(credential);
+
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(builder: (context) => const HomeScreen()),
+                            );
+                          } catch (e) {
+                            debugPrint('Error al iniciar sesión con Google: $e');
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Error al iniciar sesión con Google')),
+                            );
                           }
                         },
                         icon: Image.asset(
