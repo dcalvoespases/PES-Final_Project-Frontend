@@ -3,11 +3,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'locale_controller.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'home.dart';
+import 'app_localizations.dart';
 import 'register_screen.dart';
 import 'login_screen.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await LocaleController.loadLocale();
   runApp(const EcoMapApp());
 }
 
@@ -59,7 +62,7 @@ class InitialScreen extends StatelessWidget {
               const SizedBox(height: 10), // espacio superior
               Center(
                 child: Text(
-                  'EcoMap',
+                  AppLocalizations.t('app_title'),
                   style: GoogleFonts.montserrat(
                     color: Colors.white,
                     fontSize: 48,
@@ -91,7 +94,7 @@ class InitialScreen extends StatelessWidget {
                           ),
                           textStyle: GoogleFonts.montserrat(fontSize: 18),
                         ),
-                        child: const Text("Inicia sessió"),
+                        child: Text(AppLocalizations.t('login')),
                       ),
                     ),
                   ),
@@ -118,7 +121,7 @@ class InitialScreen extends StatelessWidget {
                           ),
                           textStyle: GoogleFonts.montserrat(fontSize: 18),
                         ),
-                        child: const Text("Registra't"),
+                        child: Text(AppLocalizations.t('register')),
                       ),
                     ),
                   ),
@@ -145,7 +148,7 @@ class InitialScreen extends StatelessWidget {
                           width: 24,
                         ),
                         label: Text(
-                          "Continua amb Google",
+                          AppLocalizations.t('continue_with_google'),
                           style: GoogleFonts.montserrat(
                             color: Colors.black87,
                             fontSize: 16,
@@ -174,7 +177,7 @@ class InitialScreen extends StatelessWidget {
                   );
                 },
                 child: Text(
-                  "Continua sense iniciar sessió",
+                  AppLocalizations.t('continue_without_login'),
                   style: GoogleFonts.montserrat(
                     color: Colors.white,
                     decoration: TextDecoration.none,

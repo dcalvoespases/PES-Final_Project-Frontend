@@ -122,7 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
-                                  AppLocalizations.t('map'),
+                                      AppLocalizations.t('map'),
                                   style: TextStyle(
                                     color: isMapSelected ? backgroundColor : Colors.white,
                                     fontWeight: FontWeight.bold,
@@ -331,8 +331,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                 dropdownColor: const Color(0xFF2E7D32),
                                 value: selectedDay,
                                 hint: Text(AppLocalizations.t('day_hint'), style: const TextStyle(color: Colors.white70)),
-                                items: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
-                                    .map((day) => DropdownMenuItem(
+                                items: [
+                                  AppLocalizations.t('monday'),
+                                  AppLocalizations.t('tuesday'),
+                                  AppLocalizations.t('wednesday'),
+                                  AppLocalizations.t('thursday'),
+                                  AppLocalizations.t('friday'),
+                                  AppLocalizations.t('saturday'),
+                                  AppLocalizations.t('sunday'),
+                                ].map((day) => DropdownMenuItem(
                                           value: day,
                                           child: Text(day, style: const TextStyle(color: Colors.white)),
                                         ))

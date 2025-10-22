@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'nav_bar.dart';
+import 'app_localizations.dart';
 
 class ChatsScreen extends StatelessWidget {
   const ChatsScreen({super.key});
@@ -62,7 +63,7 @@ class ChatsScreen extends StatelessWidget {
                 children: [
                   const SizedBox(width: 24),
                   Text(
-                    'EcoChats',
+                    AppLocalizations.t('chats_title'),
                     style: GoogleFonts.montserrat(
                       color: Colors.white,
                       fontSize: 28,

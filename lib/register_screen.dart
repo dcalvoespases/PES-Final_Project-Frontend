@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'app_localizations.dart';
 
 // ---------------- REGISTER SCREEN ----------------
 class RegisterScreen extends StatefulWidget {
@@ -48,7 +49,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 10),
                 Center(
                   child: Text(
-                    'EcoMap',
+                      AppLocalizations.t('app_title'),
                     style: GoogleFonts.montserrat(
                       color: Colors.white,
                       fontSize: 48,
@@ -61,15 +62,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   key: _formKey,
                   child: Column(
                     children: [
-                      _buildTextField(controller: _nameController, hint: 'Nom complet', maxLength: 35),
+                      _buildTextField(controller: _nameController, hint: AppLocalizations.t('full_name'), maxLength: 35),
                       const SizedBox(height: 16),
-                      _buildTextField(controller: _emailController, hint: 'Correu electrònic', maxLength: 35),
+                      _buildTextField(controller: _emailController, hint: AppLocalizations.t('email'), maxLength: 35),
                       const SizedBox(height: 16),
-                      _buildTextField(controller: _usernameController, hint: 'Nom d’usuari', maxLength: 25),
+                      _buildTextField(controller: _usernameController, hint: AppLocalizations.t('username_hint'), maxLength: 25),
                       const SizedBox(height: 16),
-                      _buildTextField(controller: _passwordController, hint: 'Contrasenya', maxLength: 20, obscureText: true),
+                      _buildTextField(controller: _passwordController, hint: AppLocalizations.t('password_hint'), maxLength: 20, obscureText: true),
                       const SizedBox(height: 16),
-                      _buildTextField(controller: _repeatPasswordController, hint: 'Repetir contrasenya', maxLength: 20, obscureText: true),
+                      _buildTextField(controller: _repeatPasswordController, hint: AppLocalizations.t('repeat_password'), maxLength: 20, obscureText: true),
                       const SizedBox(height: 16),
                       // Termes centrats
                       Row(
@@ -94,7 +95,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             child: GestureDetector(
                               onTap: () {},
                               child: Text(
-                                'Accepto els termes i condicions',
+                                AppLocalizations.t('accept_terms'),
                                 style: GoogleFonts.montserrat(
                                   color: Colors.white,
                                   decoration: TextDecoration.underline,
@@ -173,27 +174,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _usernameController.text.isEmpty ||
         _passwordController.text.isEmpty ||
         _repeatPasswordController.text.isEmpty) {
-      setState(() => _errorMessage = 'Si us plau, omple tots els camps.');
+                        setState(() => _errorMessage = AppLocalizations.t('fill_all_fields'));
       return;
     }
 
     if (_passwordController.text.length < 5 || _passwordController.text.length > 20) {
-      setState(() => _errorMessage = 'La contrasenya ha de tenir entre 5 i 20 caràcters.');
+      setState(() => _errorMessage = AppLocalizations.t('password_length'));
       return;
     }
 
     if (_passwordController.text != _repeatPasswordController.text) {
-      setState(() => _errorMessage = 'Les contrasenyes no coincideixen.');
+      setState(() => _errorMessage = AppLocalizations.t('passwords_no_match'));
       return;
     }
 
     if (!_termsAccepted) {
-      setState(() => _errorMessage = 'Has d’acceptar els termes i condicions.');
+      setState(() => _errorMessage = AppLocalizations.t('accept_terms_required'));
       return;
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Usuari registrat correctament!')),
+      SnackBar(content: Text(AppLocalizations.t('user_registered'))),
     );
   }
 }
