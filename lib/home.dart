@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'nav_bar.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -163,7 +162,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Stack(
         children: [
-          // Fondo "mapa"
           Positioned.fill(
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 300),
@@ -175,8 +173,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-
-          // Botón central "Seleccionar sitio"
           if (!isSiteSelected)
             Center(
               child: ElevatedButton(
@@ -192,153 +188,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: const Text('Seleccionar sitio'),
               ),
             ),
-
-          // Panel estilo Google Maps
           if (isSiteSelected)
             DraggableScrollableSheet(
               initialChildSize: _getInitialSize(currentPanel),
-              minChildSize: 0.1,
+              minChildSize: 0.3,
               maxChildSize: 0.95,
               snap: true,
-              snapSizes: const [0.3, 0.5, 0.95],
+              snapSizes: const [0.3, 0.51, 0.95],
               builder: (context, scrollController) {
-                Widget panelWidget(String sizeLabel) {
-                  double fontSizeTitle = sizeLabel == 'small'
-                      ? 18
-                      : sizeLabel == 'medium'
-                          ? 20
-                          : 22;
-
-                  return Container(
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-                      boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
-                    ),
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Nombre del sitio',
-                                style: TextStyle(
-                                    fontSize: fontSizeTitle, fontWeight: FontWeight.bold),
-                              ),
-                              Row(
-                                children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.arrow_upward),
-                                    onPressed: _increasePanel,
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.arrow_downward),
-                                    onPressed: _decreasePanel,
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.close),
-                                    onPressed: () {
-                                      setState(() => isSiteSelected = false);
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        Expanded(
-                          child: ListView(
-                            controller: scrollController,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            children: [
-                              // --- Todo tu contenido original --- 
-                              // Tipo de sitio y estado
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: const [
-                                  Text('Punto de reciclaje'),
-                                  Text('Abierto ahora', style: TextStyle(color: Colors.green)),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              // Botones de acción
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  ElevatedButton.icon(
-                                      onPressed: () {},
-                                      icon: const Icon(Icons.directions),
-                                      label: const Text('Cómo llegar')),
-                                  const SizedBox(width: 8),
-                                  ElevatedButton.icon(
-                                      onPressed: () {},
-                                      icon: const Icon(Icons.phone),
-                                      label: const Text('Llamar')),
-                                  const SizedBox(width: 8),
-                                  ElevatedButton.icon(
-                                      onPressed: () {},
-                                      icon: const Icon(Icons.language),
-                                      label: const Text('Sitio web')),
-                                ],
-                              ),
-                              const SizedBox(height: 28),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 4,
-                                children: const [
-                                  Chip(label: Text('Ropa')),
-                                  Chip(label: Text('Pilas')),
-                                  Chip(label: Text('Metales')),
-                                  Chip(label: Text('Vidrio')),
-                                ],
-                              ),
-                              const SizedBox(height: 28),
-                              const Text(
-                                'Horario:',
-                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                              ),
-                              const Text(
-                                'Lunes a Viernes: 09:00 - 18:00\nSábados: 10:00 - 14:00',
-                                style: TextStyle(fontSize: 15),
-                              ),
-                              const SizedBox(height: 28),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  ElevatedButton(
-                                    onPressed: () {},
-                                    style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.orange),
-                                    child: const Text('Contenedor lleno'),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  ElevatedButton(
-                                    onPressed: () {},
-                                    style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                                    child: const Text('Contenedor mal estado'),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 300),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                switch (currentPanel) {
-                  case 'medium':
-                    return panelWidget('medium');
-                  case 'large':
-                    return panelWidget('large');
-                  default:
-                    return panelWidget('small');
-                }
+                return panelWidget(currentPanel, scrollController);
               },
             ),
         ],
@@ -350,7 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
   double _getInitialSize(String panel) {
     switch (panel) {
       case 'medium':
-        return 0.5;
+        return 0.51;
       case 'large':
         return 0.95;
       default:
@@ -371,6 +229,124 @@ class _HomeScreenState extends State<HomeScreen> {
       else if (currentPanel == 'medium') currentPanel = 'small';
     });
   }
+
+  Widget panelWidget(String sizeLabel, ScrollController scrollController) {
+  double fontSizeTitle = sizeLabel == 'small'
+      ? 18
+      : sizeLabel == 'medium'
+          ? 20
+          : 22;
+
+  bool isSmall = sizeLabel == 'small';
+  bool isMedium = sizeLabel == 'medium';
+  bool isLarge = sizeLabel == 'large';
+
+  Widget content = Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      // Cabecera y botones arriba/abajo/X
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Nombre del sitio',
+              style: TextStyle(fontSize: fontSizeTitle, fontWeight: FontWeight.bold),
+            ),
+            Row(
+              children: [
+                IconButton(icon: const Icon(Icons.arrow_upward), onPressed: _increasePanel),
+                IconButton(icon: const Icon(Icons.arrow_downward), onPressed: _decreasePanel),
+                IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => isSiteSelected = false)),
+              ],
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: const [
+            Text('Punto de reciclaje'),
+            Text('Abierto ahora', style: TextStyle(color: Colors.green)),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: isSmall
+            ? [
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: ElevatedButton.icon(onPressed: () {}, icon: const Icon(Icons.directions), label: const Text('Cómo llegar')),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton.icon(onPressed: () {}, icon: const Icon(Icons.phone), label: const Text('Llamar')),
+                const SizedBox(width: 8),
+                ElevatedButton.icon(onPressed: () {}, icon: const Icon(Icons.language), label: const Text('Sitio web')),
+              ]
+            : [
+                ElevatedButton.icon(onPressed: () {}, icon: const Icon(Icons.directions), label: const Text('Cómo llegar')),
+                const SizedBox(width: 8),
+                ElevatedButton.icon(onPressed: () {}, icon: const Icon(Icons.phone), label: const Text('Llamar')),
+                const SizedBox(width: 8),
+                ElevatedButton.icon(onPressed: () {}, icon: const Icon(Icons.language), label: const Text('Sitio web')),
+              ],
+      ),
+    ],
+  );
+
+  return Container(
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
+    ),
+    child: isSmall
+        ? Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: content, // Column sin scroll
+          )
+        : ListView(
+            controller: scrollController,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            children: [
+              content,
+              const SizedBox(height: 20),
+              // Etiquetas
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: const [
+                  Chip(label: Text('Ropa')),
+                  Chip(label: Text('Pilas')),
+                  Chip(label: Text('Metales')),
+                  Chip(label: Text('Vidrio')),
+                ],
+              ),
+              const SizedBox(height: 20),
+              // Horario según tamaño
+              if (isMedium) ...[
+                Row(
+                  children: const [
+                    Text('Horario', style: TextStyle(fontWeight: FontWeight.bold)),
+                    SizedBox(width: 8),
+                    Text('Lun-Vie: 9-18, Sab: 10:30-15:30'),
+                  ],
+                ),
+              ] else if (isLarge) ...[
+                const Text('Horario', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                const Text('Lunes a Viernes: 09:00 - 18:00\nSábados: 10:00 - 14:00'),
+                const SizedBox(height: 300),
+              ],
+            ],
+          ),
+  );
+}
 
   void _openFilterPanel(BuildContext context) {
     showModalBottomSheet(
