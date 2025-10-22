@@ -62,8 +62,20 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
         ),
       );
     } catch (e) {
-      print('Error al obtener ubicación: $e');
-    }
+        if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Error al obtener la ubicación: $e',
+                  style: const TextStyle(color: Colors.white),
+                ),
+                backgroundColor: Colors.redAccent,
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 3),
+              ),
+            );
+          }    
+      }
   }
 
   @override
