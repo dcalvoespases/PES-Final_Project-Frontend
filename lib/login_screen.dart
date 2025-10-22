@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import 'session_manager.dart';
 import 'home.dart';
 
@@ -150,15 +152,24 @@ class _LoginScreenState extends State<LoginScreen> {
         password: password,
       );
 
-      SessionManager.login(); // Marca al usuario como logueado
+      String? idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+      final response = await SessionManager.sendToken(idToken);
 
+      if (response.statusCode == 200) {
+        print('Token enviado correctamente');
+      } else {
+        print('Error al enviar token: ${response.body}');
+      }
+
+      SessionManager.login(); // Marca al usuario como logueado
+      
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const HomeScreen()),
       );
     } catch (e) {
-      // TODO: formatejar el text d'error perque sigui més user-friendly
+      // TODO: formatejar el text d'error per que sigui més user-friendly
       setState(() => _errorMessage = 'Error al iniciar sessió: $e');
     }
   }

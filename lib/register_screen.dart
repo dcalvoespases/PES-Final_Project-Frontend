@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'home.dart';
+import 'session_manager.dart';
 
 // ---------------- REGISTER SCREEN ----------------
 class RegisterScreen extends StatefulWidget {
@@ -214,11 +215,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
       password: _passwordController.text.trim(),
     );
 
+    String? idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+    final response = await SessionManager.sendToken(idToken);
+
+      if (response.statusCode == 200) {
+        print('Token enviado correctamente');
+      } else {
+        print('Error al enviar token: ${response.body}');
+      }
+
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Usuari registrat correctament!')),
     );
+
+    SessionManager.login(); // Marca al usuario como logueado
 
     // Redirigir al HomeScreen tras registro
     Navigator.pushReplacement(

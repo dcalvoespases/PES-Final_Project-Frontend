@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'home.dart';
 import 'register_screen.dart';
 import 'login_screen.dart';
+import 'session_manager.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -125,39 +126,28 @@ class InitialScreen extends StatelessWidget {
                       height: 50,
                       child: ElevatedButton.icon(
                         onPressed: () async {
-                          try {
-                            final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+                          await entrarConGoogle();
+                          if (FirebaseAuth.instance.currentUser != null) {
+                            final response = await SessionManager.sendToken(await FirebaseAuth.instance.currentUser?.getIdToken());
 
-                            if (googleUser == null) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Has cancelado el inicio de sesión con Google"),
-                                  backgroundColor: Colors.orange,
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                              return;
+                            if (response.statusCode == 200) {
+                              print('Token enviado correctamente');
+                            } else {
+                              print('Error al enviar token: ${response.body}');
                             }
-
-                            final GoogleSignInAuthentication googleAuth =
-                                await googleUser.authentication;
-
-                            final credential = GoogleAuthProvider.credential(
-                              accessToken: googleAuth.accessToken,
-                              idToken: googleAuth.idToken,
-                            );
-
-                              // 🔹 Inicia sesión en Firebase
-                            await FirebaseAuth.instance.signInWithCredential(credential);
-
+                        
+                            SessionManager.login();
                             Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(builder: (context) => const HomeScreen()),
                             );
-                          } catch (e) {
-                            debugPrint('Error al iniciar sesión con Google: $e');
+                          } else {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Error al iniciar sesión con Google')),
+                              const SnackBar(
+                                content: Text("Has cancelado el inicio de sesión con Google"),
+                                backgroundColor: Colors.orange,
+                                duration: Duration(seconds: 2),
+                                )
                             );
                           }
                         },
@@ -208,5 +198,27 @@ class InitialScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+Future<UserCredential?> entrarConGoogle() async {
+  try {
+    final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+    if (googleUser == null) throw FirebaseAuthException(
+      code: 'CANCELLED', message: 'Inicio de sesión cancelado por el usuario');
+    final GoogleSignInAuthentication? googleAuth = await googleUser?.authentication;
+    final credentials = GoogleAuthProvider.credential(
+    accessToken: googleAuth?.accessToken,
+    idToken: googleAuth?.idToken
+  );
+  return await FirebaseAuth.instance.signInWithCredential(credentials);
+  } on FirebaseAuthException catch (e) {
+    // Errores específicos de Firebase
+    print('Error de Firebase: ${e.message}');
+    return null;
+  } catch (e) {
+    // Otros errores (red, permisos, etc.)
+    print('Error inesperado: $e');
+    return null;
   }
 }
