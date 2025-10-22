@@ -11,6 +11,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool isMapSelected = true;
+  bool isSiteSelected = false; // Controla si el panel está abierto
+
+  String currentPanel = 'large'; // 'small', 'medium', 'large'
 
   // ---------------- Variables para el panel de filtros ----------------
   bool showFilterPanel = false;
@@ -53,7 +56,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         hintStyle: const TextStyle(color: Colors.white70),
                         filled: true,
                         fillColor: Colors.white,
-                        prefixIcon: const Icon(Icons.search, color: Color(0xFF38A83F)),
+                        prefixIcon:
+                            const Icon(Icons.search, color: Color(0xFF38A83F)),
                         contentPadding: const EdgeInsets.symmetric(vertical: 0),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(30),
@@ -61,9 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       style: const TextStyle(color: Color(0xFF256D2D)),
-                      onChanged: (text) {
-                        // Lógica futura de búsqueda
-                      },
+                      onChanged: (text) {},
                     ),
                   ),
                   IconButton(
@@ -80,7 +82,6 @@ class _HomeScreenState extends State<HomeScreen> {
             : Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // 🔽 Botón filtro
                   Container(
                     decoration: BoxDecoration(
                       color: lightGreen,
@@ -93,8 +94,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       },
                     ),
                   ),
-
-                  // 🔀 Switch Mapa / Lista
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
@@ -106,9 +105,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         GestureDetector(
                           onTap: () => setState(() => isMapSelected = true),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
-                              color: isMapSelected ? Colors.white : Colors.transparent,
+                              color:
+                                  isMapSelected ? Colors.white : Colors.transparent,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
@@ -124,9 +125,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         GestureDetector(
                           onTap: () => setState(() => isMapSelected = false),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
-                              color: !isMapSelected ? Colors.white : Colors.transparent,
+                              color:
+                                  !isMapSelected ? Colors.white : Colors.transparent,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
@@ -142,8 +145,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
-
-                  // 🔍 Botón búsqueda
                   IconButton(
                     onPressed: () {
                       setState(() {
@@ -160,15 +161,215 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
       ),
+      body: Stack(
+        children: [
+          // Fondo "mapa"
+          Positioned.fill(
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 300),
+              opacity: isSiteSelected ? 0.4 : 1.0,
+              child: Center(
+                child: isMapSelected
+                    ? const Icon(Icons.map, size: 180, color: Colors.white54)
+                    : const Icon(Icons.list, size: 180, color: Colors.white54),
+              ),
+            ),
+          ),
 
-      body: Center(
-        child: isMapSelected
-            ? const Icon(Icons.map, size: 180, color: Colors.white54)
-            : const Icon(Icons.list, size: 180, color: Colors.white54),
+          // Botón central "Seleccionar sitio"
+          if (!isSiteSelected)
+            Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  setState(() => isSiteSelected = true);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: backgroundColor,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                ),
+                child: const Text('Seleccionar sitio'),
+              ),
+            ),
+
+          // Panel estilo Google Maps
+          if (isSiteSelected)
+            DraggableScrollableSheet(
+              initialChildSize: _getInitialSize(currentPanel),
+              minChildSize: 0.1,
+              maxChildSize: 0.95,
+              snap: true,
+              snapSizes: const [0.3, 0.5, 0.95],
+              builder: (context, scrollController) {
+                Widget panelWidget(String sizeLabel) {
+                  double fontSizeTitle = sizeLabel == 'small'
+                      ? 18
+                      : sizeLabel == 'medium'
+                          ? 20
+                          : 22;
+
+                  return Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+                      boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
+                    ),
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Nombre del sitio',
+                                style: TextStyle(
+                                    fontSize: fontSizeTitle, fontWeight: FontWeight.bold),
+                              ),
+                              Row(
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.arrow_upward),
+                                    onPressed: _increasePanel,
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.arrow_downward),
+                                    onPressed: _decreasePanel,
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.close),
+                                    onPressed: () {
+                                      setState(() => isSiteSelected = false);
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        Expanded(
+                          child: ListView(
+                            controller: scrollController,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            children: [
+                              // --- Todo tu contenido original --- 
+                              // Tipo de sitio y estado
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: const [
+                                  Text('Punto de reciclaje'),
+                                  Text('Abierto ahora', style: TextStyle(color: Colors.green)),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              // Botones de acción
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  ElevatedButton.icon(
+                                      onPressed: () {},
+                                      icon: const Icon(Icons.directions),
+                                      label: const Text('Cómo llegar')),
+                                  const SizedBox(width: 8),
+                                  ElevatedButton.icon(
+                                      onPressed: () {},
+                                      icon: const Icon(Icons.phone),
+                                      label: const Text('Llamar')),
+                                  const SizedBox(width: 8),
+                                  ElevatedButton.icon(
+                                      onPressed: () {},
+                                      icon: const Icon(Icons.language),
+                                      label: const Text('Sitio web')),
+                                ],
+                              ),
+                              const SizedBox(height: 28),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                children: const [
+                                  Chip(label: Text('Ropa')),
+                                  Chip(label: Text('Pilas')),
+                                  Chip(label: Text('Metales')),
+                                  Chip(label: Text('Vidrio')),
+                                ],
+                              ),
+                              const SizedBox(height: 28),
+                              const Text(
+                                'Horario:',
+                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                              ),
+                              const Text(
+                                'Lunes a Viernes: 09:00 - 18:00\nSábados: 10:00 - 14:00',
+                                style: TextStyle(fontSize: 15),
+                              ),
+                              const SizedBox(height: 28),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  ElevatedButton(
+                                    onPressed: () {},
+                                    style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.orange),
+                                    child: const Text('Contenedor lleno'),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  ElevatedButton(
+                                    onPressed: () {},
+                                    style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                                    child: const Text('Contenedor mal estado'),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 300),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                switch (currentPanel) {
+                  case 'medium':
+                    return panelWidget('medium');
+                  case 'large':
+                    return panelWidget('large');
+                  default:
+                    return panelWidget('small');
+                }
+              },
+            ),
+        ],
       ),
-
       bottomNavigationBar: const NavBar(currentScreen: 'home'),
     );
+  }
+
+  double _getInitialSize(String panel) {
+    switch (panel) {
+      case 'medium':
+        return 0.5;
+      case 'large':
+        return 0.95;
+      default:
+        return 0.3;
+    }
+  }
+
+  void _increasePanel() {
+    setState(() {
+      if (currentPanel == 'small') currentPanel = 'medium';
+      else if (currentPanel == 'medium') currentPanel = 'large';
+    });
+  }
+
+  void _decreasePanel() {
+    setState(() {
+      if (currentPanel == 'large') currentPanel = 'medium';
+      else if (currentPanel == 'medium') currentPanel = 'small';
+    });
   }
 
   void _openFilterPanel(BuildContext context) {
@@ -187,7 +388,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               child: Column(
                 children: [
-                  // Cabecera
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     child: Row(
@@ -214,7 +414,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const Divider(color: Colors.white54, height: 1),
 
-                  // Filtros
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
