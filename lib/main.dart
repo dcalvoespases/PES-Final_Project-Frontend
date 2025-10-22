@@ -12,15 +12,20 @@ import 'recover_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
+import 'dart:io' show Platform;
+import 'recover_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+
+  if (Platform.isAndroid || Platform.isIOS) {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  }
+
   runApp(const EcoMapApp());
 }
-
 class EcoMapApp extends StatelessWidget {
   const EcoMapApp({super.key});
 
@@ -130,45 +135,8 @@ class InitialScreen extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 16),
 
-                  // 🔄 Botón de recuperar contraseña
-                  TextButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute( builder: (context) => const RecoverScreen()),
-                      );
-                    },
-                    style: ButtonStyle(
-                      overlayColor: MaterialStateProperty.all(
-                        Colors.transparent,
-                      ),
-                    ),
-                    child: RichText(
-                      text: TextSpan(
-                        text: AppLocalizations.of(context)!.recoverPassword,
-                        style: GoogleFonts.montserrat(
-                          color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                  const SizedBox(height: 80),
-
-                  Text(
-                    AppLocalizations.of(context)!.orSignInWith,
-                    style: GoogleFonts.montserrat(
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
-                  ),
-                
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 64),
 
                   // 🌐 Botón de Google
                   Center(
