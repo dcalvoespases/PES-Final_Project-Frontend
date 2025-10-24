@@ -22,6 +22,23 @@ class _RecoverScreenState extends State<RecoverScreen> {
     super.dispose();
   }
 
+  String _getErrorMessage(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'user-not-found':
+        return 'Aquest correu no està registrat';
+      case 'invalid-email':
+        return 'Correu electrònic invàlid';
+      case 'network-request-failed':
+        return 'Error de connexió. Comprova la teva connexió a internet.';
+      case 'too-many-requests':
+        return 'Massa intents. Si us plau, espera uns minuts i torna-ho a provar.';
+      case 'internal-error':
+        return 'Error intern del servidor. Torna-ho a intentar més tard.';
+      default:
+        return 'Error desconegut: ${e.message ?? "Torna-ho a intentar"}';
+    }
+  }
+
   Future<void> _sendRecoveryEmail() async {
     String email = _emailController.text.trim();
 
@@ -48,9 +65,7 @@ class _RecoverScreenState extends State<RecoverScreen> {
     });
 
     try {
-      // ==================== FIREBASE AUTH ====================
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
-      // =======================================================
 
       setState(() {
         _isLoading = false;
@@ -59,37 +74,126 @@ class _RecoverScreenState extends State<RecoverScreen> {
       if (mounted) {
         showDialog(
           context: context,
-          builder: (context) => AlertDialog(
-            title: Text(
-              'Correu enviat',
-              style: GoogleFonts.montserrat(fontWeight: FontWeight.bold),
+          barrierDismissible: false, // No es pot tancar clicant fora
+          builder: (context) => Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
             ),
-            content: Text(
-              "Hem enviat un correu a $email amb instruccions per restablir la teva contrasenya.",
-              style: GoogleFonts.montserrat(),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context); // Cierra el diálogo
-                  Navigator.pop(context); // Vuelve a la pantalla anterior
-                },
-                child: const Text('D\'acord'),
+            backgroundColor: Colors.white,
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Icona de confirmació amb fons verd
+                  Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF38A83F),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.mark_email_read_outlined,
+                      color: Colors.white,
+                      size: 40,
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 20),
+                  
+                  // Títol
+                  Text(
+                    'Correu enviat!',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.montserrat(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF38A83F),
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 12),
+                  
+                  // Missatge explicatiu
+                  Text(
+                    "Hem enviat un correu a",
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.montserrat(
+                      fontSize: 14,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 6),
+                  
+                  // Email del usuari destacat
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF38A83F).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      email,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.montserrat(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF38A83F),
+                      ),
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 12),
+                  
+                  Text(
+                    "amb instruccions per restablir la teva contrasenya.",
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.montserrat(
+                      fontSize: 14,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Botó d'acceptar personalitzat
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(context); // Tanca el diàleg
+                        Navigator.pop(context); // Torna a la pantalla anterior
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF6CCB6E),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 2,
+                      ),
+                      child: Text(
+                        'Ok',
+                        style: GoogleFonts.montserrat(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       }
-    } catch (e) {
+    } on FirebaseAuthException catch (e) {
       setState(() {
         _isLoading = false;
-        if (e.toString().contains('user-not-found')) {
-          _errorMessage = 'Aquest correu no està registrat';
-        } else if (e.toString().contains('invalid-email')) {
-          _errorMessage = 'Correu electrònic invàlid';
-        } else {
-          _errorMessage = 'Error al enviar el correu. Torna-ho a intentar.';
-        }
+        _errorMessage = _getErrorMessage(e);
       });
     }
   }
@@ -98,181 +202,207 @@ class _RecoverScreenState extends State<RecoverScreen> {
   Widget build(BuildContext context) {
     const Color backgroundColor = Color(0xFF38A83F);
     const Color lightGreen = Color(0xFF6CCB6E);
+    const Color darkRed = Color(0xFFA92626);
 
     return Scaffold(
-        backgroundColor: backgroundColor,
-        appBar: AppBar(
-            backgroundColor: backgroundColor,
-            elevation: 0,
-            leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.pop(context),
-            ),
-            title: const SizedBox.shrink(), // Quita título del AppBar
-        ),
-        body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 10),
+      backgroundColor: backgroundColor,
+      appBar: AppBar(
+          backgroundColor: backgroundColor,
+          elevation: 0,
+          leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+          ),
+          title: const SizedBox.shrink(), // Quita título del AppBar
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 10),
 
-              Center(
-                child: Text(
-                  'EcoMap',
+                Center(
+                  child: Text(
+                    'EcoMap',
+                    style: GoogleFonts.montserrat(
+                      color: Colors.white,
+                      fontSize: 48,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                Text(
+                  'Introdueix el teu correu electrònic',
                   style: GoogleFonts.montserrat(
                     color: Colors.white,
-                    fontSize: 48,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
 
-          		const SizedBox(height: 80),
+                const SizedBox(height: 30),
 
-              // Título descriptivo
-              Text(
-                'Introdueix el teu correu electrònic',
-                style: GoogleFonts.montserrat(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              // Texto explicativo
-              Text(
-                "T'enviarem un enllaç per restablir la teva contrasenya",
-                style: GoogleFonts.montserrat(
-                  color: Colors.white70,
-                  fontSize: 14,
-                ),
-              ),
-
-              const SizedBox(height: 30),
-
-              // Campo de texto para el email
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                style: const TextStyle(color: Colors.black),
-                decoration: InputDecoration(
-                  hintText: 'correu@exemple.com',
-                  filled: true,
-                  fillColor: Colors.white,
-                  prefixIcon: const Icon(Icons.email, color: Color(0xFF38A83F)),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-                onChanged: (value) {
-                  if (_errorMessage != null) {
-                    setState(() {
-                      _errorMessage = null;
-                    });
-                  }
-                },
-              ),
-							
-							if (_errorMessage != null)
-								Container(
-									margin: const EdgeInsets.only(top: 10),
-									padding: const EdgeInsets.all(12),
-									decoration: BoxDecoration(
-										color: Colors.red.shade700.withOpacity(0.85), // Fondo rojo semitransparente
-										borderRadius: BorderRadius.circular(8),
-									),
-									child: Row(
-										children: [
-											const Icon(Icons.error_outline, color: Colors.white),
-											const SizedBox(width: 10),
-											Expanded(
-												child: Text(
-													_errorMessage!,
-													style: GoogleFonts.montserrat(
-														color: Colors.white,
-														fontSize: 14,
-														fontWeight: FontWeight.w600,
-													),
-												),
-											),
-										],
-									),
-								),
-
-
-              const SizedBox(height: 30),
-
-              // Botón para enviar el email
-              Center(
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _sendRecoveryEmail,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: lightGreen,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      disabledBackgroundColor: Colors.grey,
+                // Campo de texto para el email
+                TextField(
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  style: const TextStyle(color: Colors.black),
+                  decoration: InputDecoration(
+                    hintText: 'correu@exemple.com',
+                    filled: true,
+                    fillColor: Colors.white,
+                    prefixIcon: const Icon(Icons.email, color: Color(0xFF38A83F)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
                     ),
-                    child: _isLoading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
+                  ),
+                  onChanged: (value) {
+                    if (_errorMessage != null) {
+                      setState(() {
+                        _errorMessage = null;
+                      });
+                    }
+                  },
+                ),
+
+                if (_errorMessage != null)
+                  Container(
+                    margin: const EdgeInsets.only(top: 10),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFA92626),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.error_outline, color: Colors.white),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                _errorMessage!,
+                                style: GoogleFonts.montserrat(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  shadows: [
+                                    Shadow(
+                                      offset: const Offset(1, 1),
+                                      blurRadius: 2,
+                                      color: Colors.black.withOpacity(0.4),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                          )
-                        : Text(
-                            'Enviar',
-                            style: GoogleFonts.montserrat(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: TextButton.icon(
+                            onPressed: _sendRecoveryEmail,
+                            icon: const Icon(Icons.refresh, color: Colors.white, size: 18),
+                            label: Text(
+                              'Reintentar',
+                              style: GoogleFonts.montserrat(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            style: TextButton.styleFrom(
+                              backgroundColor: Colors.white.withOpacity(0.2),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                           ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                const SizedBox(height: 30),
+
+                // Botón para enviar el email
+                Center(
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _sendRecoveryEmail,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF6CCB6E),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        disabledBackgroundColor: Colors.grey,
+                      ),
+                      child: _isLoading
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : Text(
+                              'Enviar',
+                              style: GoogleFonts.montserrat(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                    ),
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Nota informativa sobre Firebase
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      Icons.info_outline,
-                      color: Colors.white70,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Firebase enviarà un enllaç directe al teu correu. No necessites introduir cap codi.',
-                        style: GoogleFonts.montserrat(
-                          color: Colors.white70,
-                          fontSize: 12,
+                // Nota informativa sobre Firebase
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.info_outline,
+                        color: Colors.white70,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Firebase enviarà un enllaç directe al teu correu. No necessites introduir cap codi.',
+                          style: GoogleFonts.montserrat(
+                            color: Colors.white70,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                
+                // Espai addicional per quan el teclat es visible
+                const SizedBox(height: 30),
+              ],
+            ),
           ),
         ),
       ),
