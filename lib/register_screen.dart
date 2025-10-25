@@ -216,7 +216,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
 
     String? idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
-    final response = await SessionManager.sendToken(idToken);
+    final response = await SessionManager.sendUserInfo(
+      idToken,
+      name: _nameController.text.trim(),
+      email: _emailController.text.trim(),
+      username: _usernameController.text.trim(),
+    );
 
       if (response.statusCode == 200) {
         print('Token enviado correctamente');

@@ -27,4 +27,19 @@ class SessionManager {
   );
 }
 
+  static Future<http.Response> sendUserInfo(String? idToken, {String? name, String? email, String? username}) async {
+  return http.post(
+    Uri.parse(apiURI),
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $idToken'
+    },
+    body: jsonEncode({
+      'name': name,
+      'email': email,
+      'username': username,
+    }),
+  );
+}
+
 }
