@@ -8,15 +8,20 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
+import 'dart:io' show Platform;
+import 'recover_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+
+  if (Platform.isAndroid || Platform.isIOS) {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  }
+
   runApp(const EcoMapApp());
 }
-
 class EcoMapApp extends StatelessWidget {
   const EcoMapApp({super.key});
 
@@ -118,6 +123,34 @@ class InitialScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
+
+                  // 🔹 NUEVO: Texto para recuperar contrasenya
+                  Center(
+                    child: TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const RecoverScreen()),
+                        );
+                      },
+                      style: ButtonStyle(
+                        overlayColor: MaterialStateProperty.all(Colors.transparent), 
+                        foregroundColor: MaterialStateProperty.all(Colors.white),   
+                        textStyle: MaterialStateProperty.all(
+                          GoogleFonts.montserrat(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Colors.white,
+                          ),
+                        ),
+                      ),
+                      child: const Text('Recuperar contrasenya'),
+                    ),
+                  ),
+
+
+                  const SizedBox(height: 64),
 
                   // 🌐 Botón de Google
                   Center(
