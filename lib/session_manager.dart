@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:jwt_decode/jwt_decode.dart';
 
 class SessionManager {
   static bool _isLoggedIn = false;
@@ -42,13 +43,31 @@ class SessionManager {
     _isLoggedIn = false;
   }
 
-  static Future<http.Response> sendFireBaseToken(String? idToken) async {
-    return http.post(
+  static Future<int> sendFireBaseToken(String? idToken) async {
+    http.Response response = await http.post(
       Uri.parse(apiURI),
       headers: {
         if (idToken != null) 'Authorization': 'Bearer $idToken'
       },
     );
+
+    int success = 1;
+
+    if (response.statusCode == 200) {
+      try {
+        final Map<String, dynamic> data = jsonDecode(response.body);
+        final String? token = data['jwt'] as String?;
+        final String? expDate = data['expiryDate'] as String?;
+        if (token != null && token.isNotEmpty && expDate != null && expDate.isNotEmpty) {
+          await validateAndStoreToken(token);
+        } else {success = 0;}
+      } catch (e) {
+        success = 0;
+      }
+    } else {
+      success = 0;
+    }
+    return success;
   }
 
   static Future<int> sendUserInfo(String? idToken, {String? name, String? email, String? username}) async {
@@ -56,7 +75,7 @@ class SessionManager {
       Uri.parse(apiURI),
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer $idToken'
+        if (idToken != null) 'Authorization': 'Bearer $idToken'
       },
       body: jsonEncode({
         'name': name,
@@ -118,6 +137,11 @@ class SessionManager {
     final token = await getToken();
     if (token == null) return null;
 
+    // Comprobar expiración
+    if (Jwt.isExpired(token)) {
+      await sendFireBaseToken(await FirebaseAuth.instance.currentUser?.getIdToken());
+    }
+
     Map<String, dynamic>? payload;
     // Intentar leer la clave simétrica desde .env (desarrollo) y verificar la firma
     final envSecret = dotenv.env['JWT_SECRET'];
@@ -126,17 +150,6 @@ class SessionManager {
       if (payload == null) return null; // firma inválida
     } else {
       return null;
-    }
-
-    // Comprobar expiración si existe el claim 'exp' (segundos desde epoch)
-    try {
-      final exp = payload['exp'];
-      if (exp != null) {
-        final expiry = DateTime.fromMillisecondsSinceEpoch((exp is int ? exp : int.parse(exp.toString())) * 1000);
-        if (DateTime.now().isAfter(expiry)) return null; // token expirado
-      }
-    } catch (_) {
-      // ignorar errores de parseo de exp
     }
 
     return {
