@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:async';
+import 'main.dart';
+import 'package:peskaos_front/main.dart';
 
 class RecoverScreen extends StatefulWidget {
   const RecoverScreen({Key? key}) : super(key: key);
@@ -177,7 +179,10 @@ class _RecoverScreenState extends State<RecoverScreen> {
                     child: ElevatedButton(
                       onPressed: () {
                         Navigator.pop(context);
-                        Navigator.pop(context);
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(builder: (context) => const EcoMapApp()),
+                          (route) => false,
+                        );
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF6CCB6E),
@@ -187,7 +192,7 @@ class _RecoverScreenState extends State<RecoverScreen> {
                         elevation: 2,
                       ),
                       child: Text(
-                        'D\'acord',
+                        'Ok',
                         style: GoogleFonts.montserrat(
                           color: Colors.white,
                           fontSize: 16,
@@ -364,23 +369,14 @@ class _RecoverScreenState extends State<RecoverScreen> {
                             ),
                             disabledBackgroundColor: Colors.grey,
                           ),
-                          child: _isLoading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(
-                                  'Enviar',
-                                  style: GoogleFonts.montserrat(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                          child: Text(
+                              'Enviar',
+                              style: GoogleFonts.montserrat(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -426,29 +422,82 @@ class _RecoverScreenState extends State<RecoverScreen> {
         ),
         if (_isLoading)
         Container(
-          color: Colors.black.withOpacity(0.5),
+          color: Colors.black.withOpacity(0.7),
           child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(
-                  height: 50,
-                  width: 50,
-                  child: CircularProgressIndicator(
-                    color: Color(0xFF6CCB6E),
-                    strokeWidth: 4,
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 40),
+              padding: const EdgeInsets.all(32),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.3),
+                    blurRadius: 20,
+                    spreadRadius: 5,
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  _showLoadingMessage ? 'Pot prendre uns moments...' : 'Enviant...',
-                  style: GoogleFonts.montserrat(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Icono animado
+                  Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF6CCB6E).withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Spinner exterior
+                        const SizedBox(
+                          width: 60,
+                          height: 60,
+                          child: CircularProgressIndicator(
+                            color: Color(0xFF6CCB6E),
+                            strokeWidth: 3,
+                          ),
+                        ),
+                        // Icono central
+                        const Icon(
+                          Icons.email_outlined,
+                          color: Color(0xFF38A83F),
+                          size: 32,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Título
+                  Text(
+                    'Enviant correu...',
+                    style: GoogleFonts.montserrat(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF38A83F),
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 12),
+                  
+                  // Subtítulo con mensaje condicional
+                  Text(
+                    _showLoadingMessage 
+                        ? 'Això pot trigar uns moments, si us plau espera...' 
+                        : 'Processant la teva sol·licitud',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.montserrat(
+                      fontSize: 14,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
