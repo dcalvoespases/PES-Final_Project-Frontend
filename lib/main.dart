@@ -166,13 +166,9 @@ class InitialScreen extends StatelessWidget {
                           await entrarConGoogle();
                           if (FirebaseAuth.instance.currentUser != null) {
                             final response = await SessionManager.sendFireBaseToken(await FirebaseAuth.instance.currentUser?.getIdToken());
+                            
+                            if (response == 0) return;
 
-                            if (response.statusCode == 200) {
-                              print('Token enviado correctamente');
-                            } else {
-                              print('Error al enviar token: ${response.body}');
-                            }
-                        
                             SessionManager.login();
                             Navigator.pushReplacement(
                               context,
