@@ -21,12 +21,22 @@ class SessionManager {
     _isLoggedIn = true;
   }
 
-  static void logout() async {
+  static Future<void> logout() async {
     try {
       final googleSignIn = GoogleSignIn();
-      await googleSignIn.signOut();
+  // (no need to cache currentUser here)
+      // Simplificar: desconectar Google si hay sesión activa
+      if (await googleSignIn.isSignedIn()) {
+        await googleSignIn.signOut();
+      }
+
+      // Cerrar sesión de Firebase
       await FirebaseAuth.instance.signOut();
+
+      // Borrar token guardado (si existe)
+      await deleteToken();
     } catch (e) {
+      print(e);
       return;
     }
     _isLoggedIn = false;
@@ -88,6 +98,7 @@ class SessionManager {
   // Borrar token (logout)
   static Future<void> deleteToken() async {
     await _secureStorage.delete(key: _tokenKey);
+    await _secureStorage.delete(key: _jwtTokenExpiry);
   }
 
   // Adjuntar token guardado a una petición GET

@@ -1,3 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/home.dart';
@@ -123,7 +125,111 @@ class ProfileScreen extends StatelessWidget {
                 height: 50,
                 child: ElevatedButton(
                   onPressed: () async {
-                    final bool? confirmLogout = await showDialog<bool>(
+                    await SessionManager.logout(); // 🔒 intentar cerrar sesión
+
+                    // Comprobar que el logout haya cambiado el estado
+                    if (SessionManager.isLoggedIn) {
+                      // Mostrar error con el mismo formato que en RecoverScreen
+                      await showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (context) {
+                          return Dialog(
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFA92626),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const Icon(Icons.error_outline, color: Colors.white),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          'S\'ha produït un error tancant la sessió. Si us plau, torna-ho a intentar.',
+                                          style: GoogleFonts.montserrat(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: TextButton.icon(
+                                      onPressed: () async {
+                                        // Reintentar logout
+                                        SessionManager.logout();
+                                        // Si ahora está desconectado, cerrar diálogo y continuar con el flujo de cierre
+                                        if (!SessionManager.isLoggedIn) {
+                                          Navigator.of(context).pop();
+                                          // mostrar diálogo de sesión cerrada y navegar
+                                          await showDialog(
+                                            context: context,
+                                            barrierDismissible: false,
+                                            builder: (BuildContext context) {
+                                              return AlertDialog(
+                                                title: const Text('Sessió tancada'),
+                                                content: const Text('La vostra sessió s\'ha tancat correctament.'),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(context).pop();
+                                                    },
+                                                    child: const Text('Ok'),
+                                                  ),
+                                                ],
+                                              );
+                                            },
+                                          );
+                                          Navigator.pushAndRemoveUntil(
+                                            context,
+                                            MaterialPageRoute(builder: (context) => const EcoMapApp()),
+                                            (route) => false,
+                                          );
+                                        } else {
+                                          // Si continúa fallando, mostrar un pequeño mensaje
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(content: Text('No s\'ha pogut tancar la sessió. Torna-ho a intentar.')),
+                                          );
+                                        }
+                                      },
+                                      icon: const Icon(Icons.refresh, color: Colors.white, size: 18),
+                                      label: Text(
+                                        'Reintentar',
+                                        style: GoogleFonts.montserrat(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      style: TextButton.styleFrom(
+                                        backgroundColor: Colors.white.withOpacity(0.2),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                      return;
+                    } else {
+
+                    // Si todo fue bien, mostrar diálogo de sesión cerrada
+                    await showDialog(
                       context: context,
                       barrierDismissible: false, // No se puede cerrar tocando fuera
                       builder: (BuildContext context) {
@@ -165,15 +271,11 @@ class ProfileScreen extends StatelessWidget {
                         );
                       },
                     );
-
-                    if (confirmLogout == true) {
-                      SessionManager.logout(); // 🔒 cerrar sesión
-                      // Redirigir al HomeScreen
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(builder: (context) => const HomeScreen()),
-                        (Route<dynamic> route) => false,
-                      );
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(builder: (context) => const EcoMapApp()),
+                      (route) => false,
+                    );
                     }
                   },
                   style: ElevatedButton.styleFrom(
