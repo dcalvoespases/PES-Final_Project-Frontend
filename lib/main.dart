@@ -7,6 +7,7 @@ import 'register_screen.dart';
 import 'login_screen.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'recover_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -55,7 +56,7 @@ class InitialScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const SizedBox(height: 10), // espacio superior
+              const SizedBox(height: 100), // espacio superior
               Center(
                 child: Text(
                   AppLocalizations.of(context)!.appTitle,
@@ -66,6 +67,7 @@ class InitialScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 50),
               Column(
                 children: [
                   // 🔹 Botón de iniciar sesión
@@ -121,12 +123,51 @@ class InitialScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+
                   const SizedBox(height: 16),
+
+                  // 🔄 Botón de recuperar contraseña
+                  TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute( builder: (context) => const RecoverScreen()),
+                      );
+                    },
+                    style: ButtonStyle(
+                      overlayColor: MaterialStateProperty.all(
+                        Colors.transparent,
+                      ),
+                    ),
+                    child: RichText(
+                      text: TextSpan(
+                        text: AppLocalizations.of(context)!.recoverPassword,
+                        style: GoogleFonts.montserrat(
+                          color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  const SizedBox(height: 80),
+
+                  Text(
+                    AppLocalizations.of(context)!.orSignInWith,
+                    style: GoogleFonts.montserrat(
+                      color: Colors.white,
+                      fontSize: 14,
+                    ),
+                  ),
+                
+                  const SizedBox(height: 8),
 
                   // 🌐 Botón de Google
                   Center(
                     child: SizedBox(
-                      width: 320,
+                      width: 180,
                       height: 50,
                       child: ElevatedButton.icon(
                         onPressed: () async {
@@ -134,8 +175,7 @@ class InitialScreen extends StatelessWidget {
                           try {
                             await googleSignIn.signIn();
                           } catch (error) {
-                            print(
-                                'Error al iniciar Google Sign-In: $error');
+                            print('Error al iniciar Google Sign-In: $error');
                           }
                         },
                         icon: Image.asset(
@@ -152,18 +192,18 @@ class InitialScreen extends StatelessWidget {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              const Color.fromARGB(255, 136, 255, 164),
+                          backgroundColor: Colors.white, // o el color que prefieras
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
+                          padding: EdgeInsets.symmetric(horizontal: 12),
                         ),
                       ),
                     ),
                   ),
                 ],
               ),
-
+              const SizedBox(height: 20),
               // 🔹 Continuar sin iniciar sesión
               TextButton(
                 onPressed: () {

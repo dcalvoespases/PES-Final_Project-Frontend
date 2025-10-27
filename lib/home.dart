@@ -3,6 +3,7 @@ import 'nav_bar.dart';
 import 'l10n/app_localizations.dart';
 import 'localization_helper.dart';
 import 'locale_controller.dart';
+import 'search_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,6 +14,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool isMapSelected = true;
+  bool showSearchBar = false;
 
   // ---------------- Variables para el panel de filtros ----------------
   bool showFilterPanel = false;
@@ -20,11 +22,40 @@ class _HomeScreenState extends State<HomeScreen> {
   String? selectedDay;
   String? selectedTime;
 
-  List<String> selectedSiteTypes = [];
-  List<String> selectedProductTypes = [];
+  List<String> selectedSiteTypes = [];      // Tipos de sitio seleccionados
+  List<String> selectedProductTypes = [];   // Tipos de producto seleccionados
+  List<String> filteredPoints = [];
 
   List<String> siteTypes = ["site_contenedor", "site_deixalleria", "site_punto_limpio"];
   List<String> productTypes = ["product_plastico", "product_vidrio", "product_papel"];
+
+  @override
+  void initState() {
+    super.initState();
+    filteredPoints = List.from(siteTypes);
+  }
+
+  void _handleSearch(String query) {
+    setState(() {
+      if (query.isEmpty) {
+        filteredPoints = List.from(siteTypes);
+      } else {
+        filteredPoints = siteTypes
+            .where((point) => point.toLowerCase().contains(query.toLowerCase()))
+            .toList();
+      }
+    });
+  }
+
+  void _toggleSearchBar(){
+    setState(() {
+      showSearchBar = !showSearchBar;
+      if(!showSearchBar){
+        // Restaurar la lista cuando se cierra la barra de búsqueda
+        filteredPoints = List.from(siteTypes);
+      }
+    });
+  }
 
   // ---------------- Variables para búsqueda ----------------
   final TextEditingController _searchController = TextEditingController();
@@ -198,11 +229,28 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
       ),
-
-      body: Center(
-        child: isMapSelected
-            ? const Icon(Icons.map, size: 180, color: Colors.white54)
-            : const Icon(Icons.list, size: 180, color: Colors.white54),
+      body: Stack(
+        children: [
+          Center(
+                child: isMapSelected
+                    ? const Icon(Icons.map, size: 180, color: Colors.white54)
+                    : const Icon(Icons.list, size: 180, color: Colors.white54),
+              ),
+          // Barra de búsqueda, visible solo si showSearchBar == true
+          if (showSearchBar)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Material(
+                elevation: 4,
+                child: SearchBarWidget(
+                  onSearch: _handleSearch,
+                  onClose: _toggleSearchBar,
+                ),
+              ),
+            ),
+        ],
       ),
 
       bottomNavigationBar: const NavBar(currentScreen: 'home'),
@@ -240,7 +288,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               selectedDay = null;
                               selectedTime = null;
                             });
+                            setState(() {});
                           },
+                          
                           child: Text(AppLocalizations.of(context)!.resetFilters, style: const TextStyle(color: Colors.white)),
                         ),
                         IconButton(

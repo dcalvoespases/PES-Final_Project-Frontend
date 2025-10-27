@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'session_manager.dart';
 import 'home.dart';
 import 'l10n/app_localizations.dart';
+import 'recover_screen.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -79,6 +80,33 @@ class LoginScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 10),
+              // 🔄 Botón de recuperar contraseña
+                  TextButton (
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute( builder: (context) => const RecoverScreen()),
+                      );
+                    },
+                    style: ButtonStyle(
+                      overlayColor: MaterialStateProperty.all(
+                        Colors.transparent,
+                      ),
+                    ),
+                    child: RichText(
+                      text: TextSpan(
+                        text: AppLocalizations.of(context)!.recoverPassword,
+                        style: GoogleFonts.montserrat(
+                          color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ),
+
               const SizedBox(height: 40),
               SizedBox(
                 width: double.infinity,

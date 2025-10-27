@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/home.dart';
 import 'session_manager.dart';
-import 'app_localizations.dart';
+import 'l10n/app_localizations.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -35,7 +35,7 @@ class ProfileScreen extends StatelessWidget {
                     },
                   ),
                   Text(
-                    AppLocalizations.t('profile'),
+                    AppLocalizations.of(context)!.profile,
                     style: GoogleFonts.montserrat(
                       color: Colors.white,
                       fontSize: 36,
@@ -46,7 +46,7 @@ class ProfileScreen extends StatelessWidget {
                     icon: const Icon(Icons.edit, color: Colors.white, size: 28),
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(AppLocalizations.t('edit_soon'))),
+                        SnackBar(content: Text(AppLocalizations.of(context)!.editSoon)),
                       );
                     },
                   ),
@@ -63,7 +63,7 @@ class ProfileScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.t('full_name'),
+                        AppLocalizations.of(context)!.fullName,
                         style: GoogleFonts.montserrat(
                           color: Colors.white,
                           fontSize: 24,
@@ -130,11 +130,11 @@ class ProfileScreen extends StatelessWidget {
                         return AlertDialog(
                           backgroundColor: const Color(0xFF38A83F), // Fondo verde armonizado
                               title: Text(
-                                AppLocalizations.t('logout'),
+                                AppLocalizations.of(context)!.logout,
                                 style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                               ),
                               content: Text(
-                                AppLocalizations.t('confirm_logout'),
+                                AppLocalizations.of(context)!.confirmLogout,
                                 style: TextStyle(color: Colors.white),
                               ),
                           actionsAlignment: MainAxisAlignment.spaceBetween,
@@ -144,7 +144,7 @@ class ProfileScreen extends StatelessWidget {
                                 Navigator.of(context).pop(false); // No cerrar sesión
                               },
                               child: Text(
-                                AppLocalizations.t('cancel'),
+                                AppLocalizations.of(context)!.cancel,
                                 style: TextStyle(color: Colors.white70),
                               ),
                             ),
@@ -159,7 +159,7 @@ class ProfileScreen extends StatelessWidget {
                               onPressed: () {
                                 Navigator.of(context).pop(true); // Confirmar cierre
                               },
-                              child: Text(AppLocalizations.t('confirm_logout_yes')),
+                              child: Text(AppLocalizations.of(context)!.confirmLogoutYes),
                             ),
                           ],
                         );
@@ -184,7 +184,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     textStyle: GoogleFonts.montserrat(fontSize: 18),
                   ),
-                  child: Text(AppLocalizations.t('logout_button')),
+                  child: Text(AppLocalizations.of(context)!.logoutButton),
                 ),
               ),
             ],

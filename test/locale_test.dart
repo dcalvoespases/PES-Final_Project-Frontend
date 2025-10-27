@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:peskaos_front/locale_controller.dart';
-import 'package:peskaos_front/app_localizations.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -24,13 +24,16 @@ void main() {
     // Inicialmente en español
     LocaleController.localeNotifier.value = const Locale('es');
 
-    await tester.pumpWidget(MaterialApp(
-      home: ValueListenableBuilder<Locale>(
-        valueListenable: LocaleController.localeNotifier,
-        builder: (context, locale, child) {
-          return Center(child: Text(AppLocalizations.t('login')));
-        },
-      ),
+    await tester.pumpWidget(ValueListenableBuilder<Locale>(
+      valueListenable: LocaleController.localeNotifier,
+      builder: (context, locale, child) {
+        return MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Center(child: Text(AppLocalizations.of(context)!.login)),
+        );
+      },
     ));
 
     await tester.pumpAndSettle();

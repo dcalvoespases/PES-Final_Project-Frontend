@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'app_localizations.dart';
+import 'l10n/app_localizations.dart';
 
 // ---------------- REGISTER SCREEN ----------------
 class RegisterScreen extends StatefulWidget {
@@ -48,8 +48,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 10),
                 Center(
-                  child: Text(
-                      AppLocalizations.t('app_title'),
+          child: Text(
+            AppLocalizations.of(context)!.appTitle,
                     style: GoogleFonts.montserrat(
                       color: Colors.white,
                       fontSize: 48,
@@ -62,15 +62,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   key: _formKey,
                   child: Column(
                     children: [
-                      _buildTextField(controller: _nameController, hint: AppLocalizations.t('full_name'), maxLength: 35),
+                      _buildTextField(controller: _nameController, hint: AppLocalizations.of(context)!.fullName, maxLength: 35),
                       const SizedBox(height: 16),
-                      _buildTextField(controller: _emailController, hint: AppLocalizations.t('email'), maxLength: 35),
+                      _buildTextField(controller: _emailController, hint: AppLocalizations.of(context)!.email, maxLength: 35),
                       const SizedBox(height: 16),
-                      _buildTextField(controller: _usernameController, hint: AppLocalizations.t('username_hint'), maxLength: 25),
+                      _buildTextField(controller: _usernameController, hint: AppLocalizations.of(context)!.usernameHint, maxLength: 25),
                       const SizedBox(height: 16),
-                      _buildTextField(controller: _passwordController, hint: AppLocalizations.t('password_hint'), maxLength: 20, obscureText: true),
+                      _buildTextField(controller: _passwordController, hint: AppLocalizations.of(context)!.passwordHint, maxLength: 20, obscureText: true),
                       const SizedBox(height: 16),
-                      _buildTextField(controller: _repeatPasswordController, hint: AppLocalizations.t('repeat_password'), maxLength: 20, obscureText: true),
+                      _buildTextField(controller: _repeatPasswordController, hint: AppLocalizations.of(context)!.repeatPassword, maxLength: 20, obscureText: true),
                       const SizedBox(height: 16),
                       // Termes centrats
                       Row(
@@ -95,7 +95,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             child: GestureDetector(
                               onTap: () {},
                               child: Text(
-                                AppLocalizations.t('accept_terms'),
+                                AppLocalizations.of(context)!.acceptTerms,
                                 style: GoogleFonts.montserrat(
                                   color: Colors.white,
                                   decoration: TextDecoration.underline,
@@ -123,7 +123,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             textStyle: GoogleFonts.montserrat(fontSize: 18),
                           ),
-                          child: const Text("Registra't"),
+                          child: Text(AppLocalizations.of(context)!.register),
                         ),
                       ),
                     ],
@@ -174,27 +174,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _usernameController.text.isEmpty ||
         _passwordController.text.isEmpty ||
         _repeatPasswordController.text.isEmpty) {
-                        setState(() => _errorMessage = AppLocalizations.t('fill_all_fields'));
+                        setState(() => _errorMessage = AppLocalizations.of(context)!.fillAllFields);
       return;
     }
 
     if (_passwordController.text.length < 5 || _passwordController.text.length > 20) {
-      setState(() => _errorMessage = AppLocalizations.t('password_length'));
+  setState(() => _errorMessage = AppLocalizations.of(context)!.passwordLength);
       return;
     }
 
     if (_passwordController.text != _repeatPasswordController.text) {
-      setState(() => _errorMessage = AppLocalizations.t('passwords_no_match'));
+  setState(() => _errorMessage = AppLocalizations.of(context)!.passwordsNoMatch);
       return;
     }
 
     if (!_termsAccepted) {
-      setState(() => _errorMessage = AppLocalizations.t('accept_terms_required'));
+  setState(() => _errorMessage = AppLocalizations.of(context)!.acceptTermsRequired);
       return;
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.t('user_registered'))),
+      SnackBar(content: Text(AppLocalizations.of(context)!.userRegistered)),
     );
   }
 }
