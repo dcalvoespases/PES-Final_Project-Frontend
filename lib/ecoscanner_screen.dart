@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'nav_bar.dart'; // ⬅️ Importa tu clase NavBar
-import 'app_localizations.dart';
+import 'l10n/app_localizations.dart';
 
 class EcoScannerScreen extends StatelessWidget {
   const EcoScannerScreen({super.key});
@@ -17,8 +17,8 @@ class EcoScannerScreen extends StatelessWidget {
         elevation: 0,
         automaticallyImplyLeading: false, // ❌ Sin flecha atrás
         title: Center(
-          child: Text(
-            AppLocalizations.t('scanner_title'),
+            child: Text(
+              AppLocalizations.of(context)!.scannerTitle,
             style: GoogleFonts.montserrat(
               color: Colors.white,
               fontSize: 28,
@@ -37,7 +37,7 @@ class EcoScannerScreen extends StatelessWidget {
       ),
       body: Center(
         child: Text(
-          AppLocalizations.t('scanner_placeholder'),
+            AppLocalizations.of(context)!.scannerPlaceholder,
           textAlign: TextAlign.center,
           style: const TextStyle(color: Colors.white, fontSize: 20),
         ),

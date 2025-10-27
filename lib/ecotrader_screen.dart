@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'nav_bar.dart';
-import 'app_localizations.dart';
+import 'l10n/app_localizations.dart';
+import 'product_translations.dart';
+import 'locale_controller.dart';
+import 'session_manager.dart';
+import 'localization_helper.dart';
 
-class EcoTraderScreen extends StatelessWidget {
+class EcoTraderScreen extends StatefulWidget {
   const EcoTraderScreen({super.key});
 
-  final List<Map<String, String>> products = const [
+  @override
+  State<EcoTraderScreen> createState() => _EcoTraderScreenState();
+}
+
+class _EcoTraderScreenState extends State<EcoTraderScreen> {
+  final List<Map<String, String>> products = [
     {
       'title': 'Manzanas ecológicas',
       'town': 'Girona',
@@ -61,7 +70,7 @@ class EcoTraderScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
         title: Center(
           child: Text(
-            AppLocalizations.t('ecotrader_title'),
+            AppLocalizations.of(context)!.ecotraderTitle,
             style: GoogleFonts.montserrat(
               color: Colors.white,
               fontSize: 28,
@@ -88,6 +97,7 @@ class EcoTraderScreen extends StatelessWidget {
           ),
           itemBuilder: (context, index) {
             final product = products[index];
+            final pid = product['id'] ?? 'p$index';
             return Container(
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.1),
@@ -110,14 +120,31 @@ class EcoTraderScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(6.0),
                     child: Column(
                       children: [
-                        Text(
-                          product['title']!,
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.montserrat(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                        FutureBuilder<Map<String, String>?>(
+                          future: ProductTranslationStore.instance.getTranslation(
+                            productId: pid,
+                            locale: LocaleController.currentLocale.languageCode,
                           ),
+                          builder: (context, snapshot) {
+                            final has = snapshot.hasData && snapshot.data != null;
+                            String displayTitle;
+                            if (has) {
+                              displayTitle = snapshot.data!['title'] ?? product['title']!;
+                            } else if (product.containsKey('titleKey')) {
+                              displayTitle = translateKey(context, product['titleKey']!);
+                            } else {
+                              displayTitle = product['title']!;
+                            }
+                            return Text(
+                              displayTitle,
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.montserrat(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            );
+                          },
                         ),
                         const SizedBox(height: 4),
                         Text(

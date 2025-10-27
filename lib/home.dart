@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'nav_bar.dart';
-import 'app_localizations.dart';
+import 'l10n/app_localizations.dart';
+import 'localization_helper.dart';
 import 'locale_controller.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -49,7 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       autofocus: true,
                       maxLength: 40,
                       decoration: InputDecoration(
-                        hintText: AppLocalizations.t('search_hint'),
+                        hintText: AppLocalizations.of(context)!.searchHint,
                         counterText: '',
                         hintStyle: const TextStyle(color: Colors.white70),
                         filled: true,
@@ -121,8 +122,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   color: isMapSelected ? Colors.white : Colors.transparent,
                                   borderRadius: BorderRadius.circular(20),
                                 ),
-                                child: Text(
-                                      AppLocalizations.t('map'),
+            child: Text(
+              AppLocalizations.of(context)!.map,
                                   style: TextStyle(
                                     color: isMapSelected ? backgroundColor : Colors.white,
                                     fontWeight: FontWeight.bold,
@@ -140,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
-                                  AppLocalizations.t('list'),
+                                  AppLocalizations.of(context)!.list,
                                   style: TextStyle(
                                     color: !isMapSelected ? backgroundColor : Colors.white,
                                     fontWeight: FontWeight.bold,
@@ -240,7 +241,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               selectedTime = null;
                             });
                           },
-                          child: Text(AppLocalizations.t('reset_filters'), style: const TextStyle(color: Colors.white)),
+                          child: Text(AppLocalizations.of(context)!.resetFilters, style: const TextStyle(color: Colors.white)),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close, color: Colors.white),
@@ -259,14 +260,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 10),
-                          Text(AppLocalizations.t('type_site'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
+                          Text(AppLocalizations.of(context)!.typeSite, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
                           const SizedBox(height: 10),
                           Wrap(
                             spacing: 8,
                             children: siteTypes.map((type) {
                               final isSelected = selectedSiteTypes.contains(type);
                               return ChoiceChip(
-                                label: Text(AppLocalizations.t(type), style: const TextStyle(color: Colors.white)),
+                                label: Text(translateKey(context, type), style: const TextStyle(color: Colors.white)),
                                 selected: isSelected,
                                 selectedColor: const Color.fromARGB(255, 48, 143, 55),
                                 backgroundColor: const Color(0xFF38A83F),
@@ -284,14 +285,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(height: 20),
 
-                          Text(AppLocalizations.t('type_product'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
+                          Text(AppLocalizations.of(context)!.typeProduct, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
                           const SizedBox(height: 10),
                           Wrap(
                             spacing: 8,
                             children: productTypes.map((type) {
                               final isSelected = selectedProductTypes.contains(type);
                               return ChoiceChip(
-                                label: Text(AppLocalizations.t(type), style: const TextStyle(color: Colors.white)),
+                                label: Text(translateKey(context, type), style: const TextStyle(color: Colors.white)),
                                 selected: isSelected,
                                 selectedColor: const Color.fromARGB(255, 48, 143, 55),
                                 backgroundColor: const Color(0xFF38A83F),
@@ -309,12 +310,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(height: 20),
 
-                          Text(AppLocalizations.t('schedule'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
+                          Text(AppLocalizations.of(context)!.schedule, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
                           const SizedBox(height: 10),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(AppLocalizations.t('open_now'), style: const TextStyle(color: Colors.white)),
+                              Text(AppLocalizations.of(context)!.openNow, style: const TextStyle(color: Colors.white)),
                               Switch(
                                 value: openNow,
                                 onChanged: (val) => setModalState(() => openNow = val),
@@ -325,20 +326,20 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: 10),
                           Row(
                             children: [
-                              Text(AppLocalizations.t('open_on'), style: const TextStyle(color: Colors.white)),
+                              Text(AppLocalizations.of(context)!.openOn, style: const TextStyle(color: Colors.white)),
                               const SizedBox(width: 12),
                               DropdownButton<String>(
                                 dropdownColor: const Color(0xFF2E7D32),
                                 value: selectedDay,
-                                hint: Text(AppLocalizations.t('day_hint'), style: const TextStyle(color: Colors.white70)),
+                                hint: Text(AppLocalizations.of(context)!.dayHint, style: const TextStyle(color: Colors.white70)),
                                 items: [
-                                  AppLocalizations.t('monday'),
-                                  AppLocalizations.t('tuesday'),
-                                  AppLocalizations.t('wednesday'),
-                                  AppLocalizations.t('thursday'),
-                                  AppLocalizations.t('friday'),
-                                  AppLocalizations.t('saturday'),
-                                  AppLocalizations.t('sunday'),
+                                  AppLocalizations.of(context)!.monday,
+                                  AppLocalizations.of(context)!.tuesday,
+                                  AppLocalizations.of(context)!.wednesday,
+                                  AppLocalizations.of(context)!.thursday,
+                                  AppLocalizations.of(context)!.friday,
+                                  AppLocalizations.of(context)!.saturday,
+                                  AppLocalizations.of(context)!.sunday,
                                 ].map((day) => DropdownMenuItem(
                                           value: day,
                                           child: Text(day, style: const TextStyle(color: Colors.white)),
@@ -350,7 +351,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               DropdownButton<String>(
                                 dropdownColor: const Color(0xFF2E7D32),
                                 value: selectedTime,
-                                hint: Text(AppLocalizations.t('time_hint'), style: const TextStyle(color: Colors.white70)),
+                                hint: Text(AppLocalizations.of(context)!.timeHint, style: const TextStyle(color: Colors.white70)),
                                 items: List.generate(24, (i) => "${i.toString().padLeft(2, '0')}:00")
                                     .map((time) => DropdownMenuItem(
                                           value: time,
@@ -380,13 +381,13 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text(AppLocalizations.t('select_language_title')),
+          title: Text(AppLocalizations.of(context)!.selectLanguageTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
                 leading: const Icon(Icons.language),
-                title: Text(AppLocalizations.t('spanish')),
+                title: Text(AppLocalizations.of(context)!.spanish),
                 onTap: () {
                   LocaleController.changeLocale(const Locale('es'));
                   Navigator.of(context).pop();
@@ -394,7 +395,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.language),
-                title: Text(AppLocalizations.t('catalan')),
+                title: Text(AppLocalizations.of(context)!.catalan),
                 onTap: () {
                   LocaleController.changeLocale(const Locale('ca'));
                   Navigator.of(context).pop();
@@ -402,7 +403,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.language),
-                title: Text(AppLocalizations.t('english')),
+                title: Text(AppLocalizations.of(context)!.english),
                 onTap: () {
                   LocaleController.changeLocale(const Locale('en'));
                   Navigator.of(context).pop();

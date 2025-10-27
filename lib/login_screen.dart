@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'session_manager.dart';
 import 'home.dart';
-import 'app_localizations.dart';
+import 'l10n/app_localizations.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -34,7 +34,7 @@ class LoginScreen extends StatelessWidget {
               const SizedBox(height: 10),
               Center(
                 child: Text(
-                  AppLocalizations.t('app_title'),
+                  AppLocalizations.of(context)!.appTitle,
                   style: GoogleFonts.montserrat(
                     color: Colors.white,
                     fontSize: 48,
@@ -49,7 +49,7 @@ class LoginScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                  hintText: AppLocalizations.t('username_hint'),
+                  hintText: AppLocalizations.of(context)!.usernameHint,
                   hintStyle: TextStyle(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.green,
@@ -68,7 +68,7 @@ class LoginScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                  hintText: AppLocalizations.t('password_hint'),
+                  hintText: AppLocalizations.of(context)!.passwordHint,
                   hintStyle: TextStyle(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.green,
@@ -96,7 +96,7 @@ class LoginScreen extends StatelessWidget {
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(AppLocalizations.t('fill_all_fields')),
+                          content: Text(AppLocalizations.of(context)!.fillAllFields),
                         ),
                       );
                     }
@@ -109,7 +109,7 @@ class LoginScreen extends StatelessWidget {
                     ),
                     textStyle: GoogleFonts.montserrat(fontSize: 18),
                   ),
-                  child: Text(AppLocalizations.t('login')),
+                  child: Text(AppLocalizations.of(context)!.login),
                 ),
               ),
             ],

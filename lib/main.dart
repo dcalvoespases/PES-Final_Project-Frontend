@@ -3,10 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'locale_controller.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'home.dart';
-import 'app_localizations.dart';
 import 'register_screen.dart';
 import 'login_screen.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,12 +29,8 @@ class EcoMapApp extends StatelessWidget {
           theme: ThemeData(
             textTheme: GoogleFonts.montserratTextTheme(),
           ),
-          supportedLocales: const [Locale('es'), Locale('ca'), Locale('en')],
-          localizationsDelegates: [
-            GlobalWidgetsLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: const InitialScreen(),
         );
       },
@@ -62,7 +58,7 @@ class InitialScreen extends StatelessWidget {
               const SizedBox(height: 10), // espacio superior
               Center(
                 child: Text(
-                  AppLocalizations.t('app_title'),
+                  AppLocalizations.of(context)!.appTitle,
                   style: GoogleFonts.montserrat(
                     color: Colors.white,
                     fontSize: 48,
@@ -94,7 +90,7 @@ class InitialScreen extends StatelessWidget {
                           ),
                           textStyle: GoogleFonts.montserrat(fontSize: 18),
                         ),
-                        child: Text(AppLocalizations.t('login')),
+                        child: Text(AppLocalizations.of(context)!.login),
                       ),
                     ),
                   ),
@@ -121,7 +117,7 @@ class InitialScreen extends StatelessWidget {
                           ),
                           textStyle: GoogleFonts.montserrat(fontSize: 18),
                         ),
-                        child: Text(AppLocalizations.t('register')),
+                        child: Text(AppLocalizations.of(context)!.register),
                       ),
                     ),
                   ),
@@ -148,7 +144,7 @@ class InitialScreen extends StatelessWidget {
                           width: 24,
                         ),
                         label: Text(
-                          AppLocalizations.t('continue_with_google'),
+                          AppLocalizations.of(context)!.continueWithGoogle,
                           style: GoogleFonts.montserrat(
                             color: Colors.black87,
                             fontSize: 16,
@@ -177,7 +173,7 @@ class InitialScreen extends StatelessWidget {
                   );
                 },
                 child: Text(
-                  AppLocalizations.t('continue_without_login'),
+                  AppLocalizations.of(context)!.continueWithoutLogin,
                   style: GoogleFonts.montserrat(
                     color: Colors.white,
                     decoration: TextDecoration.none,
