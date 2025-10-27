@@ -279,42 +279,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   /// Estado de carga
   Widget _buildLoadingState() {
-    return Container(
-      color: backgroundColor,
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // CircularProgressIndicator con tu color
-            const CircularProgressIndicator(
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CircularProgressIndicator(
+            color: Colors.white,
+          ),
+          SizedBox(height: 20),
+          Text(
+            'Carregant perfil...',
+            style: TextStyle(
               color: Colors.white,
-              strokeWidth: 3,
+              fontSize: 16,
             ),
-            const SizedBox(height: 24),
-            
-            // Texto de carga
-            Text(
-              'Carregant perfil...',
-              style: GoogleFonts.montserrat(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            
-            const SizedBox(height: 8),
-            
-            // Subtexto opcional
-            Text(
-              'Sincronitzant dades',
-              style: GoogleFonts.montserrat(
-                color: Colors.white70,
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

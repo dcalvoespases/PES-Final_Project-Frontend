@@ -6,6 +6,7 @@ import 'chats_screen.dart';
 import 'profile_screen.dart';
 import 'session_manager.dart';
 import 'main.dart';
+import 'nolog_profile_screen.dart';
 
 class NavBar extends StatelessWidget {
   final String currentScreen;
@@ -53,7 +54,7 @@ class NavBar extends StatelessWidget {
             } else {
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(builder: (_) => const EcoMapApp()),
+                MaterialPageRoute(builder: (_) => const NoLogProfileScreen()),
               );
             }
             break;
