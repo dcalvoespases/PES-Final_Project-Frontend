@@ -44,6 +44,10 @@ dependencies:
   cupertino_icons: ^1.0.8
   google_fonts: ^6.3.2
   http: ^1.5.0
+  flutter_secure_storage: ^9.2.4
+  jwt_decode: ^0.3.1
+  dart_jsonwebtoken: ^3.3.1
+  flutter_dotenv: ^6.0.0
 
 dev_dependencies:
   flutter_test:
@@ -64,6 +68,7 @@ flutter:
   generate: true
   assets:
     - assets/images/google_logo.png
+    - .env
 
 
   # The following line ensures that the Material Icons font is
