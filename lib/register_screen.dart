@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:convert';
 import 'home.dart';
 import 'session_manager.dart';
 
@@ -216,18 +217,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
 
     String? idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
-    final response = await SessionManager.sendUserInfo(
+    int response = await SessionManager.sendUserInfo(
       idToken,
       name: _nameController.text.trim(),
       email: _emailController.text.trim(),
       username: _usernameController.text.trim(),
     );
 
-      if (response.statusCode == 200) {
-        print('Token enviado correctamente');
-      } else {
-        print('Error al enviar token: ${response.body}');
-      }
+    if (response == 0) {
+      await FirebaseAuth.instance.currentUser?.delete();
+      setState(() => _errorMessage = 'Hi ha hagut un problema amb el servidor. Torna-ho a intentar més tard.');
+      return;
+    }
 
     if (!mounted) return;
 
@@ -244,6 +245,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
 
   } catch (e) {
+    await FirebaseAuth.instance.currentUser?.delete();
     setState(() => _errorMessage = 'Error al registrar usuari: $e');
   }
   }

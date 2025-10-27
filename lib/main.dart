@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'home.dart';
 import 'register_screen.dart';
@@ -13,6 +14,9 @@ import 'recover_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Cargar variables de entorno desde .env (sólo para desarrollo)
+  await dotenv.load(fileName: ".env");
 
   if (Platform.isAndroid || Platform.isIOS) {
     await Firebase.initializeApp(
@@ -161,7 +165,7 @@ class InitialScreen extends StatelessWidget {
                         onPressed: () async {
                           await entrarConGoogle();
                           if (FirebaseAuth.instance.currentUser != null) {
-                            final response = await SessionManager.sendToken(await FirebaseAuth.instance.currentUser?.getIdToken());
+                            final response = await SessionManager.sendFireBaseToken(await FirebaseAuth.instance.currentUser?.getIdToken());
 
                             if (response.statusCode == 200) {
                               print('Token enviado correctamente');
@@ -239,7 +243,7 @@ Future<UserCredential?> entrarConGoogle() async {
     final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
     if (googleUser == null) throw FirebaseAuthException(
       code: 'CANCELLED', message: 'Inicio de sesión cancelado por el usuario');
-    final GoogleSignInAuthentication? googleAuth = await googleUser?.authentication;
+    final GoogleSignInAuthentication? googleAuth = await googleUser.authentication;
     final credentials = GoogleAuthProvider.credential(
     accessToken: googleAuth?.accessToken,
     idToken: googleAuth?.idToken

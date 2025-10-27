@@ -153,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
       String? idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
-      final response = await SessionManager.sendToken(idToken);
+      final response = await SessionManager.sendFireBaseToken(idToken);
 
       if (response.statusCode == 200) {
         print('Token enviado correctamente');
