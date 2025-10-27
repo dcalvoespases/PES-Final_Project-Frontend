@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:peskaos_front/profile_manager.dart';
 import 'nav_bar.dart';
 import 'l10n/app_localizations.dart';
 import 'localization_helper.dart';
@@ -186,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
 
-                    // Right: botones idiomas + búsqueda (alineados a la derecha), idioma más cerca de búsqueda
+                    // Right: botones idiomas + búsqueda (alineados a la derecha)
                     Align(
                       alignment: Alignment.centerRight,
                       child: Row(
@@ -208,7 +209,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               size: 28,
                             ),
                           ),
-                          // botón idioma (más cerca de búsqueda)
+                          // botón idioma
                           Container(
                             margin: const EdgeInsets.only(left: 4, right: 8),
                             decoration: BoxDecoration(
@@ -222,6 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               },
                             ),
                           ),
+
                         ],
                       ),
                     ),
@@ -441,6 +443,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () {
                   LocaleController.changeLocale(const Locale('es'));
                   Navigator.of(context).pop();
+                  ProfileManager.sendLanguage('es', SessionManager.getToken());
                 },
               ),
               ListTile(
@@ -449,6 +452,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () {
                   LocaleController.changeLocale(const Locale('ca'));
                   Navigator.of(context).pop();
+                  ProfileManager.sendLanguage('ca', SessionManager.getToken());
                 },
               ),
               ListTile(
@@ -457,6 +461,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () {
                   LocaleController.changeLocale(const Locale('en'));
                   Navigator.of(context).pop();
+                  ProfileManager.sendLanguage('en', SessionManager.getToken());
                 },
               ),
             ],
