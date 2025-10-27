@@ -35,6 +35,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   int _points = 0;
   String _name = '';
   String _surname = '';
+  String _address = '';
+  String _phone = '';
+  String _birthdate = '';
+  String _description = '';
+
 
   @override
   void initState() {
@@ -77,6 +82,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _points = localData['points'] ?? 0;
         _name = localData['name'] ?? '';
         _surname = localData['surname'] ?? '';
+        _address = localData['address'] ?? '';
+        _phone = localData['phone'] ?? '';
+        _birthdate = localData['birthdate'] ?? '';
+        _description = localData['description'] ?? '';
         _isLoading = false;
         _hasError = false;
       });
@@ -390,8 +399,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               _buildHeader(),
               const SizedBox(height: 30),
-              _buildProfileCard(),
-              const SizedBox(height: 20),
               _buildPointsCard(),
               const SizedBox(height: 20),
               _buildInfoSection(),
@@ -439,83 +446,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Tarjeta principal del perfil
-  Widget _buildProfileCard() {
-    final displayName = _name.isNotEmpty && _surname.isNotEmpty
-        ? '$_name $_surname'
-        : _name.isNotEmpty
-            ? _name
-            : _username;
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Avatar
-          _buildAvatar(),
-          const SizedBox(width: 20),
-          // Información del usuario
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  displayName,
-                  style: GoogleFonts.montserrat(
-                    color: darkGreen,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.alternate_email,
-                      color: Color(0xFF757575),
-                      size: 16,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        _username,
-                        style: GoogleFonts.montserrat(
-                          color: const Color(0xFF757575),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   /// Avatar del usuario
   Widget _buildAvatar() {
     return Container(
-      width: 80,
-      height: 80,
+      width: 50,
+      height: 50,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
@@ -541,7 +476,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Icon(
         Icons.person,
         color: Colors.white,
-        size: 40,
+        size: 25,
       ),
     );
   }
@@ -549,56 +484,59 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// Tarjeta de puntos
   Widget _buildPointsCard() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [darkGreen, lightGreen],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
             color: darkGreen.withOpacity(0.3),
-            blurRadius: 10,
+            blurRadius: 8,
             offset: const Offset(0, 5),
           ),
         ],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 'Els teus punts',
                 style: GoogleFonts.montserrat(
                   color: Colors.white70,
-                  fontSize: 14,
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
                   Text(
                     _points.toString(),
                     style: GoogleFonts.montserrat(
                       color: Colors.white,
-                      fontSize: 36,
+                      fontSize: 32,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
+                    padding: const EdgeInsets.only(bottom: 4.0),
                     child: Text(
                       'ecopoints',
                       style: GoogleFonts.montserrat(
                         color: Colors.white70,
-                        fontSize: 16,
+                        fontSize: 12,
                       ),
                     ),
                   ),
@@ -606,17 +544,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
           ),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              shape: BoxShape.circle,
-            ),
-            child: Image.asset(
-              'assets/images/ecopoints.png',
-              width: 75,
-              height: 75,
-              fit: BoxFit.contain,
+          const SizedBox(width: 16),
+            Container (
+              width: 65,
+              height: 65,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.15),
+                shape: BoxShape.circle,
+              ),
+              child: Image.asset(
+                'assets/images/ecopoints.png',
+                width: 55,
+                height: 55,
+                fit: BoxFit.contain,
             ),
           ),
         ],
@@ -627,7 +567,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// Sección de información
   Widget _buildInfoSection() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -651,11 +591,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          _buildInfoRow(
-            Icons.email_outlined,
-            'Correu electrònic',
-            _email,
+
+          _buildAvatar(),
+          const SizedBox(height: 16),
+
+          Row(
+            children: [
+              Expanded(
+                child: _buildCompactInfoTile(Icons.person_outline, 'Nom', _name),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildCompactInfoTile(Icons.person_outline, 'Cognoms', _surname),
+              ),
+            ],
           ),
+          const SizedBox(height: 12),
+          _buildCompactInfoTile(Icons.alternate_email, 'usuari', _username),
+          const SizedBox(height: 12),
+          _buildCompactInfoTile(Icons.email_outlined, 'Correu', _email),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _buildCompactInfoTile(Icons.phone_outlined, 'Telèfon', _phone)),
+              const SizedBox(width: 12),
+              Expanded(child: _buildCompactInfoTile(Icons.cake_outlined, 'Data de naixement', _birthdate)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildCompactInfoTile(Icons.home_outlined, 'Adreça', _address),
+          if(_description.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const SizedBox(height: 16),
+            const Divider(),
+            const SizedBox(height: 8),
+            Text(
+              'Sobre mi',
+              style: GoogleFonts.montserrat(
+                color: darkGreen,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _description,
+              style: GoogleFonts.montserrat(
+                color: Colors.black87,
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                height: 1.4,
+              ),
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ],
       ),
     );
@@ -728,6 +718,63 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         child: const Text("Tanca sessió"),
+      ),
+    );
+  }
+
+  Widget _buildCompactInfoTile(IconData icon, String label, String value) {
+    final displayValue = value.isNotEmpty ? value : 'No especificat';
+    final isEmpty = value.isEmpty;
+    
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: isEmpty 
+            ? Colors.grey.shade100 
+            : backgroundColor.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isEmpty 
+              ? Colors.grey.shade300 
+              : backgroundColor.withOpacity(0.2),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            color: isEmpty ? Colors.grey : backgroundColor,
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: GoogleFonts.montserrat(
+                    color: Colors.grey.shade600,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  displayValue,
+                  style: GoogleFonts.montserrat(
+                    color: isEmpty ? Colors.grey : darkGreen,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
