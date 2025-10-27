@@ -184,9 +184,10 @@ class _LoginScreenState extends State<LoginScreen> {
       String? idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
       final response = await SessionManager.sendFireBaseToken(idToken);
 
-      if (response == 0) {
-        setState(() => _errorMessage = 'Error del servidor. Torna-ho a intentar més tard.');
-        return;
+      if (response.statusCode == 200) {
+        print('Token enviado correctamente');
+      } else {
+        print('Error al enviar token: ${response.body}');
       }
 
       SessionManager.login(); // Marca al usuario como logueado
