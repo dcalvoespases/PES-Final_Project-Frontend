@@ -16,11 +16,11 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-
   final TextEditingController usernameController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
   String _errorMessage = '';
+  bool _isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -92,33 +92,23 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              // 🔄 Botón de recuperar contraseña
-                  TextButton (
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute( builder: (context) => const RecoverScreen()),
-                      );
-                    },
-                    style: ButtonStyle(
-                      overlayColor: MaterialStateProperty.all(
-                        Colors.transparent,
-                      ),
-                    ),
-                    child: RichText(
-                      text: TextSpan(
-                        text: AppLocalizations.of(context)!.recoverPassword,
-                        style: GoogleFonts.montserrat(
-                          color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ),
-                    ),
-
-              const SizedBox(height: 16),
+              // Botón de recuperar contraseña
+              TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const RecoverScreen()),
+                  );
+                },
+                style: ButtonStyle(
+                  overlayColor: MaterialStateProperty.all(Colors.transparent),
+                ),
+                child: RichText(
+                  text: TextSpan(
+                    text: AppLocalizations.of(context)!.recoverPassword,
+                  ),
+                ),
+              ),
               if (_errorMessage.isNotEmpty)
                 Container(
                   margin: const EdgeInsets.only(top: 8),
@@ -128,14 +118,22 @@ class _LoginScreenState extends State<LoginScreen> {
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: Colors.redAccent),
                   ),
-                  child: Text(
-                    _errorMessage,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    textAlign: TextAlign.center,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline, color: Colors.redAccent),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _errorMessage,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               const SizedBox(height: 40),
@@ -143,16 +141,28 @@ class _LoginScreenState extends State<LoginScreen> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: _login,
+                  onPressed: _isLoading ? null : _login,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: darkGreen,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    textStyle: GoogleFonts.montserrat(fontSize: 18),
+                    textStyle: GoogleFonts.montserrat(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                  child: Text(AppLocalizations.of(context)!.login),
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text("Inicia sessió"),
                 ),
               ),
             ],
@@ -191,7 +201,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
 
       SessionManager.login(); // Marca al usuario como logueado
-      
+
       if (!mounted) return;
       Navigator.pushReplacement(
         context,

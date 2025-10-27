@@ -70,6 +70,7 @@ flutter:
   generate: true
   assets:
     - assets/images/google_logo.png
+    - assets/images/ecopoints.png
     - .env
 
 

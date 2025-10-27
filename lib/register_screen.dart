@@ -160,11 +160,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     required String hint,
     int maxLength = 35,
     bool obscureText = false,
+    TextInputType keyboardType = TextInputType.text,
   }) {
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
       maxLength: maxLength,
+      keyboardType: keyboardType,
       textAlign: TextAlign.center,
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(

@@ -575,7 +575,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8.0),
                     child: Text(
-                      'punts',
+                      'ecopoints',
                       style: GoogleFonts.montserrat(
                         color: Colors.white70,
                         fontSize: 16,
@@ -587,15 +587,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.2),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.stars,
-              color: accentColor,
-              size: 40,
+            child: Image.asset(
+              'assets/images/ecopoints.png',
+              width: 75,
+              height: 75,
+              fit: BoxFit.contain,
             ),
           ),
         ],
