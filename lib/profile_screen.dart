@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'session_manager.dart';
 import 'l10n/app_localizations.dart';
 import 'main.dart';
+import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -416,10 +417,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         IconButton(
           icon: const Icon(Icons.edit, color: Colors.white, size: 28),
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Funció edició pròximament!')),
+          onPressed: () async {
+            final result = await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => EditProfileScreen(
+                  currentData: {
+                    'name': _name,
+                    'surname': _surname,
+                    'username': _username,
+                    'address': _address,
+                    'phone': _phone,
+                    'birth_date': _birthdate,
+                    'description': _description,
+                  },
+                ),
+              ),
             );
+            if (result == true) {
+              _loadProfile();
+            }
           },
         ),
       ],
@@ -626,54 +643,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               overflow: TextOverflow.ellipsis,
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  /// Fila de información
-  Widget _buildInfoRow(IconData icon, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: backgroundColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              icon,
-              color: backgroundColor,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: GoogleFonts.montserrat(
-                    color: const Color(0xFF757575),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value.isNotEmpty ? value : 'No especificat',
-                  style: GoogleFonts.montserrat(
-                    color: darkGreen,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
