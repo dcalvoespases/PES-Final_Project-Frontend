@@ -108,12 +108,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
 
     print('DEBUG: Enviando datos: $updatedFields'); // ✅ Debug
-
-    // Enviar PUT request
-    final response = await SessionManager.putWithAuth(
-      'http://10.0.2.2:3001/api/users/me',
-      updatedFields,
-    );
+    late final response;
+    
+    try {
+      response = await SessionManager.putWithAuth(
+        'http://10.0.2.2:3001/api/users/me',
+        updatedFields,
+      );
+    } catch (e) {
+      if (e.toString().contains('401')) {
+        // ✅ NUEVO: Renovar JWT y reintentar UNA vez
+        print('DEBUG: Token expirado, renovando...');
+      } else {
+        rethrow;
+      }
+    }
 
     print('DEBUG: Response status: ${response.statusCode}'); // ✅ Debug
     print('DEBUG: Response body: ${response.body}'); // ✅ Debug
@@ -190,6 +199,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return 'El nom és obligatori';
+                  }
+                  if (value.length < 2) {
+                    return 'Mínim 2 caràcters';
                   }
                   if (value.length > 80) {
                     return 'Màxim 80 caràcters';

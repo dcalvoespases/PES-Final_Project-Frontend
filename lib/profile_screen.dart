@@ -130,6 +130,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _points = data['points'] ?? 0;
             _name = data['name'] ?? '';
             _surname = data['surname'] ?? '';
+            _address = data['address'] ?? '';
+            _phone = data['phone'] ?? '';
+            _birthdate = data['birthdate'] ?? '';
+            _description = data['description'] ?? '';
             _isLoading = false;
             _hasError = false;
           });
@@ -178,6 +182,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _points = data['points'] ?? _points;
               _name = data['name'] ?? _name;
               _surname = data['surname'] ?? _surname;
+              _address = data['address'] ?? _address;
+              _phone = data['phone'] ?? _phone;
+              _birthdate = data['birthdate'] ?? _birthdate;
+              _description = data['description'] ?? _description;
               _hasError = false;
             });
           }
@@ -617,32 +625,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 12),
           _buildCompactInfoTile(Icons.home_outlined, 'Adreça', _address),
-          if(_description.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            const SizedBox(height: 16),
-            const Divider(),
-            const SizedBox(height: 8),
-            Text(
-              'Sobre mi',
-              style: GoogleFonts.montserrat(
-                color: darkGreen,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 8),
+          Text(
+            'Sobre mi',
+            style: GoogleFonts.montserrat(
+              color: darkGreen,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
             ),
-            const SizedBox(height: 8),
-            Text(
-              _description,
-              style: GoogleFonts.montserrat(
-                color: Colors.black87,
-                fontSize: 13,
-                fontWeight: FontWeight.w400,
-                height: 1.4,
-              ),
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _description,
+            style: GoogleFonts.montserrat(
+              color: Colors.black87,
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+              height: 1.4,
             ),
-          ],
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );
