@@ -169,7 +169,7 @@ class InitialScreen extends StatelessWidget {
                     child: SizedBox(
                       width: 180,
                       height: 50,
-                      child: ElevatedButton.icon(
+                      child: ElevatedButton(
                         onPressed: () async {
                           final GoogleSignIn googleSignIn = GoogleSignIn();
                           try {
