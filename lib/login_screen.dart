@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'session_manager.dart';
 import 'home.dart';
+import 'l10n/app_localizations.dart';
+import 'recover_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,11 +16,11 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-
   final TextEditingController usernameController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
   String _errorMessage = '';
+  bool _isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 10),
               Center(
                 child: Text(
-                  'EcoMap',
+                  AppLocalizations.of(context)!.appTitle,
                   style: GoogleFonts.montserrat(
                     color: Colors.white,
                     fontSize: 48,
@@ -58,8 +60,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 maxLength: 25,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  hintText: 'Nom d’usuari',
+                decoration: InputDecoration(
+                  hintText: AppLocalizations.of(context)!.usernameHint,
                   hintStyle: TextStyle(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.green,
@@ -77,8 +79,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 obscureText: true,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  hintText: 'Contrasenya',
+                decoration: InputDecoration(
+                  hintText: AppLocalizations.of(context)!.passwordHint,
                   hintStyle: TextStyle(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.green,
@@ -89,7 +91,24 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
+              // Botón de recuperar contraseña
+              TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const RecoverScreen()),
+                  );
+                },
+                style: ButtonStyle(
+                  overlayColor: MaterialStateProperty.all(Colors.transparent),
+                ),
+                child: RichText(
+                  text: TextSpan(
+                    text: AppLocalizations.of(context)!.recoverPassword,
+                  ),
+                ),
+              ),
               if (_errorMessage.isNotEmpty)
                 Container(
                   margin: const EdgeInsets.only(top: 8),
@@ -99,14 +118,22 @@ class _LoginScreenState extends State<LoginScreen> {
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: Colors.redAccent),
                   ),
-                  child: Text(
-                    _errorMessage,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    textAlign: TextAlign.center,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline, color: Colors.redAccent),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _errorMessage,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               const SizedBox(height: 40),
@@ -114,16 +141,28 @@ class _LoginScreenState extends State<LoginScreen> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: _login,
+                  onPressed: _isLoading ? null : _login,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: darkGreen,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    textStyle: GoogleFonts.montserrat(fontSize: 18),
+                    textStyle: GoogleFonts.montserrat(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                  child: const Text("Inicia sessió"),
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text("Inicia sessió"),
                 ),
               ),
             ],
@@ -157,11 +196,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (response == 0) {
         setState(() => _errorMessage = 'Error del servidor. Torna-ho a intentar més tard.');
-        return;
+        return;  // ← Se detiene si hay error
       }
 
       SessionManager.login(); // Marca al usuario como logueado
-      
+
       if (!mounted) return;
       Navigator.pushReplacement(
         context,

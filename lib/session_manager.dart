@@ -206,5 +206,22 @@ class SessionManager {
     return true;
   }
 
+  // Añadir este método en SessionManager
+  static Future<http.Response> putWithAuth(String url, Map<String, dynamic> body) async {
+    final token = await getToken();
+    
+    if (token == null) {
+      throw Exception('No token available');
+    }
+
+    return await http.put(
+      Uri.parse(url),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(body),
+    );
+  }
   
 }

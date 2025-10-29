@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'locale_controller.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'home.dart';
 import 'register_screen.dart';
 import 'login_screen.dart';
 import 'session_manager.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'recover_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
@@ -31,13 +35,21 @@ class EcoMapApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'EcoMap',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        textTheme: GoogleFonts.montserratTextTheme(),
-      ),
-      home: const InitialScreen(),
+    return ValueListenableBuilder<Locale>(
+      valueListenable: LocaleController.localeNotifier,
+      builder: (context, locale, child) {
+        return MaterialApp(
+          locale: locale,
+          title: 'EcoMap',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            textTheme: GoogleFonts.montserratTextTheme(),
+          ),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const InitialScreen(),
+        );
+      },
     );
   }
 }
@@ -48,9 +60,8 @@ class InitialScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
-    const Color lightGreen = Color(0xFF66BB6A);
-    const Color darkGreen = Color(0xFF1B5E20);
+  const Color backgroundColor = Color(0xFF38A83F);
+  const Color darkGreen = Color(0xFF1B5E20);
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -60,10 +71,10 @@ class InitialScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const SizedBox(height: 10), // espacio superior
+              const SizedBox(height: 100), // espacio superior
               Center(
                 child: Text(
-                  'EcoMap',
+                  AppLocalizations.of(context)!.appTitle,
                   style: GoogleFonts.montserrat(
                     color: Colors.white,
                     fontSize: 48,
@@ -71,6 +82,7 @@ class InitialScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 50),
               Column(
                 children: [
                   // 🔹 Botón de iniciar sesión
@@ -95,7 +107,7 @@ class InitialScreen extends StatelessWidget {
                           ),
                           textStyle: GoogleFonts.montserrat(fontSize: 18),
                         ),
-                        child: const Text("Inicia sessió"),
+                        child: Text(AppLocalizations.of(context)!.login),
                       ),
                     ),
                   ),
@@ -122,34 +134,8 @@ class InitialScreen extends StatelessWidget {
                           ),
                           textStyle: GoogleFonts.montserrat(fontSize: 18),
                         ),
-                        child: const Text("Registra't"),
+                        child: Text(AppLocalizations.of(context)!.register),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // 🔹 NUEVO: Texto para recuperar contrasenya
-                  Center(
-                    child: TextButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => const RecoverScreen()),
-                        );
-                      },
-                      style: ButtonStyle(
-                        overlayColor: MaterialStateProperty.all(Colors.transparent), 
-                        foregroundColor: MaterialStateProperty.all(Colors.white),   
-                        textStyle: MaterialStateProperty.all(
-                          GoogleFonts.montserrat(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
-                            decorationColor: Colors.white,
-                          ),
-                        ),
-                      ),
-                      child: const Text('Recuperar contrasenya'),
                     ),
                   ),
 
@@ -159,7 +145,7 @@ class InitialScreen extends StatelessWidget {
                   // 🌐 Botón de Google
                   Center(
                     child: SizedBox(
-                      width: 320,
+                      width: 180,
                       height: 50,
                       child: ElevatedButton.icon(
                         onPressed: () async {
@@ -190,7 +176,7 @@ class InitialScreen extends StatelessWidget {
                           width: 24,
                         ),
                         label: Text(
-                          "Continua amb Google",
+                          AppLocalizations.of(context)!.continueWithGoogle,
                           style: GoogleFonts.montserrat(
                             color: Colors.black87,
                             fontSize: 16,
@@ -198,18 +184,18 @@ class InitialScreen extends StatelessWidget {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              const Color.fromARGB(255, 136, 255, 164),
+                          backgroundColor: Colors.white, // o el color que prefieras
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
+                          padding: EdgeInsets.symmetric(horizontal: 12),
                         ),
                       ),
                     ),
                   ),
                 ],
               ),
-
+              const SizedBox(height: 20),
               // 🔹 Continuar sin iniciar sesión
               TextButton(
                 onPressed: () {
@@ -219,7 +205,7 @@ class InitialScreen extends StatelessWidget {
                   );
                 },
                 child: Text(
-                  "Continua sense iniciar sessió",
+                  AppLocalizations.of(context)!.continueWithoutLogin,
                   style: GoogleFonts.montserrat(
                     color: Colors.white,
                     decoration: TextDecoration.none,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:convert';
 import 'home.dart';
@@ -51,8 +52,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 10),
                 Center(
-                  child: Text(
-                    'EcoMap',
+          child: Text(
+            AppLocalizations.of(context)!.appTitle,
                     style: GoogleFonts.montserrat(
                       color: Colors.white,
                       fontSize: 48,
@@ -65,15 +66,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   key: _formKey,
                   child: Column(
                     children: [
-                      _buildTextField(controller: _nameController, hint: 'Nom complet', maxLength: 35),
+                      _buildTextField(controller: _nameController, hint: AppLocalizations.of(context)!.fullName, maxLength: 35),
                       const SizedBox(height: 16),
-                      _buildTextField(controller: _emailController, hint: 'Correu electrònic', maxLength: 35),
+                      _buildTextField(controller: _emailController, hint: AppLocalizations.of(context)!.email, maxLength: 35),
                       const SizedBox(height: 16),
-                      _buildTextField(controller: _usernameController, hint: 'Nom d’usuari', maxLength: 25),
+                      _buildTextField(controller: _usernameController, hint: AppLocalizations.of(context)!.usernameHint, maxLength: 25),
                       const SizedBox(height: 16),
-                      _buildTextField(controller: _passwordController, hint: 'Contrasenya', maxLength: 20, obscureText: true),
+                      _buildTextField(controller: _passwordController, hint: AppLocalizations.of(context)!.passwordHint, maxLength: 20, obscureText: true),
                       const SizedBox(height: 16),
-                      _buildTextField(controller: _repeatPasswordController, hint: 'Repetir contrasenya', maxLength: 20, obscureText: true),
+                      _buildTextField(controller: _repeatPasswordController, hint: AppLocalizations.of(context)!.repeatPassword, maxLength: 20, obscureText: true),
                       const SizedBox(height: 16),
                       // Termes centrats
                       Row(
@@ -98,7 +99,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             child: GestureDetector(
                               onTap: () {},
                               child: Text(
-                                'Accepto els termes i condicions',
+                                AppLocalizations.of(context)!.acceptTerms,
                                 style: GoogleFonts.montserrat(
                                   color: Colors.white,
                                   decoration: TextDecoration.underline,
@@ -140,7 +141,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             textStyle: GoogleFonts.montserrat(fontSize: 18),
                           ),
-                          child: const Text("Registra't"),
+                          child: Text(AppLocalizations.of(context)!.register),
                         ),
                       ),
                     ],
@@ -159,11 +160,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     required String hint,
     int maxLength = 35,
     bool obscureText = false,
+    TextInputType keyboardType = TextInputType.text,
   }) {
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
       maxLength: maxLength,
+      keyboardType: keyboardType,
       textAlign: TextAlign.center,
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
@@ -191,22 +194,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _usernameController.text.isEmpty ||
         _passwordController.text.isEmpty ||
         _repeatPasswordController.text.isEmpty) {
-      setState(() => _errorMessage = 'Si us plau, omple tots els camps.');
+                        setState(() => _errorMessage = AppLocalizations.of(context)!.fillAllFields);
       return;
     }
 
     if (_passwordController.text.length < 5 || _passwordController.text.length > 20) {
-      setState(() => _errorMessage = 'La contrasenya ha de tenir entre 5 i 20 caràcters.');
+  setState(() => _errorMessage = AppLocalizations.of(context)!.passwordLength);
       return;
     }
 
     if (_passwordController.text != _repeatPasswordController.text) {
-      setState(() => _errorMessage = 'Les contrasenyes no coincideixen.');
+  setState(() => _errorMessage = AppLocalizations.of(context)!.passwordsNoMatch);
       return;
     }
 
     if (!_termsAccepted) {
-      setState(() => _errorMessage = 'Has d’acceptar els termes i condicions.');
+  setState(() => _errorMessage = AppLocalizations.of(context)!.acceptTermsRequired);
       return;
     }
 
@@ -233,7 +236,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Usuari registrat correctament!')),
+      SnackBar(content: Text(AppLocalizations.of(context)!.userRegistered)),
     );
 
     SessionManager.login(); // Marca al usuario como logueado

@@ -9,22 +9,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:peskaos_front/main.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'package:peskaos_front/locale_controller.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('App shows localized title', (WidgetTester tester) async {
+    // Ensure default locale
+    LocaleController.localeNotifier.value = const Locale('es');
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(const EcoMapApp());
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  expect(find.text(AppLocalizations.of(tester.element(find.byType(EcoMapApp)))!.appTitle), findsOneWidget);
   });
 }
