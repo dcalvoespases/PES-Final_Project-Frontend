@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'nav_bar.dart';
+import 'search_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,6 +14,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool isSiteSelected = false; // Controla si el panel está abierto
 
   String currentPanel = 'large'; // 'small', 'medium', 'large'
+  bool showSearchBar = false;
 
   // ---------------- Variables para el panel de filtros ----------------
   bool showFilterPanel = false;
@@ -22,6 +24,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<String> selectedSiteTypes = [];
   List<String> selectedProductTypes = [];
+  List<String> selectedSiteTypes = [];      // Tipos de sitio seleccionados
+  List<String> selectedProductTypes = [];   // Tipos de producto seleccionados
+  List<String> filteredPoints = [];
 
   List<String> siteTypes = ["Contenedor", "Deixalleria", "Punto limpio"];
   List<String> productTypes = ["Plástico", "Vidrio", "Papel"];
@@ -35,179 +40,230 @@ class _HomeScreenState extends State<HomeScreen> {
   bool isSearching = false;
 
   @override
-  Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
-    const Color lightGreen = Color(0xFF6CCB6E);
+  void initState() {
+    super.initState();
+    filteredPoints = List.from(siteTypes);
+  }
 
-    return Scaffold(
+  void _handleSearch(String query) {
+    setState(() {
+      if (query.isEmpty) {
+        filteredPoints = List.from(siteTypes);
+      } else {
+        filteredPoints = siteTypes
+            .where((point) => point.toLowerCase().contains(query.toLowerCase()))
+            .toList();
+      }
+    });
+  }
+
+  void _toggleSearchBar(){
+    setState(() {
+      showSearchBar = !showSearchBar;
+      if(!showSearchBar){
+        // Restaurar la lista cuando se cierra la barra de búsqueda
+        filteredPoints = List.from(siteTypes);
+      }
+    });
+  }
+
+  @override
+Widget build(BuildContext context) {
+  const Color backgroundColor = Color(0xFF38A83F);
+  const Color lightGreen = Color(0xFF6CCB6E);
+
+  return Scaffold(
+    backgroundColor: backgroundColor,
+    appBar: AppBar(
       backgroundColor: backgroundColor,
-      appBar: AppBar(
-        backgroundColor: backgroundColor,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-        title: isSearching
-            ? Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _searchController,
-                      autofocus: true,
-                      maxLength: 40,
-                      decoration: InputDecoration(
-                        hintText: 'Buscar...',
-                        counterText: '',
-                        hintStyle: const TextStyle(color: Colors.white70),
-                        filled: true,
-                        fillColor: Colors.white,
-                        prefixIcon:
-                            const Icon(Icons.search, color: Color(0xFF38A83F)),
-                        contentPadding: const EdgeInsets.symmetric(vertical: 0),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
+      elevation: 0,
+      automaticallyImplyLeading: false,
+      title: isSearching
+          ? Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    autofocus: true,
+                    maxLength: 40,
+                    decoration: InputDecoration(
+                      hintText: 'Buscar...',
+                      counterText: '',
+                      hintStyle: const TextStyle(color: Colors.white70),
+                      filled: true,
+                      fillColor: Colors.white,
+                      prefixIcon: const Icon(Icons.search, color: Color(0xFF38A83F)),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    style: const TextStyle(color: Color(0xFF256D2D)),
+                    onChanged: (text) {},
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close, color: Colors.white),
+                  onPressed: () {
+                    setState(() {
+                      isSearching = false;
+                      _searchController.clear();
+                    });
+                  },
+                ),
+              ],
+            )
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: lightGreen,
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: IconButton(
+                    icon: const Icon(Icons.filter_list, color: Colors.white),
+                    onPressed: () {
+                      _openFilterPanel(context);
+                    },
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => setState(() => isMapSelected = true),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: isMapSelected ? Colors.white : Colors.transparent,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            'Mapa',
+                            style: TextStyle(
+                              color: isMapSelected ? backgroundColor : Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
                         ),
                       ),
-                      style: const TextStyle(color: Color(0xFF256D2D)),
-                      onChanged: (text) {},
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white),
-                    onPressed: () {
-                      setState(() {
-                        isSearching = false;
-                        _searchController.clear();
-                      });
-                    },
-                  ),
-                ],
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: lightGreen,
-                      borderRadius: BorderRadius.circular(100),
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.filter_list, color: Colors.white),
-                      onPressed: () {
-                        _openFilterPanel(context);
-                      },
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () => setState(() => isMapSelected = true),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color:
-                                  isMapSelected ? Colors.white : Colors.transparent,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              'Mapa',
-                              style: TextStyle(
-                                color: isMapSelected ? backgroundColor : Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
+                      GestureDetector(
+                        onTap: () => setState(() => isMapSelected = false),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: !isMapSelected ? Colors.white : Colors.transparent,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            'Lista',
+                            style: TextStyle(
+                              color: !isMapSelected ? backgroundColor : Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
                             ),
                           ),
                         ),
-                        GestureDetector(
-                          onTap: () => setState(() => isMapSelected = false),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color:
-                                  !isMapSelected ? Colors.white : Colors.transparent,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              'Lista',
-                              style: TextStyle(
-                                color: !isMapSelected ? backgroundColor : Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        isSearching = !isSearching;
-                        _searchController.clear();
-                      });
-                    },
-                    icon: Icon(
-                      isSearching ? Icons.close : Icons.search,
-                      color: Colors.white,
-                      size: 28,
-                    ),
+                ),
+                IconButton(
+                  onPressed: () {
+                    setState(() {
+                      isSearching = !isSearching;
+                      _searchController.clear();
+                    });
+                  },
+                  icon: Icon(
+                    isSearching ? Icons.close : Icons.search,
+                    color: Colors.white,
+                    size: 28,
                   ),
-                ],
-              ),
-      ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 300),
-              opacity: isSiteSelected ? 0.4 : 1.0,
-              child: Center(
-                child: isMapSelected
-                    ? const Icon(Icons.map, size: 180, color: Colors.white54)
-                    : const Icon(Icons.list, size: 180, color: Colors.white54),
+                ),
+              ],
+            ),
+    ),
+    body: Stack(
+      children: [
+        Positioned.fill(
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 300),
+            opacity: isSiteSelected ? 0.4 : 1.0,
+            child: Center(
+              child: isMapSelected
+                  ? const Icon(Icons.map, size: 180, color: Colors.white54)
+                  : const Icon(Icons.list, size: 180, color: Colors.white54),
+            ),
+          ),
+        ),
+
+        // 🔍 Barra de búsqueda adicional (de develop)
+        if (showSearchBar)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: Material(
+              elevation: 4,
+              child: SearchBarWidget(
+                onSearch: _handleSearch,
+                onClose: _toggleSearchBar,
               ),
             ),
           ),
-          if (!isSiteSelected)
-            Center(
-              child: ElevatedButton(
-                onPressed: () {
-                  setState(() => isSiteSelected = true);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: backgroundColor,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                ),
-                child: const Text('Seleccionar sitio'),
-              ),
-            ),
-          if (isSiteSelected)
-            DraggableScrollableSheet(
-              initialChildSize: _getInitialSize(currentPanel),
-              minChildSize: 0.32,
-              maxChildSize: 0.95,
-              snap: true,
-              snapSizes: const [0.32, 0.51, 0.95],
-              builder: (context, scrollController) {
-                return panelWidget(currentPanel, scrollController);
+
+        // 🗺️ Botón para abrir/cerrar la barra de búsqueda
+        Positioned(
+          top: 40,
+          right: 16,
+          child: IconButton(
+            icon: const Icon(Icons.search, color: Colors.white, size: 28),
+            onPressed: _toggleSearchBar,
+          ),
+        ),
+
+        // 🏗️ Lógica de selección de sitio (de main)
+        if (!isSiteSelected)
+          Center(
+            child: ElevatedButton(
+              onPressed: () {
+                setState(() => isSiteSelected = true);
               },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: backgroundColor,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              ),
+              child: const Text('Seleccionar sitio'),
             ),
-        ],
-      ),
-      bottomNavigationBar: const NavBar(currentScreen: 'home'),
-    );
-  }
+          ),
+
+        if (isSiteSelected)
+          DraggableScrollableSheet(
+            initialChildSize: _getInitialSize(currentPanel),
+            minChildSize: 0.32,
+            maxChildSize: 0.95,
+            snap: true,
+            snapSizes: const [0.32, 0.51, 0.95],
+            builder: (context, scrollController) {
+              return panelWidget(currentPanel, scrollController);
+            },
+          ),
+      ],
+    ),
+    bottomNavigationBar: const NavBar(currentScreen: 'home'),
+  );
+}
 
   double _getInitialSize(String panel) {
     switch (panel) {
@@ -298,88 +354,111 @@ class _HomeScreenState extends State<HomeScreen> {
     ],
   );
 
-  // Contenedor principal con GestureDetector que escucha el drag vertical.
-  return GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onVerticalDragUpdate: (details) {
-      // Evitar errores si no hay clients aún
-      final atTop = scrollController.hasClients ? scrollController.offset <= 0 : true;
+// Contenedor principal con GestureDetector que escucha el drag vertical.
+return GestureDetector(
+  behavior: HitTestBehavior.opaque,
+  onVerticalDragUpdate: (details) {
+    final atTop = scrollController.hasClients ? scrollController.offset <= 0 : true;
+    if (!atTop) return;
 
-      // Solo contemplamos gestos cuando el scroll está en la parte superior (evita conflicto con scroll interno)
-      if (!atTop) return;
+    if (details.primaryDelta != null) {
+      _panelDragDelta += details.primaryDelta!; // positivo = hacia abajo, negativo = hacia arriba
 
-      // Acumular delta (details.primaryDelta es el delta de este update en píxeles)
-      if (details.primaryDelta != null) {
-        _panelDragDelta += details.primaryDelta!; // positivo = hacia abajo, negativo = hacia arriba
+      if (_panelDragHandled) return;
 
-        // Si ya hemos manejado la acción durante este gesto, ignoramos
-        if (_panelDragHandled) return;
-
-        // Si se arrastra hacia arriba (delta acumulado negativo suficiente) -> aumentar panel
-        if (_panelDragDelta <= -triggerThreshold) {
-          _panelDragHandled = true;
-          _panelDragDelta = 0.0;
-          _increasePanel();
-        }
-        // Si se arrastra hacia abajo (delta acumulado positivo suficiente) -> disminuir panel
-        else if (_panelDragDelta >= triggerThreshold) {
-          _panelDragHandled = true;
-          _panelDragDelta = 0.0;
-          _decreasePanel();
-        }
+      if (_panelDragDelta <= -triggerThreshold) {
+        _panelDragHandled = true;
+        _panelDragDelta = 0.0;
+        _increasePanel();
+      } else if (_panelDragDelta >= triggerThreshold) {
+        _panelDragHandled = true;
+        _panelDragDelta = 0.0;
+        _decreasePanel();
       }
-    },
-    onVerticalDragEnd: (details) {
-      // Reset para el siguiente gesto
-      _panelDragDelta = 0.0;
-      _panelDragHandled = false;
-    },
-    child: Container(
-      decoration: const BoxDecoration(
-        color: Color.fromARGB(255, 196, 241, 201),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-        boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
-      ),
-      child: isSmall
-          ? Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: content,
-            )
-          : ListView(
-              controller: scrollController,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              children: [
-                content,
-                const SizedBox(height: 20),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: const [
-                    Chip(label: Text('Ropa')),
-                    Chip(label: Text('Pilas')),
-                    Chip(label: Text('Metales')),
-                    Chip(label: Text('Vidrio')),
+    }
+  },
+  onVerticalDragEnd: (details) {
+    _panelDragDelta = 0.0;
+    _panelDragHandled = false;
+  },
+  child: Container(
+    decoration: const BoxDecoration(
+      color: Color.fromARGB(255, 196, 241, 201),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
+    ),
+    child: isSmall
+        ? Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: content,
+          )
+        : ListView(
+            controller: scrollController,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            children: [
+              // 🔹 Cabecera del panel de filtros (de develop)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        setModalState(() {
+                          selectedSiteTypes.clear();
+                          selectedProductTypes.clear();
+                          openNow = false;
+                          selectedDay = null;
+                          selectedTime = null;
+                        });
+                        setState(() {});
+                      },
+                      child: const Text(
+                        "Restablecer filtros",
+                        style: TextStyle(color: Colors.green),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close, color: Colors.green),
+                      onPressed: () => Navigator.pop(context),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 20),
-                if (isMedium) ...[
-                  Row(
-                    children: const [
-                      Text('Horario', style: TextStyle(fontWeight: FontWeight.bold)),
-                      SizedBox(width: 8),
-                      Text('Lun-Vie: 9-18, Sab: 10:30-15:30'),
-                    ],
-                  ),
-                ] else if (isLarge) ...[
-                  const Text('Horario', style: TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  const Text('Lunes a Viernes: 09:00 - 18:00\nSábados: 10:00 - 14:00'),
-                  const SizedBox(height: 300),
+              ),
+
+              // 🔸 Contenido principal del panel (de main)
+              content,
+              const SizedBox(height: 20),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: const [
+                  Chip(label: Text('Ropa')),
+                  Chip(label: Text('Pilas')),
+                  Chip(label: Text('Metales')),
+                  Chip(label: Text('Vidrio')),
                 ],
+              ),
+              const SizedBox(height: 20),
+
+              if (isMedium) ...[
+                Row(
+                  children: const [
+                    Text('Horario', style: TextStyle(fontWeight: FontWeight.bold)),
+                    SizedBox(width: 8),
+                    Text('Lun-Vie: 9-18, Sab: 10:30-15:30'),
+                  ],
+                ),
+              ] else if (isLarge) ...[
+                const Text('Horario', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                const Text('Lunes a Viernes: 09:00 - 18:00\nSábados: 10:00 - 14:00'),
+                const SizedBox(height: 300),
               ],
-            ),
-    ),
-  );
+            ],
+          ),
+  ),
+);
 }
 
   void _openFilterPanel(BuildContext context) {
