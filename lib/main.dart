@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'locale_controller.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'home.dart';
 import 'register_screen.dart';
 import 'login_screen.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 import 'recover_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await LocaleController.loadLocale();
   runApp(const EcoMapApp());
 }
 
@@ -15,13 +20,21 @@ class EcoMapApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'EcoMap',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        textTheme: GoogleFonts.montserratTextTheme(),
-      ),
-      home: const InitialScreen(),
+    return ValueListenableBuilder<Locale>(
+      valueListenable: LocaleController.localeNotifier,
+      builder: (context, locale, child) {
+        return MaterialApp(
+          locale: locale,
+          title: 'EcoMap',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            textTheme: GoogleFonts.montserratTextTheme(),
+          ),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const InitialScreen(),
+        );
+      },
     );
   }
 }
@@ -32,9 +45,8 @@ class InitialScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
-    const Color lightGreen = Color(0xFF66BB6A);
-    const Color darkGreen = Color(0xFF1B5E20);
+  const Color backgroundColor = Color(0xFF38A83F);
+  const Color darkGreen = Color(0xFF1B5E20);
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -47,7 +59,7 @@ class InitialScreen extends StatelessWidget {
               const SizedBox(height: 100), // espacio superior
               Center(
                 child: Text(
-                  'EcoMap',
+                  AppLocalizations.of(context)!.appTitle,
                   style: GoogleFonts.montserrat(
                     color: Colors.white,
                     fontSize: 48,
@@ -80,7 +92,7 @@ class InitialScreen extends StatelessWidget {
                           ),
                           textStyle: GoogleFonts.montserrat(fontSize: 18),
                         ),
-                        child: const Text("Inicia sessió"),
+                        child: Text(AppLocalizations.of(context)!.login),
                       ),
                     ),
                   ),
@@ -107,7 +119,7 @@ class InitialScreen extends StatelessWidget {
                           ),
                           textStyle: GoogleFonts.montserrat(fontSize: 18),
                         ),
-                        child: const Text("Registra't"),
+                        child: Text(AppLocalizations.of(context)!.register),
                       ),
                     ),
                   ),
@@ -129,7 +141,7 @@ class InitialScreen extends StatelessWidget {
                     ),
                     child: RichText(
                       text: TextSpan(
-                        text: "Recuperar contrasenya",
+                        text: AppLocalizations.of(context)!.recoverPassword,
                         style: GoogleFonts.montserrat(
                           color: Colors.white,
                             fontSize: 14,
@@ -143,7 +155,7 @@ class InitialScreen extends StatelessWidget {
                   const SizedBox(height: 80),
 
                   Text(
-                    "o inicia sessió amb",
+                    AppLocalizations.of(context)!.orSignInWith,
                     style: GoogleFonts.montserrat(
                       color: Colors.white,
                       fontSize: 14,
@@ -155,7 +167,7 @@ class InitialScreen extends StatelessWidget {
                   // 🌐 Botón de Google
                   Center(
                     child: SizedBox(
-                      width: 50, // ajusta tamaño según te guste
+                      width: 180,
                       height: 50,
                       child: ElevatedButton(
                         onPressed: () async {
@@ -166,17 +178,25 @@ class InitialScreen extends StatelessWidget {
                             print('Error al iniciar Google Sign-In: $error');
                           }
                         },
+                        icon: Image.asset(
+                          'assets/images/google_logo.png',
+                          height: 24,
+                          width: 24,
+                        ),
+                        label: Text(
+                          AppLocalizations.of(context)!.continueWithGoogle,
+                          style: GoogleFonts.montserrat(
+                            color: Colors.black87,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white, // o el color que prefieras
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          padding: EdgeInsets.zero, // quita relleno extra
-                        ),
-                        child: Image.asset(
-                          'assets/images/google_logo.png',
-                          height: 24,
-                          width: 24,
+                          padding: EdgeInsets.symmetric(horizontal: 12),
                         ),
                       ),
                     ),
@@ -193,7 +213,7 @@ class InitialScreen extends StatelessWidget {
                   );
                 },
                 child: Text(
-                  "Continua sense iniciar sessió",
+                  AppLocalizations.of(context)!.continueWithoutLogin,
                   style: GoogleFonts.montserrat(
                     color: Colors.white,
                     decoration: TextDecoration.none,

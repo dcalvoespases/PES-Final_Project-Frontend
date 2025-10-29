@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/home.dart';
 import 'session_manager.dart';
-import 'main.dart';
-import 'chats_screen.dart';
+import 'l10n/app_localizations.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -36,7 +35,7 @@ class ProfileScreen extends StatelessWidget {
                     },
                   ),
                   Text(
-                    'Perfil',
+                    AppLocalizations.of(context)!.profile,
                     style: GoogleFonts.montserrat(
                       color: Colors.white,
                       fontSize: 36,
@@ -47,7 +46,7 @@ class ProfileScreen extends StatelessWidget {
                     icon: const Icon(Icons.edit, color: Colors.white, size: 28),
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Funció d’edició pròximament!')),
+                        SnackBar(content: Text(AppLocalizations.of(context)!.editSoon)),
                       );
                     },
                   ),
@@ -64,7 +63,7 @@ class ProfileScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Nom complet',
+                        AppLocalizations.of(context)!.fullName,
                         style: GoogleFonts.montserrat(
                           color: Colors.white,
                           fontSize: 24,
@@ -130,22 +129,22 @@ class ProfileScreen extends StatelessWidget {
                       builder: (BuildContext context) {
                         return AlertDialog(
                           backgroundColor: const Color(0xFF38A83F), // Fondo verde armonizado
-                          title: const Text(
-                            'Tancar sessió',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                          ),
-                          content: const Text(
-                            'Estàs segur que vols tancar la sessió?',
-                            style: TextStyle(color: Colors.white),
-                          ),
+                              title: Text(
+                                AppLocalizations.of(context)!.logout,
+                                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                              ),
+                              content: Text(
+                                AppLocalizations.of(context)!.confirmLogout,
+                                style: TextStyle(color: Colors.white),
+                              ),
                           actionsAlignment: MainAxisAlignment.spaceBetween,
                           actions: [
                             TextButton(
                               onPressed: () {
                                 Navigator.of(context).pop(false); // No cerrar sesión
                               },
-                              child: const Text(
-                                'Cancel·lar',
+                              child: Text(
+                                AppLocalizations.of(context)!.cancel,
                                 style: TextStyle(color: Colors.white70),
                               ),
                             ),
@@ -160,7 +159,7 @@ class ProfileScreen extends StatelessWidget {
                               onPressed: () {
                                 Navigator.of(context).pop(true); // Confirmar cierre
                               },
-                              child: const Text('Sí, tancar sessió'),
+                              child: Text(AppLocalizations.of(context)!.confirmLogoutYes),
                             ),
                           ],
                         );
@@ -185,7 +184,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     textStyle: GoogleFonts.montserrat(fontSize: 18),
                   ),
-                  child: const Text("Tanca sessió"),
+                  child: Text(AppLocalizations.of(context)!.logoutButton),
                 ),
               ),
             ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'l10n/app_localizations.dart';
 
 class RecoverScreen extends StatelessWidget {
   const RecoverScreen({Key? key}) : super(key: key);
@@ -18,7 +19,7 @@ class RecoverScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Recuperar Contrasenya',
+          AppLocalizations.of(context)!.recoverPassword,
           style: GoogleFonts.montserrat(
             color: Colors.white,
             fontSize: 20,
@@ -28,7 +29,7 @@ class RecoverScreen extends StatelessWidget {
       ),
       body: Center(
         child: Text(
-          'Recuperar Contrasenya',
+          AppLocalizations.of(context)!.recoverPassword,
           style: GoogleFonts.montserrat(
             color: Colors.white,
             fontSize: 24,

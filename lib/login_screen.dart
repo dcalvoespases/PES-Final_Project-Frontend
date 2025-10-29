@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'session_manager.dart';
 import 'home.dart';
+import 'l10n/app_localizations.dart';
 import 'recover_screen.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -34,7 +35,7 @@ class LoginScreen extends StatelessWidget {
               const SizedBox(height: 10),
               Center(
                 child: Text(
-                  'EcoMap',
+                  AppLocalizations.of(context)!.appTitle,
                   style: GoogleFonts.montserrat(
                     color: Colors.white,
                     fontSize: 48,
@@ -48,8 +49,8 @@ class LoginScreen extends StatelessWidget {
                 maxLength: 25,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  hintText: 'Nom d’usuari',
+                decoration: InputDecoration(
+                  hintText: AppLocalizations.of(context)!.usernameHint,
                   hintStyle: TextStyle(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.green,
@@ -67,8 +68,8 @@ class LoginScreen extends StatelessWidget {
                 obscureText: true,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  hintText: 'Contrasenya',
+                decoration: InputDecoration(
+                  hintText: AppLocalizations.of(context)!.passwordHint,
                   hintStyle: TextStyle(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.green,
@@ -95,7 +96,7 @@ class LoginScreen extends StatelessWidget {
                     ),
                     child: RichText(
                       text: TextSpan(
-                        text: "Recuperar contrasenya",
+                        text: AppLocalizations.of(context)!.recoverPassword,
                         style: GoogleFonts.montserrat(
                           color: Colors.white,
                             fontSize: 14,
@@ -122,8 +123,8 @@ class LoginScreen extends StatelessWidget {
                       );
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Omple tots els camps per continuar.'),
+                        SnackBar(
+                          content: Text(AppLocalizations.of(context)!.fillAllFields),
                         ),
                       );
                     }
@@ -136,7 +137,7 @@ class LoginScreen extends StatelessWidget {
                     ),
                     textStyle: GoogleFonts.montserrat(fontSize: 18),
                   ),
-                  child: const Text("Inicia sessió"),
+                  child: Text(AppLocalizations.of(context)!.login),
                 ),
               ),
             ],
