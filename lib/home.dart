@@ -292,7 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
               opacity: isSiteSelected ? 0.4 : 1.0,
               child: Center(
                 child: isMapSelected
-                    ? const Icon(Icons.map, size: 180, color: Colors.white54)
+                    ? const EcoMapWidget()
                     : const Icon(Icons.list, size: 180, color: Colors.white54),
               ),
             ),
