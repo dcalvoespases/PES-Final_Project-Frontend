@@ -9,6 +9,7 @@ import 'search_bar.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:geolocator/geolocator.dart';
+import 'session_manager.dart'; // necesario para enviar el idioma al backend
 
 Future<Position> _getUserLocation() async {
   bool serviceEnabled;
@@ -35,7 +36,8 @@ Future<Position> _getUserLocation() async {
 
   // Retorna la ubicación actual
   return await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high);
+    desiredAccuracy: LocationAccuracy.high,
+  );
 }
 
 class EcoMapWidget extends StatefulWidget {
@@ -67,20 +69,20 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
         ),
       );
     } catch (e) {
-        if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Error al obtener la ubicación: $e',
-                  style: const TextStyle(color: Colors.white),
-                ),
-                backgroundColor: Colors.redAccent,
-                behavior: SnackBarBehavior.floating,
-                duration: const Duration(seconds: 3),
-              ),
-            );
-          }    
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Error al obtener la ubicación: $e',
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
       }
+    }
   }
 
   @override
@@ -209,6 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
             : Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  // Botón filtro (izquierda)
                   Container(
                     decoration: BoxDecoration(
                       color: lightGreen,
@@ -221,6 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       },
                     ),
                   ),
+                  // Switch mapa/lista (centro)
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
@@ -268,18 +272,34 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        isSearching = !isSearching;
-                        _searchController.clear();
-                      });
-                    },
-                    icon: Icon(
-                      isSearching ? Icons.close : Icons.search,
-                      color: Colors.white,
-                      size: 28,
-                    ),
+                  // Búsqueda y botón de idioma (derecha)
+                  Row(
+                    children: [
+                      IconButton(
+                        onPressed: () {
+                          setState(() {
+                            isSearching = !isSearching;
+                            _searchController.clear();
+                          });
+                        },
+                        icon: Icon(
+                          isSearching ? Icons.close : Icons.search,
+                          color: Colors.white,
+                          size: 28,
+                        ),
+                      ),
+                      Container(
+                        margin: const EdgeInsets.only(left: 4),
+                        decoration: BoxDecoration(
+                          color: lightGreen,
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.public, color: Colors.white),
+                          onPressed: () => _openLanguageDialog(context),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -671,7 +691,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ].map((day) => DropdownMenuItem(
                                       value: day,
                                       child: Text(day, style: const TextStyle(color: Colors.white)),
-                                    )).toList(),
+                                    ))
+                                    .toList(),
                                 onChanged: (val) => setModalState(() => selectedDay = val),
                               ),
                               const SizedBox(width: 8),
@@ -699,6 +720,54 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           },
         );
-      });
+      },
+    );
   }
+
+  void _openLanguageDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(AppLocalizations.of(context)!.selectLanguageTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: Text(AppLocalizations.of(context)!.spanish),
+                onTap: () async {
+                  final token = await SessionManager.getToken(); // Future<String?>
+                  await ProfileManager.sendLanguage('es', token); // si devuelve Future, también espera
+                  LocaleController.changeLocale(const Locale('es'));
+                  if (context.mounted) Navigator.of(context).pop();
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: Text(AppLocalizations.of(context)!.catalan),
+                onTap: () async {
+                  final token = await SessionManager.getToken();
+                  await ProfileManager.sendLanguage('ca', token);
+                  LocaleController.changeLocale(const Locale('ca'));
+                  if (context.mounted) Navigator.of(context).pop();
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: Text(AppLocalizations.of(context)!.english),
+                onTap: () async {
+                  final token = await SessionManager.getToken();
+                  await ProfileManager.sendLanguage('en', token);
+                  LocaleController.changeLocale(const Locale('en'));
+                  if (context.mounted) Navigator.of(context).pop();
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
 }
