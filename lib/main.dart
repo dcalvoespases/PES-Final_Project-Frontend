@@ -1,20 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'locale_controller.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'home.dart';
 import 'register_screen.dart';
 import 'login_screen.dart';
+import 'session_manager.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
 import 'recover_screen.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'firebase_options.dart';
+import 'dart:io' show Platform;
+import 'recover_screen.dart';
 
-Future<void> main() async {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await LocaleController.loadLocale();
+
+  // Cargar variables de entorno desde .env (sólo para desarrollo)
+  await dotenv.load(fileName: ".env");
+
+  if (Platform.isAndroid || Platform.isIOS) {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  }
+
   runApp(const EcoMapApp());
 }
-
 class EcoMapApp extends StatelessWidget {
   const EcoMapApp({super.key});
 
@@ -124,58 +139,35 @@ class InitialScreen extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 16),
 
-                  // 🔄 Botón de recuperar contraseña
-                  TextButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute( builder: (context) => const RecoverScreen()),
-                      );
-                    },
-                    style: ButtonStyle(
-                      overlayColor: MaterialStateProperty.all(
-                        Colors.transparent,
-                      ),
-                    ),
-                    child: RichText(
-                      text: TextSpan(
-                        text: AppLocalizations.of(context)!.recoverPassword,
-                        style: GoogleFonts.montserrat(
-                          color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                  const SizedBox(height: 80),
-
-                  Text(
-                    AppLocalizations.of(context)!.orSignInWith,
-                    style: GoogleFonts.montserrat(
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
-                  ),
-                
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 64),
 
                   // 🌐 Botón de Google
                   Center(
                     child: SizedBox(
                       width: 180,
                       height: 50,
-                      child: ElevatedButton(
+                      child: ElevatedButton.icon(
                         onPressed: () async {
-                          final GoogleSignIn googleSignIn = GoogleSignIn();
-                          try {
-                            await googleSignIn.signIn();
-                          } catch (error) {
-                            print('Error al iniciar Google Sign-In: $error');
+                          await entrarConGoogle();
+                          if (FirebaseAuth.instance.currentUser != null) {
+                            final response = await SessionManager.sendFireBaseToken(await FirebaseAuth.instance.currentUser?.getIdToken());
+                            
+                            if (response == 0) return;
+
+                            SessionManager.login();
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(builder: (context) => const HomeScreen()),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Has cancelado el inicio de sesión con Google"),
+                                backgroundColor: Colors.orange,
+                                duration: Duration(seconds: 2),
+                                )
+                            );
                           }
                         },
                         icon: Image.asset(
@@ -225,5 +217,27 @@ class InitialScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+Future<UserCredential?> entrarConGoogle() async {
+  try {
+    final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+    if (googleUser == null) throw FirebaseAuthException(
+      code: 'CANCELLED', message: 'Inicio de sesión cancelado por el usuario');
+    final GoogleSignInAuthentication? googleAuth = await googleUser.authentication;
+    final credentials = GoogleAuthProvider.credential(
+    accessToken: googleAuth?.accessToken,
+    idToken: googleAuth?.idToken
+  );
+  return await FirebaseAuth.instance.signInWithCredential(credentials);
+  } on FirebaseAuthException catch (e) {
+    // Errores específicos de Firebase
+    print('Error de Firebase: ${e.message}');
+    return null;
+  } catch (e) {
+    // Otros errores (red, permisos, etc.)
+    print('Error inesperado: $e');
+    return null;
   }
 }
