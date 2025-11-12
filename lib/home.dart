@@ -4,16 +4,18 @@ import 'nav_bar.dart';
 import 'l10n/app_localizations.dart';
 import 'localization_helper.dart';
 import 'locale_controller.dart';
-import 'nav_bar.dart';
 import 'search_bar.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'session_manager.dart'; // necesario para enviar el idioma al backend
 
 Future<Position> _getUserLocation() async {
   bool serviceEnabled;
   LocationPermission permission;
+  double? siteLat = 41.389297; 
+  double? siteLng = 2.113311;
 
   // Verifica si el servicio de ubicación está activado
   serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -441,7 +443,9 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () {
+                  openGoogleMapsDirections(41.389297, 2.113311);
+                },
                 icon: const Icon(Icons.directions),
                 label: const Text('Cómo llegar')),
             const SizedBox(width: 8),
@@ -769,5 +773,28 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
+
+  Future<void> openGoogleMapsDirections(double destLat, double destLng) async {
+  try {
+    // Obtener ubicación actual del usuario
+    Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+    double userLat = position.latitude;
+    double userLng = position.longitude;
+
+    // Construir URL de Google Maps
+    final url = Uri.parse(
+      'https://www.google.com/maps/dir/?api=1&origin=$userLat,$userLng&destination=$destLat,$destLng&travelmode=driving'
+    );
+
+    // Abrir enlace en navegador o app
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url);
+    } else {
+      throw 'No es pot obrir Google Maps';
+    }
+  } catch (e) {
+    print('Error obrint Google Maps: $e');
+  }
+}
 
 }
