@@ -37,7 +37,6 @@ class SessionManager {
       // Borrar token guardado (si existe)
       await deleteToken();
     } catch (e) {
-      print(e);
       return;
     }
     _isLoggedIn = false;
@@ -111,6 +110,11 @@ class SessionManager {
 
   // Leer token JWT (null si no existe)
   static Future<String?> getToken() async {
+    final token = await _secureStorage.read(key: _tokenKey);
+    // Comprobar expiración
+    if (token != null && Jwt.isExpired(token)) {
+      await sendFireBaseToken(await FirebaseAuth.instance.currentUser?.getIdToken());
+    }
     return await _secureStorage.read(key: _tokenKey);
   }
 
@@ -136,11 +140,6 @@ class SessionManager {
   static Future<Map<String, dynamic>?> getUserInfoFromStoredToken() async {
     final token = await getToken();
     if (token == null) return null;
-
-    // Comprobar expiración
-    if (Jwt.isExpired(token)) {
-      await sendFireBaseToken(await FirebaseAuth.instance.currentUser?.getIdToken());
-    }
 
     Map<String, dynamic>? payload;
     // Intentar leer la clave simétrica desde .env (desarrollo) y verificar la firma
@@ -202,7 +201,6 @@ class SessionManager {
     } catch (_) {
       expDateString = '';
     }
-    print(payload);
 
     await saveToken(token, expDateString);
     return true;
@@ -224,6 +222,50 @@ class SessionManager {
       },
       body: jsonEncode(body),
     );
+  }
+  
+  /// Restaura la sesión si hay un token en secure storage.
+  /// Devuelve true si la sesión se ha reestablecido (token válido o refrescado).
+  static Future<bool> restoreSession() async {
+    final token = await getToken();
+    if (token == null) return false;
+
+    // Si el token no está expirado, comprobar firma (si hay secret) y aceptar.
+    final bool expired = Jwt.isExpired(token);
+
+    if (!expired) {
+      final envSecret = dotenv.env['JWT_SECRET'];
+      if (envSecret != null && envSecret.isNotEmpty) {
+        final payload = verifySignedJwtWithSymmetricKey(token, envSecret);
+        if (payload == null) {
+          // firma inválida: eliminar token
+          await deleteToken();
+          return false;
+        }
+      }
+
+      _isLoggedIn = true;
+      return true;
+    }
+
+    // Si el token está expirado, intentar refrescar llamando al backend con el idToken de Firebase
+    try {
+      final currentUser = FirebaseAuth.instance.currentUser;
+      if (currentUser != null) {
+        final idToken = await currentUser.getIdToken();
+        final res = await sendFireBaseToken(idToken);
+        if (res == 1) {
+          _isLoggedIn = true;
+          return true;
+        }
+      }
+    } catch (e) {
+      // ignore
+    }
+
+    // No se pudo restaurar la sesión
+    await deleteToken();
+    return false;
   }
   
 }

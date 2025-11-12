@@ -28,6 +28,9 @@ void main() async {
     );
   }
 
+  // Intentar restaurar sesión desde token guardado (remember me)
+  await SessionManager.restoreSession();
+
   runApp(const EcoMapApp());
 }
 class EcoMapApp extends StatelessWidget {
@@ -47,7 +50,7 @@ class EcoMapApp extends StatelessWidget {
           ),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const InitialScreen(),
+          home: SessionManager.isLoggedIn ? const HomeScreen() : const InitialScreen(),
         );
       },
     );
