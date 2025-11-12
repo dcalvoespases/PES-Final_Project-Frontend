@@ -37,7 +37,6 @@ class SessionManager {
       // Borrar token guardado (si existe)
       await deleteToken();
     } catch (e) {
-      print(e);
       return;
     }
     _isLoggedIn = false;
@@ -111,6 +110,11 @@ class SessionManager {
 
   // Leer token JWT (null si no existe)
   static Future<String?> getToken() async {
+    final token = await _secureStorage.read(key: _tokenKey);
+    // Comprobar expiración
+    if (token != null && Jwt.isExpired(token)) {
+      await sendFireBaseToken(await FirebaseAuth.instance.currentUser?.getIdToken());
+    }
     return await _secureStorage.read(key: _tokenKey);
   }
 
@@ -136,11 +140,6 @@ class SessionManager {
   static Future<Map<String, dynamic>?> getUserInfoFromStoredToken() async {
     final token = await getToken();
     if (token == null) return null;
-
-    // Comprobar expiración
-    if (Jwt.isExpired(token)) {
-      await sendFireBaseToken(await FirebaseAuth.instance.currentUser?.getIdToken());
-    }
 
     Map<String, dynamic>? payload;
     // Intentar leer la clave simétrica desde .env (desarrollo) y verificar la firma
@@ -202,7 +201,6 @@ class SessionManager {
     } catch (_) {
       expDateString = '';
     }
-    print(payload);
 
     await saveToken(token, expDateString);
     return true;
