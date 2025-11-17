@@ -180,4 +180,31 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get productPapel => 'Paper';
+
+  @override
+  String get publishProductTitle => 'Publicar Producte';
+
+  @override
+  String get productName => 'Nom del producte';
+
+  @override
+  String get productDescription => 'Descripció del producte';
+
+  @override
+  String get productCondition => 'Estat del producte';
+
+  @override
+  String get conditionNew => 'Nou';
+
+  @override
+  String get conditionGood => 'Bon estat';
+
+  @override
+  String get conditionUsed => 'Usat';
+
+  @override
+  String get price => 'Preu';
+
+  @override
+  String get publishButton => 'Publicar';
 }

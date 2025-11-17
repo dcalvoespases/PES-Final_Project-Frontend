@@ -57,4 +57,14 @@
   "productPlastico": "Plastic",
   "productVidrio": "Glass",
   "productPapel": "Paper"
+  ,
+  "publishProductTitle": "Publish Product",
+  "productName": "Product name",
+  "productDescription": "Product description",
+  "productCondition": "Product condition",
+  "conditionNew": "New",
+  "conditionGood": "Good condition",
+  "conditionUsed": "Used",
+  "price": "Price",
+  "publishButton": "Publish"
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'nav_bar.dart';
+import 'publish_product_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'product_translations.dart';
 import 'locale_controller.dart';
@@ -68,6 +69,14 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
         backgroundColor: backgroundColor,
         elevation: 0,
         automaticallyImplyLeading: false,
+        leading: IconButton(
+          icon: const Icon(Icons.add, color: Colors.white),
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PublishProductScreen()),
+            );
+          },
+        ),
         title: Center(
           child: Text(
             AppLocalizations.of(context)!.ecotraderTitle,

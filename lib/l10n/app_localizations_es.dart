@@ -180,4 +180,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get productPapel => 'Papel';
+
+  @override
+  String get publishProductTitle => 'Publicar Producto';
+
+  @override
+  String get productName => 'Nombre del producto';
+
+  @override
+  String get productDescription => 'Descripción del producto';
+
+  @override
+  String get productCondition => 'Estado del producto';
+
+  @override
+  String get conditionNew => 'Nuevo';
+
+  @override
+  String get conditionGood => 'Buen estado';
+
+  @override
+  String get conditionUsed => 'Usado';
+
+  @override
+  String get price => 'Precio';
+
+  @override
+  String get publishButton => 'Publicar';
 }

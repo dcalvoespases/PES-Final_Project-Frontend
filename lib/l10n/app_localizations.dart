@@ -441,6 +441,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paper'**
   String get productPapel;
+
+  /// No description provided for @publishProductTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish Product'**
+  String get publishProductTitle;
+
+  /// No description provided for @productName.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name'**
+  String get productName;
+
+  /// No description provided for @productDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Product description'**
+  String get productDescription;
+
+  /// No description provided for @productCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Product condition'**
+  String get productCondition;
+
+  /// No description provided for @conditionNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get conditionNew;
+
+  /// No description provided for @conditionGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good condition'**
+  String get conditionGood;
+
+  /// No description provided for @conditionUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get conditionUsed;
+
+  /// No description provided for @price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get price;
+
+  /// No description provided for @publishButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get publishButton;
 }
 
 class _AppLocalizationsDelegate

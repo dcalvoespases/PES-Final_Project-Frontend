@@ -57,4 +57,14 @@
   "productPlastico": "Plástico",
   "productVidrio": "Vidrio",
   "productPapel": "Papel"
+  ,
+  "publishProductTitle": "Publicar Producto",
+  "productName": "Nombre del producto",
+  "productDescription": "Descripción del producto",
+  "productCondition": "Estado del producto",
+  "conditionNew": "Nuevo",
+  "conditionGood": "Buen estado",
+  "conditionUsed": "Usado",
+  "price": "Precio",
+  "publishButton": "Publicar"
 }
