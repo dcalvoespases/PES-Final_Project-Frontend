@@ -10,12 +10,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'session_manager.dart'; // necesario para enviar el idioma al backend
+import 'locations.dart' as locations; // para getRecyclingPoints
 
 Future<Position> _getUserLocation() async {
   bool serviceEnabled;
   LocationPermission permission;
-  double? siteLat = 41.389297; 
-  double? siteLng = 2.113311;
 
   // Verifica si el servicio de ubicación está activado
   serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -51,11 +50,55 @@ class EcoMapWidget extends StatefulWidget {
 
 class _EcoMapWidgetState extends State<EcoMapWidget> {
   late GoogleMapController mapController;
+  Set<Marker> _markers = {};
+  locations.RecyclingPoint? _selectedPoint;
 
   final LatLng _center = const LatLng(41.3891111, 2.11369445);
 
+  // Estilo del mapa para ocultar POIs y elementos por defecto
+  static const String _mapStyle = '''
+  [
+    {
+      "featureType": "poi",
+      "elementType": "labels",
+      "stylers": [{"visibility": "off"}]
+    },
+    {
+      "featureType": "poi.business",
+      "stylers": [{"visibility": "off"}]
+    },
+    {
+      "featureType": "transit",
+      "elementType": "labels.icon",
+      "stylers": [{"visibility": "off"}]
+    }
+  ]
+  ''';
+
   void _onMapCreated(GoogleMapController controller) async {
     mapController = controller;
+    
+    // Aplicar estilo al mapa
+    mapController.setMapStyle(_mapStyle);
+    
+    // Cargar markers de puntos de reciclaje
+    try {
+      final points = await locations.getRecyclingPoints('navarra');
+      setState(() {
+        _markers = points.map((p) => Marker(
+          markerId: MarkerId(p.recycling_point_id),
+          position: LatLng(p.latitude, p.longitude),
+          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+          onTap: () {
+            setState(() {
+              _selectedPoint = p;
+            });
+          },
+        )).toSet();
+      });
+    } catch (e) {
+      // ignorar error por ahora
+    }
 
     try {
       // Obtener ubicación del usuario
@@ -89,14 +132,121 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return GoogleMap(
-      onMapCreated: _onMapCreated,
-      initialCameraPosition: CameraPosition(
-        target: _center,
-        zoom: 14.0,
-      ),
-      myLocationEnabled: true,
-      myLocationButtonEnabled: true,
+    return Stack(
+      children: [
+        GoogleMap(
+          onMapCreated: _onMapCreated,
+          initialCameraPosition: CameraPosition(
+            target: _center,
+            zoom: 14.0,
+          ),
+          markers: _markers,
+          myLocationEnabled: true,
+          myLocationButtonEnabled: true,
+          onTap: (_) {
+            // Cerrar el card al tocar el mapa
+            setState(() {
+              _selectedPoint = null;
+            });
+          },
+        ),
+        if (_selectedPoint != null)
+          Positioned(
+            bottom: 20,
+            left: 16,
+            right: 16,
+            child: Card(
+              elevation: 8,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF38A83F),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(
+                            Icons.recycling,
+                            color: Colors.white,
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _selectedPoint!.name,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                _selectedPoint!.equipment_type ?? 'Tipo desconocido',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.grey[600],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () {
+                            setState(() {
+                              _selectedPoint = null;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => RecyclingPointDetailScreen(
+                                point: _selectedPoint!,
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.info_outline),
+                        label: const Text('Ver más información'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF38A83F),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -798,3 +948,191 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 }
+
+// ---------------- PANTALLA DE DETALLES DEL PUNTO DE RECICLAJE ----------------
+class RecyclingPointDetailScreen extends StatelessWidget {
+  final locations.RecyclingPoint point;
+
+  const RecyclingPointDetailScreen({super.key, required this.point});
+
+  @override
+  Widget build(BuildContext context) {
+    const Color backgroundColor = Color(0xFF38A83F);
+    const Color lightGreen = Color(0xFF6CCB6E);
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: backgroundColor,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'Detalles del punto',
+          style: TextStyle(color: Colors.white),
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header con icono
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(24),
+              decoration: const BoxDecoration(
+                color: backgroundColor,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(24),
+                  bottomRight: Radius.circular(24),
+                ),
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.recycling,
+                      color: backgroundColor,
+                      size: 48,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    point.name,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: lightGreen,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      point.equipment_type ?? 'Tipo desconocido',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            
+            // Información
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildInfoSection(
+                    Icons.schedule,
+                    'Horario',
+                    point.schedule ?? 'No disponible',
+                  ),
+                  const SizedBox(height: 16),
+                  _buildInfoSection(
+                    Icons.location_on,
+                    'Coordenadas',
+                    '${point.latitude.toStringAsFixed(6)}, ${point.longitude.toStringAsFixed(6)}',
+                  ),
+                  const SizedBox(height: 24),
+                  
+                  // Botón para abrir en Google Maps
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        final url = Uri.parse(
+                          'https://www.google.com/maps/search/?api=1&query=${point.latitude},${point.longitude}'
+                        );
+                        if (await canLaunchUrl(url)) {
+                          await launchUrl(url, mode: LaunchMode.externalApplication);
+                        }
+                      },
+                      icon: const Icon(Icons.directions),
+                      label: const Text('Cómo llegar'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: backgroundColor,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoSection(IconData icon, String title, String content) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFF38A83F).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              icon,
+              color: const Color(0xFF38A83F),
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  content,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
