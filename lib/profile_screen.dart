@@ -22,7 +22,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   static const Color backgroundColor = Color(0xFF38A83F);
   static const Color darkGreen = Color(0xFF1B5E20);
   static const Color lightGreen = Color(0xFF4CAF50);
-  static const Color accentColor = Color(0xFFFFEB3B);
 
 
   bool _isLoading = true;

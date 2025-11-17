@@ -2,19 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'locale_controller.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'home.dart';
 import 'register_screen.dart';
 import 'login_screen.dart';
 import 'session_manager.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
-import 'recover_screen.dart';
+ 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
 import 'dart:io' show Platform;
-import 'recover_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'l10n/app_localizations.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:async';
 import 'main.dart';
-import 'package:peskaos_front/main.dart';
 
 class RecoverScreen extends StatefulWidget {
   const RecoverScreen({Key? key}) : super(key: key);
@@ -220,9 +219,7 @@ class _RecoverScreenState extends State<RecoverScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
-    const Color lightGreen = Color(0xFF6CCB6E);
-    const Color darkRed = Color(0xFFA92626);
+  const Color backgroundColor = Color(0xFF38A83F);
 
     return Stack(
       children: [

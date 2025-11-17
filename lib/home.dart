@@ -4,10 +4,8 @@ import 'nav_bar.dart';
 import 'l10n/app_localizations.dart';
 import 'localization_helper.dart';
 import 'locale_controller.dart';
-import 'nav_bar.dart';
 import 'search_bar.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:geolocator/geolocator.dart';
 import 'session_manager.dart'; // necesario para enviar el idioma al backend
 
