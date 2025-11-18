@@ -139,6 +139,7 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
           markers: _markers,
           myLocationEnabled: true,
           myLocationButtonEnabled: true,
+          padding: const EdgeInsets.only(bottom: 80),
           onTap: (_) {
             // Cerrar el card al tocar el mapa
             setState(() {
@@ -148,7 +149,7 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
         ),
         if (_selectedPoint != null)
           Positioned(
-            bottom: 58,
+            bottom: 135,
             left: 16,
             right: 52,
             child: Card(
@@ -314,6 +315,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       backgroundColor: backgroundColor,
+      extendBody: true,
       appBar: AppBar(
         backgroundColor: backgroundColor,
         elevation: 0,

@@ -87,9 +87,13 @@ class NavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const Color barColor = Color(0xFF2E7D32);
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: EdgeInsets.only(
+        top: 6,
+        bottom: bottomPadding > 0 ? bottomPadding : 6,
+      ),
       decoration: BoxDecoration(
         color: barColor,
         borderRadius: const BorderRadius.only(
