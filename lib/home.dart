@@ -66,11 +66,6 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
     {
       "featureType": "poi.business",
       "stylers": [{"visibility": "off"}]
-    },
-    {
-      "featureType": "transit",
-      "elementType": "labels.icon",
-      "stylers": [{"visibility": "off"}]
     }
   ]
   ''';
@@ -83,7 +78,8 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
     
     // Cargar markers de puntos de reciclaje
     try {
-      final points = await locations.getRecyclingPoints('navarra');
+      final points = await locations.getRecyclingPoints('barcelona');
+      points.addAll(await locations.getRecyclingPoints('navarra'));
       setState(() {
         _markers = points.map((p) => Marker(
           markerId: MarkerId(p.recycling_point_id),
@@ -152,9 +148,9 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
         ),
         if (_selectedPoint != null)
           Positioned(
-            bottom: 20,
+            bottom: 58,
             left: 16,
-            right: 16,
+            right: 52,
             child: Card(
               elevation: 8,
               shape: RoundedRectangleBorder(
@@ -167,6 +163,7 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
                           padding: const EdgeInsets.all(8),
@@ -188,25 +185,29 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
                               Text(
                                 _selectedPoint!.name,
                                 style: const TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.bold,
                                 ),
-                                maxLines: 2,
+                                maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 _selectedPoint!.equipment_type ?? 'Tipo desconocido',
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: 13,
                                   color: Colors.grey[600],
                                 ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
                           onPressed: () {
                             setState(() {
                               _selectedPoint = null;
@@ -220,14 +221,7 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
                       width: double.infinity,
                       child: ElevatedButton.icon(
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => RecyclingPointDetailScreen(
-                                point: _selectedPoint!,
-                              ),
-                            ),
-                          );
+                          //Añadir pantalla de más información
                         },
                         icon: const Icon(Icons.info_outline),
                         label: const Text('Ver más información'),
@@ -948,191 +942,3 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 }
-
-// ---------------- PANTALLA DE DETALLES DEL PUNTO DE RECICLAJE ----------------
-class RecyclingPointDetailScreen extends StatelessWidget {
-  final locations.RecyclingPoint point;
-
-  const RecyclingPointDetailScreen({super.key, required this.point});
-
-  @override
-  Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
-    const Color lightGreen = Color(0xFF6CCB6E);
-
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: backgroundColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Detalles del punto',
-          style: TextStyle(color: Colors.white),
-        ),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header con icono
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: const BoxDecoration(
-                color: backgroundColor,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(24),
-                  bottomRight: Radius.circular(24),
-                ),
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.recycling,
-                      color: backgroundColor,
-                      size: 48,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    point.name,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: lightGreen,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      point.equipment_type ?? 'Tipo desconocido',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            
-            // Información
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildInfoSection(
-                    Icons.schedule,
-                    'Horario',
-                    point.schedule ?? 'No disponible',
-                  ),
-                  const SizedBox(height: 16),
-                  _buildInfoSection(
-                    Icons.location_on,
-                    'Coordenadas',
-                    '${point.latitude.toStringAsFixed(6)}, ${point.longitude.toStringAsFixed(6)}',
-                  ),
-                  const SizedBox(height: 24),
-                  
-                  // Botón para abrir en Google Maps
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () async {
-                        final url = Uri.parse(
-                          'https://www.google.com/maps/search/?api=1&query=${point.latitude},${point.longitude}'
-                        );
-                        if (await canLaunchUrl(url)) {
-                          await launchUrl(url, mode: LaunchMode.externalApplication);
-                        }
-                      },
-                      icon: const Icon(Icons.directions),
-                      label: const Text('Cómo llegar'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: backgroundColor,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoSection(IconData icon, String title, String content) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: const Color(0xFF38A83F).withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              icon,
-              color: const Color(0xFF38A83F),
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  content,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
