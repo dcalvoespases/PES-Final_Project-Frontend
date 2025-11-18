@@ -10,12 +10,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'session_manager.dart'; // necesario para enviar el idioma al backend
+import 'locations.dart' as locations; // para getRecyclingPoints
 
 Future<Position> _getUserLocation() async {
   bool serviceEnabled;
   LocationPermission permission;
-  double? siteLat = 41.389297; 
-  double? siteLng = 2.113311;
 
   // Verifica si el servicio de ubicación está activado
   serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -51,11 +50,51 @@ class EcoMapWidget extends StatefulWidget {
 
 class _EcoMapWidgetState extends State<EcoMapWidget> {
   late GoogleMapController mapController;
+  Set<Marker> _markers = {};
+  locations.RecyclingPoint? _selectedPoint;
 
   final LatLng _center = const LatLng(41.3891111, 2.11369445);
 
+  // Estilo del mapa para ocultar POIs y elementos por defecto
+  static const String _mapStyle = '''
+  [
+    {
+      "featureType": "poi",
+      "elementType": "labels",
+      "stylers": [{"visibility": "off"}]
+    },
+    {
+      "featureType": "poi.business",
+      "stylers": [{"visibility": "off"}]
+    }
+  ]
+  ''';
+
   void _onMapCreated(GoogleMapController controller) async {
     mapController = controller;
+    
+    // Aplicar estilo al mapa
+    mapController.setMapStyle(_mapStyle);
+    
+    // Cargar markers de puntos de reciclaje
+    try {
+      final points = await locations.getRecyclingPoints('barcelona');
+      points.addAll(await locations.getRecyclingPoints('navarra'));
+      setState(() {
+        _markers = points.map((p) => Marker(
+          markerId: MarkerId(p.recycling_point_id),
+          position: LatLng(p.latitude, p.longitude),
+          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+          onTap: () {
+            setState(() {
+              _selectedPoint = p;
+            });
+          },
+        )).toSet();
+      });
+    } catch (e) {
+      // ignorar error por ahora
+    }
 
     try {
       // Obtener ubicación del usuario
@@ -89,14 +128,119 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return GoogleMap(
-      onMapCreated: _onMapCreated,
-      initialCameraPosition: CameraPosition(
-        target: _center,
-        zoom: 14.0,
-      ),
-      myLocationEnabled: true,
-      myLocationButtonEnabled: true,
+    return Stack(
+      children: [
+        GoogleMap(
+          onMapCreated: _onMapCreated,
+          initialCameraPosition: CameraPosition(
+            target: _center,
+            zoom: 14.0,
+          ),
+          markers: _markers,
+          myLocationEnabled: true,
+          myLocationButtonEnabled: true,
+          onTap: (_) {
+            // Cerrar el card al tocar el mapa
+            setState(() {
+              _selectedPoint = null;
+            });
+          },
+        ),
+        if (_selectedPoint != null)
+          Positioned(
+            bottom: 58,
+            left: 16,
+            right: 52,
+            child: Card(
+              elevation: 8,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF38A83F),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(
+                            Icons.recycling,
+                            color: Colors.white,
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _selectedPoint!.name,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                _selectedPoint!.equipment_type ?? 'Tipo desconocido',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey[600],
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          onPressed: () {
+                            setState(() {
+                              _selectedPoint = null;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          //Añadir pantalla de más información
+                        },
+                        icon: const Icon(Icons.info_outline),
+                        label: const Text('Ver más información'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF38A83F),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
