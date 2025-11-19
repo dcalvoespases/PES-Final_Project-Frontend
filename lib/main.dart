@@ -19,9 +19,6 @@ import 'recover_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Cargar variables de entorno desde .env (sólo para desarrollo)
-  await dotenv.load(fileName: ".env");
-
   if (Platform.isAndroid || Platform.isIOS) {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
@@ -30,6 +27,9 @@ void main() async {
 
   // Intentar restaurar sesión desde token guardado (remember me)
   await SessionManager.restoreSession();
+
+  // Cargar preferencia de idioma (si el usuario ya seleccionó uno anteriormente)
+  await LocaleController.loadLocale();
 
   runApp(const EcoMapApp());
 }
@@ -41,6 +41,10 @@ class EcoMapApp extends StatelessWidget {
     return ValueListenableBuilder<Locale>(
       valueListenable: LocaleController.localeNotifier,
       builder: (context, locale, child) {
+        // Debug: log locale and force full rebuild when language changes
+        try {
+          print('EcoMapApp: building MaterialApp with locale=${locale.languageCode}');
+        } catch (_) {}
         return MaterialApp(
           locale: locale,
           title: 'EcoMap',

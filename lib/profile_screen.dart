@@ -96,7 +96,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       print('DEBUG: Cargando datos desde backend...');
       final response = await SessionManager.getWithAuth(
-        'http://10.0.2.2:3001/api/users/me'
+        'http://172.20.176.1:3001/api/users/me'
       );
 
       print('DEBUG: Response status: ${response.statusCode}');
@@ -140,7 +140,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       print('DEBUG: Revalidando con backend...');
       final response = await SessionManager.getWithAuth(
-        'http://10.0.2.2:3001/api/users/me'
+        'http://172.20.176.1:3001/api/users/me'
       );
 
       print('DEBUG: Revalidation response status: ${response.statusCode}');
@@ -182,23 +182,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Sessió finalitzada'),
-          content: const Text('La teva sessió ha caducat. Si us plau, torna a iniciar sessió.'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) => const EcoMapApp()),
-                  (route) => false,
-                );
-              },
-              child: const Text('Ok'),
-            ),
-          ],
-        );
+          return AlertDialog(
+            title: Text(AppLocalizations.of(context)!.sessionEndedTitle),
+            content: Text(AppLocalizations.of(context)!.sessionEndedContent),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (context) => const EcoMapApp()),
+                    (route) => false,
+                  );
+                },
+                child: Text("OK"),
+              ),
+            ],
+          );
       },
     );
   }
@@ -220,18 +220,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
         context: context,
         barrierDismissible: false,
         builder: (BuildContext context) {
-          return AlertDialog(
-            title: const Text('Sessió tancada'),
-            content: const Text('La vostra sessió s\'ha tancat correctament.'),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child: const Text('Ok'),
-              ),
-            ],
-          );
+            return AlertDialog(
+              title: Text(AppLocalizations.of(context)!.sessionClosedTitle),
+              content: Text(AppLocalizations.of(context)!.sessionClosedContent),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text("OK"),
+                ),
+              ],
+            );
         },
       );
 
@@ -249,7 +249,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (token == null) throw Exception('No se encontró token');
 
       final response = await http.delete(
-        Uri.parse('http://10.0.2.2:3001/api/users/me'),
+        Uri.parse('http://172.20.176.1:3001/api/users/me'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -267,23 +267,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
             context: context,
             barrierDismissible: false,
             builder: (BuildContext context) {
-              return AlertDialog(
-                title: const Text('Compte eliminat'),
-                content: const Text('El teu compte ha estat eliminat correctament.'),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(builder: (_) => const EcoMapApp()),
-                        (route) => false,
-                      );
-                    },
-                    child: const Text('Ok'),
-                  ),
-                ],
-              );
+                return AlertDialog(
+                  title: Text(AppLocalizations.of(context)!.deleteAccountTitle),
+                  content: Text(AppLocalizations.of(context)!.deleteAccountSuccess),
+                  actions: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(builder: (_) => const EcoMapApp()),
+                          (route) => false,
+                        );
+                      },
+                      child: Text("OK"),
+                    ),
+                  ],
+                );
             },
           );
         }
@@ -292,15 +292,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           showDialog(
             context: context,
             builder: (_) => AlertDialog(
-              title: const Text('Sessió expirada'),
-              content: const Text('Per seguretat, torna a iniciar sessió per eliminar el compte.'),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Ok'),
-                ),
-              ],
-            ),
+                title: Text(AppLocalizations.of(context)!.sessionEndedTitle),
+                content: Text(AppLocalizations.of(context)!.loginRequiredMessage),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text("OK"),
+                  ),
+                ],
+              ),
           );
         }
       } else {
@@ -308,15 +308,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           showDialog(
             context: context,
             builder: (_) => AlertDialog(
-              title: const Text('Error'),
-              content: Text(data['message'] ?? 'No s\'ha pogut eliminar el compte.'),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Ok'),
-                ),
-              ],
-            ),
+                title: Text("Error"),
+                content: Text(data['message'] ?? AppLocalizations.of(context)!.serverProblemTryAgain),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text("OK"),
+                  ),
+                ],
+              ),
           );
         }
       }
@@ -325,12 +325,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         showDialog(
           context: context,
           builder: (_) => AlertDialog(
-            title: const Text('Error'),
-            content: Text('No s\'ha pogut connectar amb el servidor. $e'),
+            title: Text("Error"),
+            content: Text('${AppLocalizations.of(context)!.cannotConnectServer} $e'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Ok'),
+                child: Text("OK"),
               ),
             ],
           ),
@@ -366,19 +366,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
           final confirm = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text('Eliminar compte'),
-              content: const Text(
-                'Estàs segur que vols eliminar el teu perfil? Aquesta acció és permanent i irreversible.',
-              ),
+              title: Text(AppLocalizations.of(context)!.deleteAccountTitle),
+              content: Text(AppLocalizations.of(context)!.deleteAccountConfirm),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Cancel·lar'),
+                  child: Text(AppLocalizations.of(context)!.cancel),
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context, true),
                   style: TextButton.styleFrom(foregroundColor: Colors.red.shade600),
-                  child: const Text('Eliminar'),
+                  child: Text(AppLocalizations.of(context)!.deleteProfileButton),
                 ),
               ],
             ),
@@ -399,8 +397,454 @@ class _ProfileScreenState extends State<ProfileScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
-        child: const Text("Eliminar perfil"),
+        child: Text(AppLocalizations.of(context)!.deleteProfileButton),
+      ),
+    );
+  }
+    Widget _buildLoadingState() {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const CircularProgressIndicator(color: Colors.white),
+            const SizedBox(height: 20),
+            Text(
+              AppLocalizations.of(context)!.loadingProfile,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget _buildErrorState() {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.error_outline,
+                color: Colors.white,
+                size: 80,
+              ),
+              const SizedBox(height: 20),
+              Text(
+                _errorMessage,
+                style: GoogleFonts.montserrat(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 30),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: _retryLoad,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(AppLocalizations.of(context)!.retry),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: darkGreen,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(AppLocalizations.of(context)!.supportComing),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.help_outline),
+                    label: Text(AppLocalizations.of(context)!.help),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: backgroundColor,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+  Widget _buildProfileContent() {
+    return RefreshIndicator(
+      onRefresh: _loadProfile,
+      color: darkGreen,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(),
+              const SizedBox(height: 30),
+              _buildPointsCard(),
+              const SizedBox(height: 20),
+              _buildInfoSection(),
+              const SizedBox(height: 30),
+              _buildLogoutButton(),
+              const SizedBox(height: 10),
+              _buildDeleteButton(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white, size: 28),
+          onPressed: () {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(builder: (context) => const HomeScreen()),
+              (route) => false,
+            );
+          },
+        ),
+        Text(
+          AppLocalizations.of(context)!.profile,
+          style: GoogleFonts.montserrat(
+            color: Colors.white,
+            fontSize: 32,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        IconButton(
+          icon: const Icon(Icons.edit, color: Colors.white, size: 28),
+          onPressed: () async {
+            final result = await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => EditProfileScreen(
+                  currentData: {
+                    'name': _name,
+                    'surname': _surname,
+                    'username': _username,
+                    'address': _address,
+                    'phone': _phone,
+                    'birth_date': _birthdate,
+                    'description': _description,
+                  },
+                ),
+              ),
+            );
+            if (result == true) {
+              _loadProfile();
+            }
+          },
+        ),
+      ],
+    );
+  }
+
+  /// Avatar del usuario
+  Widget _buildAvatar() {
+    return Container(
+      width: 50,
+      height: 50,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          colors: [lightGreen, backgroundColor],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: darkGreen.withOpacity(0.3),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: _buildDefaultAvatar(),
+    );
+  }
+
+  /// Avatar por defecto
+  Widget _buildDefaultAvatar() {
+    return const Center(
+      child: Icon(
+        Icons.person,
+        color: Colors.white,
+        size: 25,
+      ),
+    );
+  }
+
+  /// Tarjeta de puntos
+  Widget _buildPointsCard() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [darkGreen, lightGreen],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: darkGreen.withOpacity(0.3),
+            blurRadius: 8,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                AppLocalizations.of(context)!.yourPoints,
+                style: GoogleFonts.montserrat(
+                  color: Colors.white70,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    _points.toString(),
+                    style: GoogleFonts.montserrat(
+                      color: Colors.white,
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4.0),
+                    child: Text(
+                      "EcoPoint",
+                      style: GoogleFonts.montserrat(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(width: 16),
+            Container (
+              width: 65,
+              height: 65,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.15),
+                shape: BoxShape.circle,
+              ),
+              child: Image.asset(
+                'assets/images/ecopoints.png',
+                width: 55,
+                height: 55,
+                fit: BoxFit.contain,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Sección de información
+  Widget _buildInfoSection() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            AppLocalizations.of(context)!.contactInfo,
+            style: GoogleFonts.montserrat(
+              color: darkGreen,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          _buildAvatar(),
+          const SizedBox(height: 16),
+
+          Row(
+            children: [
+              Expanded(
+                child: _buildCompactInfoTile(Icons.person_outline, AppLocalizations.of(context)!.labelName, _name),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildCompactInfoTile(Icons.person_outline, AppLocalizations.of(context)!.labelSurname, _surname),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildCompactInfoTile(Icons.alternate_email, AppLocalizations.of(context)!.usernameHint, _username),
+          const SizedBox(height: 12),
+          _buildCompactInfoTile(Icons.email_outlined, AppLocalizations.of(context)!.email, _email),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _buildCompactInfoTile(Icons.phone_outlined, AppLocalizations.of(context)!.labelPhone, _phone)),
+              const SizedBox(width: 12),
+              Expanded(child: _buildCompactInfoTile(Icons.cake_outlined, AppLocalizations.of(context)!.labelBirthdate, _birthdate)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildCompactInfoTile(Icons.home_outlined, AppLocalizations.of(context)!.labelAddress, _address),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 8),
+          Text(
+            AppLocalizations.of(context)!.aboutMe,
+            style: GoogleFonts.montserrat(
+              color: darkGreen,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _description,
+            style: GoogleFonts.montserrat(
+              color: Colors.black87,
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+              height: 1.4,
+            ),
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Botón de cerrar sesión
+  Widget _buildLogoutButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: ElevatedButton(
+        onPressed: _handleLogout,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: darkGreen,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: GoogleFonts.montserrat(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        child: Text(AppLocalizations.of(context)!.logoutButton),
+      ),
+    );
+  }
+
+  Widget _buildCompactInfoTile(IconData icon, String label, String value) {
+    final displayValue = value.isNotEmpty ? value : AppLocalizations.of(context)!.notSpecified;
+    final isEmpty = value.isEmpty;
+    
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: isEmpty 
+            ? Colors.grey.shade100 
+            : backgroundColor.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isEmpty 
+              ? Colors.grey.shade300 
+              : backgroundColor.withOpacity(0.2),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            color: isEmpty ? Colors.grey : backgroundColor,
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: GoogleFonts.montserrat(
+                    color: Colors.grey.shade600,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  displayValue,
+                  style: GoogleFonts.montserrat(
+                    color: isEmpty ? Colors.grey : darkGreen,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
+
+

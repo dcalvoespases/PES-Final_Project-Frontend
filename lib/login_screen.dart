@@ -61,7 +61,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                  hintText: AppLocalizations.of(context)!.usernameHint,
+                  hintText: AppLocalizations.of(context)!.email,
                   hintStyle: TextStyle(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.green,
@@ -162,7 +162,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             strokeWidth: 2,
                           ),
                         )
-                      : const Text("Inicia sessió"),
+                      : Text(AppLocalizations.of(context)!.login),
                 ),
               ),
             ],
@@ -181,7 +181,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final password = passwordController.text.trim();
 
     if (email.isEmpty || password.isEmpty) {
-      setState(() => _errorMessage = 'Omple tots els camps per continuar.');
+      setState(() => _errorMessage = AppLocalizations.of(context)!.fillAllFields);
       return;
     }
 
@@ -195,7 +195,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final response = await SessionManager.sendFireBaseToken(idToken);
 
       if (response == 0) {
-        setState(() => _errorMessage = 'Error del servidor. Torna-ho a intentar més tard.');
+        setState(() => _errorMessage = AppLocalizations.of(context)!.serverProblemTryAgain);
         return;  // ← Se detiene si hay error
       }
 
@@ -208,7 +208,7 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     } catch (e) {
       // TODO: formatejar el text d'error per que sigui més user-friendly
-      setState(() => _errorMessage = 'Error al iniciar sessió: $e');
+      setState(() => _errorMessage = '${AppLocalizations.of(context)!.errorLogin} $e');
     }
   }
 }

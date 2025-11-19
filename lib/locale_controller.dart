@@ -10,9 +10,16 @@ class LocaleController {
 
   // Cambia el locale en memoria y lo persiste
   static Future<void> changeLocale(Locale locale) async {
+    // Debug log
+    try {
+      print('LocaleController: changing locale to ${locale.languageCode}');
+    } catch (_) {}
     localeNotifier.value = locale;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_prefsKey, locale.languageCode);
+    try {
+      print('LocaleController: persisted locale ${locale.languageCode}');
+    } catch (_) {}
   }
 
   // Cargar la preferencia guardada (si existe). Debe llamarse antes de runApp.
