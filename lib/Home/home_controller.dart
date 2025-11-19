@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:peskaos_front/Home/services/location_service.dart';
+import 'widgets/filters_menu.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+mixin HomeController<T extends StatefulWidget> on State<T> {
+  GoogleMapController? mapController;
+  Set<Marker> markers = {};
+  Position? currentPosition;
+
+  // Estado de filtros
+  List<String> selectedSiteTypes = [];
+  List<String> selectedProductTypes = [];
+  bool openNow = false;
+  String? selectedDay;
+  String? selectedTime;
+
+  // Estado EcoSite
+  dynamic selectedSite;
+
+  // Tipos de sitio y producto
+  List<String> siteTypes = ["site_contenedor", "site_deixalleria", "site_punto_limpio"];
+  List<String> productTypes = ["product_plastico", "product_vidrio", "product_papel"];
+
+  // Función de traducción
+  TranslateKey translateKey = (BuildContext context, String key) {
+    switch (key) {
+      case "site_contenedor":
+        return "Contenedor";
+      case "site_deixalleria":
+        return "Deixalleria";
+      case "site_punto_limpio":
+        return "Punto limpio";
+      case "product_plastico":
+        return "Plástico";
+      case "product_vidrio":
+        return "Vidrio";
+      case "product_papel":
+        return "Papel";
+      default:
+        return key;
+    }
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    loadInitialData();
+  }
+
+  Future<void> loadInitialData() async {
+    currentPosition = await LocationService.getCurrentLocation();
+    setState(() {});
+  }
+
+  void onMapCreated(GoogleMapController controller) {
+    mapController = controller;
+  }
+
+  void onMarkerTap(dynamic site) {
+    setState(() {
+      selectedSite = site;
+    });
+  }
+
+  // SEARCH BAR (si existía tu código lo insertas aquí)
+  Widget _buildSearchBar(BuildContext context) {
+    return Positioned(
+      top: 20,
+      left: 16,
+      right: 16,
+      child: TextField(
+        onChanged: (v) {},
+        decoration: InputDecoration(
+          hintText: "Buscar...",
+          filled: true,
+          fillColor: Colors.white,
+          prefixIcon: const Icon(Icons.search),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // FILTROS – usa el widget FiltersMenu
+  void openFilterPanel(BuildContext context) {
+    showFiltersMenu(
+      context,
+      selectedSiteTypes: selectedSiteTypes,
+      selectedProductTypes: selectedProductTypes,
+      openNow: openNow,
+      selectedDay: selectedDay,
+      selectedTime: selectedTime,
+      siteTypes: siteTypes,
+      productTypes: productTypes,
+      translateKey: translateKey,
+      onChanged: () => setState(() {}),
+    );
+  }
+
+  // Google Maps externo
+  Future<void> openGoogleMapsDirections(double destLat, double destLng) async {
+    try {
+      final pos = await Geolocator.getCurrentPosition();
+      final origin = "${pos.latitude},${pos.longitude}";
+
+      final url = Uri.parse(
+        'https://www.google.com/maps/dir/?api=1&origin=$origin&destination=$destLat,$destLng&travelmode=driving'
+      );
+
+      if (await canLaunchUrl(url)) {
+        await launchUrl(url);
+      } else {
+        throw 'No es pot obrir Google Maps';
+      }
+    } catch (e) {
+      print('Error obrint Google Maps: $e');
+    }
+  }
+}

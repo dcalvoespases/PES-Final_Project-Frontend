@@ -1,0 +1,311 @@
+import 'package:flutter/material.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
+
+typedef TranslateKey = String Function(BuildContext, String);
+
+void showFiltersMenu(
+  BuildContext context, {
+  required List<String> selectedSiteTypes,
+  required List<String> selectedProductTypes,
+  required bool openNow,
+  required String? selectedDay,
+  required String? selectedTime,
+  required List<String> siteTypes,
+  required List<String> productTypes,
+  required TranslateKey translateKey,
+  required VoidCallback onChanged,
+}) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (context) {
+      return _FiltersMenuContent(
+        selectedSiteTypes: selectedSiteTypes,
+        selectedProductTypes: selectedProductTypes,
+        initialOpenNow: openNow,
+        initialSelectedDay: selectedDay,
+        initialSelectedTime: selectedTime,
+        siteTypes: siteTypes,
+        productTypes: productTypes,
+        translateKey: translateKey,
+        onChanged: onChanged,
+      );
+    },
+  );
+}
+
+class _FiltersMenuContent extends StatefulWidget {
+  final List<String> selectedSiteTypes;
+  final List<String> selectedProductTypes;
+  final List<String> siteTypes;
+  final List<String> productTypes;
+  final TranslateKey translateKey;
+  final VoidCallback onChanged;
+
+  final bool initialOpenNow;
+  final String? initialSelectedDay;
+  final String? initialSelectedTime;
+
+  const _FiltersMenuContent({
+    required this.selectedSiteTypes,
+    required this.selectedProductTypes,
+    required this.siteTypes,
+    required this.productTypes,
+    required this.translateKey,
+    required this.onChanged,
+    required this.initialOpenNow,
+    required this.initialSelectedDay,
+    required this.initialSelectedTime,
+  });
+
+  @override
+  State<_FiltersMenuContent> createState() => _FiltersMenuContentState();
+}
+
+class _FiltersMenuContentState extends State<_FiltersMenuContent> {
+  late bool openNow;
+  String? selectedDay;
+  String? selectedTime;
+
+  @override
+  void initState() {
+    super.initState();
+    openNow = widget.initialOpenNow;
+    selectedDay = widget.initialSelectedDay;
+    selectedTime = widget.initialSelectedTime;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.6,
+      decoration: const BoxDecoration(
+        color: Color(0xFF256D2D),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                TextButton(
+                  onPressed: () {
+                    setState(() {
+                      widget.selectedSiteTypes.clear();
+                      widget.selectedProductTypes.clear();
+                      openNow = false;
+                      selectedDay = null;
+                      selectedTime = null;
+                    });
+                    widget.onChanged();
+                  },
+                  child: const Text("Restablecer filtros",
+                      style: TextStyle(color: Colors.white)),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close, color: Colors.white),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+          ),
+
+          const Divider(color: Colors.white54, height: 1),
+
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 10),
+
+                  // ---------- TIPO DE SITIO ----------
+                  Text(
+                    AppLocalizations.of(context)!.typeSite,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        fontSize: 16),
+                  ),
+                  const SizedBox(height: 10),
+
+                  Wrap(
+                    spacing: 8,
+                    children: widget.siteTypes.map((type) {
+                      final isSelected = widget.selectedSiteTypes.contains(type);
+                      return ChoiceChip(
+                        label: Text(
+                          widget.translateKey(context, type),
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        selected: isSelected,
+                        selectedColor:
+                            const Color.fromARGB(255, 48, 143, 55),
+                        backgroundColor: const Color(0xFF38A83F),
+                        onSelected: (selected) {
+                          setState(() {
+                            if (selected) {
+                              widget.selectedSiteTypes.add(type);
+                            } else {
+                              widget.selectedSiteTypes.remove(type);
+                            }
+                          });
+                          widget.onChanged();
+                        },
+                      );
+                    }).toList(),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // ---------- TIPO DE PRODUCTO ----------
+                  Text(
+                    AppLocalizations.of(context)!.typeProduct,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        fontSize: 16),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  Wrap(
+                    spacing: 8,
+                    children: widget.productTypes.map((type) {
+                      final isSelected = widget.selectedProductTypes.contains(type);
+                      return ChoiceChip(
+                        label: Text(
+                          widget.translateKey(context, type),
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        selected: isSelected,
+                        selectedColor:
+                            const Color.fromARGB(255, 48, 143, 55),
+                        backgroundColor: const Color(0xFF38A83F),
+                        onSelected: (selected) {
+                          setState(() {
+                            if (selected) {
+                              widget.selectedProductTypes.add(type);
+                            } else {
+                              widget.selectedProductTypes.remove(type);
+                            }
+                          });
+                          widget.onChanged();
+                        },
+                      );
+                    }).toList(),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // ---------- HORARIO ----------
+                  Text(
+                    AppLocalizations.of(context)!.schedule,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        fontSize: 16),
+                  ),
+                  const SizedBox(height: 10),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        AppLocalizations.of(context)!.openNow,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                      Switch(
+                        value: openNow,
+                        onChanged: (val) {
+                          setState(() => openNow = val);
+                          widget.onChanged();
+                        },
+                        activeColor: Colors.white,
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  Row(
+                    children: [
+                      Text(
+                        AppLocalizations.of(context)!.openOn,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                      const SizedBox(width: 12),
+
+                      // Día
+                      DropdownButton<String>(
+                        dropdownColor: const Color(0xFF2E7D32),
+                        value: selectedDay,
+                        hint: Text(
+                          AppLocalizations.of(context)!.dayHint,
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                        items: [
+                          AppLocalizations.of(context)!.monday,
+                          AppLocalizations.of(context)!.tuesday,
+                          AppLocalizations.of(context)!.wednesday,
+                          AppLocalizations.of(context)!.thursday,
+                          AppLocalizations.of(context)!.friday,
+                          AppLocalizations.of(context)!.saturday,
+                          AppLocalizations.of(context)!.sunday,
+                        ]
+                            .map((day) => DropdownMenuItem(
+                                  value: day,
+                                  child: Text(day,
+                                      style: const TextStyle(
+                                          color: Colors.white)),
+                                ))
+                            .toList(),
+                        onChanged: (val) {
+                          setState(() => selectedDay = val);
+                          widget.onChanged();
+                        },
+                      ),
+
+                      const SizedBox(width: 8),
+
+                      // Hora
+                      DropdownButton<String>(
+                        dropdownColor: const Color(0xFF2E7D32),
+                        value: selectedTime,
+                        hint: Text(
+                          AppLocalizations.of(context)!.timeHint,
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                        items: List.generate(
+                          24,
+                          (i) => "${i.toString().padLeft(2, '0')}:00",
+                        )
+                            .map((time) => DropdownMenuItem(
+                                  value: time,
+                                  child: Text(time,
+                                      style: const TextStyle(
+                                          color: Colors.white)),
+                                ))
+                            .toList(),
+                        onChanged: (val) {
+                          setState(() => selectedTime = val);
+                          widget.onChanged();
+                        },
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

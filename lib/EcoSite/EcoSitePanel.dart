@@ -104,7 +104,7 @@ class EcoSitePanel extends StatelessWidget {
                     children: [
                       const Text('Horario:'),
                       ...List.generate(7, (i) {
-                        final daySchedule = site.schedule!.weeklySchedule[i];
+                        final dayRange = site.schedule!.dailyHours[i];
                         final dayNames = [
                           'Lunes',
                           'Martes',
@@ -115,13 +115,12 @@ class EcoSitePanel extends StatelessWidget {
                           'Domingo'
                         ];
                         return Text(
-                          '${
-                            dayNames[i]
-                          }: ${daySchedule.isNotEmpty ? daySchedule.join(', ') : 'Cerrado'}',
+                          '${dayNames[i]}: ${dayRange != null ? dayRange.toString() : 'Cerrado'}',
                         );
                       }),
                     ],
                   ),
+
               ],
             ),
           ),
