@@ -15,6 +15,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
 import 'dart:io' show Platform;
 import 'recover_screen.dart';
+import 'package:auto_size_text/auto_size_text.dart'; // <-- añadido
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +34,7 @@ void main() async {
 
   runApp(const EcoMapApp());
 }
+
 class EcoMapApp extends StatelessWidget {
   const EcoMapApp({super.key});
 
@@ -63,8 +65,8 @@ class InitialScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-  const Color backgroundColor = Color(0xFF38A83F);
-  const Color darkGreen = Color(0xFF1B5E20);
+    const Color backgroundColor = Color(0xFF38A83F);
+    const Color darkGreen = Color(0xFF1B5E20);
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -142,20 +144,21 @@ class InitialScreen extends StatelessWidget {
                     ),
                   ),
 
-
                   const SizedBox(height: 64),
 
-                  // 🌐 Botón de Google
+                  // 🌐 Botón de Google (MODIFICADO)
                   Center(
                     child: SizedBox(
-                      width: 180,
+                      width: 280,   // <-- AUMENTADO para que quepa el texto
                       height: 50,
                       child: ElevatedButton.icon(
                         onPressed: () async {
                           await entrarConGoogle();
                           if (FirebaseAuth.instance.currentUser != null) {
-                            final response = await SessionManager.sendFireBaseToken(await FirebaseAuth.instance.currentUser?.getIdToken());
-                            
+                            final response = await SessionManager.sendFireBaseToken(
+                              await FirebaseAuth.instance.currentUser?.getIdToken(),
+                            );
+
                             if (response == 0) return;
 
                             SessionManager.login();
@@ -169,7 +172,7 @@ class InitialScreen extends StatelessWidget {
                                 content: Text("Has cancelado el inicio de sesión con Google"),
                                 backgroundColor: Colors.orange,
                                 duration: Duration(seconds: 2),
-                                )
+                              ),
                             );
                           }
                         },
@@ -178,8 +181,10 @@ class InitialScreen extends StatelessWidget {
                           height: 24,
                           width: 24,
                         ),
-                        label: Text(
-                          AppLocalizations.of(context)!.continueWithGoogle,
+                        label: AutoSizeText(
+                          "Acceder con Google",   // <-- TEXTO MODIFICADO
+                          maxLines: 1,
+                          minFontSize: 10,
                           style: GoogleFonts.montserrat(
                             color: Colors.black87,
                             fontSize: 16,
@@ -187,11 +192,11 @@ class InitialScreen extends StatelessWidget {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white, // o el color que prefieras
+                          backgroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                         ),
                       ),
                     ),
@@ -226,20 +231,26 @@ class InitialScreen extends StatelessWidget {
 Future<UserCredential?> entrarConGoogle() async {
   try {
     final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-    if (googleUser == null) throw FirebaseAuthException(
-      code: 'CANCELLED', message: 'Inicio de sesión cancelado por el usuario');
-    final GoogleSignInAuthentication? googleAuth = await googleUser.authentication;
+    if (googleUser == null) {
+      throw FirebaseAuthException(
+        code: 'CANCELLED',
+        message: 'Inicio de sesión cancelado por el usuario',
+      );
+    }
+
+    final GoogleSignInAuthentication? googleAuth =
+        await googleUser.authentication;
+
     final credentials = GoogleAuthProvider.credential(
-    accessToken: googleAuth?.accessToken,
-    idToken: googleAuth?.idToken
-  );
-  return await FirebaseAuth.instance.signInWithCredential(credentials);
+      accessToken: googleAuth?.accessToken,
+      idToken: googleAuth?.idToken,
+    );
+
+    return await FirebaseAuth.instance.signInWithCredential(credentials);
   } on FirebaseAuthException catch (e) {
-    // Errores específicos de Firebase
     print('Error de Firebase: ${e.message}');
     return null;
   } catch (e) {
-    // Otros errores (red, permisos, etc.)
     print('Error inesperado: $e');
     return null;
   }
