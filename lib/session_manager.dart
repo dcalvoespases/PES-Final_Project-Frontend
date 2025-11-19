@@ -12,7 +12,9 @@ class SessionManager {
 
   static bool get isLoggedIn => _isLoggedIn;
 
-  static final String apiURI = 'http://10.0.2.2:3001/api/users/sync';
+  static final String? apiIP = dotenv.env['apiIP'];
+
+  static final String apiURI = 'http://$apiIP:3001/api/users';
 
   static final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
   static const String _tokenKey = 'jwt_token';
@@ -34,8 +36,9 @@ class SessionManager {
       // Cerrar sesión de Firebase
       await FirebaseAuth.instance.signOut();
 
+      await logoutCall();
+
       // Borrar token guardado (si existe)
-      await deleteToken();
     } catch (e) {
       return;
     }
@@ -44,7 +47,7 @@ class SessionManager {
 
   static Future<int> sendFireBaseToken(String? idToken) async {
     http.Response response = await http.post(
-      Uri.parse(apiURI),
+      Uri.parse('$apiURI/sync'),
       headers: {
         if (idToken != null) 'Authorization': 'Bearer $idToken'
       },
@@ -71,7 +74,7 @@ class SessionManager {
 
   static Future<int> sendUserInfo(String? idToken, {String? name, String? email, String? username}) async {
     http.Response response = await http.post(
-      Uri.parse(apiURI),
+      Uri.parse('$apiURI/sync'),
       headers: {
         'Content-Type': 'application/json',
         if (idToken != null) 'Authorization': 'Bearer $idToken'
@@ -267,5 +270,30 @@ class SessionManager {
     await deleteToken();
     return false;
   }
+
+  static Future<bool> logoutCall() async {
+  try {
+    final token = await getToken();
+    if (token == null) {
+      return true; 
+    }
+    final response = await http.post(
+      Uri.parse('$apiURI/logout'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    await deleteToken();
+    if (response.statusCode == 200) {
+      return true;
+    } else {
+      return true;
+    }
+  } catch (e) {
+    return true;
+  }
+}
   
 }

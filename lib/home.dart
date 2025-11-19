@@ -85,9 +85,18 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
           markerId: MarkerId(p.recycling_point_id),
           position: LatLng(p.latitude, p.longitude),
           icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+          consumeTapEvents: true,
           onTap: () {
             setState(() {
               _selectedPoint = p;
+              mapController.animateCamera(
+                CameraUpdate.newCameraPosition(
+                  CameraPosition(
+                    target: LatLng(p.latitude, p.longitude),
+                    zoom: 16,
+          ),
+        ),
+      );
             });
           },
         )).toSet();
@@ -128,6 +137,10 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+    final cardBottomPosition = bottomPadding > 0 ? 25.0 + bottomPadding + 6.0 : 135.0;
+    final mapBottomPadding = bottomPadding > 0 ? bottomPadding : 80.0;
+    
     return Stack(
       children: [
         GoogleMap(
@@ -139,7 +152,7 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
           markers: _markers,
           myLocationEnabled: true,
           myLocationButtonEnabled: true,
-          padding: const EdgeInsets.only(bottom: 80),
+          padding: EdgeInsets.only(bottom: mapBottomPadding),
           onTap: (_) {
             // Cerrar el card al tocar el mapa
             setState(() {
@@ -149,7 +162,7 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
         ),
         if (_selectedPoint != null)
           Positioned(
-            bottom: 135,
+            bottom: cardBottomPosition,
             left: 16,
             right: 52,
             child: Card(
@@ -486,7 +499,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: _toggleSearchBar,
             ),
           ),
-          if (!isSiteSelected)
+          /* if (!isSiteSelected)
             Center(
               child: ElevatedButton(
                 onPressed: () {
@@ -500,7 +513,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 child: const Text('Seleccionar sitio'),
               ),
-            ),
+            ), */
           if (isSiteSelected)
             DraggableScrollableSheet(
               initialChildSize: _getInitialSize(currentPanel),

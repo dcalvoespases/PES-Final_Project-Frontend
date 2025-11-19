@@ -26,14 +26,15 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: Stack(
         children: [
           MapView(
             markers: markers,
             onMapCreated: onMapCreated,
-            onMarkerTap: onMarkerTap,
             currentPosition: currentPosition,
             controller: mapController,
+            onMapTap: () => setState(() => selectedPoint = null),
           ),
 
           // Barra de búsqueda (flotante)
@@ -70,8 +71,8 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
 
           // Panel EcoSite
           EcoSitePanel(
-            selectedSite: selectedSite,
-            onClose: () => setState(() => selectedSite = null),
+            selectedSite: selectedPoint,
+            onClose: () => setState(() => selectedPoint = null),
             openGoogleMapsDirections: openGoogleMapsDirections,
           ),
         ],

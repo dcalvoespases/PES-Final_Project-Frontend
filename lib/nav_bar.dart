@@ -93,7 +93,7 @@ class NavBar extends StatelessWidget {
     return Container(
       padding: EdgeInsets.only(
         top: 6,
-        bottom: bottomPadding > 0 ? bottomPadding : 6,
+        bottom: bottomPadding > 0 ? bottomPadding + 6 : 6,
       ),
       decoration: BoxDecoration(
         color: barColor,

@@ -10,6 +10,11 @@ import 'session_manager.dart';
 import 'l10n/app_localizations.dart';
 import 'main.dart';
 import 'edit_profile_screen.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+final String? apiIP = dotenv.env['apiIP'];
+
+final String apiURI = 'http://$apiIP:3001/api/users/me';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -110,7 +115,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       print('DEBUG: Cargando datos desde backend...');
       final response = await SessionManager.getWithAuth(
-        'http://10.0.2.2:3001/api/users/me'
+        apiURI
       );
 
       print('DEBUG: Response status: ${response.statusCode}');
@@ -161,7 +166,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       print('DEBUG: Revalidando con backend...');
       final response = await SessionManager.getWithAuth(
-        'http://10.0.2.2:3001/api/users/me'
+        apiURI
       );
 
       print('DEBUG: Revalidation response status: ${response.statusCode}');
@@ -242,8 +247,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   /// Cerrar sesión
   Future<void> _handleLogout() async {
-    SessionManager.logout();
-    await SessionManager.deleteToken();
+    await SessionManager.logout();
     
     if (mounted) {
       await showDialog(

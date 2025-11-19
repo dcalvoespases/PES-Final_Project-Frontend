@@ -4,8 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:json_annotation/json_annotation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 part 'locations.g.dart';
+
+final String? apiIP = dotenv.env['apiIP'];
+
+final String apiURI = 'http://$apiIP:3001/api/recycling-points';
 
 @JsonSerializable()
 class LatLng {
@@ -54,7 +59,7 @@ class RecyclingPoint {
 
 
 Future<List<RecyclingPoint>> getRecyclingPoints(String region) async {
-  final uri = Uri.parse('http://10.0.2.2:3001/api/recycling-points/$region');
+  final uri = Uri.parse('$apiURI/$region');
     
   try {
     final response = await http.get(

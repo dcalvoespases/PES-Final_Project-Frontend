@@ -3,6 +3,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'session_manager.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+final String? apiIP = dotenv.env['apiIP'];
+
+final String apiURI = 'http://$apiIP:3001/api/users';
+
 
 class EditProfileScreen extends StatefulWidget {
   final Map<String, dynamic> currentData;
@@ -112,7 +118,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     
     try {
       response = await SessionManager.putWithAuth(
-        'http://10.0.2.2:3001/api/users/me',
+        '$apiURI/me',
         updatedFields,
       );
     } catch (e) {
