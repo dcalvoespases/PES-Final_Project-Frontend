@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:peskaos_front/Home/services/location_service.dart';
+import 'package:peskaos_front/locations.dart' as locations;
 import 'widgets/filters_menu.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -9,6 +10,8 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
   GoogleMapController? mapController;
   Set<Marker> markers = {};
   Position? currentPosition;
+  locations.RecyclingPoint? selectedPoint;
+
 
   // Estado de filtros
   List<String> selectedSiteTypes = [];
@@ -17,8 +20,20 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
   String? selectedDay;
   String? selectedTime;
 
-  // Estado EcoSite
-  dynamic selectedSite;
+  // Estilo del mapa para ocultar POIs y elementos por defecto
+  static const String _mapStyle = '''
+  [
+    {
+      "featureType": "poi",
+      "elementType": "labels",
+      "stylers": [{"visibility": "off"}]
+    },
+    {
+      "featureType": "poi.business",
+      "stylers": [{"visibility": "off"}]
+    }
+  ]
+  ''';
 
   // Tipos de sitio y producto
   List<String> siteTypes = ["site_contenedor", "site_deixalleria", "site_punto_limpio"];
@@ -51,39 +66,73 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
   }
 
   Future<void> loadInitialData() async {
-    currentPosition = await LocationService.getCurrentLocation();
     setState(() {});
   }
 
-  void onMapCreated(GoogleMapController controller) {
+  void onMapCreated(GoogleMapController controller) async {
     mapController = controller;
-  }
 
-  void onMarkerTap(dynamic site) {
-    setState(() {
-      selectedSite = site;
-    });
-  }
-
-  // SEARCH BAR (si existía tu código lo insertas aquí)
-  Widget _buildSearchBar(BuildContext context) {
-    return Positioned(
-      top: 20,
-      left: 16,
-      right: 16,
-      child: TextField(
-        onChanged: (v) {},
-        decoration: InputDecoration(
-          hintText: "Buscar...",
-          filled: true,
-          fillColor: Colors.white,
-          prefixIcon: const Icon(Icons.search),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+    // Aplicar estilo al mapa
+    mapController?.setMapStyle(_mapStyle);
+    
+    // Cargar markers de puntos de reciclaje
+    try {
+      final points = await locations.getRecyclingPoints('barcelona');
+      points.addAll(await locations.getRecyclingPoints('navarra'));
+      setState(() {
+        markers = points.map((p) => Marker(
+          markerId: MarkerId(p.recycling_point_id),
+          position: LatLng(p.latitude, p.longitude),
+          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+          consumeTapEvents: true,
+          onTap: () {
+            setState(() {
+              selectedPoint = p;
+              mapController?.animateCamera(
+                CameraUpdate.newCameraPosition(
+                  CameraPosition(
+                    target: LatLng(p.latitude, p.longitude),
+                    zoom: 16,
           ),
         ),
-      ),
-    );
+      );
+            });
+          },
+        )).toSet();
+      });
+    } catch (e) {
+      // ignorar error por ahora
+    }
+
+    try {
+      currentPosition = await LocationService.getCurrentLocation();
+
+      // Centrar el mapa en la ubicación
+      if (currentPosition != null) {
+        mapController?.animateCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(
+              target: LatLng(currentPosition!.latitude, currentPosition!.longitude),
+              zoom: 16,
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Error al obtener la ubicación: $e',
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    }
   }
 
   // FILTROS – usa el widget FiltersMenu

@@ -4,21 +4,24 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 class MapView extends StatelessWidget {
   final GoogleMapController? controller;
   final Set<Marker> markers;
-  final Function(dynamic) onMarkerTap;
   final Function(GoogleMapController) onMapCreated;
+  final VoidCallback? onMapTap;
   final dynamic currentPosition;
 
   const MapView({
     super.key,
     required this.markers,
-    required this.onMarkerTap,
     required this.onMapCreated,
     required this.currentPosition,
     required this.controller,
+    this.onMapTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+    final mapBottomPadding = bottomPadding > 0 ? bottomPadding + 6.0 : 80.0;
+    
     return GoogleMap(
       initialCameraPosition: currentPosition != null
           ? CameraPosition(
@@ -26,12 +29,14 @@ class MapView extends StatelessWidget {
               zoom: 14,
             )
           : const CameraPosition(target: LatLng(0, 0), zoom: 2),
-      markers: markers.map(
-        (m) => m.copyWith(onTapParam: () => onMarkerTap(m)),
-      ).toSet(),
+      markers: markers,
       onMapCreated: onMapCreated,
       myLocationEnabled: true,
       myLocationButtonEnabled: true,
+      padding: EdgeInsets.only(bottom: mapBottomPadding),
+      onTap: (_) {
+        if (onMapTap != null) onMapTap!();
+      },
     );
   }
 }
