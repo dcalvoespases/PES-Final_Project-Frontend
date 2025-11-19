@@ -1,55 +1,66 @@
+// chats_screen.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'nav_bar.dart';
-import 'l10n/app_localizations.dart';
+import '../nav_bar.dart';
+import '../l10n/app_localizations.dart';
+import 'sample_chat.dart'; // <-- importamos la pantalla de ejemplo
 
-class ChatsScreen extends StatelessWidget {
+class ChatsScreen extends StatefulWidget {
   const ChatsScreen({super.key});
 
   @override
+  State<ChatsScreen> createState() => _ChatsScreenState();
+}
+
+class _ChatsScreenState extends State<ChatsScreen> {
+  final Color backgroundColor = const Color(0xFF38A83F);
+
+  // 💬 Lista de chats (antes fakeChats)
+  List<Map<String, dynamic>> chats = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadChats(); // Cargar chats al iniciar (placeholder)
+  }
+
+  // 🔹 Placeholder para cargar chats desde backend
+  Future<void> _loadChats() async {
+    // Temporal: datos de prueba
+    setState(() {
+      chats = [
+        {
+          'id': 'chat1',
+          'name': 'Marta',
+          'lastMessage': 'De acuerdo!!',
+          'image':
+              'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBBL0wZkKc0BaJDo3kDOlmjU5BFLMpCh4D9A&s',
+        },
+        {
+          'id': 'chat2',
+          'name': 'Carlos',
+          'lastMessage': 'Perfee',
+          'image':
+              'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJM1dUaoL8kqjZ5zfUhacQHIMF41uP1psAKQ&s',
+        },
+      ];
+    });
+  }
+
+  // 🔹 Abrir chat individual
+  void _openChat(Map<String, dynamic> chat) {
+    if (chat['name'] == 'Marta') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const ChatScreenMock()),
+      );
+    } else {
+      print('Abrir chat con: ${chat['name']} (no implementado)');
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
-
-    final List<Map<String, String>> fakeChats = [
-      {
-        'name': 'Marta',
-        'message': 'De acuerdo!!',
-        'image':
-            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBBL0wZkKc0BaJDo3kDOlmjU5BFLMpCh4D9A&s',
-      },
-      {
-        'name': 'Carlos',
-        'message': 'Perfee',
-        'image':
-            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJM1dUaoL8kqjZ5zfUhacQHIMF41uP1psAKQ&s',
-      },
-      {
-        'name': 'Ainhoa',
-        'message': 'Quedamos mañana entonces',
-        'image': 'https://i.pravatar.cc/150?img=3',
-      },
-      {
-        'name': 'EcoMarket',
-        'message': 'Descuento del 10% en productos orgánicos 🥕',
-        'image': 'https://i.pravatar.cc/150?img=4',
-      },
-      {
-        'name': 'Dani',
-        'message': 'Te ha gustado la pieza?',
-        'image': 'https://i.pravatar.cc/150?img=5',
-      },
-      {
-        'name': 'Oscar',
-        'message': 'Me ha encantado la botella!!',
-        'image': 'https://i.pravatar.cc/150?img=6',
-      },
-      {
-        'name': 'Martina',
-        'message': 'Al final no pude ir porque tenía médico',
-        'image': 'https://i.pravatar.cc/150?img=7',
-      },
-    ];
-
     return Scaffold(
       backgroundColor: backgroundColor,
       body: SafeArea(
@@ -80,13 +91,13 @@ class ChatsScreen extends StatelessWidget {
               ),
             ),
 
-            // 💬 Lista de chats desplazable
+            // 💬 Lista de chats
             Padding(
               padding: const EdgeInsets.only(top: 70, bottom: 70),
               child: ListView.builder(
-                itemCount: fakeChats.length,
+                itemCount: chats.length,
                 itemBuilder: (context, index) {
-                  final chat = fakeChats[index];
+                  final chat = chats[index];
                   return Container(
                     margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
@@ -95,11 +106,11 @@ class ChatsScreen extends StatelessWidget {
                     ),
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundImage: NetworkImage(chat['image']!),
+                        backgroundImage: NetworkImage(chat['image'] ?? ''),
                         radius: 26,
                       ),
                       title: Text(
-                        chat['name']!,
+                        chat['name'] ?? '',
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -107,15 +118,13 @@ class ChatsScreen extends StatelessWidget {
                         ),
                       ),
                       subtitle: Text(
-                        chat['message']!,
+                        chat['lastMessage'] ?? '',
                         style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 14,
                         ),
                       ),
-                      onTap: () {
-                        // Aquí podrías abrir el chat individual si lo implementas
-                      },
+                      onTap: () => _openChat(chat),
                     ),
                   );
                 },

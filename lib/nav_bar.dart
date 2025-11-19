@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'Home/home_screen.dart';
 import 'ecotrader_screen.dart';
 import 'ecoscanner_screen.dart';
-import 'chats_screen.dart';
+import 'Chats/chats_screen.dart';
 import 'profile_screen.dart';
 import 'session_manager.dart';
 import 'main.dart';
