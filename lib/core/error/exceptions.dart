@@ -1,0 +1,21 @@
+/// =============================================================================
+/// CORE: Exceptions
+/// =============================================================================
+/// Excepciones que pueden ocurrir en la capa de datos.
+/// Se lanzan en DataSources y se capturan en Repositories.
+/// =============================================================================
+
+class ServerException implements Exception {
+  final String? message;
+  ServerException([this.message]);
+}
+
+class CacheException implements Exception {
+  final String? message;
+  CacheException([this.message]);
+}
+
+class NetworkException implements Exception {
+  final String? message;
+  NetworkException([this.message]);
+}
