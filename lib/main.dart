@@ -14,9 +14,12 @@ import 'recover_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
-import 'dart:io' show Platform;
+//import 'dart:io' show Platform;
 import 'recover_screen.dart';
 import 'package:auto_size_text/auto_size_text.dart'; // <-- añadido
+import 'package:flutter/material.dart';
+import 'core/di/injection_container.dart' as di;
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,14 +27,13 @@ void main() async {
   // Cargar variables de entorno desde .env (sólo para desarrollo)
   await dotenv.load(fileName: ".env");
 
-  if (Platform.isAndroid || Platform.isIOS) {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-  }
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   // Intentar restaurar sesión desde token guardado (remember me)
   await SessionManager.restoreSession();
+  await di.init();
 
   runApp(const EcoMapApp());
 }

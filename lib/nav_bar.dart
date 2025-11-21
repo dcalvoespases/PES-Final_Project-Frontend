@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 //import 'home.dart';
 import 'Home/home_screen.dart';
-import 'ecotrader_screen.dart';
+import 'features/eco_trader/presentation/pages/ecotrader_screen.dart';
 import 'ecoscanner_screen.dart';
 import 'Chats/chats_screen.dart';
 import 'profile_screen.dart';
