@@ -86,3 +86,32 @@ Future<List<RecyclingPoint>> getRecyclingPoints(String region) async {
 
   throw Exception('Error al obtener puntos de reciclaje');
 }
+
+Future<List<RecyclingPoint>> searchRecyclingPoints(String region, String name) async {
+  final uri = Uri.parse('$apiURI/$region?name=$name');
+    
+  try {
+    final response = await http.get(
+      uri,
+      headers: {'Content-Type': 'application/json'},
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      if (data['success'] == true) {
+        return (data['data'] as List)
+            .map((json) => RecyclingPoint.fromJson(json))
+            .toList();
+      }
+    } else if (response.statusCode == 404) {
+      throw Exception('Región no soportada');
+    } else if (response.statusCode == 503) {
+      throw Exception('Servicio temporalmente no disponible');
+    }
+  } catch (e) {
+    print('❌ Error en búsqueda: $e');
+    rethrow;
+  }
+
+  throw Exception('Error al buscar puntos de reciclaje');
+}

@@ -13,11 +13,14 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
   Set<Marker> markers = {};
   Position? currentPosition;
   locations.RecyclingPoint? selectedPoint;
+  List<locations.RecyclingPoint> allPoints = [];
+  bool isMapView = true; // true = mapa, false = lista
 
 
   // Estado de filtros
   List<String> selectedSiteTypes = [];
   List<String> selectedProductTypes = [];
+  List<String> selectedRegions = ['barcelona', 'navarra']; // Activadas por defecto
   bool openNow = false;
   String? selectedDay;
   String? selectedTime;
@@ -40,6 +43,7 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
   // Tipos de sitio y producto
   List<String> siteTypes = ["site_contenedor", "site_deixalleria", "site_punto_limpio"];
   List<String> productTypes = ["product_plastico", "product_vidrio", "product_papel"];
+  List<String> regions = ["barcelona", "navarra"];
 
   // Función de traducción
   TranslateKey translateKey = (BuildContext context, String key) {
@@ -56,6 +60,10 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
         return "Vidrio";
       case "product_papel":
         return "Papel";
+      case "barcelona":
+        return "Barcelona";
+      case "navarra":
+        return "Navarra";
       default:
         return key;
     }
@@ -78,9 +86,23 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
     mapController?.setMapStyle(_mapStyle);
     
     // Cargar markers de puntos de reciclaje
+    await loadRecyclingPoints();
+  }
+
+  // Cargar puntos de reciclaje según las regiones seleccionadas
+  Future<void> loadRecyclingPoints() async {
     try {
-      final points = await locations.getRecyclingPoints('barcelona');
-      points.addAll(await locations.getRecyclingPoints('navarra'));
+      List<locations.RecyclingPoint> points = [];
+      
+      // Cargar puntos solo de las regiones seleccionadas
+      for (String region in selectedRegions) {
+        final regionPoints = await locations.getRecyclingPoints(region);
+        points.addAll(regionPoints);
+      }
+      
+      // Guardar todos los puntos
+      allPoints = points;
+      
       setState(() {
         markers = points.map((p) => Marker(
           markerId: MarkerId(p.recycling_point_id),
@@ -143,13 +165,19 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
       context,
       selectedSiteTypes: selectedSiteTypes,
       selectedProductTypes: selectedProductTypes,
+      selectedRegions: selectedRegions,
       openNow: openNow,
       selectedDay: selectedDay,
       selectedTime: selectedTime,
       siteTypes: siteTypes,
       productTypes: productTypes,
+      regions: regions,
       translateKey: translateKey,
-      onChanged: () => setState(() {}),
+      pointsCount: markers.length,
+      onChanged: () {
+        setState(() {});
+        loadRecyclingPoints(); // Recargar puntos cuando cambian las regiones
+      },
     );
   }
 
@@ -207,5 +235,106 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
     } catch (e) {
       print('Error obrint Google Maps: $e');
     }
+  }
+
+  // Búsqueda de puntos
+  Future<void> searchPoints(String query) async {
+    if (query.isEmpty) {
+      // Si la búsqueda está vacía, recargar todos los puntos de las regiones seleccionadas
+      await loadRecyclingPoints();
+      return;
+    }
+
+    try {
+      List<locations.RecyclingPoint> searchResults = [];
+      
+      // Buscar solo en las regiones seleccionadas
+      for (String region in selectedRegions) {
+        final regionResults = await locations.searchRecyclingPoints(region, query);
+        searchResults.addAll(regionResults);
+      }
+
+      setState(() {
+        markers = searchResults.map((p) => Marker(
+          markerId: MarkerId(p.recycling_point_id),
+          position: LatLng(p.latitude, p.longitude),
+          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+          consumeTapEvents: true,
+          onTap: () {
+            setState(() {
+              selectedPoint = p;
+              mapController?.animateCamera(
+                CameraUpdate.newCameraPosition(
+                  CameraPosition(
+                    target: LatLng(p.latitude, p.longitude),
+                    zoom: 16,
+                  ),
+                ),
+              );
+            });
+          },
+        )).toSet();
+
+        // Si hay resultados, centrar el mapa en el primer resultado
+        if (searchResults.isNotEmpty) {
+          final firstPoint = searchResults.first;
+          mapController?.animateCamera(
+            CameraUpdate.newCameraPosition(
+              CameraPosition(
+                target: LatLng(firstPoint.latitude, firstPoint.longitude),
+                zoom: 14,
+              ),
+            ),
+          );
+        }
+      });
+
+      // Mostrar mensaje si no hay resultados
+      if (searchResults.isEmpty && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'No s\'han trobat punts de reciclatge amb el nom "$query"',
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: Colors.orange,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Error en la búsqueda: $e',
+              style: const TextStyle(color: Colors.white),
+            ),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    }
+  }
+
+  // Obtener lista de puntos actualmente mostrados
+  List<locations.RecyclingPoint> getCurrentPoints() {
+    // Extraer los puntos de los markers actuales
+    return markers
+        .map((marker) => allPoints.firstWhere(
+              (point) => point.recycling_point_id == marker.markerId.value,
+              orElse: () => allPoints.first,
+            ))
+        .toList();
+  }
+
+  // Cambiar entre vista de mapa y lista
+  void toggleView() {
+    setState(() {
+      isMapView = !isMapView;
+    });
   }
 }

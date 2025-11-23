@@ -7,13 +7,16 @@ void showFiltersMenu(
   BuildContext context, {
   required List<String> selectedSiteTypes,
   required List<String> selectedProductTypes,
+  required List<String> selectedRegions,
   required bool openNow,
   required String? selectedDay,
   required String? selectedTime,
   required List<String> siteTypes,
   required List<String> productTypes,
+  required List<String> regions,
   required TranslateKey translateKey,
   required VoidCallback onChanged,
+  required int pointsCount,
 }) {
   showModalBottomSheet(
     context: context,
@@ -23,13 +26,16 @@ void showFiltersMenu(
       return _FiltersMenuContent(
         selectedSiteTypes: selectedSiteTypes,
         selectedProductTypes: selectedProductTypes,
+        selectedRegions: selectedRegions,
         initialOpenNow: openNow,
         initialSelectedDay: selectedDay,
         initialSelectedTime: selectedTime,
         siteTypes: siteTypes,
         productTypes: productTypes,
+        regions: regions,
         translateKey: translateKey,
         onChanged: onChanged,
+        pointsCount: pointsCount,
       );
     },
   );
@@ -38,10 +44,13 @@ void showFiltersMenu(
 class _FiltersMenuContent extends StatefulWidget {
   final List<String> selectedSiteTypes;
   final List<String> selectedProductTypes;
+  final List<String> selectedRegions;
   final List<String> siteTypes;
   final List<String> productTypes;
+  final List<String> regions;
   final TranslateKey translateKey;
   final VoidCallback onChanged;
+  final int pointsCount;
 
   final bool initialOpenNow;
   final String? initialSelectedDay;
@@ -50,10 +59,13 @@ class _FiltersMenuContent extends StatefulWidget {
   const _FiltersMenuContent({
     required this.selectedSiteTypes,
     required this.selectedProductTypes,
+    required this.selectedRegions,
     required this.siteTypes,
     required this.productTypes,
+    required this.regions,
     required this.translateKey,
     required this.onChanged,
+    required this.pointsCount,
     required this.initialOpenNow,
     required this.initialSelectedDay,
     required this.initialSelectedTime,
@@ -96,6 +108,8 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                     setState(() {
                       widget.selectedSiteTypes.clear();
                       widget.selectedProductTypes.clear();
+                      widget.selectedRegions.clear();
+                      widget.selectedRegions.addAll(['barcelona', 'navarra']); // Reactivar por defecto
                       openNow = false;
                       selectedDay = null;
                       selectedTime = null;
@@ -115,6 +129,33 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
 
           const Divider(color: Colors.white54, height: 1),
 
+          // Contador de puntos
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.1),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.location_on,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${widget.pointsCount} ${widget.pointsCount == 1 ? 'punt trobat' : 'punts trobats'}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -122,6 +163,45 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 10),
+
+                  // ---------- REGIONES ----------
+                  const Text(
+                    'Regions',
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        fontSize: 16),
+                  ),
+                  const SizedBox(height: 10),
+
+                  Wrap(
+                    spacing: 8,
+                    children: widget.regions.map((region) {
+                      final isSelected = widget.selectedRegions.contains(region);
+                      return ChoiceChip(
+                        label: Text(
+                          widget.translateKey(context, region),
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        selected: isSelected,
+                        selectedColor:
+                            const Color.fromARGB(255, 48, 143, 55),
+                        backgroundColor: const Color(0xFF38A83F),
+                        onSelected: (selected) {
+                          setState(() {
+                            if (selected) {
+                              widget.selectedRegions.add(region);
+                            } else {
+                              widget.selectedRegions.remove(region);
+                            }
+                          });
+                          widget.onChanged();
+                        },
+                      );
+                    }).toList(),
+                  ),
+
+                  const SizedBox(height: 20),
 
                   // ---------- TIPO DE SITIO ----------
                   Text(
