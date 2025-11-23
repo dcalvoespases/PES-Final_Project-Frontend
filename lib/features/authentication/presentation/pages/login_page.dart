@@ -2,62 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../Home/home_screen.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
-import '../widgets/auth_text_field.dart';
-import '../widgets/auth_button.dart';
-import '../widgets/error_message_widget.dart';
-import '../widgets/social_login_button.dart';
 import 'register_page.dart';
 import 'recover_page.dart';
+import '../../../../Home/home_screen.dart';
 
-class LoginPage extends StatefulWidget {
-  const LoginPage({Key? key}) : super(key: key);
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({Key? key}) : super(key: key);
 
   @override
-  State<LoginPage> createState() => _LoginPageState();
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginPageState extends State<LoginPage> {
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
+class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
-  // ✅ MÉTODO HELPER PARA TRADUCCIONES
-  String _t(String key, String defaultValue) {
-    final loc = AppLocalizations.of(context);
-    if (loc == null) return defaultValue;
-    
-    switch (key) {
-      // Login
-      case 'login_title':
-        return loc.login;
-      case 'login_subtitle':
-        return defaultValue; // No existe en los strings actuales
-      case 'email_hint':
-        return loc.email;
-      case 'password_hint':
-        return loc.passwordHint;
-      case 'forgot_password':
-        return loc.recoverPassword;
-      case 'login_button':
-        return loc.login;
-      case 'or_continue_with':
-        return loc.orSignInWith;
-      case 'google_login':
-        return loc.continueWithGoogle;
-      case 'no_account':
-        return defaultValue; // No existe
-      case 'register_link':
-        return loc.register;
-      
-      default:
-        return defaultValue;
-    }
-  }
+  static const Color backgroundColor = Color(0xFF38A83F);
+  static const Color buttonColor = Color(0xFF1B5E20);
 
   @override
   void dispose() {
@@ -66,38 +32,37 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _handleLogin() {
-    if (_formKey.currentState?.validate() ?? false) {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+  void _login() {
+    if (_formKey.currentState!.validate()) {
       context.read<AuthBloc>().add(
-            LoginWithEmailRequested(
-              email: _emailController.text.trim(),
-              password: _passwordController.text,
-            ),
-          );
+        LoginWithEmailRequested(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        ),
+      );
     }
-  }
-
-  void _handleGoogleLogin() {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    context.read<AuthBloc>().add(const LoginWithGoogleRequested());
   }
 
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
-    const Color darkGreen = Color(0xFF1B5E20);
-
     return Scaffold(
       backgroundColor: backgroundColor,
+      appBar: AppBar(
+        backgroundColor: backgroundColor,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
       body: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is Authenticated) {
-            Navigator.of(context).pushReplacement(
+            Navigator.pushReplacement(
+              context,
               MaterialPageRoute(builder: (_) => const HomeScreen()),
             );
-          }
-          if (state is AuthError) {
+          } else if (state is AuthError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
@@ -107,237 +72,222 @@ class _LoginPageState extends State<LoginPage> {
           }
         },
         child: SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 30),
               child: Form(
                 key: _formKey,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const SizedBox(height: 40),
-                    // Logo
-                    Center(
-                      child: Image.asset(
-                        'assets/logo.png',
-                        width: 120,
-                        height: 120,
-                        errorBuilder: (context, error, stackTrace) {
-                          return const Icon(
-                            Icons.eco,
-                            size: 120,
-                            color: Colors.white,
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 32),
                     // Título
                     Text(
-                      _t('login_title', 'Iniciar Sesión'),
-                      style: GoogleFonts.poppins(
-                        fontSize: 28,
+                      AppLocalizations.of(context)!.loginTitle,
+                      style: GoogleFonts.montserrat(
+                        fontSize: 32,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     Text(
-                      _t('login_subtitle', 'Bienvenido de nuevo'),
-                      style: GoogleFonts.poppins(
+                      AppLocalizations.of(context)!.loginSubtitle,
+                      style: GoogleFonts.montserrat(
                         fontSize: 16,
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.white70,
                       ),
                     ),
-                    const SizedBox(height: 32),
-                    // Error message
-                    BlocBuilder<AuthBloc, AuthState>(
-                      builder: (context, state) {
-                        if (state is AuthError) {
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: ErrorMessageWidget(message: state.message),
-                          );
-                        }
-                        return const SizedBox.shrink();
-                      },
-                    ),
-                    // Email field
-                    AuthTextField(
+                    const SizedBox(height: 40),
+
+                    // Campo Email
+                    TextFormField(
                       controller: _emailController,
-                      hintText: _t('email_hint', 'Correo electrónico'),
-                      icon: Icons.email_outlined,
                       keyboardType: TextInputType.emailAddress,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.email,
+                        labelStyle: const TextStyle(color: Colors.white70),
+                        prefixIcon: const Icon(Icons.email_outlined, color: Colors.white70),
+                        filled: true,
+                        fillColor: Colors.white.withOpacity(0.1),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.white30),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.white30),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.white, width: 2),
+                        ),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.red),
+                        ),
+                      ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Por favor ingresa tu correo';
+                          return AppLocalizations.of(context)!.emailRequired;
                         }
-                        if (!value.contains('@')) {
-                          return 'Ingresa un correo válido';
+                        if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+                          return AppLocalizations.of(context)!.emailInvalid;
                         }
                         return null;
                       },
                     ),
-                    const SizedBox(height: 16),
-                    // Password field
-                    AuthTextField(
+                    const SizedBox(height: 20),
+
+                    // Campo Contraseña
+                    TextFormField(
                       controller: _passwordController,
-                      hintText: _t('password_hint', 'Contraseña'),
-                      icon: Icons.lock_outline,
                       obscureText: _obscurePassword,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.passwordHint,
+                        labelStyle: const TextStyle(color: Colors.white70),
+                        prefixIcon: const Icon(Icons.lock_outline, color: Colors.white70),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                            color: Colors.white70,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
+                        ),
+                        filled: true,
+                        fillColor: Colors.white.withOpacity(0.1),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.white30),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.white30),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.white, width: 2),
+                        ),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.red),
+                        ),
+                      ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Por favor ingresa tu contraseña';
+                          return AppLocalizations.of(context)!.passwordRequired;
                         }
                         if (value.length < 6) {
-                          return 'La contraseña debe tener al menos 6 caracteres';
+                          return AppLocalizations.of(context)!.passwordMinLength;
                         }
                         return null;
                       },
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                          color: Colors.grey[600],
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _obscurePassword = !_obscurePassword;
-                          });
-                        },
-                      ),
                     ),
-                    const SizedBox(height: 12),
-                    // Forgot password
+                    const SizedBox(height: 10),
+
+                    // ¿Has olvidado tu contraseña?
                     Align(
-                      alignment: Alignment.center,
+                      alignment: Alignment.centerRight,
                       child: TextButton(
                         onPressed: () {
-                          Navigator.of(context).push(
+                          Navigator.push(
+                            context,
                             MaterialPageRoute(
-                              builder: (_) => const RecoverPage(),
+                              builder: (_) => const RecoverPasswordScreen(),
                             ),
                           );
                         },
                         child: Text(
-                          _t('forgot_password', '¿Olvidaste tu contraseña?'),
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
+                          AppLocalizations.of(context)!.forgotPassword,
+                          style: GoogleFonts.montserrat(
                             color: Colors.white,
-                            fontWeight: FontWeight.w500,
+                            fontSize: 14,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Colors.white,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    // Login button
+                    const SizedBox(height: 30),
+
+                    // Botón Iniciar Sesión
                     BlocBuilder<AuthBloc, AuthState>(
                       builder: (context, state) {
-                        return AuthButton(
-                          text: _t('login_button', 'Iniciar Sesión'),
-                          onPressed: _handleLogin,
-                          isLoading: state is AuthLoading,
-                          backgroundColor: darkGreen,
+                        final isLoading = state is AuthLoading;
+                        
+                        return SizedBox(
+                          width: double.infinity,
+                          height: 55,
+                          child: ElevatedButton(
+                            onPressed: isLoading ? null : _login,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: buttonColor,
+                              foregroundColor: Colors.white,
+                              disabledBackgroundColor: Colors.grey,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              elevation: 3,
+                            ),
+                            child: isLoading
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(
+                                    AppLocalizations.of(context)!.login,
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                          ),
                         );
                       },
                     ),
-                    const SizedBox(height: 20),
-                    // Divider
+                    const SizedBox(height: 30),
+
+                    // ¿No tienes cuenta?
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Expanded(
-                          child: Divider(
-                            color: Colors.white.withOpacity(0.3),
-                            thickness: 1,
+                        Text(
+                          AppLocalizations.of(context)!.noAccount,
+                          style: GoogleFonts.montserrat(
+                            color: Colors.white70,
+                            fontSize: 15,
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const RegisterScreen(),
+                              ),
+                            );
+                          },
                           child: Text(
-                            _t('or_continue_with', 'O continuar con'),
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              color: Colors.white.withOpacity(0.8),
+                            AppLocalizations.of(context)!.register,
+                            style: GoogleFonts.montserrat(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              decoration: TextDecoration.underline,
+                              decorationColor: Colors.white,
                             ),
-                          ),
-                        ),
-                        Expanded(
-                          child: Divider(
-                            color: Colors.white.withOpacity(0.3),
-                            thickness: 1,
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 20),
-                    // Google login
-                    BlocBuilder<AuthBloc, AuthState>(
-                      builder: (context, state) {
-                        return SocialLoginButton(
-                          text: _t('google_login', 'Iniciar sesión con Google'),
-                          assetPath: 'assets/images/google_logo.png',
-                          onPressed: _handleGoogleLogin,
-                          isLoading: state is AuthLoading,
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    // Continue without login
-                    Center(
-                      child: TextButton(
-                        onPressed: () {
-                          // Hide any existing messages
-                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                          // Emit event to set unauthenticated state and navigate
-                          context.read<AuthBloc>().add(const ContinueWithoutLoginRequested());
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(builder: (_) => const HomeScreen()),
-                          );
-                        },
-                        child: Text(
-                          'Continuar sin iniciar sesión',
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    // Register link
-                    Center(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            _t('no_account', '¿No tienes cuenta?'),
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              color: Colors.white.withOpacity(0.9),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (_) => const RegisterPage(),
-                                ),
-                              );
-                            },
-                            child: Text(
-                              _t('register_link', 'Regístrate'),
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
                   ],
                 ),

@@ -347,4 +347,87 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nameOrCity => 'Nombre o ciudad...';
+  String get welcomeSubtitle => 'Recicla con nosotros';
+
+  @override
+  String get or => 'O';
+
+  @override
+  String get loginTitle => 'Iniciar sesión';
+
+  @override
+  String get loginSubtitle => '¡Bienvenido de nuevo!';
+
+  @override
+  String get forgotPassword => '¿Has olvidado la contraseña?';
+
+  @override
+  String get noAccount => '¿No tienes cuenta? ';
+
+  @override
+  String get loggingIn => 'Iniciando sesión...';
+
+  @override
+  String get registerTitle => 'Registrarse';
+
+  @override
+  String get registerSubtitle => 'Crea tu cuenta';
+
+  @override
+  String get name => 'Nombre';
+
+  @override
+  String get confirmPassword => 'Confirma la contraseña';
+
+  @override
+  String get haveAccount => '¿Ya tienes cuenta? ';
+
+  @override
+  String get registering => 'Registrando...';
+
+  @override
+  String get recoverPasswordTitle => 'Recuperar contraseña';
+
+  @override
+  String get recoverPasswordSubtitle =>
+      'Introduce tu correo electrónico y te enviaremos un enlace para restablecer la contraseña';
+
+  @override
+  String get sendRecoveryLink => 'Enviar enlace de recuperación';
+
+  @override
+  String get backToLogin => 'Volver a iniciar sesión';
+
+  @override
+  String get recoveryEmailSent => '¡Correo de recuperación enviado!';
+
+  @override
+  String get emailRequired => 'Introduce tu correo';
+
+  @override
+  String get emailInvalid => 'Correo no válido';
+
+  @override
+  String get passwordRequired => 'Introduce tu contraseña';
+
+  @override
+  String get passwordMinLength => 'Mínimo 6 caracteres';
+
+  @override
+  String get nameRequired => 'Introduce tu nombre';
+
+  @override
+  String get nameMinLength => 'Mínimo 2 caracteres';
+
+  @override
+  String get usernameRequired => 'Introduce un nombre de usuario';
+
+  @override
+  String get usernameMinLength => 'Mínimo 3 caracteres';
+
+  @override
+  String get passwordsDoNotMatch => 'Las contraseñas no coinciden';
+
+  @override
+  String get confirmPasswordRequired => 'Confirma la contraseña';
 }

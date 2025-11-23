@@ -21,50 +21,45 @@ class NavBar extends StatelessWidget {
       onTap: () {
         if (isSelected) return;
 
+        Widget targetScreen;
+        
         switch (screen) {
           case 'scanner':
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const EcoScannerScreen()),
-            );
+            targetScreen = const EcoScannerScreen();
             break;
           case 'trader':
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const EcoTraderScreen()),
-            );
+            targetScreen = const EcoTraderScreen();
             break;
           case 'home':
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const HomeScreen()),
-            );
+            targetScreen = const HomeScreen();
             break;
           case 'chats':
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const ChatsScreen()),
-            );
+            targetScreen = const ChatsScreen();
             break;
           case 'profile':
-            // ✅ Usar BlocBuilder para decidir según estado de AuthBloc
             final authState = context.read<AuthBloc>().state;
-            
             if (authState is Authenticated) {
-              // Usuario autenticado → ProfileScreen con datos
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const ProfileScreen()),
-              );
+              targetScreen = const ProfileScreen();
             } else {
-              // Usuario no autenticado → NoLogProfileScreen
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const NoLogProfileScreen()),
-              );
+              targetScreen = const NoLogProfileScreen();
             }
             break;
+          default:
+            targetScreen = const HomeScreen();
         }
+
+        // ✅ Navegación sin Hero animations
+        Navigator.pushReplacement(
+          context,
+          PageRouteBuilder(
+            pageBuilder: (context, animation, secondaryAnimation) => targetScreen,
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              return child; // Sin animación
+            },
+            transitionDuration: Duration.zero,
+            reverseTransitionDuration: Duration.zero,
+          ),
+        );
       },
       child: Container(
         padding: const EdgeInsets.all(6),
@@ -106,10 +101,10 @@ class NavBar extends StatelessWidget {
           topLeft: Radius.circular(18),
           topRight: Radius.circular(18),
         ),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: Colors.black26,
-            offset: const Offset(0, -2),
+            offset: Offset(0, -2),
             blurRadius: 6,
           ),
         ],

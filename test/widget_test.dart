@@ -12,6 +12,7 @@ import 'package:peskaos_front/main.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
 import 'package:peskaos_front/locale_controller.dart';
 
+
 void main() {
   testWidgets('App shows localized title', (WidgetTester tester) async {
     // Ensure default locale

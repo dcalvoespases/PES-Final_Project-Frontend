@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:peskaos_front/features/authentication/presentation/pages/welcome_page.dart';
 import 'features/authentication/presentation/bloc/auth_bloc.dart';
 import 'features/authentication/presentation/bloc/auth_event.dart';
 import 'features/authentication/presentation/bloc/auth_state.dart';
@@ -70,7 +71,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (state is Unauthenticated) {
           // Redirigir a login cuando se cierre sesión
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const LoginPage()),
+            MaterialPageRoute(builder: (_) => const WelcomeScreen()),
             (route) => false,
           );
         }
@@ -551,7 +552,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onPressed: () {
                     ScaffoldMessenger.of(context).hideCurrentSnackBar();
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const LoginPage()),
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
                     );
                   },
                   style: ElevatedButton.styleFrom(
@@ -567,7 +568,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 OutlinedButton(
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const RegisterPage()),
+                      MaterialPageRoute(builder: (_) => const RegisterScreen()),
                     );
                   },
                   style: OutlinedButton.styleFrom(
