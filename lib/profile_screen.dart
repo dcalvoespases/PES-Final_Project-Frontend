@@ -277,6 +277,102 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _handleDeleteAccount() async {
+    try {
+      final token = await SessionManager.getToken();
+      if (token == null) throw Exception('No se encontró token');
+
+      final response = await http.delete(
+        Uri.parse('$apiURI'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && data['success'] == true) {
+        await SessionManager.logout();
+        await SessionManager.deleteToken();
+
+        if (mounted) {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                title: const Text('Compte eliminat'),
+                content: const Text('El teu compte ha estat eliminat correctament.'),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (_) => const EcoMapApp()),
+                        (route) => false,
+                      );
+                    },
+                    child: const Text('Ok'),
+                  ),
+                ],
+              );
+            },
+          );
+        }
+      } else if (response.statusCode == 401 && data['code'] == 'RECENT_LOGIN_REQUIRED') {
+        if (mounted) {
+          showDialog(
+            context: context,
+            builder: (_) => AlertDialog(
+              title: const Text('Sessió expirada'),
+              content: const Text('Per seguretat, torna a iniciar sessió per eliminar el compte.'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Ok'),
+                ),
+              ],
+            ),
+          );
+        }
+      } else {
+        if (mounted) {
+          showDialog(
+            context: context,
+            builder: (_) => AlertDialog(
+              title: const Text('Error'),
+              content: Text(data['message'] ?? 'No s\'ha pogut eliminar el compte.'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Ok'),
+                ),
+              ],
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (_) => AlertDialog(
+            title: const Text('Error'),
+            content: Text('No s\'ha pogut connectar amb el servidor. $e'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Ok'),
+              ),
+            ],
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -287,6 +383,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
             : _hasError
                 ? _buildErrorState()
                 : _buildProfileContent(),
+      ),
+    );
+  }
+
+  Widget _buildDeleteButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: ElevatedButton(
+        onPressed: () async {
+          final confirm = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Eliminar compte'),
+              content: const Text(
+                'Estàs segur que vols eliminar el teu perfil? Aquesta acció és permanent i irreversible.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Cancel·lar'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  style: TextButton.styleFrom(foregroundColor: Colors.red.shade600),
+                  child: const Text('Eliminar'),
+                ),
+              ],
+            ),
+          );
+
+          if (confirm == true) {
+            await _handleDeleteAccount(); // Solo se llama si confirma
+          }
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.red.shade600,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: GoogleFonts.montserrat(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        child: const Text("Eliminar perfil"),
       ),
     );
   }
@@ -398,6 +541,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _buildInfoSection(),
               const SizedBox(height: 30),
               _buildLogoutButton(),
+              const SizedBox(height: 16),
+              _buildDeleteButton(),
             ],
           ),
         ),
