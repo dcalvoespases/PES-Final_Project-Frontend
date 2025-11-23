@@ -26,17 +26,35 @@ class EcoSite {
   bool isOpenNow() => schedule.isOpenNow();
 
   @override
-  String toString() {
-      return '''
+  @override
+  String toString() => toLocalizedString();
+
+  /// Devuelve la representación textual usando los atributos del objeto
+  /// de localización pasado (por ejemplo la clase generada en lib/l10-n).
+  /// Si no se pasa ningún objeto de localización se usan etiquetas por defecto en español.
+  String toLocalizedString([dynamic l10n]) {
+    final nameLabel = l10n?.labelName ?? 'Nombre';
+    final addressLabel = l10n?.labelAddress ?? 'Dirección';
+    final phoneLabel = l10n?.labelPhone ?? 'Teléfono';
+    final websiteLabel = l10n?.websiteLabel ?? 'Web';
+    final scheduleLabel = l10n?.schedule ?? 'Horario';
+    final openNowLabel = l10n?.openNow ?? 'Abierto ahora';
+    final locationLabel = l10n?.locationLabel ?? 'Ubicación';
+    final typeLabel = l10n?.typeSite ?? 'Tipo';
+    final yesText = l10n?.yesLabel ?? 'Sí';
+    final noText = 'No';
+    final unknownText = l10n?.unknownLabel ?? 'Desconocido';
+
+    return '''
 $name ($id)
-Dirección   : $address
-Teléfono    : $phone
-Web         : $website
-Horario     :
+$addressLabel : $address
+$phoneLabel   : $phone
+$websiteLabel : $website
+$scheduleLabel :
 $schedule
-Abierto ahora: ${isOpenNow() ? "Sí" : "No"}
-Ubicación   : ($latitude, $longitude)
-Tipo        : ${type ?? "Desconocido"}
+$openNowLabel : ${isOpenNow() ? yesText : noText}
+$locationLabel: ($latitude, $longitude)
+$typeLabel    : ${type ?? unknownText}
 ''';
   }
 }

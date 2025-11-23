@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 import 'EcoSite.dart'; // Importa tu clase EcoSite
 
 class EcoSitePanel extends StatelessWidget {
@@ -56,9 +57,9 @@ class EcoSitePanel extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(site.type ?? 'Punto de reciclaje'),
+                    Text(site.type ?? AppLocalizations.of(context)!.typeSite),
                     Text(
-                      site.isOpenNow() ? 'Abierto ahora' : 'Cerrado',
+                      site.isOpenNow() ? AppLocalizations.of(context)!.openNow : AppLocalizations.of(context)!.closed,
                       style: TextStyle(
                           color: site.isOpenNow() ? Colors.green : Colors.red),
                     ),

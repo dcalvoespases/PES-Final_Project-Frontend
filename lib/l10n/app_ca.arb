@@ -46,6 +46,7 @@
   "typeProduct": "Tipus de producte",
   "schedule": "Horari",
   "openNow": "Obert ara",
+  "closed": "Tancat",
   "openOn": "Obert en:",
   "dayHint": "Dia",
   "timeHint": "Hora",
@@ -57,12 +58,14 @@
   "productPlastico": "Plàstic",
   "productVidrio": "Vidre",
   "productPapel": "Paper",
+  "uknownLabel": "Desconegut",
   "selectSiteButton": "Seleccionar lloc",
   "siteNameLabel": "Nom del lloc",
   "recyclingPoint": "Punt de reciclatge",
   "openNowLabel": "Obert ara",
   "howToGetThere": "Com arribar",
   "websiteLabel": "Pàgina web",
+  "locationLabel": "Ubicació",
   "locationServiceDisabled": "El servei d'ubicació està desactivat.",
   "locationPermissionDenied": "Permís d'ubicació denegat",
   "locationPermissionDeniedForever": "Permís d'ubicació denegat permanentment",
@@ -95,5 +98,6 @@
   "supportComing": "Funció de suport pròximament",
   "yourPoints": "Els teus punts",
   "registerErrorPrefix": "Error al registrar usuari:",
-  "errorLogin": "Error a l'iniciar sessió:"
+  "errorLogin": "Error a l'iniciar sessió:",
+  "yesLabel": "Sí"
 }

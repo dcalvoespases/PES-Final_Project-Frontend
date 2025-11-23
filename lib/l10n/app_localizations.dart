@@ -382,6 +382,12 @@ abstract class AppLocalizations {
   /// **'Open on:'**
   String get openOn;
 
+  /// No description provided for @closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get closed;
+
   /// No description provided for @dayHint.
   ///
   /// In en, this message translates to:
@@ -442,6 +448,12 @@ abstract class AppLocalizations {
   /// **'Paper'**
   String get productPapel;
 
+  /// No description provided for @uknownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get uknownLabel;
+
   /// No description provided for @selectSiteButton.
   ///
   /// In en, this message translates to:
@@ -477,6 +489,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Website'**
   String get websiteLabel;
+
+  /// No description provided for @locationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get locationLabel;
 
   /// No description provided for @locationServiceDisabled.
   ///
@@ -675,6 +693,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error in logging in:'**
   String get errorLogin;
+
+  /// No description provided for @yesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yesLabel;
 }
 
 class _AppLocalizationsDelegate
