@@ -759,7 +759,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name or city...'**
   String get nameOrCity;
-
   /// No description provided for @welcomeSubtitle.
   ///
   /// In en, this message translates to:
