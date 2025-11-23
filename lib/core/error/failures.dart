@@ -18,17 +18,21 @@ abstract class Failure extends Equatable {
 }
 
 class ServerFailure extends Failure {
-  const ServerFailure([String message = 'Error del servidor']) : super(message);
+  const ServerFailure(super.message);
 }
 
 class CacheFailure extends Failure {
-  const CacheFailure([String message = 'Error de caché']) : super(message);
+  const CacheFailure(super.message);
+}
+
+class AuthenticationFailure extends Failure {
+  const AuthenticationFailure(super.message);
 }
 
 class NetworkFailure extends Failure {
-  const NetworkFailure([String message = 'Sin conexión']) : super(message);
+  const NetworkFailure(super.message);
 }
 
 class ValidationFailure extends Failure {
-  const ValidationFailure([String message = 'Datos inválidos']) : super(message);
+  const ValidationFailure(super.message);
 }

@@ -2,298 +2,280 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:jwt_decode/jwt_decode.dart';
 
+/// Helper class para funciones legacy
+/// NOTA: Esta clase está siendo migrada progresivamente a arquitectura BLoC
 class SessionManager {
   static bool _isLoggedIn = false;
-
   static bool get isLoggedIn => _isLoggedIn;
 
   static final String? apiIP = dotenv.env['apiIP'];
-
   static final String apiURI = 'http://$apiIP:3001/api/users';
 
   static final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+
   static const String _tokenKey = 'jwt_token';
-  static const String _jwtTokenExpiry = 'expiryDate';
+
+  // ========== MÉTODOS BÁSICOS ==========
 
   static void login() {
     _isLoggedIn = true;
   }
 
-  static Future<void> logout() async {
-    try {
-      final googleSignIn = GoogleSignIn();
-  // (no need to cache currentUser here)
-      // Simplificar: desconectar Google si hay sesión activa
-      if (await googleSignIn.isSignedIn()) {
-        await googleSignIn.signOut();
-      }
-
-      // Cerrar sesión de Firebase
-      await FirebaseAuth.instance.signOut();
-
-      await logoutCall();
-
-      // Borrar token guardado (si existe)
-    } catch (e) {
-      return;
-    }
+  static void logout() {
     _isLoggedIn = false;
   }
 
-  static Future<int> sendFireBaseToken(String? idToken) async {
-    http.Response response = await http.post(
-      Uri.parse('$apiURI/sync'),
-      headers: {
-        if (idToken != null) 'Authorization': 'Bearer $idToken'
-      },
-    );
-
-    int success = 1;
-
-    if (response.statusCode == 200) {
-      try {
-        final Map<String, dynamic> data = jsonDecode(response.body);
-        final String? token = data['jwt'] as String?;
-        final String? expDate = data['expiryDate'] as String?;
-        if (token != null && token.isNotEmpty && expDate != null && expDate.isNotEmpty) {
-          await validateAndStoreToken(token);
-        } else {success = 0;}
-      } catch (e) {
-        success = 0;
-      }
-    } else {
-      success = 0;
-    }
-    return success;
-  }
-
-  static Future<int> sendUserInfo(String? idToken, {String? name, String? email, String? username}) async {
-    http.Response response = await http.post(
-      Uri.parse('$apiURI/sync'),
-      headers: {
-        'Content-Type': 'application/json',
-        if (idToken != null) 'Authorization': 'Bearer $idToken'
-      },
-      body: jsonEncode({
-        'name': name,
-        'email': email,
-        'username': username,
-      }),
-    );
-
-    int success = 1;
-
-    if (response.statusCode == 201) {
-      try {
-        final Map<String, dynamic> data = jsonDecode(response.body);
-        final String? token = data['jwt'] as String?;
-        final String? expDate = data['expiryDate'] as String?;
-        if (token != null && token.isNotEmpty && expDate != null && expDate.isNotEmpty) {
-          await validateAndStoreToken(token);
-        } else {success = 0;}
-      } catch (e) {
-        success = 0;
-      }
-    } else {
-      success = 0;
-    }
-    return success;
-  }
-
-  // Guardar token JWT
-  static Future<void> saveToken(String token, String expDate) async {
-    await _secureStorage.write(key: _tokenKey, value: token);
-    await _secureStorage.write(key: _jwtTokenExpiry, value: expDate);
-  }
-
-  // Leer token JWT (null si no existe)
+  /// Obtener token JWT almacenado
   static Future<String?> getToken() async {
-    final token = await _secureStorage.read(key: _tokenKey);
-    // Comprobar expiración
-    if (token != null && Jwt.isExpired(token)) {
-      await sendFireBaseToken(await FirebaseAuth.instance.currentUser?.getIdToken());
+    try {
+      return await _secureStorage.read(key: _tokenKey);
+    } catch (e) {
+      print('Error al leer token: $e');
+      return null;
     }
-    return await _secureStorage.read(key: _tokenKey);
   }
 
-  // Borrar token (logout)
+  /// Guardar token JWT
+  static Future<void> saveToken(String token) async {
+    try {
+      await _secureStorage.write(key: _tokenKey, value: token);
+    } catch (e) {
+      print('Error al guardar token: $e');
+    }
+  }
+
+  /// Eliminar token JWT
   static Future<void> deleteToken() async {
-    await _secureStorage.delete(key: _tokenKey);
-    await _secureStorage.delete(key: _jwtTokenExpiry);
+    try {
+      await _secureStorage.delete(key: _tokenKey);
+    } catch (e) {
+      print('Error al eliminar token: $e');
+    }
   }
 
-  // Adjuntar token guardado a una petición GET
+  // ========== MÉTODOS HTTP CON AUTENTICACIÓN ==========
+
+  /// GET request con autenticación
   static Future<http.Response> getWithAuth(String url) async {
-    final token = await getToken();
-    return http.get(
-      Uri.parse(url),
-      headers: {
-        'Content-Type': 'application/json',
-        if (token != null) 'Authorization': 'Bearer $token',
-      },
-    );
-  }
-
-  // Obtener información de usuario directamente del token.
-  static Future<Map<String, dynamic>?> getUserInfoFromStoredToken() async {
-    final token = await getToken();
-    if (token == null) return null;
-
-    Map<String, dynamic>? payload;
-    // Intentar leer la clave simétrica desde .env (desarrollo) y verificar la firma
-    final envSecret = dotenv.env['JWT_SECRET'];
-    if (envSecret != null && envSecret.isNotEmpty) {
-      payload = verifySignedJwtWithSymmetricKey(token, envSecret);
-      if (payload == null) return null; // firma inválida
-    } else {
-      return null;
-    }
-
-    return {
-      'uid' : payload['uid'],
-      'email': payload['email'],
-      'name': payload['name'],
-      'surname' : payload['surname'],
-      'profile_picture' : payload['profile_picture'],
-      'username': payload['username'],
-      'role' : payload['role'],
-      'points' : payload['points'],
-      'streak' : payload['streak'],
-    };
-  }
-
-  /// Verifica un JWT firmado (JWS) con clave simétrica.
-  /// Devuelve los claims como Map si la verificación es correcta, o null si falla.
-  static Map<String, dynamic>? verifySignedJwtWithSymmetricKey(String token, String secret) {
-    try {
-      final jwt = JWT.verify(token, SecretKey(secret));
-      final payload = jwt.payload;
-      if (payload is Map<String, dynamic>) return payload;
-      return {'sub': payload};
-    } catch (_) {
-      return null;
-    }
-  }
-
-  /// Verifica la firma del token y, si es válido,
-  /// guarda el token y su expiración en secure storage. Devuelve true si se ha guardado.
-  static Future<bool> validateAndStoreToken(String token) async {
-    String? secret = dotenv.env['JWT_SECRET'];;
-    if (secret == null || secret.isEmpty) {
-      // No hay secret disponible para verificar
-      return false;
-    }
-
-    final payload = verifySignedJwtWithSymmetricKey(token, secret);
-    if (payload == null) return false; // firma inválida
-
-    // Obtener exp del payload si existe
-    String expDateString = '';
-    try {
-      final exp = payload['exp'];
-      if (exp != null) {
-        final int expInt = exp is int ? exp : int.parse(exp.toString());
-        final expiry = DateTime.fromMillisecondsSinceEpoch(expInt * 1000);
-        expDateString = expiry.toIso8601String();
-      }
-    } catch (_) {
-      expDateString = '';
-    }
-
-    await saveToken(token, expDateString);
-    return true;
-  }
-
-  // Añadir este método en SessionManager
-  static Future<http.Response> putWithAuth(String url, Map<String, dynamic> body) async {
     final token = await getToken();
     
     if (token == null) {
-      throw Exception('No token available');
+      throw Exception('No hay token de autenticación');
     }
 
-    return await http.put(
-      Uri.parse(url),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode(body),
-    );
-  }
-  
-  /// Restaura la sesión si hay un token en secure storage.
-  /// Devuelve true si la sesión se ha reestablecido (token válido o refrescado).
-  static Future<bool> restoreSession() async {
-    final token = await getToken();
-    if (token == null) return false;
-
-    // Si el token no está expirado, comprobar firma (si hay secret) y aceptar.
-    final bool expired = Jwt.isExpired(token);
-
-    if (!expired) {
-      final envSecret = dotenv.env['JWT_SECRET'];
-      if (envSecret != null && envSecret.isNotEmpty) {
-        final payload = verifySignedJwtWithSymmetricKey(token, envSecret);
-        if (payload == null) {
-          // firma inválida: eliminar token
-          await deleteToken();
-          return false;
-        }
-      }
-
-      _isLoggedIn = true;
-      return true;
-    }
-
-    // Si el token está expirado, intentar refrescar llamando al backend con el idToken de Firebase
     try {
-      final currentUser = FirebaseAuth.instance.currentUser;
-      if (currentUser != null) {
-        final idToken = await currentUser.getIdToken();
-        final res = await sendFireBaseToken(idToken);
-        if (res == 1) {
-          _isLoggedIn = true;
-          return true;
+      final response = await http.get(
+        Uri.parse(url),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      return response;
+    } catch (e) {
+      throw Exception('Error en la petición GET: $e');
+    }
+  }
+
+  /// POST request con autenticación
+  static Future<http.Response> postWithAuth(
+    String url,
+    Map<String, dynamic> body,
+  ) async {
+    final token = await getToken();
+    
+    if (token == null) {
+      throw Exception('No hay token de autenticación');
+    }
+
+    try {
+      final response = await http.post(
+        Uri.parse(url),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(body),
+      );
+
+      return response;
+    } catch (e) {
+      throw Exception('Error en la petición POST: $e');
+    }
+  }
+
+  /// PUT request con autenticación
+  static Future<http.Response> putWithAuth(
+    String url,
+    Map<String, dynamic> body,
+  ) async {
+    final token = await getToken();
+    
+    if (token == null) {
+      throw Exception('No hay token de autenticación');
+    }
+
+    try {
+      print('DEBUG SessionManager - URL: $url');
+      print('DEBUG SessionManager - Body: $body');
+      print('DEBUG SessionManager - Token: ${token.substring(0, 20)}...');
+
+      final response = await http.put(
+        Uri.parse(url),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(body),
+      );
+
+      print('DEBUG SessionManager - Status: ${response.statusCode}');
+      print('DEBUG SessionManager - Response: ${response.body}');
+
+      return response;
+    } catch (e) {
+      print('DEBUG SessionManager - Error: $e');
+      throw Exception('Error en la petición PUT: $e');
+    }
+  }
+
+  /// DELETE request con autenticación
+  static Future<http.Response> deleteWithAuth(String url) async {
+    final token = await getToken();
+    
+    if (token == null) {
+      throw Exception('No hay token de autenticación');
+    }
+
+    try {
+      final response = await http.delete(
+        Uri.parse(url),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      return response;
+    } catch (e) {
+      throw Exception('Error en la petición DELETE: $e');
+    }
+  }
+
+  // ========== MÉTODOS DE AUTENTICACIÓN (LEGACY - Migrar a BLoC) ==========
+
+  /// Sincronizar con backend (usado en login/register)
+  static Future<Map<String, dynamic>> syncWithBackend(
+    String firebaseToken, {
+    Map<String, String>? userData,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$apiURI/sync'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $firebaseToken',
+        },
+        body: jsonEncode(userData ?? {}),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        
+        // Guardar token JWT del backend
+        if (data['token'] != null) {
+          await saveToken(data['token'] as String);
+          login();
         }
+        
+        return data;
+      } else {
+        throw Exception('Error al sincronizar: ${response.statusCode}');
       }
     } catch (e) {
-      // ignore
+      throw Exception('Error de sincronización: $e');
     }
-
-    // No se pudo restaurar la sesión
-    await deleteToken();
-    return false;
   }
 
-  static Future<bool> logoutCall() async {
-  try {
-    final token = await getToken();
-    if (token == null) {
-      return true; 
-    }
-    final response = await http.post(
-      Uri.parse('$apiURI/logout'),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-      },
-    );
+  /// Logout completo (Firebase + Backend + Local)
+  static Future<void> logoutComplete() async {
+    try {
+      // 1. Logout en backend
+      final token = await getToken();
+      if (token != null) {
+        try {
+          await http.post(
+            Uri.parse('$apiURI/logout'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+          );
+        } catch (e) {
+          print('Error en logout backend: $e');
+        }
+      }
 
-    await deleteToken();
-    if (response.statusCode == 200) {
-      return true;
-    } else {
-      return true;
+      // 2. Logout en Firebase
+      try {
+        await FirebaseAuth.instance.signOut();
+      } catch (e) {
+        print('Error en logout Firebase: $e');
+      }
+
+      // 3. Logout en Google
+      try {
+        final googleSignIn = GoogleSignIn();
+        await googleSignIn.signOut();
+      } catch (e) {
+        print('Error en logout Google: $e');
+      }
+
+      // 4. Limpiar storage local
+      await deleteToken();
+      logout();
+
+      print('Logout completado exitosamente');
+    } catch (e) {
+      print('Error en logout completo: $e');
+      throw Exception('Error al cerrar sesión: $e');
     }
-  } catch (e) {
-    return true;
   }
-}
-  
+
+  /// Obtener perfil del usuario
+  static Future<Map<String, dynamic>> getUserProfile() async {
+    try {
+      final response = await getWithAuth('$apiURI/me');
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body) as Map<String, dynamic>;
+      } else if (response.statusCode == 401) {
+        throw Exception('Token inválido o expirado');
+      } else {
+        throw Exception('Error al obtener perfil: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error al obtener perfil: $e');
+    }
+  }
+
+  /// Actualizar idioma del usuario
+  static Future<void> updateLanguage(String language) async {
+    try {
+      final response = await putWithAuth(
+        '$apiURI/me/language',
+        {'language': language},
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception('Error al actualizar idioma: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error al actualizar idioma: $e');
+    }
+  }
 }
