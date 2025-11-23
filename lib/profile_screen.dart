@@ -96,7 +96,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       print('DEBUG: Cargando datos desde backend...');
       final response = await SessionManager.getWithAuth(
-        'http://172.20.176.1:3001/api/users/me'
+        'http://10.6.140.19:3001/api/users/me'
       );
 
       print('DEBUG: Response status: ${response.statusCode}');
@@ -140,7 +140,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       print('DEBUG: Revalidando con backend...');
       final response = await SessionManager.getWithAuth(
-        'http://172.20.176.1:3001/api/users/me'
+        'http://10.6.140.19:3001/api/users/me'
       );
 
       print('DEBUG: Revalidation response status: ${response.statusCode}');
@@ -249,7 +249,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (token == null) throw Exception('No se encontró token');
 
       final response = await http.delete(
-        Uri.parse('http://172.20.176.1:3001/api/users/me'),
+        Uri.parse('http://10.6.140.19:3001/api/users/me'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',

@@ -3,7 +3,7 @@ import 'dart:convert';
 
 class ProfileManager {
 
-  static final String apiURI = 'http://172.20.176.1:3001/api/users/language';
+  static final String apiURI = 'http://10.6.140.19:3001/api/users/language';
 
   static Future<http.Response> sendLanguage(String? language, String? JWT) async {
   return http.put(

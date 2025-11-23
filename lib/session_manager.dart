@@ -12,7 +12,7 @@ class SessionManager {
 
   static bool get isLoggedIn => _isLoggedIn;
 
-  static final String apiURI = 'http://172.20.176.1:3001/api/users/sync';
+  static final String apiURI = 'http://10.6.140.19:3001/api/users/sync';
 
   static final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
   static const String _tokenKey = 'jwt_token';

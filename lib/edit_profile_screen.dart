@@ -112,7 +112,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     
     try {
       response = await SessionManager.putWithAuth(
-        'http://172.20.176.1:3001/api/users/me',
+        'http://10.6.140.19:3001/api/users/me',
         updatedFields,
       );
     } catch (e) {
