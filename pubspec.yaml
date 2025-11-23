@@ -68,6 +68,7 @@ dev_dependencies:
   json_serializable: any
   bloc_test: ^9.1.5
   mocktail: ^1.0.1
+  mockito: ^5.4.4
 
   flutter_test:
     sdk: flutter

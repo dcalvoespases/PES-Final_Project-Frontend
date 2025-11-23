@@ -19,3 +19,13 @@ class NetworkException implements Exception {
   final String? message;
   NetworkException([this.message]);
 }
+
+class AuthenticationException implements Exception {
+  final String message;
+  AuthenticationException(this.message);
+}
+
+class ValidationException implements Exception {
+  final String message;
+  ValidationException(this.message);
+}
