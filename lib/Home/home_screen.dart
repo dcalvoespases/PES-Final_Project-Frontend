@@ -69,6 +69,18 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
             ),
           ),
 
+          // Botón idioma
+          Positioned(
+            top: 60,
+            left: 16,
+            child: FloatingActionButton(
+              heroTag: 'langButton',
+              backgroundColor: Colors.green,
+              onPressed: () => openLanguageDialog(context),
+              child: const Icon(Icons.public, color: Colors.white),
+            ),
+          ),
+
           // Panel EcoSite
           EcoSitePanel(
             selectedSite: selectedPoint,

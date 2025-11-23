@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'l10n/app_localizations.dart';
 
 class SearchBarWidget extends StatefulWidget {
   final Function(String) onSearch;
@@ -32,7 +33,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
         autofocus: true,
         onChanged: widget.onSearch,
         decoration: InputDecoration(
-          hintText: 'Busca aquí',
+          hintText: AppLocalizations.of(context)!.searchHint,
           prefixIcon: const Icon(Icons.search, color: Colors.green),
           suffixIcon: _controller.text.isNotEmpty
               ? IconButton(

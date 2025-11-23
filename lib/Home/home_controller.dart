@@ -5,6 +5,8 @@ import 'package:peskaos_front/locations.dart' as locations;
 import 'widgets/filters_menu.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:peskaos_front/locale_controller.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 
 mixin HomeController<T extends StatefulWidget> on State<T> {
   GoogleMapController? mapController;
@@ -148,6 +150,42 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
       productTypes: productTypes,
       translateKey: translateKey,
       onChanged: () => setState(() {}),
+    );
+  }
+
+  void openLanguageDialog(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(loc?.selectLanguageTitle ?? 'Select language'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(loc?.english ?? 'English'),
+              onTap: () async {
+                await LocaleController.changeLocale(const Locale('en'));
+                Navigator.of(context).pop();
+              },
+            ),
+            ListTile(
+              title: Text(loc?.spanish ?? 'Español'),
+              onTap: () async {
+                await LocaleController.changeLocale(const Locale('es'));
+                Navigator.of(context).pop();
+              },
+            ),
+            ListTile(
+              title: Text(loc?.catalan ?? 'Català'),
+              onTap: () async {
+                await LocaleController.changeLocale(const Locale('ca'));
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 

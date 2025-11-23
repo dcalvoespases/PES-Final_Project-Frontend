@@ -6,6 +6,7 @@ import 'features/authentication/presentation/bloc/auth_event.dart';
 import 'features/authentication/presentation/bloc/auth_state.dart';
 import 'features/authentication/presentation/pages/login_page.dart';
 import 'features/authentication/presentation/pages/register_page.dart';
+import 'l10n/app_localizations.dart';
 import 'Home/home_screen.dart';
 import 'edit_profile_screen.dart';
 
@@ -36,12 +37,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Tancar sessió'),
-          content: const Text('Estàs segur que vols tancar la sessió?'),
+          title: Text(AppLocalizations.of(context)!.logout),
+          content: Text(AppLocalizations.of(context)!.confirmLogout),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel·lar'),
+              child: Text(AppLocalizations.of(context)!.cancel),
             ),
             TextButton(
               onPressed: () {
@@ -51,8 +52,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 // Disparar evento de logout
                 context.read<AuthBloc>().add(const LogoutRequested());
               },
-              child: const Text(
-                'Tancar sessió',
+              child: Text(
+                AppLocalizations.of(context)!.logout,
                 style: TextStyle(color: Colors.red),
               ),
             ),
@@ -586,3 +587,5 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 }
+
+
