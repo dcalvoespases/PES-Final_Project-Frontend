@@ -1,4 +1,6 @@
 import 'site_schedule.dart';
+import 'package:flutter/widgets.dart';
+import '../l10n/app_localizations.dart';
 
 class EcoSite {
   final String id;
@@ -25,36 +27,19 @@ class EcoSite {
 
   bool isOpenNow() => schedule.isOpenNow();
 
-  @override
-  @override
-  String toString() => toLocalizedString();
-
-  /// Devuelve la representación textual usando los atributos del objeto
-  /// de localización pasado (por ejemplo la clase generada en lib/l10-n).
-  /// Si no se pasa ningún objeto de localización se usan etiquetas por defecto en español.
-  String toLocalizedString([dynamic l10n]) {
-    final nameLabel = l10n?.labelName ?? 'Nombre';
-    final addressLabel = l10n?.labelAddress ?? 'Dirección';
-    final phoneLabel = l10n?.labelPhone ?? 'Teléfono';
-    final websiteLabel = l10n?.websiteLabel ?? 'Web';
-    final scheduleLabel = l10n?.schedule ?? 'Horario';
-    final openNowLabel = l10n?.openNow ?? 'Abierto ahora';
-    final locationLabel = l10n?.locationLabel ?? 'Ubicación';
-    final typeLabel = l10n?.typeSite ?? 'Tipo';
-    final yesText = l10n?.yesLabel ?? 'Sí';
-    final noText = 'No';
-    final unknownText = l10n?.unknownLabel ?? 'Desconocido';
-
+  /// Devuelve la representación textual usando traducciones
+  String toLocalizedString(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return '''
-$name ($id)
-$addressLabel : $address
-$phoneLabel   : $phone
-$websiteLabel : $website
-$scheduleLabel :
-$schedule
-$openNowLabel : ${isOpenNow() ? yesText : noText}
-$locationLabel: ($latitude, $longitude)
-$typeLabel    : ${type ?? unknownText}
+${l10n.labelName} : $name ($id)
+${l10n.labelAddress} : $address
+${l10n.labelPhone}   : $phone
+${l10n.websiteLabel} : $website
+${l10n.schedule} :
+${schedule.toLocalizedString(context)}
+${l10n.openNow} : ${isOpenNow() ? l10n.yesLabel : 'No'}
+${l10n.locationLabel}: ($latitude, $longitude)
+${l10n.typeSite}    : ${type ?? l10n.uknownLabel}
 ''';
   }
 }

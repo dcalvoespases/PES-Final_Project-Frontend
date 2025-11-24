@@ -76,7 +76,7 @@ class EcoSitePanel extends StatelessWidget {
                               site.latitude!, site.longitude!);
                         },
                         icon: const Icon(Icons.directions),
-                        label: const Text('Cómo llegar'),
+                        label: Text(AppLocalizations.of(context)!.howToGetThere),
                       ),
                     const SizedBox(width: 8),
                     if (site.phone != null)
@@ -85,7 +85,7 @@ class EcoSitePanel extends StatelessWidget {
                           // Implementa función llamar
                         },
                         icon: const Icon(Icons.phone),
-                        label: const Text('Llamar'),
+                        label: Text(AppLocalizations.of(context)!.callLabel),
                       ),
                     const SizedBox(width: 8),
                     if (site.website != null)
@@ -94,7 +94,7 @@ class EcoSitePanel extends StatelessWidget {
                           // Implementa función abrir web
                         },
                         icon: const Icon(Icons.language),
-                        label: const Text('Sitio web'),
+                        label: Text(AppLocalizations.of(context)!.websiteLabel),
                       ),
                   ],
                 ),
@@ -103,20 +103,20 @@ class EcoSitePanel extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Horario:'),
+                      Text(AppLocalizations.of(context)!.schedule),
                       ...List.generate(7, (i) {
                         final dayRange = site.schedule!.dailyHours[i];
                         final dayNames = [
-                          'Lunes',
-                          'Martes',
-                          'Miércoles',
-                          'Jueves',
-                          'Viernes',
-                          'Sábado',
-                          'Domingo'
+                          AppLocalizations.of(context)!.monday,
+                          AppLocalizations.of(context)!.tuesday,
+                          AppLocalizations.of(context)!.wednesday,
+                          AppLocalizations.of(context)!.thursday,
+                          AppLocalizations.of(context)!.friday,
+                          AppLocalizations.of(context)!.saturday,
+                          AppLocalizations.of(context)!.sunday
                         ];
                         return Text(
-                          '${dayNames[i]}: ${dayRange != null ? dayRange.toString() : 'Cerrado'}',
+                          '${dayNames[i]}: ${dayRange != null ? dayRange.toString() : AppLocalizations.of(context)!.closed}',
                         );
                       }),
                     ],

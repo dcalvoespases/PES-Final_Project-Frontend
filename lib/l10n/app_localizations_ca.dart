@@ -197,9 +197,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get recyclingPoint => 'Punt de reciclatge';
 
   @override
-  String get openNowLabel => 'Obert ara';
-
-  @override
   String get howToGetThere => 'Com arribar';
 
   @override
@@ -317,4 +314,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get yesLabel => 'Sí';
+
+  @override
+  String get typeMessage => 'Escriu un missatge...';
 }

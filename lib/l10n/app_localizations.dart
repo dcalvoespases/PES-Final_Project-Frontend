@@ -472,12 +472,6 @@ abstract class AppLocalizations {
   /// **'Recycling point'**
   String get recyclingPoint;
 
-  /// No description provided for @openNowLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Open now'**
-  String get openNowLabel;
-
   /// No description provided for @howToGetThere.
   ///
   /// In en, this message translates to:
@@ -699,6 +693,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yes'**
   String get yesLabel;
+
+  /// No description provided for @typeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message...'**
+  String get typeMessage;
 }
 
 class _AppLocalizationsDelegate

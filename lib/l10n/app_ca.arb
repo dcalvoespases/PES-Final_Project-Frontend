@@ -62,7 +62,6 @@
   "selectSiteButton": "Seleccionar lloc",
   "siteNameLabel": "Nom del lloc",
   "recyclingPoint": "Punt de reciclatge",
-  "openNowLabel": "Obert ara",
   "howToGetThere": "Com arribar",
   "websiteLabel": "Pàgina web",
   "locationLabel": "Ubicació",
@@ -99,5 +98,6 @@
   "yourPoints": "Els teus punts",
   "registerErrorPrefix": "Error al registrar usuari:",
   "errorLogin": "Error a l'iniciar sessió:",
-  "yesLabel": "Sí"
+  "yesLabel": "Sí",
+  "typeMessage": "Escriu un missatge..."
 }

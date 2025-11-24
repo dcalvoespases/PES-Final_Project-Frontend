@@ -197,9 +197,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recyclingPoint => 'Punto de reciclaje';
 
   @override
-  String get openNowLabel => 'Abierto ahora';
-
-  @override
   String get howToGetThere => 'Cómo llegar';
 
   @override
@@ -316,4 +313,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get yesLabel => 'Sí';
+
+  @override
+  String get typeMessage => 'Escribe un mensaje...';
 }

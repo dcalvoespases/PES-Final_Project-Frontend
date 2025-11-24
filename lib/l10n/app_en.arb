@@ -62,7 +62,6 @@
   "selectSiteButton": "Select site",
   "siteNameLabel": "Site name",
   "recyclingPoint": "Recycling point",
-  "openNowLabel": "Open now",
   "howToGetThere": "How to get there",
   "websiteLabel": "Website",
   "locationLabel": "Location",
@@ -99,5 +98,6 @@
   "yourPoints": "Your points",
   "registerErrorPrefix": "Error registering user:",
   "errorLogin": "Error in logging in:",
-  "yesLabel": "Yes"
+  "yesLabel": "Yes",
+  "typeMessage": "Write a message..."
 }

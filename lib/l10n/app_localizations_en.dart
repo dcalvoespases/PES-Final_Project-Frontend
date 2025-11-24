@@ -195,9 +195,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recyclingPoint => 'Recycling point';
 
   @override
-  String get openNowLabel => 'Open now';
-
-  @override
   String get howToGetThere => 'How to get there';
 
   @override
@@ -314,4 +311,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yesLabel => 'Yes';
+
+  @override
+  String get typeMessage => 'Write a message...';
 }

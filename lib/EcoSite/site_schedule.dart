@@ -1,4 +1,6 @@
 import 'time_range.dart';
+import 'package:flutter/widgets.dart';
+import '../l10n/app_localizations.dart';
 
 class SiteSchedule {
   final List<TimeRange?> dailyHours;
@@ -9,20 +11,31 @@ class SiteSchedule {
 
   bool isOpenNow() {
     final now = DateTime.now();
-    // DateTime.weekday: lunes = 1 ... domingo = 7
-    final index = now.weekday - 1;
+    final index = now.weekday - 1; // lunes = 0 ... domingo = 6
     final todayRange = dailyHours[index];
     if (todayRange == null) return false;
     return todayRange.isNow();
   }
 
-  @override
-  String toString() {
-    const days = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
-    String result = '';
+  /// Representación textual usando traducciones
+  String toLocalizedString(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final days = [
+      l10n.monday,
+      l10n.tuesday,
+      l10n.wednesday,
+      l10n.thursday,
+      l10n.friday,
+      l10n.saturday,
+      l10n.sunday,
+    ];
+
+    final buffer = StringBuffer();
     for (int i = 0; i < 7; i++) {
-      result += '${days[i]}: ${dailyHours[i]?.toString() ?? "Cerrado"}\n';
+      buffer.writeln(
+        '${days[i]}: ${dailyHours[i]?.toString() ?? l10n.closed}',
+      );
     }
-    return result;
+    return buffer.toString();
   }
 }

@@ -62,7 +62,6 @@
   "selectSiteButton": "Seleccionar sitio",
   "siteNameLabel": "Nombre del sitio",
   "recyclingPoint": "Punto de reciclaje",
-  "openNowLabel": "Abierto ahora",
   "howToGetThere": "Cómo llegar",
   "websiteLabel": "Sitio web",
   "locationLabel": "Ubicación",
@@ -99,5 +98,6 @@
   "yourPoints": "Tus puntos",
   "registerErrorPrefix": "Error al registrar usuario:",
   "errorLogin": "Error al iniciar sesión:",
-  "yesLabel": "Sí"
+  "yesLabel": "Sí",
+  "typeMessage": "Escribe un mensaje..."
 }
