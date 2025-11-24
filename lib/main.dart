@@ -58,12 +58,8 @@ class EcoMapApp extends StatelessWidget {
             title: 'EcoMap',
             debugShowCheckedModeBanner: false,
             
-            // Localización
-              localizationsDelegates: const [
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
+            // Localización: incluir los delegate generados de AppLocalizations
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             // ✅ USAR EL LOCALE DEL ValueNotifier
             locale: locale,
