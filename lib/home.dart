@@ -609,7 +609,7 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
                 Text(AppLocalizations.of(context)!.recyclingPoint),
-                Text(AppLocalizations.of(context)!.openNowLabel, style: TextStyle(color: Colors.green)),
+                Text(AppLocalizations.of(context)!.openNow, style: TextStyle(color: Colors.green)),
           ],
         ),
         const SizedBox(height: 12),
@@ -841,7 +841,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(AppLocalizations.of(context)!.openNowLabel, style: const TextStyle(color: Colors.white)),
+                              Text(AppLocalizations.of(context)!.openNow, style: const TextStyle(color: Colors.white)),
                               Switch(
                                 value: openNow,
                                 onChanged: (val) => setModalState(() => openNow = val),

@@ -185,40 +185,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get productPapel => 'Paper';
 
   @override
-  String get retry => 'Reintentar';
-
-  @override
-  String get noProductsFound => 'No s\'han trobat productes';
-
-  @override
-  String get noProductsAvailable => 'No hi ha productes disponibles';
-
-  @override
-  String get seeAll => 'Veure tots';
-
-  @override
-  String get clear => 'Netejar';
-
-  @override
-  String get loginRequired => 'Necessites iniciar sessió';
-
-  @override
-  String get loginToCreateProduct =>
-      'Només usuaris registrats poden crear productes.';
-
-  @override
-  String get productCreated => 'Producte creat';
-
-  @override
-  String get createProd => 'Crear producte';
-
-  @override
-  String get searchUsers => 'Buscar usuaris';
-
-  @override
-  String get nameOrCity => 'Nom o ciutat...';
-
-  @override
   String get uknownLabel => 'Desconegut';
 
   @override
@@ -352,4 +318,34 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get typeMessage => 'Escriu un missatge...';
 
+  @override
+  String get noProductsFound => 'No s\'han trobat productes';
+
+  @override
+  String get noProductsAvailable => 'No hi ha productes disponibles';
+
+  @override
+  String get seeAll => 'Veure tots';
+
+  @override
+  String get clear => 'Netejar';
+
+  @override
+  String get loginRequired => 'Necessites iniciar sessió';
+
+  @override
+  String get loginToCreateProduct =>
+      'Només usuaris registrats poden crear productes.';
+
+  @override
+  String get productCreated => 'Producte creat';
+
+  @override
+  String get createProd => 'Crear producte';
+
+  @override
+  String get searchUsers => 'Buscar usuaris';
+
+  @override
+  String get nameOrCity => 'Nom o ciutat...';
 }
