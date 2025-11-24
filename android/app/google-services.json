@@ -22,11 +22,27 @@
           }
         },
         {
+          "client_id": "750962020509-4hrnkvhklrrpcv9arkrijh83n8n240o8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.peskaos_front",
+            "certificate_hash": "df7434bebd273ba6b1711543754f6aa9a367d303"
+          }
+        },
+        {
           "client_id": "750962020509-totga2chv0gclk302c6s7i67osk9bvh4.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.example.peskaos_front",
             "certificate_hash": "5eed7e987eb71b6d88b1a6645f70ce898aa0062e"
+          }
+        },
+        {
+          "client_id": "750962020509-ubed335tjmgsnpjonfs2ufttetuniqt0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.peskaos_front",
+            "certificate_hash": "87707fac4241b6c11b555f14e720dd59197b2651"
           }
         },
         {

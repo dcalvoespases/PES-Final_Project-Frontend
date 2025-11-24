@@ -122,7 +122,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get selectLanguageTitle => 'Selecciona idioma';
 
   @override
-  String get spanish => 'Castellà';
+  String get spanish => 'Español';
 
   @override
   String get catalan => 'Català';
@@ -150,6 +150,9 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get openOn => 'Obert en:';
+
+  @override
+  String get closed => 'Tancat';
 
   @override
   String get dayHint => 'Dia';
@@ -182,6 +185,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get productPapel => 'Paper';
 
   @override
+<<<<<<< HEAD
   String get retry => 'Reintentar';
 
   @override
@@ -214,4 +218,138 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get nameOrCity => 'Nom o ciutat...';
+=======
+  String get uknownLabel => 'Desconegut';
+
+  @override
+  String get selectSiteButton => 'Seleccionar lloc';
+
+  @override
+  String get siteNameLabel => 'Nom del lloc';
+
+  @override
+  String get recyclingPoint => 'Punt de reciclatge';
+
+  @override
+  String get howToGetThere => 'Com arribar';
+
+  @override
+  String get websiteLabel => 'Pàgina web';
+
+  @override
+  String get locationLabel => 'Ubicació';
+
+  @override
+  String get locationServiceDisabled =>
+      'El servei d\'ubicació està desactivat.';
+
+  @override
+  String get locationPermissionDenied => 'Permís d\'ubicació denegat';
+
+  @override
+  String get locationPermissionDeniedForever =>
+      'Permís d\'ubicació denegat permanentment';
+
+  @override
+  String get locationError => 'Error obtenint la ubicació:';
+
+  @override
+  String get cannotOpenGoogleMaps => 'No es pot obrir Google Maps';
+
+  @override
+  String get openGoogleMapsError => 'Error obrint Google Maps:';
+
+  @override
+  String get callLabel => 'Trucar';
+
+  @override
+  String get sessionEndedTitle => 'Sessió finalitzada';
+
+  @override
+  String get sessionEndedContent =>
+      'La teva sessió ha caducat. Si us plau, torna a iniciar sessió.';
+
+  @override
+  String get sessionClosedTitle => 'Sessió tancada';
+
+  @override
+  String get sessionClosedContent =>
+      'La vostra sessió s\'ha tancat correctament.';
+
+  @override
+  String get deleteAccountTitle => 'Eliminar compte';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Estàs segur que vols eliminar el teu perfil? Aquesta acció és permanent i irreversible.';
+
+  @override
+  String get deleteAccountSuccess =>
+      'El teu compte ha estat eliminat correctament.';
+
+  @override
+  String get deleteProfileButton => 'Eliminar perfil';
+
+  @override
+  String get loadingProfile => 'Carregant perfil...';
+
+  @override
+  String get contactInfo => 'Informació de contacte';
+
+  @override
+  String get labelName => 'Nom';
+
+  @override
+  String get labelSurname => 'Cognoms';
+
+  @override
+  String get labelPhone => 'Telèfon';
+
+  @override
+  String get labelBirthdate => 'Data de naixement';
+
+  @override
+  String get labelAddress => 'Adreça';
+
+  @override
+  String get aboutMe => 'Sobre mi';
+
+  @override
+  String get notSpecified => 'No especificat';
+
+  @override
+  String get cannotConnectServer => 'No s\'ha pogut connectar amb el servidor.';
+
+  @override
+  String get loginRequiredMessage =>
+      'Per obtenir totes les funcionalitats de EcoMap has d\'iniciar sessió.';
+
+  @override
+  String get serverProblemTryAgain =>
+      'Hi ha hagut un problema amb el servidor. Torna-ho a intentar més tard.';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get help => 'Ajuda';
+
+  @override
+  String get supportComing => 'Funció de suport pròximament';
+
+  @override
+  String get yourPoints => 'Els teus punts';
+
+  @override
+  String get registerErrorPrefix => 'Error al registrar usuari:';
+
+  @override
+  String get errorLogin => 'Error a l\'iniciar sessió:';
+
+  @override
+  String get yesLabel => 'Sí';
+
+  @override
+  String get typeMessage => 'Escriu un missatge...';
+>>>>>>> develop
 }

@@ -120,10 +120,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectLanguageTitle => 'Select language';
 
   @override
-  String get spanish => 'Spanish';
+  String get spanish => 'Español';
 
   @override
-  String get catalan => 'Catalan';
+  String get catalan => 'Català';
 
   @override
   String get english => 'English';
@@ -148,6 +148,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openOn => 'Open on:';
+
+  @override
+  String get closed => 'Closed';
 
   @override
   String get dayHint => 'Day';
@@ -180,6 +183,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productPapel => 'Paper';
 
   @override
+<<<<<<< HEAD
   String get retry => 'Retry';
 
   @override
@@ -211,4 +215,137 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nameOrCity => 'Name or city...';
+=======
+  String get uknownLabel => 'Unknown';
+
+  @override
+  String get selectSiteButton => 'Select site';
+
+  @override
+  String get siteNameLabel => 'Site name';
+
+  @override
+  String get recyclingPoint => 'Recycling point';
+
+  @override
+  String get howToGetThere => 'How to get there';
+
+  @override
+  String get websiteLabel => 'Website';
+
+  @override
+  String get locationLabel => 'Location';
+
+  @override
+  String get locationServiceDisabled => 'Location service is disabled.';
+
+  @override
+  String get locationPermissionDenied => 'Location permission denied.';
+
+  @override
+  String get locationPermissionDeniedForever =>
+      'Location permission permanently denied.';
+
+  @override
+  String get locationError => 'Error obtaining location:';
+
+  @override
+  String get cannotOpenGoogleMaps => 'Cannot open Google Maps';
+
+  @override
+  String get openGoogleMapsError => 'Error opening Google Maps:';
+
+  @override
+  String get callLabel => 'Call';
+
+  @override
+  String get sessionEndedTitle => 'Session ended';
+
+  @override
+  String get sessionEndedContent =>
+      'Your session has expired. Please log in again.';
+
+  @override
+  String get sessionClosedTitle => 'Session closed';
+
+  @override
+  String get sessionClosedContent =>
+      'Your session has been logged out successfully.';
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Are you sure you want to delete your profile? This action is permanent and irreversible.';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Your account has been deleted successfully.';
+
+  @override
+  String get deleteProfileButton => 'Delete profile';
+
+  @override
+  String get loadingProfile => 'Loading profile...';
+
+  @override
+  String get contactInfo => 'Contact information';
+
+  @override
+  String get labelName => 'Name';
+
+  @override
+  String get labelSurname => 'Surname';
+
+  @override
+  String get labelPhone => 'Phone';
+
+  @override
+  String get labelBirthdate => 'Birthdate';
+
+  @override
+  String get labelAddress => 'Address';
+
+  @override
+  String get aboutMe => 'About me';
+
+  @override
+  String get notSpecified => 'Not specified';
+
+  @override
+  String get cannotConnectServer => 'Unable to connect to the server.';
+
+  @override
+  String get loginRequiredMessage =>
+      'To access all features of EcoMap you must log in.';
+
+  @override
+  String get serverProblemTryAgain =>
+      'There was a problem with the server. Please try again later.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get help => 'Help';
+
+  @override
+  String get supportComing => 'Support function coming soon';
+
+  @override
+  String get yourPoints => 'Your points';
+
+  @override
+  String get registerErrorPrefix => 'Error registering user:';
+
+  @override
+  String get errorLogin => 'Error in logging in:';
+
+  @override
+  String get yesLabel => 'Yes';
+
+  @override
+  String get typeMessage => 'Write a message...';
+>>>>>>> develop
 }

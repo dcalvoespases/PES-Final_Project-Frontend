@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'login_screen.dart';
-import 'register_screen.dart';
-import 'nav_bar.dart'; // ← Añadir import
-
+import 'features/authentication/presentation/pages/login_page.dart';
+import 'features/authentication/presentation/pages/register_page.dart';
+import 'nav_bar.dart';
 
 class NoLogProfileScreen extends StatefulWidget {
   const NoLogProfileScreen({super.key});
@@ -11,7 +10,6 @@ class NoLogProfileScreen extends StatefulWidget {
   @override
   State<NoLogProfileScreen> createState() => _NoLogProfileScreenState();
 }
-
 
 class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
   @override
@@ -41,9 +39,8 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                   size: 50,
                 ),
               ),
-              
               const SizedBox(height: 30),
-              
+
               // Título
               Text(
                 'Perfil',
@@ -54,9 +51,8 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                 ),
                 textAlign: TextAlign.center,
               ),
-              
               const SizedBox(height: 20),
-              
+
               // Mensaje principal
               Text(
                 'Per obtenir totes les funcionalitats de EcoMap has d\'iniciar sessió',
@@ -67,9 +63,8 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                 ),
                 textAlign: TextAlign.center,
               ),
-              
               const SizedBox(height: 40),
-              
+
               // Botón de iniciar sesión
               SizedBox(
                 width: double.infinity,
@@ -78,7 +73,9 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const LoginScreen()),
+                      MaterialPageRoute(
+                        builder: (context) => const LoginPage(),
+                      ),
                     );
                   },
                   style: ElevatedButton.styleFrom(
@@ -105,9 +102,8 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                   ),
                 ),
               ),
-              
               const SizedBox(height: 16),
-              
+
               // Botón de registrarse
               SizedBox(
                 width: double.infinity,
@@ -116,7 +112,9 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const RegisterScreen()),
+                      MaterialPageRoute(
+                        builder: (context) => const RegisterPage(),
+                      ),
                     );
                   },
                   style: OutlinedButton.styleFrom(
@@ -142,9 +140,8 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
           ),
         ),
       ),
-      
-      // ✅ AÑADIR ESTO - La barra de navegación
-      bottomNavigationBar: NavBar(currentScreen: 'profile'),
+      // Barra de navegación
+      bottomNavigationBar: const NavBar(currentScreen: 'profile'),
     );
   }
 }

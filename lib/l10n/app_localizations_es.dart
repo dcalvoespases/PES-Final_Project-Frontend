@@ -152,6 +152,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openOn => 'Abierto en:';
 
   @override
+  String get closed => 'Cerrado';
+
+  @override
   String get dayHint => 'Día';
 
   @override
@@ -182,6 +185,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get productPapel => 'Papel';
 
   @override
+<<<<<<< HEAD
   String get retry => 'Reintentar';
 
   @override
@@ -214,4 +218,137 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nameOrCity => 'Nombre o ciudad...';
+=======
+  String get uknownLabel => 'Desconocido';
+
+  @override
+  String get selectSiteButton => 'Seleccionar sitio';
+
+  @override
+  String get siteNameLabel => 'Nombre del sitio';
+
+  @override
+  String get recyclingPoint => 'Punto de reciclaje';
+
+  @override
+  String get howToGetThere => 'Cómo llegar';
+
+  @override
+  String get websiteLabel => 'Sitio web';
+
+  @override
+  String get locationLabel => 'Ubicación';
+
+  @override
+  String get locationServiceDisabled =>
+      'El servicio de ubicación está desactivado.';
+
+  @override
+  String get locationPermissionDenied => 'Permiso de ubicación denegado';
+
+  @override
+  String get locationPermissionDeniedForever =>
+      'Permiso de ubicación denegado permanentemente';
+
+  @override
+  String get locationError => 'Error al obtener la ubicación:';
+
+  @override
+  String get cannotOpenGoogleMaps => 'No se puede abrir Google Maps';
+
+  @override
+  String get openGoogleMapsError => 'Error abriendo Google Maps:';
+
+  @override
+  String get callLabel => 'Llamar';
+
+  @override
+  String get sessionEndedTitle => 'Sesión finalizada';
+
+  @override
+  String get sessionEndedContent =>
+      'Tu sesión ha caducado. Por favor, inicia sesión de nuevo.';
+
+  @override
+  String get sessionClosedTitle => 'Sesión cerrada';
+
+  @override
+  String get sessionClosedContent => 'Tu sesión se ha cerrado correctamente.';
+
+  @override
+  String get deleteAccountTitle => 'Eliminar cuenta';
+
+  @override
+  String get deleteAccountConfirm =>
+      '¿Estás seguro de que quieres eliminar tu perfil? Esta acción es permanente e irreversible.';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Tu cuenta ha sido eliminada correctamente.';
+
+  @override
+  String get deleteProfileButton => 'Eliminar perfil';
+
+  @override
+  String get loadingProfile => 'Cargando perfil...';
+
+  @override
+  String get contactInfo => 'Información de contacto';
+
+  @override
+  String get labelName => 'Nombre';
+
+  @override
+  String get labelSurname => 'Apellidos';
+
+  @override
+  String get labelPhone => 'Teléfono';
+
+  @override
+  String get labelBirthdate => 'Fecha de nacimiento';
+
+  @override
+  String get labelAddress => 'Dirección';
+
+  @override
+  String get aboutMe => 'Sobre mí';
+
+  @override
+  String get notSpecified => 'No especificado';
+
+  @override
+  String get cannotConnectServer => 'No se ha podido conectar con el servidor.';
+
+  @override
+  String get loginRequiredMessage =>
+      'Para acceder a todas las funcionalidades de EcoMap debes iniciar sesión.';
+
+  @override
+  String get serverProblemTryAgain =>
+      'Ha habido un problema con el servidor. Inténtalo de nuevo más tarde.';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get help => 'Ayuda';
+
+  @override
+  String get supportComing => 'Función de soporte próximamente';
+
+  @override
+  String get yourPoints => 'Tus puntos';
+
+  @override
+  String get registerErrorPrefix => 'Error al registrar usuario:';
+
+  @override
+  String get errorLogin => 'Error al iniciar sesión:';
+
+  @override
+  String get yesLabel => 'Sí';
+
+  @override
+  String get typeMessage => 'Escribe un mensaje...';
+>>>>>>> develop
 }

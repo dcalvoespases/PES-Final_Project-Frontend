@@ -8,7 +8,7 @@ import 'search_bar.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:url_launcher/url_launcher.dart';
+//import 'package:url_launcher/url_launcher.dart';
 import 'session_manager.dart'; // necesario para enviar el idioma al backend
 import 'locations.dart' as locations; // para getRecyclingPoints
 
@@ -499,6 +499,21 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: _toggleSearchBar,
             ),
           ),
+          // Botón de idioma colocado justo debajo del botón de búsqueda
+          /*Positioned(
+            top: 96,
+            right: 16,
+            child: Container(
+              decoration: BoxDecoration(
+                color: lightGreen,
+                borderRadius: BorderRadius.circular(100),
+              ),
+              child: IconButton(
+                icon: const Icon(Icons.public, color: Colors.white),
+                onPressed: () => _openLanguageDialog(context),
+              ),
+            ),
+          ),*/
           /* if (!isSiteSelected)
             Center(
               child: ElevatedButton(
@@ -511,7 +526,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                 ),
-                child: const Text('Seleccionar sitio'),
+                    child: Text(AppLocalizations.of(context)!.selectSiteButton),
               ),
             ), */
           if (isSiteSelected)
@@ -577,7 +592,7 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Nombre del sitio',
+                  AppLocalizations.of(context)!.siteNameLabel,
               style: TextStyle(fontSize: fontSizeTitle, fontWeight: FontWeight.bold),
             ),
             Row(
@@ -592,9 +607,9 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
-            Text('Punto de reciclaje'),
-            Text('Abierto ahora', style: TextStyle(color: Colors.green)),
+          children: [
+                Text(AppLocalizations.of(context)!.recyclingPoint),
+                Text(AppLocalizations.of(context)!.openNowLabel, style: TextStyle(color: Colors.green)),
           ],
         ),
         const SizedBox(height: 12),
@@ -606,17 +621,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   openGoogleMapsDirections(41.389297, 2.113311);
                 },
                 icon: const Icon(Icons.directions),
-                label: const Text('Cómo llegar')),
+                    label: Text(AppLocalizations.of(context)!.howToGetThere)),
             const SizedBox(width: 8),
             ElevatedButton.icon(
                 onPressed: () {},
                 icon: const Icon(Icons.phone),
-                label: const Text('Llamar')),
+                    label: Text(AppLocalizations.of(context)!.callLabel)),
             const SizedBox(width: 8),
             ElevatedButton.icon(
                 onPressed: () {},
                 icon: const Icon(Icons.language),
-                label: const Text('Sitio web')),
+                    label: Text(AppLocalizations.of(context)!.websiteLabel)),
           ],
         ),
       ],
@@ -680,7 +695,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               selectedTime = null;
                             });
                           },
-                          child: const Text("Restablecer filtros", style: TextStyle(color: Colors.green)),
+                             child: Text(AppLocalizations.of(context)!.resetFilters, style: TextStyle(color: Colors.green)),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close, color: Colors.green),
@@ -693,16 +708,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   // Contenido del panel
                   content,
                   const SizedBox(height: 20),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: const [
-                      Chip(label: Text('Ropa')),
-                      Chip(label: Text('Pilas')),
-                      Chip(label: Text('Metales')),
-                      Chip(label: Text('Vidrio')),
-                    ],
-                  ),
+                       Wrap(
+                         spacing: 8,
+                         runSpacing: 4,
+                         children: [
+                           Chip(label: Text(AppLocalizations.of(context)!.productPlastico)),
+                           Chip(label: Text(AppLocalizations.of(context)!.productPlastico)),
+                           Chip(label: Text(AppLocalizations.of(context)!.productVidrio)),
+                           Chip(label: Text(AppLocalizations.of(context)!.productPapel)),
+                         ],
+                       ),
                   const SizedBox(height: 20),
 
                   if (isMedium) ...[
@@ -826,7 +841,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(AppLocalizations.of(context)!.openNow, style: const TextStyle(color: Colors.white)),
+                              Text(AppLocalizations.of(context)!.openNowLabel, style: const TextStyle(color: Colors.white)),
                               Switch(
                                 value: openNow,
                                 onChanged: (val) => setModalState(() => openNow = val),
@@ -900,30 +915,75 @@ class _HomeScreenState extends State<HomeScreen> {
                 leading: const Icon(Icons.language),
                 title: Text(AppLocalizations.of(context)!.spanish),
                 onTap: () async {
+                  print('Language dialog: user tapped Spanish');
                   final token = await SessionManager.getToken(); // Future<String?>
-                  await ProfileManager.sendLanguage('es', token); // si devuelve Future, también espera
-                  LocaleController.changeLocale(const Locale('es'));
-                  if (context.mounted) Navigator.of(context).pop();
+                  print('Language dialog: got token=${token == null ? "null" : "<token>"}');
+                  // Cambiar locale inmediatamente para no bloquear la UI
+                  await LocaleController.changeLocale(const Locale('es'));
+                  // Enviar la preferencia al servidor en segundo plano (no await)
+                  ProfileManager.sendLanguage('es', token).then((resp) {
+                    print('Language dialog: server updated to es, status=${resp.statusCode}');
+                  }).catchError((e, st) {
+                    print('Language dialog: error updating server language es: $e');
+                    print(st);
+                  });
+                  if (context.mounted) {
+                    print('Language dialog: closing dialog and navigating to Home (root navigator)');
+                    Navigator.of(context).pop();
+                    // Use root navigator to ensure we clear the app routes
+                    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (_) => const HomeScreen()),
+                      (route) => false,
+                    );
+                  }
                 },
               ),
               ListTile(
                 leading: const Icon(Icons.language),
                 title: Text(AppLocalizations.of(context)!.catalan),
                 onTap: () async {
+                  print('Language dialog: user tapped Catalan');
                   final token = await SessionManager.getToken();
-                  await ProfileManager.sendLanguage('ca', token);
-                  LocaleController.changeLocale(const Locale('ca'));
-                  if (context.mounted) Navigator.of(context).pop();
+                  print('Language dialog: got token=${token == null ? "null" : "<token>"}');
+                  await LocaleController.changeLocale(const Locale('ca'));
+                  ProfileManager.sendLanguage('ca', token).then((resp) {
+                    print('Language dialog: server updated to ca, status=${resp.statusCode}');
+                  }).catchError((e, st) {
+                    print('Language dialog: error updating server language ca: $e');
+                    print(st);
+                  });
+                  if (context.mounted) {
+                    print('Language dialog: closing dialog and navigating to Home (root navigator)');
+                    Navigator.of(context).pop();
+                    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (_) => const HomeScreen()),
+                      (route) => false,
+                    );
+                  }
                 },
               ),
               ListTile(
                 leading: const Icon(Icons.language),
                 title: Text(AppLocalizations.of(context)!.english),
                 onTap: () async {
+                  print('Language dialog: user tapped English');
                   final token = await SessionManager.getToken();
-                  await ProfileManager.sendLanguage('en', token);
-                  LocaleController.changeLocale(const Locale('en'));
-                  if (context.mounted) Navigator.of(context).pop();
+                  print('Language dialog: got token=${token == null ? "null" : "<token>"}');
+                  await LocaleController.changeLocale(const Locale('en'));
+                  ProfileManager.sendLanguage('en', token).then((resp) {
+                    print('Language dialog: server updated to en, status=${resp.statusCode}');
+                  }).catchError((e, st) {
+                    print('Language dialog: error updating server language en: $e');
+                    print(st);
+                  });
+                  if (context.mounted) {
+                    print('Language dialog: closing dialog and navigating to Home (root navigator)');
+                    Navigator.of(context).pop();
+                    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (_) => const HomeScreen()),
+                      (route) => false,
+                    );
+                  }
                 },
               ),
             ],
@@ -934,7 +994,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> openGoogleMapsDirections(double destLat, double destLng) async {
-  try {
+//  try {
     // Obtener ubicación actual del usuario
     Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
     double userLat = position.latitude;
@@ -944,7 +1004,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final url = Uri.parse(
       'https://www.google.com/maps/dir/?api=1&origin=$userLat,$userLng&destination=$destLat,$destLng&travelmode=driving'
     );
-
+/*
     // Abrir enlace en navegador o app
     if (await canLaunchUrl(url)) {
       await launchUrl(url);
@@ -953,7 +1013,8 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   } catch (e) {
     print('Error obrint Google Maps: $e');
+    */
   }
 }
 
-}
+

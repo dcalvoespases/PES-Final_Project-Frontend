@@ -1,260 +1,150 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'locale_controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-//import 'home.dart';
-import 'Home/home_screen.dart';
-import 'register_screen.dart';
-import 'login_screen.dart';
-import 'session_manager.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:peskaos_front/l10n/app_localizations.dart';
-import 'recover_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
-//import 'dart:io' show Platform;
-import 'recover_screen.dart';
-import 'package:auto_size_text/auto_size_text.dart'; // <-- añadido
-import 'package:flutter/material.dart';
+import 'l10n/app_localizations.dart';
+import 'locale_controller.dart';
+
+// Dependency Injection
 import 'core/di/injection_container.dart' as di;
-import 'package:flutter/foundation.dart' show kIsWeb;
+
+// Authentication
+import 'features/authentication/presentation/bloc/auth_bloc.dart';
+import 'features/authentication/presentation/bloc/auth_state.dart';
+import 'features/authentication/presentation/pages/login_page.dart';
+
+// Home
+import 'Home/home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Cargar variables de entorno desde .env (sólo para desarrollo)
+  // Cargar variables de entorno
   await dotenv.load(fileName: ".env");
 
+  // ✅ CARGAR LOCALE GUARDADO (ANTES DE runApp)
+  await LocaleController.loadLocale();
+
+  // Inicializar Firebase
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Intentar restaurar sesión desde token guardado (remember me)
-  await SessionManager.restoreSession();
+  // Inicializar Dependency Injection
   await di.init();
 
   runApp(const EcoMapApp());
 }
 
 class EcoMapApp extends StatelessWidget {
-  const EcoMapApp({super.key});
+  const EcoMapApp({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Locale>(
-      valueListenable: LocaleController.localeNotifier,
-      builder: (context, locale, child) {
-        return MaterialApp(
-          locale: locale,
-          title: 'EcoMap',
-          debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            textTheme: GoogleFonts.montserratTextTheme(),
-          ),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: SessionManager.isLoggedIn ? const HomeScreen() : const InitialScreen(),
-        );
-      },
-    );
-  }
-}
-
-// ---------------- PANTALLA INICIAL ----------------
-class InitialScreen extends StatelessWidget {
-  const InitialScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
-    const Color darkGreen = Color(0xFF1B5E20);
-
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const SizedBox(height: 100), // espacio superior
-              Center(
-                child: Text(
-                  AppLocalizations.of(context)!.appTitle,
-                  style: GoogleFonts.montserrat(
-                    color: Colors.white,
-                    fontSize: 48,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 50),
-              Column(
-                children: [
-                  // 🔹 Botón de iniciar sesión
-                  Center(
-                    child: SizedBox(
-                      width: 320,
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => const LoginScreen()),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              const Color.fromARGB(255, 83, 205, 89),
-                          foregroundColor: Colors.black,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          textStyle: GoogleFonts.montserrat(fontSize: 18),
-                        ),
-                        child: Text(AppLocalizations.of(context)!.login),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // 🔹 Botón de registro
-                  Center(
-                    child: SizedBox(
-                      width: 320,
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => const RegisterScreen()),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: darkGreen,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          textStyle: GoogleFonts.montserrat(fontSize: 18),
-                        ),
-                        child: Text(AppLocalizations.of(context)!.register),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 64),
-
-                  // 🌐 Botón de Google (MODIFICADO)
-                  Center(
-                    child: SizedBox(
-                      width: 280,   // <-- AUMENTADO para que quepa el texto
-                      height: 50,
-                      child: ElevatedButton.icon(
-                        onPressed: () async {
-                          await entrarConGoogle();
-                          if (FirebaseAuth.instance.currentUser != null) {
-                            final response = await SessionManager.sendFireBaseToken(
-                              await FirebaseAuth.instance.currentUser?.getIdToken(),
-                            );
-
-                            if (response == 0) return;
-
-                            SessionManager.login();
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(builder: (context) => const HomeScreen()),
-                            );
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Has cancelado el inicio de sesión con Google"),
-                                backgroundColor: Colors.orange,
-                                duration: Duration(seconds: 2),
-                              ),
-                            );
-                          }
-                        },
-                        icon: Image.asset(
-                          'assets/images/google_logo.png',
-                          height: 24,
-                          width: 24,
-                        ),
-                        label: AutoSizeText(
-                          "Acceder con Google",   // <-- TEXTO MODIFICADO
-                          maxLines: 1,
-                          minFontSize: 10,
-                          style: GoogleFonts.montserrat(
-                            color: Colors.black87,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              // 🔹 Continuar sin iniciar sesión
-              TextButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const HomeScreen()),
-                  );
-                },
-                child: Text(
-                  AppLocalizations.of(context)!.continueWithoutLogin,
-                  style: GoogleFonts.montserrat(
-                    color: Colors.white,
-                    decoration: TextDecoration.none,
-                  ),
-                ),
-              ),
-            ],
-          ),
+    return MultiBlocProvider(
+      providers: [
+        // Authentication BLoC
+        BlocProvider(
+            create: (_) => di.sl<AuthBloc>(),
         ),
+      ],
+      // ✅ USAR ValueListenableBuilder PARA ESCUCHAR CAMBIOS DE LOCALE
+      child: ValueListenableBuilder<Locale>(
+        valueListenable: LocaleController.localeNotifier,
+        builder: (context, locale, child) {
+          return MaterialApp(
+            title: 'EcoMap',
+            debugShowCheckedModeBanner: false,
+            
+            // Localización: incluir los delegate generados de AppLocalizations
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            // ✅ USAR EL LOCALE DEL ValueNotifier
+            locale: locale,
+            
+            // Primera pantalla al iniciar la app: Login
+            home: const LoginPage(),
+          );
+        },
       ),
     );
   }
 }
 
-Future<UserCredential?> entrarConGoogle() async {
-  try {
-    final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-    if (googleUser == null) {
-      throw FirebaseAuthException(
-        code: 'CANCELLED',
-        message: 'Inicio de sesión cancelado por el usuario',
-      );
-    }
+/// Widget que maneja la navegación según el estado de autenticación
+class AuthWrapper extends StatelessWidget {
+  const AuthWrapper({Key? key}) : super(key: key);
 
-    final GoogleSignInAuthentication? googleAuth =
-        await googleUser.authentication;
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, state) {
+        // Loading inicial
+        if (state is AuthInitial || state is AuthLoading) {
+          return const SplashScreen();
+        }
 
-    final credentials = GoogleAuthProvider.credential(
-      accessToken: googleAuth?.accessToken,
-      idToken: googleAuth?.idToken,
+        // Usuario autenticado
+        if (state is Authenticated) {
+          return const HomeScreen();
+        }
+
+        // Usuario no autenticado
+        if (state is Unauthenticated || state is AuthError) {
+          return const LoginPage();
+        }
+
+        // Default: mostrar splash
+        return const SplashScreen();
+      },
     );
+  }
+}
 
-    return await FirebaseAuth.instance.signInWithCredential(credentials);
-  } on FirebaseAuthException catch (e) {
-    print('Error de Firebase: ${e.message}');
-    return null;
-  } catch (e) {
-    print('Error inesperado: $e');
-    return null;
+/// Pantalla de carga mientras se verifica autenticación
+class SplashScreen extends StatelessWidget {
+  const SplashScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF38A83F),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Logo
+            Image.asset(
+              'assets/logo.png',
+              width: 150,
+              height: 150,
+              errorBuilder: (context, error, stackTrace) {
+                // Si no encuentra el logo, mostrar un icono
+                return const Icon(
+                  Icons.eco,
+                  size: 150,
+                  color: Colors.white,
+                );
+              },
+            ),
+            const SizedBox(height: 32),
+            // Loading indicator
+            const CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Carregant...',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
