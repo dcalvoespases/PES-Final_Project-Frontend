@@ -15,27 +15,40 @@ void showFiltersMenu(
   required List<String> productTypes,
   required List<String> regions,
   required TranslateKey translateKey,
-  required VoidCallback onChanged,
-  required int pointsCount,
+  required int Function() getPointsCount,
+  required Future<void> Function() onChanged,
+  required Function(bool) onOpenNowChanged,
+  required Function(String?) onSelectedDayChanged,
+  required Function(String?) onSelectedTimeChanged,
 }) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (context) {
-      return _FiltersMenuContent(
-        selectedSiteTypes: selectedSiteTypes,
-        selectedProductTypes: selectedProductTypes,
-        selectedRegions: selectedRegions,
-        initialOpenNow: openNow,
-        initialSelectedDay: selectedDay,
-        initialSelectedTime: selectedTime,
-        siteTypes: siteTypes,
-        productTypes: productTypes,
-        regions: regions,
-        translateKey: translateKey,
-        onChanged: onChanged,
-        pointsCount: pointsCount,
+      return StatefulBuilder(
+        builder: (context, setModalState) {
+          return _FiltersMenuContent(
+            selectedSiteTypes: selectedSiteTypes,
+            selectedProductTypes: selectedProductTypes,
+            selectedRegions: selectedRegions,
+            initialOpenNow: openNow,
+            initialSelectedDay: selectedDay,
+            initialSelectedTime: selectedTime,
+            siteTypes: siteTypes,
+            productTypes: productTypes,
+            regions: regions,
+            translateKey: translateKey,
+            onChanged: () async {
+              await onChanged();
+              setModalState(() {}); // Actualizar el modal después de cargar
+            },
+            getPointsCount: getPointsCount,
+            onOpenNowChanged: onOpenNowChanged,
+            onSelectedDayChanged: onSelectedDayChanged,
+            onSelectedTimeChanged: onSelectedTimeChanged,
+          );
+        },
       );
     },
   );
@@ -49,12 +62,16 @@ class _FiltersMenuContent extends StatefulWidget {
   final List<String> productTypes;
   final List<String> regions;
   final TranslateKey translateKey;
-  final VoidCallback onChanged;
-  final int pointsCount;
+  final Future<void> Function() onChanged;
+  final int Function() getPointsCount;
 
   final bool initialOpenNow;
   final String? initialSelectedDay;
   final String? initialSelectedTime;
+  
+  final Function(bool) onOpenNowChanged;
+  final Function(String?) onSelectedDayChanged;
+  final Function(String?) onSelectedTimeChanged;
 
   const _FiltersMenuContent({
     required this.selectedSiteTypes,
@@ -65,10 +82,13 @@ class _FiltersMenuContent extends StatefulWidget {
     required this.regions,
     required this.translateKey,
     required this.onChanged,
-    required this.pointsCount,
+    required this.getPointsCount,
     required this.initialOpenNow,
     required this.initialSelectedDay,
     required this.initialSelectedTime,
+    required this.onOpenNowChanged,
+    required this.onSelectedDayChanged,
+    required this.onSelectedTimeChanged,
   });
 
   @override
@@ -103,7 +123,7 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                TextButton(
+                  TextButton(
                   onPressed: () {
                     setState(() {
                       widget.selectedSiteTypes.clear();
@@ -114,6 +134,9 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                       selectedDay = null;
                       selectedTime = null;
                     });
+                    widget.onOpenNowChanged(false);
+                    widget.onSelectedDayChanged(null);
+                    widget.onSelectedTimeChanged(null);
                     widget.onChanged();
                   },
                   child: const Text("Restablecer filtros",
@@ -145,7 +168,7 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${widget.pointsCount} ${widget.pointsCount == 1 ? 'punt trobat' : 'punts trobats'}',
+                  '${widget.getPointsCount()} ${widget.getPointsCount() == 1 ? 'punt trobat' : 'punts trobats'}',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -303,6 +326,7 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                         value: openNow,
                         onChanged: (val) {
                           setState(() => openNow = val);
+                          widget.onOpenNowChanged(val);
                           widget.onChanged();
                         },
                         activeColor: Colors.white,
@@ -314,68 +338,91 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
 
                   Row(
                     children: [
-                      Text(
-                        AppLocalizations.of(context)!.openOn,
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Text(
+                              AppLocalizations.of(context)!.openOn,
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                            const SizedBox(width: 12),
 
-                      // Día
-                      DropdownButton<String>(
-                        dropdownColor: const Color(0xFF2E7D32),
-                        value: selectedDay,
-                        hint: Text(
-                          AppLocalizations.of(context)!.dayHint,
-                          style: const TextStyle(color: Colors.white70),
+                            // Día
+                            DropdownButton<String>(
+                              dropdownColor: const Color(0xFF2E7D32),
+                              value: selectedDay,
+                              hint: Text(
+                                AppLocalizations.of(context)!.dayHint,
+                                style: const TextStyle(color: Colors.white70),
+                              ),
+                              items: [
+                                AppLocalizations.of(context)!.monday,
+                                AppLocalizations.of(context)!.tuesday,
+                                AppLocalizations.of(context)!.wednesday,
+                                AppLocalizations.of(context)!.thursday,
+                                AppLocalizations.of(context)!.friday,
+                                AppLocalizations.of(context)!.saturday,
+                                AppLocalizations.of(context)!.sunday,
+                              ]
+                                  .map((day) => DropdownMenuItem(
+                                        value: day,
+                                        child: Text(day,
+                                            style: const TextStyle(
+                                                color: Colors.white)),
+                                      ))
+                                  .toList(),
+                              onChanged: (val) {
+                                setState(() => selectedDay = val);
+                                widget.onSelectedDayChanged(val);
+                                widget.onChanged();
+                              },
+                            ),
+
+                            const SizedBox(width: 8),
+
+                            // Hora
+                            DropdownButton<String>(
+                              dropdownColor: const Color(0xFF2E7D32),
+                              value: selectedTime,
+                              hint: Text(
+                                AppLocalizations.of(context)!.timeHint,
+                                style: const TextStyle(color: Colors.white70),
+                              ),
+                              items: List.generate(
+                                24,
+                                (i) => "${i.toString().padLeft(2, '0')}:00",
+                              )
+                                  .map((time) => DropdownMenuItem(
+                                        value: time,
+                                        child: Text(time,
+                                            style: const TextStyle(
+                                                color: Colors.white)),
+                                      ))
+                                  .toList(),
+                              onChanged: (val) {
+                                setState(() => selectedTime = val);
+                                widget.onSelectedTimeChanged(val);
+                                widget.onChanged();
+                              },
+                            ),
+                          ],
                         ),
-                        items: [
-                          AppLocalizations.of(context)!.monday,
-                          AppLocalizations.of(context)!.tuesday,
-                          AppLocalizations.of(context)!.wednesday,
-                          AppLocalizations.of(context)!.thursday,
-                          AppLocalizations.of(context)!.friday,
-                          AppLocalizations.of(context)!.saturday,
-                          AppLocalizations.of(context)!.sunday,
-                        ]
-                            .map((day) => DropdownMenuItem(
-                                  value: day,
-                                  child: Text(day,
-                                      style: const TextStyle(
-                                          color: Colors.white)),
-                                ))
-                            .toList(),
-                        onChanged: (val) {
-                          setState(() => selectedDay = val);
-                          widget.onChanged();
-                        },
                       ),
-
-                      const SizedBox(width: 8),
-
-                      // Hora
-                      DropdownButton<String>(
-                        dropdownColor: const Color(0xFF2E7D32),
-                        value: selectedTime,
-                        hint: Text(
-                          AppLocalizations.of(context)!.timeHint,
-                          style: const TextStyle(color: Colors.white70),
+                      
+                      // Botón para limpiar "Open On"
+                      if (selectedDay != null || selectedTime != null)
+                        IconButton(
+                          icon: const Icon(Icons.clear, color: Colors.white),
+                          onPressed: () {
+                            setState(() {
+                              selectedDay = null;
+                              selectedTime = null;
+                            });
+                            widget.onSelectedDayChanged(null);
+                            widget.onSelectedTimeChanged(null);
+                            widget.onChanged();
+                          },
                         ),
-                        items: List.generate(
-                          24,
-                          (i) => "${i.toString().padLeft(2, '0')}:00",
-                        )
-                            .map((time) => DropdownMenuItem(
-                                  value: time,
-                                  child: Text(time,
-                                      style: const TextStyle(
-                                          color: Colors.white)),
-                                ))
-                            .toList(),
-                        onChanged: (val) {
-                          setState(() => selectedTime = val);
-                          widget.onChanged();
-                        },
-                      ),
                     ],
                   ),
 

@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/locations.dart' as locations;
 
+typedef TranslateKey = String Function(BuildContext, String);
+
 class PointsListView extends StatelessWidget {
   final List<locations.RecyclingPoint> points;
   final Function(locations.RecyclingPoint) onPointTap;
+  final TranslateKey translateKey;
 
   const PointsListView({
     Key? key,
     required this.points,
     required this.onPointTap,
+    required this.translateKey,
   }) : super(key: key);
 
   @override
@@ -104,7 +108,7 @@ class PointsListView extends StatelessWidget {
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              point.equipment_type!,
+                              translateKey(context, point.equipment_type!),
                               style: GoogleFonts.montserrat(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,

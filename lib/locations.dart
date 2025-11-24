@@ -87,9 +87,87 @@ Future<List<RecyclingPoint>> getRecyclingPoints(String region) async {
   throw Exception('Error al obtener puntos de reciclaje');
 }
 
-Future<List<RecyclingPoint>> searchRecyclingPoints(String region, String name) async {
-  final uri = Uri.parse('$apiURI/$region?name=$name');
+// Función unificada para obtener puntos con múltiples filtros
+Future<List<RecyclingPoint>> getRecyclingPointsFiltered(
+  String region, {
+  List<String>? wasteTypes,
+  List<String>? equipmentTypes,
+  String? searchName,
+  bool? isOpenNow,
+  DateTime? openAt,
+}) async {
+  try {
+    List<RecyclingPoint> allPoints = [];
     
+    // Caso 1: Si hay wasteTypes, hacer una llamada por cada uno
+    if (wasteTypes != null && wasteTypes.isNotEmpty) {
+      for (String wasteType in wasteTypes) {
+        final points = await _getSingleQuery(
+          region,
+          wasteType: wasteType,
+          searchName: searchName,
+          isOpenNow: isOpenNow,
+          openAt: openAt,
+        );
+        allPoints.addAll(points);
+      }
+    }
+    // Caso 2: Si hay equipmentTypes (y no wasteTypes), hacer una llamada por cada uno
+    else if (equipmentTypes != null && equipmentTypes.isNotEmpty) {
+      for (String equipmentType in equipmentTypes) {
+        final points = await _getSingleQuery(
+          region,
+          equipmentType: equipmentType,
+          searchName: searchName,
+          isOpenNow: isOpenNow,
+          openAt: openAt,
+        );
+        allPoints.addAll(points);
+      }
+    }
+    // Caso 3: Solo otros filtros (nombre, horario)
+    else {
+      allPoints = await _getSingleQuery(
+        region,
+        searchName: searchName,
+        isOpenNow: isOpenNow,
+        openAt: openAt,
+      );
+    }
+    
+    // Eliminar duplicados basándose en el ID
+    final uniquePoints = <String, RecyclingPoint>{};
+    for (var point in allPoints) {
+      uniquePoints[point.recycling_point_id] = point;
+    }
+    
+    return uniquePoints.values.toList();
+  } catch (e) {
+    print('❌ Error obteniendo puntos filtrados: $e');
+    rethrow;
+  }
+}
+
+// Función auxiliar para hacer una sola query con los parámetros dados
+Future<List<RecyclingPoint>> _getSingleQuery(
+  String region, {
+  String? wasteType,
+  String? equipmentType,
+  String? searchName,
+  bool? isOpenNow,
+  DateTime? openAt,
+}) async {
+  // Construir query parameters
+  final params = <String, String>{};
+  
+  if (wasteType != null) params['wasteType'] = wasteType;
+  if (equipmentType != null) params['equipment_type'] = equipmentType;
+  if (searchName != null) params['name'] = searchName;
+  if (isOpenNow == true) params['isOpenNow'] = 'true';
+  if (openAt != null) params['openAt'] = openAt.toUtc().toIso8601String();
+  
+  final uri = Uri.parse('$apiURI/$region').replace(queryParameters: params);
+  
   try {
     final response = await http.get(
       uri,
@@ -109,9 +187,9 @@ Future<List<RecyclingPoint>> searchRecyclingPoints(String region, String name) a
       throw Exception('Servicio temporalmente no disponible');
     }
   } catch (e) {
-    print('❌ Error en búsqueda: $e');
+    print('❌ Error en query: $e');
     rethrow;
   }
 
-  throw Exception('Error al buscar puntos de reciclaje');
+  return [];
 }

@@ -4,11 +4,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class SearchBarWidget extends StatefulWidget {
   final Function(String) onSearch;
+  final Function(String)? onSubmit;
   final VoidCallback onClose;
 
   const SearchBarWidget({
     Key? key, 
     required this.onSearch,
+    this.onSubmit,
     required this.onClose,
   }) : super(key: key);
 
@@ -75,6 +77,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
       _showHistory = false;
     });
     widget.onSearch(query);
+    widget.onSubmit?.call(query);
     _saveToHistory(query);
   }
 
@@ -108,6 +111,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                 setState(() {
                   _showHistory = false;
                 });
+                widget.onSubmit?.call(value);
               }
             },
             decoration: InputDecoration(

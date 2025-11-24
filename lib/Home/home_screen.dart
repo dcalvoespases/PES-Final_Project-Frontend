@@ -48,6 +48,7 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
                 else
                   PointsListView(
                     points: getCurrentPoints(),
+                    translateKey: translateKey,
                     onPointTap: (point) {
                       setState(() {
                         selectedPoint = point;
@@ -69,23 +70,12 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
                 if (_isSearchBarVisible)
                   SearchBarWidget(
                     onSearch: (text) {
-                      searchPoints(text);
+                      searchPoints(text, showMessage: false);
+                    },
+                    onSubmit: (text) {
+                      searchPoints(text, showMessage: true);
                     },
                     onClose: _toggleSearchBar,
-                  ),
-
-                // Botón idioma
-                if (!_isSearchBarVisible)
-                  Positioned(
-                    top: 10,
-                    left: 16,
-                    child: FloatingActionButton(
-                      heroTag: 'langButton',
-                      mini: true,
-                      backgroundColor: Colors.white,
-                      onPressed: () => openLanguageDialog(context),
-                      child: const Icon(Icons.public, color: Color(0xFF4E8138)),
-                    ),
                   ),
 
                 // Panel EcoSite (solo en vista de mapa)
@@ -94,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
                     selectedSite: selectedPoint,
                     onClose: () => setState(() => selectedPoint = null),
                     openGoogleMapsDirections: openGoogleMapsDirections,
+                    translateKey: translateKey,
                   ),
               ],
             ),
@@ -124,7 +115,21 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
       ),
       child: Row(
         children: [
-          // Toggle entre mapa y lista
+          // Botón de idioma a la izquierda
+          IconButton(
+            onPressed: () => openLanguageDialog(context),
+            icon: const Icon(
+              Icons.public,
+              color: Colors.white,
+            ),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withOpacity(0.2),
+            ),
+          ),
+          
+          const Spacer(),
+          
+          // Toggle entre mapa y lista (centrado)
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
