@@ -183,7 +183,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productPapel => 'Paper';
 
   @override
-<<<<<<< HEAD
   String get retry => 'Retry';
 
   @override
@@ -215,7 +214,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nameOrCity => 'Name or city...';
-=======
+
+  @override
   String get uknownLabel => 'Unknown';
 
   @override
@@ -347,5 +347,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get typeMessage => 'Write a message...';
->>>>>>> develop
 }
