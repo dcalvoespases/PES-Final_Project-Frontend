@@ -13,11 +13,14 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
   Set<Marker> markers = {};
   Position? currentPosition;
   locations.RecyclingPoint? selectedPoint;
+  List<locations.RecyclingPoint> allPoints = [];
+  bool isMapView = true; // true = mapa, false = lista
 
 
   // Estado de filtros
   List<String> selectedSiteTypes = [];
   List<String> selectedProductTypes = [];
+  List<String> selectedRegions = ['barcelona', 'navarra']; // Activadas por defecto
   bool openNow = false;
   String? selectedDay;
   String? selectedTime;
@@ -38,24 +41,85 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
   ''';
 
   // Tipos de sitio y producto
-  List<String> siteTypes = ["site_contenedor", "site_deixalleria", "site_punto_limpio"];
-  List<String> productTypes = ["product_plastico", "product_vidrio", "product_papel"];
+  List<String> siteTypes = [
+    "Recycling_center",
+    "Batteries",
+    "Medicines_and_packaging",
+    "Garden_waste",
+    "Clothing_and_footwear",
+    "Bulky_waste",
+    "Glass_containers",
+    "Coffee_capsules",
+    "Used_cooking_oil",
+    "Household_construction_waste",
+    "Community_composting"
+  ];
+  List<String> productTypes = [
+    "Glass",
+    "Paper",
+    "Plastic",
+    "Organic",
+    "General_waste",
+    "Textile",
+    "Electronics",
+    "Batteries",
+    "Oil",
+    "Hazardous"
+  ];
+  List<String> regions = ["barcelona", "navarra"];
 
   // Función de traducción
   TranslateKey translateKey = (BuildContext context, String key) {
     switch (key) {
-      case "site_contenedor":
-        return "Contenedor";
-      case "site_deixalleria":
-        return "Deixalleria";
-      case "site_punto_limpio":
-        return "Punto limpio";
-      case "product_plastico":
-        return "Plástico";
-      case "product_vidrio":
-        return "Vidrio";
-      case "product_papel":
-        return "Papel";
+      // Tipos de sitio (equipment_type)
+      case "Recycling_center":
+        return "Centre de reciclatge";
+      case "Batteries":
+        return "Piles";
+      case "Medicines_and_packaging":
+        return "Medicaments i envasos";
+      case "Garden_waste":
+        return "Residus de jardí";
+      case "Clothing_and_footwear":
+        return "Roba i calçat";
+      case "Bulky_waste":
+        return "Residus voluminosos";
+      case "Glass_containers":
+        return "Contenidors de vidre";
+      case "Coffee_capsules":
+        return "Càpsules de cafè";
+      case "Used_cooking_oil":
+        return "Oli de cuina usat";
+      case "Household_construction_waste":
+        return "Residus de construcció domèstica";
+      case "Community_composting":
+        return "Compostatge comunitari";
+      
+      // Tipos de producto (wasteType)
+      case "Glass":
+        return "Vidre";
+      case "Paper":
+        return "Paper";
+      case "Plastic":
+        return "Plàstic";
+      case "Organic":
+        return "Orgànic";
+      case "General_waste":
+        return "Residus generals";
+      case "Textile":
+        return "Tèxtil";
+      case "Electronics":
+        return "Electrònica";
+      case "Oil":
+        return "Oli";
+      case "Hazardous":
+        return "Perillós";
+      
+      // Regiones
+      case "barcelona":
+        return "Barcelona";
+      case "navarra":
+        return "Navarra";
       default:
         return key;
     }
@@ -78,9 +142,74 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
     mapController?.setMapStyle(_mapStyle);
     
     // Cargar markers de puntos de reciclaje
+    await loadRecyclingPoints();
+  }
+
+  // Función interna que hace la carga con o sin búsqueda
+  Future<void> _loadPoints({String? searchQuery, bool centerOnResult = false, bool showMessage = false}) async {
     try {
-      final points = await locations.getRecyclingPoints('barcelona');
-      points.addAll(await locations.getRecyclingPoints('navarra'));
+      List<locations.RecyclingPoint> points = [];
+      
+      // Preparar parámetros de horario
+      bool? isOpenNow = openNow ? true : null;
+      DateTime? openAt;
+      
+      // Si hay día y hora seleccionados, crear DateTime
+      if (selectedDay != null && selectedTime != null) {
+        try {
+          final now = DateTime.now();
+          final timeParts = selectedTime!.split(':');
+          final hour = int.parse(timeParts[0]);
+          final minute = int.parse(timeParts[1]);
+          
+          // Mapear el día seleccionado al número del día de la semana (1 = Monday, 7 = Sunday)
+          final loc = AppLocalizations.of(context);
+          int targetWeekday = 1; // Por defecto Monday
+          
+          if (selectedDay == loc?.monday) targetWeekday = 1;
+          else if (selectedDay == loc?.tuesday) targetWeekday = 2;
+          else if (selectedDay == loc?.wednesday) targetWeekday = 3;
+          else if (selectedDay == loc?.thursday) targetWeekday = 4;
+          else if (selectedDay == loc?.friday) targetWeekday = 5;
+          else if (selectedDay == loc?.saturday) targetWeekday = 6;
+          else if (selectedDay == loc?.sunday) targetWeekday = 7;
+          
+          // Calcular cuántos días faltan hasta el día seleccionado
+          int daysUntilTarget = (targetWeekday - now.weekday) % 7;
+          if (daysUntilTarget < 0) daysUntilTarget += 7;
+          
+          // Crear la fecha con el día correcto usando add() para manejar cambios de mes/año
+          final targetDate = now.add(Duration(days: daysUntilTarget));
+          openAt = DateTime(
+            targetDate.year,
+            targetDate.month,
+            targetDate.day,
+            hour,
+            minute,
+          );
+        } catch (e) {
+          print('Error parseando fecha/hora: $e');
+        }
+      }
+      
+      // Cargar puntos de cada región seleccionada
+      for (String region in selectedRegions) {
+        // Usar la función unificada con todos los filtros
+        final regionPoints = await locations.getRecyclingPointsFiltered(
+          region,
+          equipmentTypes: selectedSiteTypes.isNotEmpty ? selectedSiteTypes : null,
+          wasteTypes: selectedProductTypes.isNotEmpty ? selectedProductTypes : null,
+          searchName: searchQuery,
+          isOpenNow: isOpenNow,
+          openAt: openAt,
+        );
+        
+        points.addAll(regionPoints);
+      }
+      
+      // Guardar todos los puntos
+      allPoints = points;
+      
       setState(() {
         markers = points.map((p) => Marker(
           markerId: MarkerId(p.recycling_point_id),
@@ -102,39 +231,77 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
           },
         )).toSet();
       });
-    } catch (e) {
-      // ignorar error por ahora
-    }
 
-    try {
-      currentPosition = await LocationService.getCurrentLocation();
-
-      // Centrar el mapa en la ubicación
-      if (currentPosition != null) {
-        mapController?.animateCamera(
-          CameraUpdate.newCameraPosition(
-            CameraPosition(
-              target: LatLng(currentPosition!.latitude, currentPosition!.longitude),
-              zoom: 16,
-            ),
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
+      // Mostrar mensaje si no hay resultados y es una búsqueda
+      if (points.isEmpty && searchQuery != null && searchQuery.isNotEmpty && showMessage && mounted) {
+        final hasFilters = selectedSiteTypes.isNotEmpty || selectedProductTypes.isNotEmpty;
+        final message = hasFilters 
+          ? 'No s\'han trobat punts amb el nom "$searchQuery" que compleixin els filtres'
+          : 'No s\'han trobat punts de reciclatge amb el nom "$searchQuery"';
+        
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Error al obtener la ubicación: $e',
+              message,
               style: const TextStyle(color: Colors.white),
             ),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: Colors.orange,
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 3),
           ),
         );
       }
+
+      // Centrar el mapa según el contexto
+      if (centerOnResult && points.isNotEmpty) {
+        // Si es búsqueda, centrar en el primer resultado
+        final firstPoint = points.first;
+        mapController?.animateCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(
+              target: LatLng(firstPoint.latitude, firstPoint.longitude),
+              zoom: 14,
+            ),
+          ),
+        );
+      } else if (searchQuery == null) {
+        // Si no es búsqueda, intentar centrar en ubicación actual
+        try {
+          currentPosition = await LocationService.getCurrentLocation();
+          if (currentPosition != null) {
+            mapController?.animateCamera(
+              CameraUpdate.newCameraPosition(
+                CameraPosition(
+                  target: LatLng(currentPosition!.latitude, currentPosition!.longitude),
+                  zoom: 16,
+                ),
+              ),
+            );
+          }
+        } catch (e) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Error al obtener la ubicación: $e',
+                  style: const TextStyle(color: Colors.white),
+                ),
+                backgroundColor: Colors.redAccent,
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 3),
+              ),
+            );
+          }
+        }
+      }
+    } catch (e) {
+      // ignorar error por ahora
     }
+  }
+
+  // Cargar puntos de reciclaje según las regiones seleccionadas
+  Future<void> loadRecyclingPoints() async {
+    await _loadPoints();
   }
 
   // FILTROS – usa el widget FiltersMenu
@@ -143,13 +310,28 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
       context,
       selectedSiteTypes: selectedSiteTypes,
       selectedProductTypes: selectedProductTypes,
+      selectedRegions: selectedRegions,
       openNow: openNow,
       selectedDay: selectedDay,
       selectedTime: selectedTime,
       siteTypes: siteTypes,
       productTypes: productTypes,
+      regions: regions,
       translateKey: translateKey,
-      onChanged: () => setState(() {}),
+      getPointsCount: () => markers.length,
+      onChanged: () async {
+        await loadRecyclingPoints(); // Esperar a que termine de cargar
+        if (mounted) setState(() {}); // Forzar actualización
+      },
+      onOpenNowChanged: (value) {
+        openNow = value;
+      },
+      onSelectedDayChanged: (value) {
+        selectedDay = value;
+      },
+      onSelectedTimeChanged: (value) {
+        selectedTime = value;
+      },
     );
   }
 
@@ -207,5 +389,39 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
     } catch (e) {
       print('Error obrint Google Maps: $e');
     }
+  }
+
+  // Búsqueda de puntos
+  Future<void> searchPoints(String query, {bool showMessage = false}) async {
+    if (query.isEmpty) {
+      // Si la búsqueda está vacía, recargar todos los puntos
+      await loadRecyclingPoints();
+      return;
+    }
+    
+    // Usar la función interna con búsqueda y centrar en resultado
+    await _loadPoints(
+      searchQuery: query,
+      centerOnResult: true,
+      showMessage: showMessage,
+    );
+  }
+
+  // Obtener lista de puntos actualmente mostrados
+  List<locations.RecyclingPoint> getCurrentPoints() {
+    // Extraer los puntos de los markers actuales
+    return markers
+        .map((marker) => allPoints.firstWhere(
+              (point) => point.recycling_point_id == marker.markerId.value,
+              orElse: () => allPoints.first,
+            ))
+        .toList();
+  }
+
+  // Cambiar entre vista de mapa y lista
+  void toggleView() {
+    setState(() {
+      isMapView = !isMapView;
+    });
   }
 }
