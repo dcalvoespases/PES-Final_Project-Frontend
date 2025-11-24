@@ -20,7 +20,7 @@ import '../../domain/entities/product.dart';
 import 'product_detail_screen.dart';
 import 'product_create_screen.dart';
 import '../../../../session_manager.dart';
-import '../../../../login_screen.dart';
+import '../../../authentication/presentation/pages/login_page.dart';
 
 class EcoTraderScreen extends StatelessWidget {
   const EcoTraderScreen({super.key});
@@ -236,7 +236,9 @@ class EcoTraderScreen extends StatelessWidget {
                     ElevatedButton(
                       onPressed: () {
                         Navigator.of(ctx).pop();
-                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
+                        Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => const LoginPage(),
+                        ));
                       },
                       child: Text(AppLocalizations.of(context)!.login),
                     ),
