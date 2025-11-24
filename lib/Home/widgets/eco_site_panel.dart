@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:peskaos_front/locations.dart' as locations;
 
+typedef TranslateKey = String Function(BuildContext, String);
+
 class EcoSitePanel extends StatelessWidget {
   final locations.RecyclingPoint? selectedSite;
   final VoidCallback onClose;
   final Function(double, double) openGoogleMapsDirections;
+  final TranslateKey translateKey;
 
   const EcoSitePanel({
     super.key,
     required this.selectedSite,
     required this.onClose,
     required this.openGoogleMapsDirections,
+    required this.translateKey,
   });
 
   @override
@@ -66,7 +70,9 @@ class EcoSitePanel extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          selectedSite!.equipment_type ?? 'Tipo desconocido',
+                          selectedSite!.equipment_type != null 
+                            ? translateKey(context, selectedSite!.equipment_type!)
+                            : 'Tipo desconocido',
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.grey[600],

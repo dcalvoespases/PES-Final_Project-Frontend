@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-//import 'home.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'Home/home_screen.dart';
+import 'features/authentication/presentation/bloc/auth_state.dart';
 import 'features/eco_trader/presentation/pages/ecotrader_screen.dart';
 import 'ecoscanner_screen.dart';
 import 'Chats/chats_screen.dart';
 import 'profile_screen.dart';
-import 'session_manager.dart';
-import 'main.dart';
 import 'nolog_profile_screen.dart';
+import 'features/authentication/presentation/bloc/auth_bloc.dart';
 
 class NavBar extends StatelessWidget {
   final String currentScreen;
@@ -47,12 +47,17 @@ class NavBar extends StatelessWidget {
             );
             break;
           case 'profile':
-            if (SessionManager.isLoggedIn) {
+            // ✅ Usar BlocBuilder para decidir según estado de AuthBloc
+            final authState = context.read<AuthBloc>().state;
+            
+            if (authState is Authenticated) {
+              // Usuario autenticado → ProfileScreen con datos
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(builder: (_) => const ProfileScreen()),
               );
             } else {
+              // Usuario no autenticado → NoLogProfileScreen
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(builder: (_) => const NoLogProfileScreen()),

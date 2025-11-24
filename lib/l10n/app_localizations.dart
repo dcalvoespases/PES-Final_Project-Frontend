@@ -325,13 +325,13 @@ abstract class AppLocalizations {
   /// No description provided for @spanish.
   ///
   /// In en, this message translates to:
-  /// **'Spanish'**
+  /// **'Español'**
   String get spanish;
 
   /// No description provided for @catalan.
   ///
   /// In en, this message translates to:
-  /// **'Catalan'**
+  /// **'Català'**
   String get catalan;
 
   /// No description provided for @english.
@@ -441,6 +441,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paper'**
   String get productPapel;
+
+  /// No description provided for @selectSiteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Select site'**
+  String get selectSiteButton;
+
+  /// No description provided for @siteNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Site name'**
+  String get siteNameLabel;
+
+  /// No description provided for @recyclingPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recycling point'**
+  String get recyclingPoint;
+
+  /// No description provided for @openNowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get openNowLabel;
+
+  /// No description provided for @howToGetThere.
+  ///
+  /// In en, this message translates to:
+  /// **'How to get there'**
+  String get howToGetThere;
+
+  /// No description provided for @websiteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get websiteLabel;
+
+  /// No description provided for @locationServiceDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Location service is disabled.'**
+  String get locationServiceDisabled;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied.'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @locationPermissionDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission permanently denied.'**
+  String get locationPermissionDeniedForever;
+
+  /// No description provided for @locationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error obtaining location:'**
+  String get locationError;
+
+  /// No description provided for @cannotOpenGoogleMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot open Google Maps'**
+  String get cannotOpenGoogleMaps;
+
+  /// No description provided for @openGoogleMapsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error opening Google Maps:'**
+  String get openGoogleMapsError;
+
+  /// No description provided for @callLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callLabel;
+
+  /// No description provided for @sessionEndedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session ended'**
+  String get sessionEndedTitle;
+
+  /// No description provided for @sessionEndedContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please log in again.'**
+  String get sessionEndedContent;
+
+  /// No description provided for @sessionClosedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session closed'**
+  String get sessionClosedTitle;
+
+  /// No description provided for @sessionClosedContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has been logged out successfully.'**
+  String get sessionClosedContent;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete your profile? This action is permanent and irreversible.'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted successfully.'**
+  String get deleteAccountSuccess;
+
+  /// No description provided for @deleteProfileButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete profile'**
+  String get deleteProfileButton;
+
+  /// No description provided for @loadingProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading profile...'**
+  String get loadingProfile;
+
+  /// No description provided for @contactInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact information'**
+  String get contactInfo;
+
+  /// No description provided for @labelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get labelName;
+
+  /// No description provided for @labelSurname.
+  ///
+  /// In en, this message translates to:
+  /// **'Surname'**
+  String get labelSurname;
+
+  /// No description provided for @labelPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get labelPhone;
+
+  /// No description provided for @labelBirthdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthdate'**
+  String get labelBirthdate;
+
+  /// No description provided for @labelAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get labelAddress;
+
+  /// No description provided for @aboutMe.
+  ///
+  /// In en, this message translates to:
+  /// **'About me'**
+  String get aboutMe;
+
+  /// No description provided for @notSpecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not specified'**
+  String get notSpecified;
+
+  /// No description provided for @cannotConnectServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to connect to the server.'**
+  String get cannotConnectServer;
+
+  /// No description provided for @loginRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'To access all features of EcoMap you must log in.'**
+  String get loginRequiredMessage;
+
+  /// No description provided for @serverProblemTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'There was a problem with the server. Please try again later.'**
+  String get serverProblemTryAgain;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get help;
+
+  /// No description provided for @supportComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Support function coming soon'**
+  String get supportComing;
+
+  /// No description provided for @yourPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Your points'**
+  String get yourPoints;
+
+  /// No description provided for @registerErrorPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Error registering user:'**
+  String get registerErrorPrefix;
+
+  /// No description provided for @errorLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Error in logging in:'**
+  String get errorLogin;
 }
 
 class _AppLocalizationsDelegate
