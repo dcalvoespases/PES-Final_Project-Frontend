@@ -236,9 +236,7 @@ class EcoTraderScreen extends StatelessWidget {
                     ElevatedButton(
                       onPressed: () {
                         Navigator.of(ctx).pop();
-                        Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => const LoginPage(),
-                        ));
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
                       },
                       child: Text(AppLocalizations.of(context)!.login),
                     ),

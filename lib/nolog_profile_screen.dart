@@ -74,7 +74,7 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const LoginPage(),
+                        builder: (context) => const LoginScreen(),
                       ),
                     );
                   },
@@ -113,7 +113,7 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const RegisterPage(),
+                        builder: (context) => const RegisterScreen(),
                       ),
                     );
                   },

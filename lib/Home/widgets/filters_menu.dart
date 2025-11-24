@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:peskaos_front/l10n/app_localizations.dart';
+import '../../l10n/app_localizations.dart';
 
 typedef TranslateKey = String Function(BuildContext, String);
 

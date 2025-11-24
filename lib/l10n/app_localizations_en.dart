@@ -344,4 +344,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nameOrCity => 'Name or city...';
+
+  @override
+  String get welcomeSubtitle => 'Recycle with us';
+
+  @override
+  String get or => 'OR';
+
+  @override
+  String get loginTitle => 'Sign In';
+
+  @override
+  String get loginSubtitle => 'Welcome back!';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get noAccount => 'Don\'t have an account? ';
+
+  @override
+  String get loggingIn => 'Signing in...';
+
+  @override
+  String get registerTitle => 'Sign Up';
+
+  @override
+  String get registerSubtitle => 'Create your account';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get haveAccount => 'Already have an account? ';
+
+  @override
+  String get registering => 'Signing up...';
+
+  @override
+  String get recoverPasswordTitle => 'Recover Password';
+
+  @override
+  String get recoverPasswordSubtitle =>
+      'Enter your email and we\'ll send you a link to reset your password';
+
+  @override
+  String get sendRecoveryLink => 'Send recovery link';
+
+  @override
+  String get backToLogin => 'Back to sign in';
+
+  @override
+  String get recoveryEmailSent => 'Recovery email sent!';
+
+  @override
+  String get emailRequired => 'Enter your email';
+
+  @override
+  String get emailInvalid => 'Invalid email';
+
+  @override
+  String get passwordRequired => 'Enter your password';
+
+  @override
+  String get passwordMinLength => 'Minimum 6 characters';
+
+  @override
+  String get nameRequired => 'Enter your name';
+
+  @override
+  String get nameMinLength => 'Minimum 2 characters';
+
+  @override
+  String get usernameRequired => 'Enter a username';
+
+  @override
+  String get usernameMinLength => 'Minimum 3 characters';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get confirmPasswordRequired => 'Confirm password';
 }

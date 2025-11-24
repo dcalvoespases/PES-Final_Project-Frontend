@@ -348,4 +348,89 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get nameOrCity => 'Nom o ciutat...';
+
+  @override
+  String get welcomeSubtitle => 'Recicla amb nosaltres';
+
+  @override
+  String get or => 'O';
+
+  @override
+  String get loginTitle => 'Inicia sessió';
+
+  @override
+  String get loginSubtitle => 'Benvingut de nou!';
+
+  @override
+  String get forgotPassword => 'Has oblidat la contrasenya?';
+
+  @override
+  String get noAccount => 'No tens compte? ';
+
+  @override
+  String get loggingIn => 'Iniciant sessió...';
+
+  @override
+  String get registerTitle => 'Registra\'t';
+
+  @override
+  String get registerSubtitle => 'Crea el teu compte';
+
+  @override
+  String get name => 'Nom';
+
+  @override
+  String get confirmPassword => 'Confirma la contrasenya';
+
+  @override
+  String get haveAccount => 'Ja tens compte? ';
+
+  @override
+  String get registering => 'Registrant...';
+
+  @override
+  String get recoverPasswordTitle => 'Recupera la contrasenya';
+
+  @override
+  String get recoverPasswordSubtitle =>
+      'Introdueix el teu correu electrònic i t\'enviarem un enllaç per restablir la contrasenya';
+
+  @override
+  String get sendRecoveryLink => 'Envia enllaç de recuperació';
+
+  @override
+  String get backToLogin => 'Torna a iniciar sessió';
+
+  @override
+  String get recoveryEmailSent => 'Correu de recuperació enviat!';
+
+  @override
+  String get emailRequired => 'Introdueix el teu correu';
+
+  @override
+  String get emailInvalid => 'Correu no vàlid';
+
+  @override
+  String get passwordRequired => 'Introdueix la teva contrasenya';
+
+  @override
+  String get passwordMinLength => 'Mínim 6 caràcters';
+
+  @override
+  String get nameRequired => 'Introdueix el teu nom';
+
+  @override
+  String get nameMinLength => 'Mínim 2 caràcters';
+
+  @override
+  String get usernameRequired => 'Introdueix un nom d\'usuari';
+
+  @override
+  String get usernameMinLength => 'Mínim 3 caràcters';
+
+  @override
+  String get passwordsDoNotMatch => 'Les contrasenyes no coincideixen';
+
+  @override
+  String get confirmPasswordRequired => 'Confirma la contrasenya';
 }
