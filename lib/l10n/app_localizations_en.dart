@@ -344,6 +344,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nameOrCity => 'Name or city...';
+
+  @override
   String get welcomeSubtitle => 'Recycle with us';
 
   @override

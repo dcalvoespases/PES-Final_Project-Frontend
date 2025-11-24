@@ -348,6 +348,8 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get nameOrCity => 'Nom o ciutat...';
+
+  @override
   String get welcomeSubtitle => 'Recicla amb nosaltres';
 
   @override
