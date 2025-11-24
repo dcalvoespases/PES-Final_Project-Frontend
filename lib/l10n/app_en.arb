@@ -99,5 +99,15 @@
   "registerErrorPrefix": "Error registering user:",
   "errorLogin": "Error in logging in:",
   "yesLabel": "Yes",
-  "typeMessage": "Write a message..."
+  "typeMessage": "Write a message...",
+  "noProductsFound": "No products have been found",
+  "noProductsAvailable": "No products available",
+  "seeAll": "See all",
+  "clear": "Clear",
+  "loginRequired": "You need to log in",
+  "loginToCreateProduct": "Only logged users can create products.",
+  "productCreated": "Created product",
+  "createProd": "Create product",
+  "searchUsers": "Search users",
+  "nameOrCity": "Name or city..."
 }

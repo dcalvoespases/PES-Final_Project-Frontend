@@ -99,5 +99,15 @@
   "registerErrorPrefix": "Error al registrar usuario:",
   "errorLogin": "Error al iniciar sesión:",
   "yesLabel": "Sí",
-  "typeMessage": "Escribe un mensaje..."
+  "typeMessage": "Escribe un mensaje...",
+  "noProductsFound": "No se han encontrado productos",
+  "noProductsAvailable": "No hay productos disponibles",
+  "seeAll": "Ver todos",
+  "clear": "Limpiar",
+  "loginRequired": "Necesitas iniciar sesión",
+  "loginToCreateProduct": "Solo los usuarios registrados pueden crear productos.",
+  "productCreated": "Producto creado",
+  "createProd": "Crear producto",
+  "searchUsers": "Buscar usuarios",
+  "nameOrCity": "Nombre o ciudad..."
 }

@@ -1,0 +1,28 @@
+/// =============================================================================
+/// DOMAIN LAYER: Entity
+/// =============================================================================
+/// Entidad "Product" para representar un producto en EcoTrader.
+/// =============================================================================
+
+import 'package:equatable/equatable.dart';
+
+class Product extends Equatable {
+  final String id;
+  final String title;
+  final String description;
+  final String imageUrl;
+  final int? ecoPoints; // coste en ecopoints o precio
+  final String traderId;
+
+  const Product({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.imageUrl,
+    this.ecoPoints,
+    required this.traderId,
+  });
+
+  @override
+  List<Object?> get props => [id, title, description, imageUrl, ecoPoints, traderId];
+}

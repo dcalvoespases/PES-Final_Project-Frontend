@@ -699,6 +699,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write a message...'**
   String get typeMessage;
+
+  /// No description provided for @noProductsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No products have been found'**
+  String get noProductsFound;
+
+  /// No description provided for @noProductsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No products available'**
+  String get noProductsAvailable;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @loginRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'You need to log in'**
+  String get loginRequired;
+
+  /// No description provided for @loginToCreateProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Only logged users can create products.'**
+  String get loginToCreateProduct;
+
+  /// No description provided for @productCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created product'**
+  String get productCreated;
+
+  /// No description provided for @createProd.
+  ///
+  /// In en, this message translates to:
+  /// **'Create product'**
+  String get createProd;
+
+  /// No description provided for @searchUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search users'**
+  String get searchUsers;
+
+  /// No description provided for @nameOrCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Name or city...'**
+  String get nameOrCity;
 }
 
 class _AppLocalizationsDelegate
