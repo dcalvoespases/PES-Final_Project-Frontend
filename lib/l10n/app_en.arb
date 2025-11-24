@@ -56,5 +56,16 @@
   "sitePuntoLimpio": "Clean point",
   "productPlastico": "Plastic",
   "productVidrio": "Glass",
-  "productPapel": "Paper"
+  "productPapel": "Paper",
+  "retry": "Retry",
+  "noProductsFound": "No products have been found",
+  "noProductsAvailable": "No products available",
+  "seeAll": "See all",
+  "clear": "Clear",
+  "loginRequired": "You need to log in",
+  "loginToCreateProduct": "Only logged users can create products.",
+  "productCreated": "Created product",
+  "createProd": "Create product",
+  "searchUsers": "Search users",
+  "nameOrCity": "Name or city..."
 }

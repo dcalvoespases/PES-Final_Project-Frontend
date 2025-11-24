@@ -56,5 +56,16 @@
   "sitePuntoLimpio": "Punt net",
   "productPlastico": "Plàstic",
   "productVidrio": "Vidre",
-  "productPapel": "Paper"
+  "productPapel": "Paper",
+  "retry": "Reintentar",
+  "noProductsFound": "No s'han trobat productes",
+  "noProductsAvailable": "No hi ha productes disponibles",
+  "seeAll": "Veure tots",
+  "clear": "Netejar",
+  "loginRequired": "Necessites iniciar sessió",
+  "loginToCreateProduct": "Només usuaris registrats poden crear productes.",
+  "productCreated": "Producte creat",
+  "createProd": "Crear producte",
+  "searchUsers": "Buscar usuaris",
+  "nameOrCity": "Nom o ciutat..."
 }

@@ -178,4 +178,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productPapel => 'Paper';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get noProductsFound => 'No products have been found';
+
+  @override
+  String get noProductsAvailable => 'No products available';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get loginRequired => 'You need to log in';
+
+  @override
+  String get loginToCreateProduct => 'Only logged users can create products.';
+
+  @override
+  String get productCreated => 'Created product';
+
+  @override
+  String get createProd => 'Create product';
+
+  @override
+  String get searchUsers => 'Search users';
+
+  @override
+  String get nameOrCity => 'Name or city...';
 }

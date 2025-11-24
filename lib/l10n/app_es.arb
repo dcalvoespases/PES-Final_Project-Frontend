@@ -56,5 +56,16 @@
   "sitePuntoLimpio": "Punto limpio",
   "productPlastico": "Plástico",
   "productVidrio": "Vidrio",
-  "productPapel": "Papel"
+  "productPapel": "Papel",
+  "retry": "Reintentar",
+  "noProductsFound": "No se han encontrado productos",
+  "noProductsAvailable": "No hay productos disponibles",
+  "seeAll": "Ver todos",
+  "clear": "Limpiar",
+  "loginRequired": "Necesitas iniciar sesión",
+  "loginToCreateProduct": "Solo los usuarios registrados pueden crear productos.",
+  "productCreated": "Producto creado",
+  "createProd": "Crear producto",
+  "searchUsers": "Buscar usuarios",
+  "nameOrCity": "Nombre o ciudad..."
 }

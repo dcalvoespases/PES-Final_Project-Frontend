@@ -180,4 +180,38 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get productPapel => 'Papel';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get noProductsFound => 'No se han encontrado productos';
+
+  @override
+  String get noProductsAvailable => 'No hay productos disponibles';
+
+  @override
+  String get seeAll => 'Ver todos';
+
+  @override
+  String get clear => 'Limpiar';
+
+  @override
+  String get loginRequired => 'Necesitas iniciar sesión';
+
+  @override
+  String get loginToCreateProduct =>
+      'Solo los usuarios registrados pueden crear productos.';
+
+  @override
+  String get productCreated => 'Producto creado';
+
+  @override
+  String get createProd => 'Crear producto';
+
+  @override
+  String get searchUsers => 'Buscar usuarios';
+
+  @override
+  String get nameOrCity => 'Nombre o ciudad...';
 }

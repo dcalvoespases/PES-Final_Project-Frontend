@@ -13,7 +13,14 @@ import '../../../../core/di/injection_container.dart' as di;
 import '../bloc/traders_bloc.dart';
 import '../bloc/traders_event.dart';
 import '../bloc/traders_state.dart';
+import 'dart:math' as math;
+
 import '../../domain/entities/trader_user.dart';
+import '../../domain/entities/product.dart';
+import 'product_detail_screen.dart';
+import 'product_create_screen.dart';
+import '../../../../session_manager.dart';
+import '../../../../login_screen.dart';
 
 class EcoTraderScreen extends StatelessWidget {
   const EcoTraderScreen({super.key});
@@ -84,7 +91,7 @@ class EcoTraderScreen extends StatelessWidget {
                           context.read<TradersBloc>().add(const LoadTraders());
                         },
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Reintentar'),
+                        label: Text(AppLocalizations.of(context)!.retry),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: backgroundColor,
@@ -97,7 +104,18 @@ class EcoTraderScreen extends StatelessWidget {
             } 
             
             else if (state is TradersLoaded) {
-              if (state.traders.isEmpty) {
+              // Build a flat list of placeholder products from traders' productsCount
+              final productItems = <Map<String, dynamic>>[];
+              for (final t in state.traders) {
+                final int count = t.productsCount ?? 0;
+                // cap to avoid huge lists
+                final int cap = math.min(count, 12);
+                for (var i = 0; i < cap; i++) {
+                  productItems.add({'trader': t, 'index': i});
+                }
+              }
+
+              if (productItems.isEmpty) {
                 return Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -110,8 +128,8 @@ class EcoTraderScreen extends StatelessWidget {
                       const SizedBox(height: 16),
                       Text(
                         state.isSearchResult
-                            ? 'No se encontraron usuarios'
-                            : 'No hay usuarios disponibles',
+                            ? AppLocalizations.of(context)!.noProductsFound
+                            : AppLocalizations.of(context)!.noProductsAvailable,
                         style: GoogleFonts.montserrat(
                           color: Colors.white,
                           fontSize: 16,
@@ -123,7 +141,7 @@ class EcoTraderScreen extends StatelessWidget {
                           onPressed: () {
                             context.read<TradersBloc>().add(const ClearSearch());
                           },
-                          child: const Text('Ver todos'),
+                          child: Text(AppLocalizations.of(context)!.seeAll),
                         ),
                       ],
                     ],
@@ -156,7 +174,7 @@ class EcoTraderScreen extends StatelessWidget {
                               context.read<TradersBloc>().add(const ClearSearch());
                             },
                             child: Text(
-                              'Limpiar',
+                              AppLocalizations.of(context)!.clear,
                               style: GoogleFonts.montserrat(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -175,7 +193,7 @@ class EcoTraderScreen extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(12.0),
                         child: GridView.builder(
-                          itemCount: state.traders.length,
+                          itemCount: productItems.length,
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
@@ -184,8 +202,10 @@ class EcoTraderScreen extends StatelessWidget {
                             childAspectRatio: 0.75,
                           ),
                           itemBuilder: (context, index) {
-                            final trader = state.traders[index];
-                            return _TraderCard(trader: trader);
+                            final item = productItems[index];
+                            final trader = item['trader'] as TraderUser;
+                            final pIndex = item['index'] as int;
+                            return _ProductCard(trader: trader, productIndex: pIndex);
                           },
                         ),
                       ),
@@ -199,6 +219,46 @@ class EcoTraderScreen extends StatelessWidget {
           },
         ),
         bottomNavigationBar: const NavBar(currentScreen: 'trader'),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () async {
+            if (!SessionManager.isLoggedIn) {
+              // Mostrar diálogo para pedir login
+              showDialog(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: Text(AppLocalizations.of(context)!.loginRequired),
+                  content: Text(AppLocalizations.of(context)!.loginToCreateProduct),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      child: Text(AppLocalizations.of(context)!.cancel),
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(ctx).pop();
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
+                      },
+                      child: Text(AppLocalizations.of(context)!.login),
+                    ),
+                  ],
+                ),
+              );
+              return;
+            }
+
+            final result = await Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => const ProductCreateScreen(),
+            ));
+
+            if (result is Product) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text('${AppLocalizations.of(context)!.productCreated}: ${result.title}'),
+              ));
+            }
+          },
+          tooltip: AppLocalizations.of(context)!.createProd,
+          child: const Icon(Icons.add),
+        ),
       ),
     );
   }
@@ -209,12 +269,12 @@ class EcoTraderScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Buscar usuarios'),
+        title: Text(AppLocalizations.of(context)!.searchUsers),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(
-            hintText: 'Nombre o ciudad...',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            hintText: AppLocalizations.of(context)!.nameOrCity,
+            border: const OutlineInputBorder(),
             prefixIcon: Icon(Icons.search),
           ),
           autofocus: true,
@@ -229,7 +289,7 @@ class EcoTraderScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancelar'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -240,7 +300,7 @@ class EcoTraderScreen extends StatelessWidget {
                 Navigator.pop(dialogContext);
               }
             },
-            child: const Text('Buscar'),
+            child: Text(AppLocalizations.of(context)!.searchHint),
           ),
         ],
       ),
@@ -248,131 +308,85 @@ class EcoTraderScreen extends StatelessWidget {
   }
 }
 
-/// =============================================================================
-/// Widget: Tarjeta de usuario trader
-/// =============================================================================
-class _TraderCard extends StatelessWidget {
-  final TraderUser trader;
 
-  const _TraderCard({required this.trader});
+
+class _ProductCard extends StatelessWidget {
+  final TraderUser trader;
+  final int productIndex;
+
+  const _ProductCard({required this.trader, required this.productIndex});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
         borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(12),
-              ),
-              child: Image.network(
-                trader.avatarUrl,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: Colors.grey[300],
-                    child: const Center(
-                      child: Icon(
-                        Icons.person,
-                        size: 48,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
+        onTap: () {
+          // FALTA MODIFICAR PARA CARGAR DATOS REALES
+          final product = Product(
+            id: '${trader.id}_$productIndex',
+            title: 'Producto ${productIndex + 1}',
+            description: 'Descripción provisional del producto ${productIndex + 1} ofrecido por ${trader.name}.',
+            imageUrl: trader.avatarUrl,
+            ecoPoints: (productIndex + 1) * 5,
+            traderId: trader.id,
+          );
+
+          Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => ProductDetailScreen(product: product, trader: trader),
+          ));
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(12),
           ),
-          
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              children: [
-                Text(
-                  trader.name,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.montserrat(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                  child: Image.network(
+                    trader.avatarUrl,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      color: Colors.grey[300],
+                      child: const Center(child: Icon(Icons.image_not_supported)),
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+              ),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.location_on,
-                      color: Colors.white70,
-                      size: 14,
-                    ),
-                    const SizedBox(width: 4),
+                    // FALTA MODIFICAR PARA CARGAR DATOS REALES
                     Text(
-                      trader.town,
+                      'Producto ${productIndex + 1}',
                       style: GoogleFonts.montserrat(
-                        color: Colors.white70,
-                        fontSize: 13,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      trader.name,
+                      style: GoogleFonts.montserrat(color: Colors.white70, fontSize: 12),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Column(
-                      children: [
-                        Text(
-                          '${trader.ecoPoints ?? 0}',
-                          style: GoogleFonts.montserrat(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                        Text(
-                          'puntos',
-                          style: GoogleFonts.montserrat(
-                            color: Colors.white70,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      children: [
-                        Text(
-                          '${trader.productsCount ?? 0}',
-                          style: GoogleFonts.montserrat(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                        Text(
-                          'productos',
-                          style: GoogleFonts.montserrat(
-                            color: Colors.white70,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
