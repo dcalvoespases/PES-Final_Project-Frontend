@@ -1,4 +1,6 @@
 import 'site_schedule.dart';
+import 'package:flutter/widgets.dart';
+import '../l10n/app_localizations.dart';
 
 class EcoSite {
   final String id;
@@ -25,18 +27,19 @@ class EcoSite {
 
   bool isOpenNow() => schedule.isOpenNow();
 
-  @override
-  String toString() {
-      return '''
-$name ($id)
-Dirección   : $address
-Teléfono    : $phone
-Web         : $website
-Horario     :
-$schedule
-Abierto ahora: ${isOpenNow() ? "Sí" : "No"}
-Ubicación   : ($latitude, $longitude)
-Tipo        : ${type ?? "Desconocido"}
+  /// Devuelve la representación textual usando traducciones
+  String toLocalizedString(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return '''
+${l10n.labelName} : $name ($id)
+${l10n.labelAddress} : $address
+${l10n.labelPhone}   : $phone
+${l10n.websiteLabel} : $website
+${l10n.schedule} :
+${schedule.toLocalizedString(context)}
+${l10n.openNow} : ${isOpenNow() ? l10n.yesLabel : 'No'}
+${l10n.locationLabel}: ($latitude, $longitude)
+${l10n.typeSite}    : ${type ?? l10n.uknownLabel}
 ''';
   }
 }

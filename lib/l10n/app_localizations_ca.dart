@@ -152,6 +152,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get openOn => 'Obert en:';
 
   @override
+  String get closed => 'Tancat';
+
+  @override
   String get dayHint => 'Dia';
 
   @override
@@ -182,6 +185,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get productPapel => 'Paper';
 
   @override
+  String get uknownLabel => 'Desconegut';
+
+  @override
   String get selectSiteButton => 'Seleccionar lloc';
 
   @override
@@ -191,13 +197,13 @@ class AppLocalizationsCa extends AppLocalizations {
   String get recyclingPoint => 'Punt de reciclatge';
 
   @override
-  String get openNowLabel => 'Obert ara';
-
-  @override
   String get howToGetThere => 'Com arribar';
 
   @override
   String get websiteLabel => 'Pàgina web';
+
+  @override
+  String get locationLabel => 'Ubicació';
 
   @override
   String get locationServiceDisabled =>
@@ -305,4 +311,10 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get errorLogin => 'Error a l\'iniciar sessió:';
+
+  @override
+  String get yesLabel => 'Sí';
+
+  @override
+  String get typeMessage => 'Escriu un missatge...';
 }

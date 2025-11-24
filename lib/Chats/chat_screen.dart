@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 import 'chats_screen.dart';
 import 'chat_controller.dart';
 import 'message.dart';
@@ -137,7 +138,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       controller: inputController,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
-                        hintText: 'Escribe un mensaje...',
+                        hintText: AppLocalizations.of(context)!.typeMessage,
                         hintStyle: TextStyle(color: Colors.white70),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(30),

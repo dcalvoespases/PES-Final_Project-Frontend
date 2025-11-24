@@ -46,6 +46,7 @@
   "typeProduct": "Tipo de producto",
   "schedule": "Horario",
   "openNow": "Abierto ahora",
+  "closed": "Cerrado",
   "openOn": "Abierto en:",
   "dayHint": "Día",
   "timeHint": "Hora",
@@ -57,12 +58,13 @@
   "productPlastico": "Plástico",
   "productVidrio": "Vidrio",
   "productPapel": "Papel",
+  "uknownLabel": "Desconocido",
   "selectSiteButton": "Seleccionar sitio",
   "siteNameLabel": "Nombre del sitio",
   "recyclingPoint": "Punto de reciclaje",
-  "openNowLabel": "Abierto ahora",
   "howToGetThere": "Cómo llegar",
   "websiteLabel": "Sitio web",
+  "locationLabel": "Ubicación",
   "locationServiceDisabled": "El servicio de ubicación está desactivado.",
   "locationPermissionDenied": "Permiso de ubicación denegado",
   "locationPermissionDeniedForever": "Permiso de ubicación denegado permanentemente",
@@ -95,5 +97,7 @@
   "supportComing": "Función de soporte próximamente",
   "yourPoints": "Tus puntos",
   "registerErrorPrefix": "Error al registrar usuario:",
-  "errorLogin": "Error al iniciar sesión:"
+  "errorLogin": "Error al iniciar sesión:",
+  "yesLabel": "Sí",
+  "typeMessage": "Escribe un mensaje..."
 }

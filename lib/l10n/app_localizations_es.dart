@@ -152,6 +152,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openOn => 'Abierto en:';
 
   @override
+  String get closed => 'Cerrado';
+
+  @override
   String get dayHint => 'Día';
 
   @override
@@ -182,6 +185,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get productPapel => 'Papel';
 
   @override
+  String get uknownLabel => 'Desconocido';
+
+  @override
   String get selectSiteButton => 'Seleccionar sitio';
 
   @override
@@ -191,13 +197,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recyclingPoint => 'Punto de reciclaje';
 
   @override
-  String get openNowLabel => 'Abierto ahora';
-
-  @override
   String get howToGetThere => 'Cómo llegar';
 
   @override
   String get websiteLabel => 'Sitio web';
+
+  @override
+  String get locationLabel => 'Ubicación';
 
   @override
   String get locationServiceDisabled =>
@@ -304,4 +310,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorLogin => 'Error al iniciar sesión:';
+
+  @override
+  String get yesLabel => 'Sí';
+
+  @override
+  String get typeMessage => 'Escribe un mensaje...';
 }

@@ -336,30 +336,29 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
   }
 
   void openLanguageDialog(BuildContext context) {
-    final loc = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(loc?.selectLanguageTitle ?? 'Select language'),
+        title: Text(AppLocalizations.of(context)!.selectLanguageTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: Text(loc?.english ?? 'English'),
+              title: Text(AppLocalizations.of(context)!.english),
               onTap: () async {
                 await LocaleController.changeLocale(const Locale('en'));
                 Navigator.of(context).pop();
               },
             ),
             ListTile(
-              title: Text(loc?.spanish ?? 'Español'),
+              title: Text(AppLocalizations.of(context)!.spanish),
               onTap: () async {
                 await LocaleController.changeLocale(const Locale('es'));
                 Navigator.of(context).pop();
               },
             ),
             ListTile(
-              title: Text(loc?.catalan ?? 'Català'),
+              title: Text(AppLocalizations.of(context)!.catalan),
               onTap: () async {
                 await LocaleController.changeLocale(const Locale('ca'));
                 Navigator.of(context).pop();

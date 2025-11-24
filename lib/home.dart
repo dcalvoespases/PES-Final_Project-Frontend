@@ -841,7 +841,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(AppLocalizations.of(context)!.openNow, style: const TextStyle(color: Colors.white)),
+                              Text(AppLocalizations.of(context)!.openNowLabel, style: const TextStyle(color: Colors.white)),
                               Switch(
                                 value: openNow,
                                 onChanged: (val) => setModalState(() => openNow = val),
