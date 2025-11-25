@@ -257,8 +257,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 30),
 
                     // ¿No tienes cuenta?
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Column(
                       children: [
                         Text(
                           AppLocalizations.of(context)!.noAccount,
@@ -266,7 +265,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             color: Colors.white70,
                             fontSize: 15,
                           ),
+                          textAlign: TextAlign.center,
                         ),
+                        const SizedBox(height: 5),
                         GestureDetector(
                           onTap: () {
                             Navigator.pushReplacement(
@@ -285,10 +286,14 @@ class _LoginScreenState extends State<LoginScreen> {
                               decoration: TextDecoration.underline,
                               decorationColor: Colors.white,
                             ),
+                            textAlign: TextAlign.center,
                           ),
                         ),
                       ],
                     ),
+
+
+
                   ],
                 ),
               ),

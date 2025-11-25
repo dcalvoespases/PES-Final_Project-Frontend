@@ -176,7 +176,7 @@ class WelcomeScreen extends StatelessWidget {
                                   ),
                                 )
                               : Image.asset(
-                                  'assets/google_logo.png',
+                                  'assets/images/google_logo.png',
                                   height: 24,
                                   errorBuilder: (_, __, ___) => const Icon(
                                     Icons.g_mobiledata,
@@ -188,7 +188,7 @@ class WelcomeScreen extends StatelessWidget {
                                 ? AppLocalizations.of(context)!.loggingIn
                                 : AppLocalizations.of(context)!.continueWithGoogle,
                             style: GoogleFonts.montserrat(
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -217,7 +217,7 @@ class WelcomeScreen extends StatelessWidget {
                     child: Text(
                       AppLocalizations.of(context)!.continueWithoutLogin,
                       style: GoogleFonts.montserrat(
-                        fontSize: 16,
+                        fontSize: 14,
                         color: Colors.white,
                         decoration: TextDecoration.underline,
                         decorationColor: Colors.white,

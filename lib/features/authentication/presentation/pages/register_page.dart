@@ -406,8 +406,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 20),
 
                     // ¿Ya tienes cuenta?
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Column(
                       children: [
                         Text(
                           AppLocalizations.of(context)!.haveAccount,
@@ -415,7 +414,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             color: Colors.white70,
                             fontSize: 15,
                           ),
+                          textAlign: TextAlign.center,
                         ),
+                        const SizedBox(height: 5),
                         GestureDetector(
                           onTap: () {
                             Navigator.pushReplacement(
@@ -434,10 +435,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               decoration: TextDecoration.underline,
                               decorationColor: Colors.white,
                             ),
+                            textAlign: TextAlign.center,
                           ),
                         ),
+                        const SizedBox(height: 30),
                       ],
                     ),
+
+
                   ],
                 ),
               ),
