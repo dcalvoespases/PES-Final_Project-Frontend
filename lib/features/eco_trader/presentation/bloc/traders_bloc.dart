@@ -5,6 +5,7 @@
 /// =============================================================================
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/usecases/usecase.dart';
 import '../../domain/usecases/get_traders_usecase.dart';
 import '../../domain/usecases/search_traders_usecase.dart';
 import 'traders_event.dart';
@@ -28,7 +29,7 @@ class TradersBloc extends Bloc<TradersEvent, TradersState> {
     Emitter<TradersState> emit,
   ) async {
     emit(TradersLoading());
-    final result = await getTradersUseCase();
+    final result = await getTradersUseCase(NoParams());
     result.fold(
       (failure) => emit(TradersError(failure.message)),
       (traders) => emit(TradersLoaded(traders)),
@@ -40,7 +41,7 @@ class TradersBloc extends Bloc<TradersEvent, TradersState> {
     Emitter<TradersState> emit,
   ) async {
     emit(TradersLoading());
-    final result = await searchTradersUseCase(event.query);
+    final result = await searchTradersUseCase(SearchTradersParams(query: event.query));
     result.fold(
       (failure) => emit(TradersError(failure.message)),
       (traders) => emit(TradersLoaded(traders, isSearchResult: true)),

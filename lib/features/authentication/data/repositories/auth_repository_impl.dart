@@ -225,7 +225,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await localDataSource.cacheUser(user);
 
       return Right(user);
-    } on AuthenticationException catch (e) {
+    } on AuthenticationException {
       // Token inválido, limpiar y devolver null
       await localDataSource.clearAllCache();
       return const Right(null);

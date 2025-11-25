@@ -28,6 +28,16 @@ import '../../features/eco_trader/domain/usecases/get_traders_usecase.dart';
 import '../../features/eco_trader/domain/usecases/search_traders_usecase.dart';
 import '../../features/eco_trader/presentation/bloc/traders_bloc.dart';
 
+// Profile Feature (NUEVO)
+import '../../features/profile/data/datasources/profile_local_data_source.dart';
+import '../../features/profile/data/datasources/profile_remote_data_source.dart';
+import '../../features/profile/data/repositories/profile_repository_impl.dart';
+import '../../features/profile/domain/repositories/profile_repository.dart';
+import '../../features/profile/domain/usecases/get_profile.dart';
+import '../../features/profile/domain/usecases/update_language.dart';
+import '../../features/profile/domain/usecases/update_profile.dart';
+import '../../features/profile/presentation/bloc/profile_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> init() async {
@@ -147,4 +157,39 @@ Future<void> init() async {
   
   // External
   sl.registerLazySingleton(() => Dio());
+
+  // BLoC
+  sl.registerFactory(
+    () => ProfileBloc(
+      getProfile: sl(),
+      updateProfile: sl(),
+      updateLanguage: sl(),
+    ),
+  );
+
+  // Use Cases
+  sl.registerLazySingleton(() => GetProfile(sl()));
+  sl.registerLazySingleton(() => UpdateProfile(sl()));
+  sl.registerLazySingleton(() => UpdateLanguage(sl()));
+
+  // Repository
+  sl.registerLazySingleton<ProfileRepository>(
+    () => ProfileRepositoryImpl(
+      remoteDataSource: sl(),
+      localDataSource: sl(),
+    ),
+  );
+
+  // Data Sources
+  sl.registerLazySingleton<ProfileRemoteDataSource>(
+    () => ProfileRemoteDataSourceImpl(
+      client: sl(),
+      authLocalDataSource: sl(),
+      baseUrl: sl<String>(instanceName: 'baseUrl'),
+    ),
+  );
+
+  sl.registerLazySingleton<ProfileLocalDataSource>(
+    () => ProfileLocalDataSourceImpl(sharedPreferences: sl()),
+  );
 }

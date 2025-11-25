@@ -62,6 +62,8 @@ dependencies:
   #API & Data
   dio: ^5.3.3
 
+  internet_connection_checker: ^1.0.0+1
+
 dev_dependencies:
 
   build_runner: ^2.7.1

@@ -6,6 +6,7 @@ import '../../domain/usecases/logout_usecase.dart';
 import '../../domain/usecases/send_password_reset_usecase.dart';
 import '../../domain/usecases/get_current_user_usecase.dart';
 import '../../domain/usecases/check_auth_status_usecase.dart';
+import '../../../../core/usecases/usecase.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
@@ -44,8 +45,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthLoading());
 
     final result = await loginWithEmail(
-      email: event.email,
-      password: event.password,
+      LoginWithEmailParams(
+        email: event.email,
+        password: event.password,
+      ),
     );
 
     result.fold(
@@ -60,7 +63,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(const AuthLoading());
 
-    final result = await loginWithGoogle();
+    final result = await loginWithGoogle(NoParams());
 
     result.fold(
       (failure) => emit(AuthError(failure.message)),
@@ -75,10 +78,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthLoading());
 
     final result = await registerUser(
-      email: event.email,
-      password: event.password,
-      name: event.name,
-      username: event.username,
+      RegisterUserParams(
+        email: event.email,
+        password: event.password,
+        name: event.name,
+        username: event.username,
+      ),
     );
 
     result.fold(
@@ -93,7 +98,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(const AuthLoading());
 
-    final result = await logout();
+    final result = await logout(NoParams());
 
     result.fold(
       (failure) => emit(AuthError(failure.message)),
@@ -107,7 +112,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(const PasswordResetLoading());
 
-    final result = await sendPasswordReset(event.email);
+    final result = await sendPasswordReset(
+      SendPasswordResetParams(email: event.email),
+    );
 
     result.fold(
       (failure) => emit(AuthError(failure.message)),
@@ -121,7 +128,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(const AuthLoading());
 
-    final result = await getCurrentUser();
+    final result = await getCurrentUser(NoParams());
 
     result.fold(
       (failure) => emit(const Unauthenticated()),
