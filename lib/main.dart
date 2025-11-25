@@ -4,10 +4,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'firebase_options.dart';
 import 'core/di/injection_container.dart' as di;
-import 'features/authentication/presentation/bloc/auth_bloc.dart';
+
 import 'features/authentication/presentation/pages/welcome_page.dart';
 import 'l10n/app_localizations.dart';
 import 'locale_controller.dart';
+
+//BLoC imports
+import 'features/profile/presentation/bloc/profile_bloc.dart';
+import 'features/authentication/presentation/bloc/auth_bloc.dart';
+import 'features/eco_trader/presentation/bloc/traders_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,8 +35,12 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => di.sl<AuthBloc>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthBloc>(create: (context) => di.sl<AuthBloc>()),
+        BlocProvider<ProfileBloc>(create: (context) => di.sl<ProfileBloc>()),
+        BlocProvider<TradersBloc>(create: (context) => di.sl<TradersBloc>()),
+      ],
       child: ValueListenableBuilder<Locale>(
         valueListenable: LocaleController.localeNotifier,
         builder: (context, locale, __) {
