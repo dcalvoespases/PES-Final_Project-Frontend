@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_event.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_state.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final Map<String, dynamic> currentData;
@@ -45,14 +46,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _descriptionController = TextEditingController(text: widget.currentData['description'] ?? '');
 
     _sub = context.read<ProfileBloc>().stream.listen((state) {
-      if (state is ProfileLoading) {
+      // Show saving indicator while updating
+      if (state is ProfileUpdating) {
         setState(() => _isSaving = true);
       } else {
         setState(() => _isSaving = false);
       }
 
       if (state is ProfileUpdated) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message), backgroundColor: Colors.green));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Perfil actualizado'), backgroundColor: Colors.green));
         Navigator.pop(context, true);
       }
 
@@ -132,7 +134,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: ElevatedButton(
                   onPressed: _isSaving ? null : _saveProfile,
                   style: ElevatedButton.styleFrom(backgroundColor: darkGreen),
-                  child: _isSaving ? const CircularProgressIndicator(color: Colors.white) : const Text('Guardar'),
+                  child: _isSaving ? const CircularProgressIndicator(color: Colors.white) : Text(AppLocalizations.of(context)!.save),
                 ),
               ),
             ],

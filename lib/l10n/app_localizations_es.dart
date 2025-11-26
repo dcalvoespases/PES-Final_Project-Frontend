@@ -432,4 +432,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get confirmPasswordRequired => 'Confirma la contraseña';
+
+  @override
+  String get save => 'Guardar';
 }

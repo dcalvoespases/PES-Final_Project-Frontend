@@ -433,4 +433,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get confirmPasswordRequired => 'Confirma la contrasenya';
+
+  @override
+  String get save => 'Guardar';
 }

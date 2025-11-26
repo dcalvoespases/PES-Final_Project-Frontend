@@ -13,45 +13,38 @@ class ProfileInitial extends ProfileState {
   const ProfileInitial();
 }
 
-/// Cargando
+/// Cargando perfil
 class ProfileLoading extends ProfileState {
   const ProfileLoading();
 }
 
-/// Perfil cargado
+/// Perfil cargado (desde claims o canonical)
 class ProfileLoaded extends ProfileState {
   final Profile profile;
+  final bool isFromClaims; // true si es desde JWT claims, false si es canonical
 
-  const ProfileLoaded({required this.profile});
+  const ProfileLoaded({
+    required this.profile,
+    this.isFromClaims = true,
+  });
+
+  @override
+  List<Object?> get props => [profile, isFromClaims];
+}
+
+/// Actualizando perfil
+class ProfileUpdating extends ProfileState {
+  const ProfileUpdating();
+}
+
+/// Perfil actualizado
+class ProfileUpdated extends ProfileState {
+  final Profile profile;
+
+  const ProfileUpdated({required this.profile});
 
   @override
   List<Object?> get props => [profile];
-}
-
-/// Perfil actualizado (éxito)
-class ProfileUpdated extends ProfileState {
-  final Profile profile;
-  final String message;
-
-  const ProfileUpdated({
-    required this.profile,
-    this.message = 'Perfil actualizado correctamente',
-  });
-
-  @override
-  List<Object?> get props => [profile, message];
-}
-
-/// Idioma actualizado
-class LanguageUpdated extends ProfileState {
-  final String message;
-
-  const LanguageUpdated({
-    this.message = 'Idioma actualizado correctamente',
-  });
-
-  @override
-  List<Object?> get props => [message];
 }
 
 /// Error
@@ -64,7 +57,7 @@ class ProfileError extends ProfileState {
   List<Object?> get props => [message];
 }
 
-/// Sin perfil (usuario no autenticado)
-class ProfileEmpty extends ProfileState {
-  const ProfileEmpty();
+/// No autenticado
+class ProfileUnauthenticated extends ProfileState {
+  const ProfileUnauthenticated();
 }
