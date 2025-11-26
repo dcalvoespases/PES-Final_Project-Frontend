@@ -29,6 +29,13 @@ abstract class AuthLocalDataSource {
 
   /// Verificar si el token es válido
   Future<bool> isTokenValid();
+
+  // 🆕 NUEVOS MÉTODOS PARA PROFILE
+  /// Obtener claims del JWT sin renovación
+  Future<Map<String, dynamic>?> getBackendTokenClaims();
+
+  /// Verificar si el token expira pronto
+  Future<bool> isTokenExpiringSoon({int marginSeconds = 300});
 }
 
 class AuthLocalDataSourceImpl implements AuthLocalDataSource {
@@ -43,12 +50,17 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   @override
   Future<void> cacheToken(AuthTokenModel token) async {
     try {
+      print('✅ Guardando token backend');
+      print('   Token: ${token.token.substring(0, 30)}...');
+      print('   Expiry: ${token.expiryDate.toIso8601String()}');
+
       await secureStorage.write(key: _tokenKey, value: token.token);
       await secureStorage.write(
         key: _expiryKey,
         value: token.expiryDate.toIso8601String(),
       );
     } catch (e) {
+      print('❌ Error guardando token: $e');
       throw CacheException('Error al guardar token: ${e.toString()}');
     }
   }
@@ -60,14 +72,17 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       final expiryStr = await secureStorage.read(key: _expiryKey);
 
       if (token == null || expiryStr == null) {
+        print('❌ No hay token guardado');
         return null;
       }
 
+      print('✅ Token recuperado: ${token.substring(0, 30)}...');
       return AuthTokenModel(
         token: token,
         expiryDate: DateTime.parse(expiryStr),
       );
     } catch (e) {
+      print('❌ Error leyendo token: $e');
       throw CacheException('Error al leer token: ${e.toString()}');
     }
   }
@@ -75,6 +90,7 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   @override
   Future<void> clearToken() async {
     try {
+      print('🔄 Limpiando token');
       await secureStorage.delete(key: _tokenKey);
       await secureStorage.delete(key: _expiryKey);
     } catch (e) {
@@ -146,6 +162,57 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       }
     } catch (e) {
       return false;
+    }
+  }
+
+  // 🆕 NUEVOS MÉTODOS PARA PROFILE
+
+  @override
+  Future<Map<String, dynamic>?> getBackendTokenClaims() async {
+    try {
+      final tokenModel = await getCachedToken();
+      if (tokenModel == null) {
+        print('❌ No hay token para decodificar');
+        return null;
+      }
+
+      final claims = Jwt.parseJwt(tokenModel.token);
+      print('✅ Claims decodificadas:');
+      print('   UID: ${claims['uid']}');
+      print('   Email: ${claims['email']}');
+      print('   Nombre: ${claims['name']}');
+      print('   Rol: ${claims['role']}');
+      print('   Puntos: ${claims['points']}');
+
+      return claims;
+    } catch (e) {
+      print('❌ Error decodificando claims: $e');
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> isTokenExpiringSoon({int marginSeconds = 300}) async {
+    try {
+      final tokenModel = await getCachedToken();
+      if (tokenModel == null) {
+        print('❌ No hay token');
+        return true;
+      }
+
+      final now = DateTime.now();
+      final difference = tokenModel.expiryDate.difference(now).inSeconds;
+      final isExpiring = difference < marginSeconds;
+
+      print('⏱️ Token expira en: ${difference}s (margen: ${marginSeconds}s)');
+      if (isExpiring) {
+        print('⚠️ Token expirando pronto');
+      }
+
+      return isExpiring;
+    } catch (e) {
+      print('❌ Error verificando expiración: $e');
+      return true;
     }
   }
 }

@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:peskaos_front/profile_manager.dart';
 import 'nav_bar.dart';
 import 'localization_helper.dart';
 import 'locale_controller.dart';
 import 'search_bar.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 //import 'package:google_fonts/google_fonts.dart';
 import 'package:geolocator/geolocator.dart';
 //import 'package:url_launcher/url_launcher.dart';
-import 'session_manager.dart'; // necesario para enviar el idioma al backend
+import 'package:peskaos_front/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:peskaos_front/features/profile/presentation/bloc/profile_event.dart';
+// session_manager and ProfileManager replaced by ProfileBloc usage
 import 'locations.dart' as locations; // para getRecyclingPoints
 import 'l10n/app_localizations.dart';
 
@@ -916,17 +918,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: Text(AppLocalizations.of(context)!.spanish),
                 onTap: () async {
                   print('Language dialog: user tapped Spanish');
-                  final token = await SessionManager.getToken(); // Future<String?>
-                  print('Language dialog: got token=${token == null ? "null" : "<token>"}');
                   // Cambiar locale inmediatamente para no bloquear la UI
                   await LocaleController.changeLocale(const Locale('es'));
-                  // Enviar la preferencia al servidor en segundo plano (no await)
-                  ProfileManager.sendLanguage('es', token).then((resp) {
-                    print('Language dialog: server updated to es, status=${resp.statusCode}');
-                  }).catchError((e, st) {
-                    print('Language dialog: error updating server language es: $e');
-                    print(st);
-                  });
+                  // Dispatch language update via ProfileBloc (handles auth/token internally)
+                  try {
+                    context.read<ProfileBloc>().add(const UpdateLanguageRequested(language: 'es'));
+                    print('Language dialog: dispatched UpdateLanguageRequested(es)');
+                  } catch (e) {
+                    print('Language dialog: error dispatching language update: $e');
+                  }
                   if (context.mounted) {
                     print('Language dialog: closing dialog and navigating to Home (root navigator)');
                     Navigator.of(context).pop();
@@ -943,15 +943,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: Text(AppLocalizations.of(context)!.catalan),
                 onTap: () async {
                   print('Language dialog: user tapped Catalan');
-                  final token = await SessionManager.getToken();
-                  print('Language dialog: got token=${token == null ? "null" : "<token>"}');
                   await LocaleController.changeLocale(const Locale('ca'));
-                  ProfileManager.sendLanguage('ca', token).then((resp) {
-                    print('Language dialog: server updated to ca, status=${resp.statusCode}');
-                  }).catchError((e, st) {
-                    print('Language dialog: error updating server language ca: $e');
-                    print(st);
-                  });
+                  try {
+                    context.read<ProfileBloc>().add(const UpdateLanguageRequested(language: 'ca'));
+                    print('Language dialog: dispatched UpdateLanguageRequested(ca)');
+                  } catch (e) {
+                    print('Language dialog: error dispatching language update: $e');
+                  }
                   if (context.mounted) {
                     print('Language dialog: closing dialog and navigating to Home (root navigator)');
                     Navigator.of(context).pop();
@@ -967,15 +965,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: Text(AppLocalizations.of(context)!.english),
                 onTap: () async {
                   print('Language dialog: user tapped English');
-                  final token = await SessionManager.getToken();
-                  print('Language dialog: got token=${token == null ? "null" : "<token>"}');
                   await LocaleController.changeLocale(const Locale('en'));
-                  ProfileManager.sendLanguage('en', token).then((resp) {
-                    print('Language dialog: server updated to en, status=${resp.statusCode}');
-                  }).catchError((e, st) {
-                    print('Language dialog: error updating server language en: $e');
-                    print(st);
-                  });
+                  try {
+                    context.read<ProfileBloc>().add(const UpdateLanguageRequested(language: 'en'));
+                    print('Language dialog: dispatched UpdateLanguageRequested(en)');
+                  } catch (e) {
+                    print('Language dialog: error dispatching language update: $e');
+                  }
                   if (context.mounted) {
                     print('Language dialog: closing dialog and navigating to Home (root navigator)');
                     Navigator.of(context).pop();
@@ -1001,6 +997,7 @@ class _HomeScreenState extends State<HomeScreen> {
     double userLng = position.longitude;
 
     // Construir URL de Google Maps
+    // ignore: unused_local_variable
     final url = Uri.parse(
       'https://www.google.com/maps/dir/?api=1&origin=$userLat,$userLng&destination=$destLat,$destLng&travelmode=driving'
     );

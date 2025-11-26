@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/login_page.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/register_page.dart';
+import 'package:peskaos_front/nav_bar.dart';
 
 class NoLogProfileScreen extends StatefulWidget {
   const NoLogProfileScreen({super.key});
@@ -18,6 +19,7 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
 
     return Scaffold(
       backgroundColor: backgroundColor,
+      bottomNavigationBar: const NavBar(currentScreen: 'profile'),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24.0),

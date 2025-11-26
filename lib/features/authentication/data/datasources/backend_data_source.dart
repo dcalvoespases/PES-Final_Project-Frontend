@@ -23,11 +23,11 @@ abstract class BackendDataSource {
 class BackendDataSourceImpl implements BackendDataSource {
   final http.Client client;
   final String? apiIP = dotenv.env['apiIP'];
+  final String? apiIPPort = dotenv.env['apiIPPort'];
 
   BackendDataSourceImpl({required this.client});
 
-  String get _baseUrl => 'http://$apiIP:3001/api/users';
-
+  String get _baseUrl => 'http://$apiIP:$apiIPPort/api/users';
   @override
   Future<Map<String, dynamic>> syncUser(
     String firebaseToken, {

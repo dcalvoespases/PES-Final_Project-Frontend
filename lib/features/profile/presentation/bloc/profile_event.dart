@@ -7,9 +7,14 @@ abstract class ProfileEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Cargar perfil
-class LoadProfileRequested extends ProfileEvent {
-  const LoadProfileRequested();
+/// Cargar perfil desde claims del JWT
+class LoadProfileFromClaimsRequested extends ProfileEvent {
+  const LoadProfileFromClaimsRequested();
+}
+
+/// Revalidar perfil con backend
+class RevalidateProfileRequested extends ProfileEvent {
+  const RevalidateProfileRequested();
 }
 
 /// Actualizar perfil
@@ -32,7 +37,7 @@ class UpdateLanguageRequested extends ProfileEvent {
   List<Object?> get props => [language];
 }
 
-/// Limpiar perfil (al hacer logout)
-class ClearProfileRequested extends ProfileEvent {
-  const ClearProfileRequested();
+/// Resetear estado
+class ResetProfileRequested extends ProfileEvent {
+  const ResetProfileRequested();
 }

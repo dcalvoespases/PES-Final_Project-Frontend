@@ -4,6 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 // Authentication
 import '../../features/authentication/data/datasources/auth_local_data_source.dart';
@@ -28,7 +30,7 @@ import '../../features/eco_trader/domain/usecases/get_traders_usecase.dart';
 import '../../features/eco_trader/domain/usecases/search_traders_usecase.dart';
 import '../../features/eco_trader/presentation/bloc/traders_bloc.dart';
 
-// Profile Feature (NUEVO)
+// Profile Feature
 import '../../features/profile/data/datasources/profile_local_data_source.dart';
 import '../../features/profile/data/datasources/profile_remote_data_source.dart';
 import '../../features/profile/data/repositories/profile_repository_impl.dart';
@@ -38,9 +40,75 @@ import '../../features/profile/domain/usecases/update_language.dart';
 import '../../features/profile/domain/usecases/update_profile.dart';
 import '../../features/profile/presentation/bloc/profile_bloc.dart';
 
+// EcoScanner Feature
+import '../../features/eco_scanner/data/datasources/scanner_local_data_source.dart';
+import '../../features/eco_scanner/data/datasources/scanner_remote_data_source.dart';
+import '../../features/eco_scanner/data/repositories/scanner_repository_impl.dart';
+import '../../features/eco_scanner/domain/repositories/scanner_repository.dart';
+import '../../features/eco_scanner/domain/usecases/get_product_info_usecase.dart';
+import '../../features/eco_scanner/domain/usecases/save_scan_history_usecase.dart';
+import '../../features/eco_scanner/domain/usecases/scan_barcode_usecase.dart';
+import '../../features/eco_scanner/presentation/bloc/scanner_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> init() async {
+  // ============================================================================
+  // EXTERNAL DEPENDENCIES (PRIMERO - CRÍTICO)
+  // ============================================================================
+
+  // -------------------- Shared Preferences --------------------
+  // 🆕 AÑADIDO: Necesario para Profile y EcoScanner
+  if (!sl.isRegistered<SharedPreferences>()) {
+    final sharedPreferences = await SharedPreferences.getInstance();
+    sl.registerLazySingleton<SharedPreferences>(() => sharedPreferences);
+  }
+
+  // -------------------- Base URL --------------------
+  // 🆕 AÑADIDO: Necesario para Profile y EcoScanner
+  if (!sl.isRegistered<String>(instanceName: 'baseUrl')) {
+    sl.registerLazySingleton<String>(
+      () {
+        final apiIp = dotenv.env['apiIP'] ?? '10.0.2.2';
+        final apiIpPort = dotenv.env['apiIPPort'] ?? '3001';
+        return 'http://$apiIp:$apiIpPort';
+      },
+      instanceName: 'baseUrl',
+    );
+  }
+
+  // -------------------- Firebase --------------------
+  sl.registerLazySingleton(() => FirebaseAuth.instance);
+
+  // -------------------- Google Sign In --------------------
+  sl.registerLazySingleton(
+    () => GoogleSignIn(
+      scopes: [
+        'email',
+        'profile',
+      ],
+    ),
+  );
+
+  // -------------------- HTTP Client --------------------
+  if (!sl.isRegistered<http.Client>()) {
+    sl.registerLazySingleton(() => http.Client());
+  }
+
+  // -------------------- Secure Storage --------------------
+  if (!sl.isRegistered<FlutterSecureStorage>()) {
+    sl.registerLazySingleton(
+      () => const FlutterSecureStorage(
+        aOptions: AndroidOptions(
+          encryptedSharedPreferences: true,
+        ),
+      ),
+    );
+  }
+
+  // -------------------- Dio --------------------
+  sl.registerLazySingleton(() => Dio());
+
   // ============================================================================
   // AUTHENTICATION FEATURE
   // ============================================================================
@@ -97,41 +165,10 @@ Future<void> init() async {
   );
 
   // ============================================================================
-  // EXTERNAL DEPENDENCIES
+  // ECO TRADER FEATURE
   // ============================================================================
 
-  // -------------------- Firebase --------------------
-  sl.registerLazySingleton(() => FirebaseAuth.instance);
-
-  // -------------------- Google Sign In --------------------
-  sl.registerLazySingleton(
-    () => GoogleSignIn(
-      scopes: [
-        'email',
-        'profile',
-      ],
-    ),
-  );
-
-  // -------------------- HTTP Client --------------------
-  if (!sl.isRegistered<http.Client>()) {
-    sl.registerLazySingleton(() => http.Client());
-  }
-
-  // -------------------- Secure Storage --------------------
-  if (!sl.isRegistered<FlutterSecureStorage>()) {
-    sl.registerLazySingleton(
-      () => const FlutterSecureStorage(
-        aOptions: AndroidOptions(
-          encryptedSharedPreferences: true,
-        ),
-      ),
-    );
-  }
-
-  //! Features - EcoTrader
-  
-  // Bloc - CRÍTICO: Debe estar registrado
+  // -------------------- BLoC --------------------
   sl.registerFactory(
     () => TradersBloc(
       getTradersUseCase: sl(),
@@ -139,40 +176,40 @@ Future<void> init() async {
     ),
   );
 
-  // Use cases
+  // -------------------- Use Cases --------------------
   sl.registerLazySingleton(() => GetTradersUseCase(sl()));
   sl.registerLazySingleton(() => SearchTradersUseCase(sl()));
 
-  // Repository
+  // -------------------- Repository --------------------
   sl.registerLazySingleton<TradersRepository>(
     () => TradersRepositoryImpl(localDataSource: sl()),
   );
 
-  // Data sources
+  // -------------------- Data Sources --------------------
   sl.registerLazySingleton<TradersLocalDataSource>(
     () => TradersLocalDataSourceImpl(),
   );
 
-  //! Core
-  
-  // External
-  sl.registerLazySingleton(() => Dio());
+  // ============================================================================
+  // PROFILE FEATURE
+  // ============================================================================
 
-  // BLoC
+  // -------------------- BLoC --------------------
   sl.registerFactory(
     () => ProfileBloc(
-      getProfile: sl(),
-      updateProfile: sl(),
-      updateLanguage: sl(),
+      getProfileUseCase: sl(),
+      updateProfileUseCase: sl(),
+      updateLanguageUseCase: sl(),
+      authLocalDataSource: sl(),
     ),
   );
 
-  // Use Cases
+  // -------------------- Use Cases --------------------
   sl.registerLazySingleton(() => GetProfile(sl()));
   sl.registerLazySingleton(() => UpdateProfile(sl()));
   sl.registerLazySingleton(() => UpdateLanguage(sl()));
 
-  // Repository
+  // -------------------- Repository --------------------
   sl.registerLazySingleton<ProfileRepository>(
     () => ProfileRepositoryImpl(
       remoteDataSource: sl(),
@@ -180,16 +217,59 @@ Future<void> init() async {
     ),
   );
 
-  // Data Sources
+  // -------------------- Data Sources --------------------
   sl.registerLazySingleton<ProfileRemoteDataSource>(
     () => ProfileRemoteDataSourceImpl(
       client: sl(),
       authLocalDataSource: sl(),
-      baseUrl: sl<String>(instanceName: 'baseUrl'),
+      baseUrl: sl<String>(instanceName: 'baseUrl'), // ✅ Ahora existe
     ),
   );
 
   sl.registerLazySingleton<ProfileLocalDataSource>(
-    () => ProfileLocalDataSourceImpl(sharedPreferences: sl()),
+    () => ProfileLocalDataSourceImpl(
+      sharedPreferences: sl(), // ✅ Ahora existe
+    ),
+  );
+
+  // ============================================================================
+  // ECO SCANNER FEATURE
+  // ============================================================================
+
+  // -------------------- BLoC --------------------
+  sl.registerFactory(
+    () => ScannerBloc(
+      scanBarcodeUseCase: sl(),
+      getProductInfoUseCase: sl(),
+      saveScanHistoryUseCase: sl(),
+    ),
+  );
+
+  // -------------------- Use Cases --------------------
+  sl.registerLazySingleton(() => ScanBarcodeUseCase(sl()));
+  sl.registerLazySingleton(() => GetProductInfoUseCase(sl()));
+  sl.registerLazySingleton(() => SaveScanHistoryUseCase(sl()));
+
+  // -------------------- Repository --------------------
+  sl.registerLazySingleton<ScannerRepository>(
+    () => ScannerRepositoryImpl(
+      remoteDataSource: sl(),
+      localDataSource: sl(),
+    ),
+  );
+
+  // -------------------- Data Sources --------------------
+  sl.registerLazySingleton<ScannerRemoteDataSource>(
+    () => ScannerRemoteDataSourceImpl(
+      client: sl(),
+      authLocalDataSource: sl(),
+      baseUrl: sl<String>(instanceName: 'baseUrl'), // ✅ Ahora existe
+    ),
+  );
+
+  sl.registerLazySingleton<ScannerLocalDataSource>(
+    () => ScannerLocalDataSourceImpl(
+      sharedPreferences: sl(), // ✅ Ahora existe
+    ),
   );
 }
