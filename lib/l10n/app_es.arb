@@ -87,6 +87,7 @@
   "labelPhone": "Teléfono",
   "labelBirthdate": "Fecha de nacimiento",
   "labelAddress": "Dirección",
+  "labelDescription": "Descripción",
   "aboutMe": "Sobre mí",
   "notSpecified": "No especificado",
   "cannotConnectServer": "No se ha podido conectar con el servidor.",
@@ -139,5 +140,8 @@
   "usernameMinLength": "Mínimo 3 caracteres",
   "passwordsDoNotMatch": "Las contraseñas no coinciden",
   "confirmPasswordRequired": "Confirma la contraseña",
-  "save": "Guardar"
+  "save": "Guardar",
+  "editProfile": "Editar perfil",
+  "updatedProfile": "Perfil actualizado",
+  "tooShort": "Valor demasiado corto"
 }

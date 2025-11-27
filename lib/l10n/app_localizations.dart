@@ -622,6 +622,12 @@ abstract class AppLocalizations {
   /// **'Address'**
   String get labelAddress;
 
+  /// No description provided for @labelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get labelDescription;
+
   /// No description provided for @aboutMe.
   ///
   /// In en, this message translates to:
@@ -933,6 +939,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get save;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @updatedProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get updatedProfile;
+
+  /// No description provided for @tooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Too short value'**
+  String get tooShort;
 }
 
 class _AppLocalizationsDelegate

@@ -12,8 +12,11 @@ import '../../../../Home/home_screen.dart';
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({Key? key}) : super(key: key);
 
-  static const Color backgroundColor = Color(0xFF38A83F);
+  static const Color backgroundColor = Color(0xFFF5F5F5);
   static const Color buttonColor = Color(0xFF1B5E20);
+  static const Color logoColor = Color(0xFF4E8138);
+  static const Color boxColor = Color(0xFF639D4A);
+  static const Color darkColor = Color(0xFF14240F);
 
   @override
   Widget build(BuildContext context) {
@@ -43,22 +46,29 @@ class WelcomeScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // Logo
-                  const Icon(
-                    Icons.eco,
-                    size: 100,
-                    color: Colors.white,
-                  ),
-                  const SizedBox(height: 20),
-                  
-                  // Título
-                  Text(
-                    AppLocalizations.of(context)!.appTitle,
-                    style: GoogleFonts.montserrat(
-                      fontSize: 42,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                  Center(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Image.asset(
+                          'assets/images/ecomap_logo.png',
+                          height: 90,
+                          width: 90,
+                        ),
+                        Flexible(
+                          child: Text(
+                            AppLocalizations.of(context)!.appTitle,
+                            style: GoogleFonts.montserrat(
+                              color: logoColor,
+                              fontSize: 48,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+
                   const SizedBox(height: 10),
                   
                   // Subtítulo
@@ -66,11 +76,12 @@ class WelcomeScreen extends StatelessWidget {
                     AppLocalizations.of(context)!.welcomeSubtitle,
                     style: GoogleFonts.montserrat(
                       fontSize: 18,
-                      color: Colors.white70,
+                      color: logoColor,
+                      fontWeight: FontWeight.w600
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 60),
+                  const SizedBox(height: 100),
                   
                   // Botón Iniciar Sesión
                   SizedBox(
@@ -106,19 +117,20 @@ class WelcomeScreen extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     height: 55,
-                    child: OutlinedButton(
+                    child: ElevatedButton(
                       onPressed: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(builder: (_) => const RegisterScreen()),
                         );
                       },
-                      style: OutlinedButton.styleFrom(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: logoColor,
                         foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white, width: 2),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
+                        elevation: 3,
                       ),
                       child: Text(
                         AppLocalizations.of(context)!.register,
@@ -134,18 +146,18 @@ class WelcomeScreen extends StatelessWidget {
                   // Divisor "O"
                   Row(
                     children: [
-                      const Expanded(child: Divider(color: Colors.white54, thickness: 1)),
+                      const Expanded(child: Divider(color: darkColor, thickness: 1)),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           AppLocalizations.of(context)!.or,
                           style: GoogleFonts.montserrat(
-                            color: Colors.white70,
+                            color: darkColor,
                             fontSize: 16,
                           ),
                         ),
                       ),
-                      const Expanded(child: Divider(color: Colors.white54, thickness: 1)),
+                      const Expanded(child: Divider(color: darkColor, thickness: 1)),
                     ],
                   ),
                   const SizedBox(height: 30),
@@ -188,7 +200,7 @@ class WelcomeScreen extends StatelessWidget {
                                 ? AppLocalizations.of(context)!.loggingIn
                                 : AppLocalizations.of(context)!.continueWithGoogle,
                             style: GoogleFonts.montserrat(
-                              fontSize: 14,
+                              fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -218,9 +230,10 @@ class WelcomeScreen extends StatelessWidget {
                       AppLocalizations.of(context)!.continueWithoutLogin,
                       style: GoogleFonts.montserrat(
                         fontSize: 14,
-                        color: Colors.white,
+                        color: darkColor,
                         decoration: TextDecoration.underline,
-                        decorationColor: Colors.white,
+                        decorationColor: darkColor,
+                        fontWeight: FontWeight.w600
                       ),
                     ),
                   ),

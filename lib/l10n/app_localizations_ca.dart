@@ -278,6 +278,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get labelAddress => 'Adreça';
 
   @override
+  String get labelDescription => 'Descripció';
+
+  @override
   String get aboutMe => 'Sobre mi';
 
   @override
@@ -436,4 +439,13 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get save => 'Guardar';
+
+  @override
+  String get editProfile => 'Editar perfil';
+
+  @override
+  String get updatedProfile => 'Perfil actualitzat';
+
+  @override
+  String get tooShort => 'Valor massa curt';
 }

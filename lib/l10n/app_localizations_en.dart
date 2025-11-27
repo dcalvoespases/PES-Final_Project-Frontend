@@ -275,6 +275,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelAddress => 'Address';
 
   @override
+  String get labelDescription => 'Description';
+
+  @override
   String get aboutMe => 'About me';
 
   @override
@@ -432,4 +435,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get save => 'Save';
+
+  @override
+  String get editProfile => 'Edit profile';
+
+  @override
+  String get updatedProfile => 'Profile updated';
+
+  @override
+  String get tooShort => 'Too short value';
 }
