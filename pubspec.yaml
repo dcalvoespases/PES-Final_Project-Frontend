@@ -49,6 +49,7 @@ dependencies:
   geolocator: ^14.0.2
   json_annotation: ^4.9.0
   auto_size_text: ^3.0.0
+  camera: ^0.10.0
 
   #BLoC
   flutter_bloc: ^8.1.3
