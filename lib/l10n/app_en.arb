@@ -87,6 +87,7 @@
   "labelPhone": "Phone",
   "labelBirthdate": "Birthdate",
   "labelAddress": "Address",
+  "labelDescription": "Description",
   "aboutMe": "About me",
   "notSpecified": "Not specified",
   "cannotConnectServer": "Unable to connect to the server.",
@@ -110,7 +111,6 @@
   "createProd": "Create product",
   "searchUsers": "Search users",
   "nameOrCity": "Name or city...",
-  
   "welcomeSubtitle": "Recycle with us",
   "or": "OR",
   "loginTitle": "Sign In",
@@ -139,5 +139,8 @@
   "usernameMinLength": "Minimum 3 characters",
   "passwordsDoNotMatch": "Passwords do not match",
   "confirmPasswordRequired": "Confirm password",
-  "save": "Save"
+  "save": "Save",
+  "editProfile": "Edit profile",
+  "updatedProfile": "Profile updated",
+  "tooShort": "Too short value"
 }

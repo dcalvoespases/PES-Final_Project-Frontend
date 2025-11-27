@@ -13,6 +13,7 @@ import 'package:peskaos_front/features/profile/presentation/bloc/profile_state.d
 import 'package:peskaos_front/l10n/app_localizations.dart';
 import 'package:peskaos_front/Home/home_screen.dart';
 import 'package:peskaos_front/features/profile/presentation/pages/edit_profile_screen.dart';
+import 'package:peskaos_front/l10n/app_localizations_ca.dart';
 import '../../../../nav_bar.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -23,9 +24,11 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  static const Color backgroundColor = Color(0xFF38A83F);
+  static const Color backgroundColor = Color(0xFFF5F5F5);
   static const Color darkGreen = Color(0xFF1B5E20);
   static const Color lightGreen = Color(0xFF4CAF50);
+  static  const Color logoColor = Color(0xFF4E8138);
+  static const Color boxColor = Color(0xFF639D4A);
 
   @override
   void initState() {
@@ -97,14 +100,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               );
             }
-            if (state is ProfileUpdated) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Perfil actualizado correctamente'),
-                  backgroundColor: Colors.green,
-                ),
-              );
-            }
           },
           builder: (context, state) {
             if (state is ProfileLoading || state is ProfileInitial) {
@@ -132,15 +127,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   /// Estado de carga
   Widget _buildLoadingState() {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircularProgressIndicator(color: Colors.white),
-          SizedBox(height: 20),
+          const CircularProgressIndicator(color: logoColor),
+          const SizedBox(height: 20),
           Text(
-            'Carregant perfil...',
-            style: TextStyle(color: Colors.white, fontSize: 16),
+            AppLocalizations.of(context)!.loadingProfile,
+            style: const TextStyle(color: logoColor, fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -172,7 +167,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 context.read<ProfileBloc>().add(const LoadProfileFromClaimsRequested());
               },
               icon: const Icon(Icons.refresh),
-              label: const Text('Reintentar'),
+              label: Text(AppLocalizations.of(context)!.retry),
               style: ElevatedButton.styleFrom(
                 backgroundColor: darkGreen,
                 foregroundColor: Colors.white,
@@ -202,6 +197,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const SizedBox(height: 30),
               _buildHeader(profile),
               const SizedBox(height: 30),
               _buildPointsCard(profile.points ?? 0),
@@ -224,13 +220,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Text(
           'Perfil',
           style: GoogleFonts.montserrat(
-            color: Colors.white,
+            color: logoColor,
             fontSize: 32,
             fontWeight: FontWeight.bold,
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.edit, color: Colors.white, size: 28),
+          icon: const Icon(Icons.edit, color: logoColor, size: 28),
           onPressed: () async {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
             final result = await Navigator.push(
@@ -286,11 +282,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                'Els teus punts',
+                AppLocalizations.of(context)!.yourPoints,
                 style: GoogleFonts.montserrat(
-                  color: Colors.white70,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 6),
@@ -312,8 +308,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Text(
                       'ecopoints',
                       style: GoogleFonts.montserrat(
-                        color: Colors.white70,
+                        color: Colors.white,
                         fontSize: 12,
+                        fontWeight: FontWeight.w600
                       ),
                     ),
                   ),
@@ -359,7 +356,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Informació de contacte',
+            AppLocalizations.of(context)!.contactInfo,
             style: GoogleFonts.montserrat(
               color: darkGreen,
               fontSize: 18,
@@ -374,7 +371,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Expanded(
                 child: _buildCompactInfoTile(
                   Icons.person_outline,
-                  'Nom',
+                  AppLocalizations.of(context)!.labelName,
                   profile.name ?? '',
                 ),
               ),
@@ -382,7 +379,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Expanded(
                 child: _buildCompactInfoTile(
                   Icons.person_outline,
-                  'Cognoms',
+                  AppLocalizations.of(context)!.labelSurname,
                   profile.surname ?? '',
                 ),
               ),
@@ -391,13 +388,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 12),
           _buildCompactInfoTile(
             Icons.alternate_email,
-            'Usuari',
+            AppLocalizations.of(context)!.usernameHint,
             profile.username ?? '',
           ),
           const SizedBox(height: 12),
           _buildCompactInfoTile(
             Icons.email_outlined,
-            'Correu',
+            AppLocalizations.of(context)!.email,
             profile.email ?? '',
           ),
           const SizedBox(height: 12),
@@ -406,7 +403,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Expanded(
                 child: _buildCompactInfoTile(
                   Icons.phone_outlined,
-                  'Telèfon',
+                  AppLocalizations.of(context)!.labelPhone,
                   profile.phone?.toString() ?? '',
                 ),
               ),
@@ -414,7 +411,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Expanded(
                 child: _buildCompactInfoTile(
                   Icons.cake_outlined,
-                  'Data naixement',
+                  AppLocalizations.of(context)!.labelBirthdate,
                   profile.birthDate?.toIso8601String().split('T')[0] ?? '',
                 ),
               ),
@@ -431,11 +428,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       height: 50,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          colors: [lightGreen, backgroundColor],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: logoColor,
         boxShadow: [
           BoxShadow(
             color: darkGreen.withOpacity(0.3),
@@ -455,16 +448,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildCompactInfoTile(IconData icon, String label, String value) {
-    final displayValue = value.isNotEmpty ? value : 'No especificat';
+    final displayValue = value.isNotEmpty ? value : AppLocalizations.of(context)!.notSpecified;
     final isEmpty = value.isEmpty;
 
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: isEmpty ? Colors.grey.shade100 : backgroundColor.withOpacity(0.05),
+        color: isEmpty ? Colors.grey.shade100 : logoColor.withOpacity(0.1),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: isEmpty ? Colors.grey.shade300 : backgroundColor.withOpacity(0.2),
+          color: isEmpty ? Colors.grey.shade300 : boxColor,
           width: 1,
         ),
       ),
@@ -472,7 +465,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Icon(
             icon,
-            color: isEmpty ? Colors.grey : backgroundColor,
+            color: isEmpty ? Colors.grey : logoColor,
             size: 18,
           ),
           const SizedBox(width: 8),
@@ -483,9 +476,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Text(
                   label,
                   style: GoogleFonts.montserrat(
-                    color: Colors.grey.shade600,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
+                    color: isEmpty ? Colors.grey.shade500 : darkGreen,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 2),

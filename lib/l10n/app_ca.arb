@@ -87,6 +87,7 @@
   "labelPhone": "Telèfon",
   "labelBirthdate": "Data de naixement",
   "labelAddress": "Adreça",
+  "labelDescription": "Descripció",
   "aboutMe": "Sobre mi",
   "notSpecified": "No especificat",
   "cannotConnectServer": "No s'ha pogut connectar amb el servidor.",
@@ -110,8 +111,7 @@
   "createProd": "Crear producte",
   "searchUsers": "Buscar usuaris",
   "nameOrCity": "Nom o ciutat...",
-
-   "welcomeSubtitle": "Recicla amb nosaltres",
+  "welcomeSubtitle": "Recicla amb nosaltres",
   "or": "O",
   "loginTitle": "Inicia sessió",
   "loginSubtitle": "Benvingut de nou!",
@@ -139,5 +139,8 @@
   "usernameMinLength": "Mínim 3 caràcters",
   "passwordsDoNotMatch": "Les contrasenyes no coincideixen",
   "confirmPasswordRequired": "Confirma la contrasenya",
-  "save": "Guardar"
+  "save": "Guardar",
+  "editProfile": "Editar perfil",
+  "updatedProfile": "Perfil actualitzat",
+  "tooShort": "Valor massa curt"
 }

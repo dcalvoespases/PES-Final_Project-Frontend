@@ -87,7 +87,7 @@ class NavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color barColor = Color(0xFF2E7D32);
+    const Color barColor = Color(0xFF4E8138);
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
     return Container(

@@ -92,6 +92,7 @@ flutter:
   assets:
     - assets/images/google_logo.png
     - assets/images/ecopoints.png
+    - assets/images/ecomap_logo.png
     - .env
 
 
