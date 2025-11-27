@@ -928,6 +928,10 @@ abstract class AppLocalizations {
   /// **'Confirm password'**
   String get confirmPasswordRequired;
 
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
   String get save;
 }
 

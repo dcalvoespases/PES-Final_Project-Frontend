@@ -138,6 +138,6 @@
   "usernameRequired": "Introdueix un nom d'usuari",
   "usernameMinLength": "Mínim 3 caràcters",
   "passwordsDoNotMatch": "Les contrasenyes no coincideixen",
-  "confirmPasswordRequired": "Confirma la contrasenya"
+  "confirmPasswordRequired": "Confirma la contrasenya",
   "save": "Guardar"
 }

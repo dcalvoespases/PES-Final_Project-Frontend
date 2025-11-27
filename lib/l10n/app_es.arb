@@ -138,6 +138,6 @@
   "usernameRequired": "Introduce un nombre de usuario",
   "usernameMinLength": "Mínimo 3 caracteres",
   "passwordsDoNotMatch": "Las contraseñas no coinciden",
-  "confirmPasswordRequired": "Confirma la contraseña"
+  "confirmPasswordRequired": "Confirma la contraseña",
   "save": "Guardar"
 }
