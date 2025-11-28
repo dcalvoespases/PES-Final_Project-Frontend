@@ -47,7 +47,6 @@ import '../../features/eco_scanner/data/datasources/scanner_remote_data_source.d
 import '../../features/eco_scanner/data/repositories/scanner_repository_impl.dart';
 import '../../features/eco_scanner/domain/repositories/scanner_repository.dart';
 import '../../features/eco_scanner/domain/usecases/get_product_info_usecase.dart';
-import '../../features/eco_scanner/domain/usecases/save_scan_history_usecase.dart';
 import '../../features/eco_scanner/domain/usecases/scan_barcode_usecase.dart';
 import '../../features/eco_scanner/presentation/bloc/scanner_bloc.dart';
 import '../../features/eco_scanner/data/datasources/detect_remote_data_source.dart';
@@ -262,14 +261,12 @@ Future<void> init() async {
     () => ScannerBloc(
       scanBarcodeUseCase: sl(),
       getProductInfoUseCase: sl(),
-      saveScanHistoryUseCase: sl(),
     ),
   );
 
   // -------------------- Use Cases --------------------
   sl.registerLazySingleton(() => ScanBarcodeUseCase(sl()));
   sl.registerLazySingleton(() => GetProductInfoUseCase(sl()));
-  sl.registerLazySingleton(() => SaveScanHistoryUseCase(sl()));
 
   // -------------------- Repository --------------------
   sl.registerLazySingleton<ScannerRepository>(

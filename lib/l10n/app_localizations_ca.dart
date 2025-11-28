@@ -472,4 +472,19 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get error => 'Error';
+
+  @override
+  String get containerPlastic => 'Plàstic';
+
+  @override
+  String get containerGlass => 'Vidre';
+
+  @override
+  String get containerPaper => 'Paper';
+
+  @override
+  String get containerOrganic => 'Orgànic';
+
+  @override
+  String get containerMetal => 'Metal';
 }

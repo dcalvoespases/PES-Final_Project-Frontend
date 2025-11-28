@@ -468,4 +468,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error => 'Error';
+
+  @override
+  String get containerPlastic => 'Plastic';
+
+  @override
+  String get containerGlass => 'Glass';
+
+  @override
+  String get containerPaper => 'Paper';
+
+  @override
+  String get containerOrganic => 'Organic';
+
+  @override
+  String get containerMetal => 'Metal';
 }

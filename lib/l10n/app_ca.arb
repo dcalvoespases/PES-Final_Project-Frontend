@@ -150,5 +150,10 @@
   "containers": "Contenidor",
   "errorCapturingImage": "Error al capturar la imatge",
   "close": "Tancar",
-  "error": "Error"
+  "error": "Error",
+  "containerPlastic": "Plàstic",
+  "containerGlass": "Vidre",
+  "containerPaper": "Paper",
+  "containerOrganic": "Orgànic",
+  "containerMetal": "Metal"
 }

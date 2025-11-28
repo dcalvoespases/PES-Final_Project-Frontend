@@ -50,26 +50,6 @@ class ScannerProductInfoLoaded extends ScannerState {
   List<Object?> get props => [productInfo];
 }
 
-/// Cargando historial
-class ScannerLoadingHistory extends ScannerState {
-  const ScannerLoadingHistory();
-}
-
-/// Historial cargado
-class ScannerHistoryLoaded extends ScannerState {
-  final List<ScanResult> history;
-
-  const ScannerHistoryLoaded({required this.history});
-
-  @override
-  List<Object?> get props => [history];
-}
-
-/// Historial limpiado
-class ScannerHistoryCleared extends ScannerState {
-  const ScannerHistoryCleared();
-}
-
 /// Error
 class ScannerError extends ScannerState {
   final String message;

@@ -1005,6 +1005,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error'**
   String get error;
+
+  /// No description provided for @containerPlastic.
+  ///
+  /// In en, this message translates to:
+  /// **'Plastic'**
+  String get containerPlastic;
+
+  /// No description provided for @containerGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass'**
+  String get containerGlass;
+
+  /// No description provided for @containerPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get containerPaper;
+
+  /// No description provided for @containerOrganic.
+  ///
+  /// In en, this message translates to:
+  /// **'Organic'**
+  String get containerOrganic;
+
+  /// No description provided for @containerMetal.
+  ///
+  /// In en, this message translates to:
+  /// **'Metal'**
+  String get containerMetal;
 }
 
 class _AppLocalizationsDelegate
