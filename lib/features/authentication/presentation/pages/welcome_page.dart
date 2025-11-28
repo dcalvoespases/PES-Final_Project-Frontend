@@ -45,6 +45,7 @@ class WelcomeScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  const SizedBox(height: 40),
                   // Logo
                   Center(
                     child: Row(
@@ -81,7 +82,7 @@ class WelcomeScreen extends StatelessWidget {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 100),
+                  const SizedBox(height: 75),
                   
                   // Botón Iniciar Sesión
                   SizedBox(

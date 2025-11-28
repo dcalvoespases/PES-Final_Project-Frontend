@@ -142,5 +142,18 @@
   "save": "Guardar",
   "editProfile": "Editar perfil",
   "updatedProfile": "Perfil actualitzat",
-  "tooShort": "Valor massa curt"
+  "tooShort": "Valor massa curt",
+  "detectionTitle": "Residu detectat!",
+  "noWasteDetected": "Residu no detectat",
+  "confidence": "Confiança",
+  "itemsDetected": "Objectes detectats",
+  "containers": "Contenidor",
+  "errorCapturingImage": "Error al capturar la imatge",
+  "close": "Tancar",
+  "error": "Error",
+  "containerPlastic": "Plàstic",
+  "containerGlass": "Vidre",
+  "containerPaper": "Paper",
+  "containerOrganic": "Orgànic",
+  "containerMetal": "Metal"
 }

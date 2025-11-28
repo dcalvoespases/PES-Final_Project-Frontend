@@ -142,5 +142,18 @@
   "save": "Save",
   "editProfile": "Edit profile",
   "updatedProfile": "Profile updated",
-  "tooShort": "Too short value"
+  "tooShort": "Too short value",
+  "detectionTitle": "Waste Detected!",
+  "noWasteDetected": "No waste detected",
+  "confidence": "Confidence",
+  "itemsDetected": "Items Detected",
+  "containers": "Containers",
+  "errorCapturingImage": "Error capturing image",
+  "close": "Close",
+  "error": "Error",
+    "containerPlastic": "Plastic",
+  "containerGlass": "Glass",
+  "containerPaper": "Paper",
+  "containerOrganic": "Organic",
+  "containerMetal": "Metal"
 }

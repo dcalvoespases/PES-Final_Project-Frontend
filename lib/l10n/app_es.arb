@@ -143,5 +143,18 @@
   "save": "Guardar",
   "editProfile": "Editar perfil",
   "updatedProfile": "Perfil actualizado",
-  "tooShort": "Valor demasiado corto"
+  "tooShort": "Valor demasiado corto",
+  "detectionTitle": "Residuo detectado!",
+  "noWasteDetected": "Residuo no detectado",
+  "confidence": "Confianza",
+  "itemsDetected": "Objetos detectados",
+  "containers": "Contenedor",
+  "errorCapturingImage": "Error al capturar la imagen",
+  "close": "Cerrar",
+  "error": "Error",
+    "containerPlastic": "Plástico",
+  "containerGlass": "Vidrio",
+  "containerPaper": "Papel",
+  "containerOrganic": "Orgánico",
+  "containerMetal": "Metal"
 }
