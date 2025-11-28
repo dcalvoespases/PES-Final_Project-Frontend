@@ -1,0 +1,340 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+import '../../../../session_manager.dart';
+import '../domain/entities/product.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../../../../core/di/injection_container.dart' as di;
+import '../../authentication/data/datasources/auth_local_data_source.dart';
+
+class PostsService {
+  PostsService();
+
+  String _baseUrl() {
+    final ip = SessionManager.apiIP ?? '127.0.0.1';
+    return 'http://$ip:3001/api';
+  }
+
+  Future<List<Product>> fetchPosts() async {
+    // Según swagger.yaml las publicaciones (trades) están en /api/publications/trades
+    final url = '${_baseUrl()}/publications/trades';
+
+    // Obtener token (requerido según swagger)
+    var token = await SessionManager.getToken();
+    if (token == null) {
+      try {
+        final storage = const FlutterSecureStorage();
+        final t = await storage.read(key: 'jwt_token');
+        if (t != null) {
+          token = t;
+          await SessionManager.saveToken(t);
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    if (token != null) {
+      try {
+        print('PostsService.fetchPosts - token preview: ${token.length>10 ? token.substring(0,10) + '...' : token}');
+      } catch (_) {}
+
+      final authResponse = await http.get(
+        Uri.parse(url),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      print('PostsService.fetchPosts - GET (auth) $url -> ${authResponse.statusCode}');
+      print('PostsService.fetchPosts - body: ${authResponse.body}');
+
+      if (authResponse.statusCode == 200) {
+          final body = jsonDecode(authResponse.body);
+        
+        List items = [];
+
+        if (body is List) {
+          items = List.from(body);
+        } else if (body is Map) {
+          if (body['data'] != null) {
+            final d = body['data'];
+            if (d is List) items = List.from(d);
+            else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
+          } else if (body['posts'] != null) {
+            items = List.from(body['posts']);
+          } else if (body['docs'] != null) {
+            items = List.from(body['docs']);
+          } else if (body['result'] != null) {
+            final r = body['result'];
+            if (r is List) items = List.from(r);
+          }
+        }
+
+        if (items.isEmpty) {
+          try {
+            final alt = jsonDecode(authResponse.body);
+            if (alt is List) items = List.from(alt);
+          } catch (_) {}
+        }
+
+        return items.map<Product>((item) {
+          final id = item is Map ? (item['_id'] ?? item['publication_id'] ?? item['id'] ?? item['uuid'] ?? '') : '';
+          final title = item is Map ? (item['title'] ?? item['name'] ?? '') : '';
+          final description = item is Map ? (item['description'] ?? item['desc'] ?? '') : '';
+          String imageUrl = '';
+          try {
+            if (item is Map && item['publication_media'] is List && item['publication_media'].isNotEmpty) {
+              imageUrl = item['publication_media'][0]['media_url'] ?? '';
+            }
+          } catch (_) {}
+          if (imageUrl.isEmpty) imageUrl = item is Map ? (item['imageUrl'] ?? item['image'] ?? item['picture'] ?? '') : '';
+          final ecoPoints = (item is Map && item['trade'] != null)
+              ? (item['trade']['points_price'] is int ? item['trade']['points_price'] : (int.tryParse('${item['trade']['points_price']}') ?? 0))
+              : ((item is Map && item['ecoPoints'] != null) ? (item['ecoPoints'] is int ? item['ecoPoints'] : (int.tryParse('${item['ecoPoints']}') ?? 0)) : 0);
+          final traderId = item is Map ? (item['client_id'] ?? item['institution_id'] ?? item['userId'] ?? item['traderId'] ?? item['author'] ?? '') : '';
+
+          return Product(
+            id: id.toString(),
+            title: title.toString(),
+            description: description.toString(),
+            imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'https://via.placeholder.com/400',
+            ecoPoints: ecoPoints,
+            traderId: traderId.toString(),
+          );
+        }).toList();
+      }
+      // if authResponse not 200 continue to try unauthenticated
+      if (authResponse.statusCode == 401 || authResponse.statusCode == 403) {
+        print('PostsService.fetchPosts - auth failed (${authResponse.statusCode}), trying unauthenticated GET');
+      }
+    }
+
+    // If there's still no token, try to read cached token via AuthLocalDataSource (DI)
+    if (token == null) {
+      try {
+        print('PostsService.fetchPosts - SessionManager.isLoggedIn=${SessionManager.isLoggedIn}');
+        final authLocal = di.sl<AuthLocalDataSource>();
+        final tokenModel = await authLocal.getCachedToken();
+        if (tokenModel != null) {
+          token = tokenModel.token;
+          print('PostsService.fetchPosts - got token from AuthLocalDataSource (cache)');
+          await SessionManager.saveToken(token);
+
+          // Now that we have a token, try authenticated GET immediately
+          try {
+            print('PostsService.fetchPosts - trying authenticated GET after cache retrieval');
+            final authResponse2 = await http.get(
+              Uri.parse(url),
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer $token',
+              },
+            );
+            print('PostsService.fetchPosts - GET (auth2) $url -> ${authResponse2.statusCode}');
+            print('PostsService.fetchPosts - body: ${authResponse2.body}');
+            if (authResponse2.statusCode == 200) {
+              final body = jsonDecode(authResponse2.body);
+              List items = [];
+              if (body is List) {
+                items = List.from(body);
+              } else if (body is Map) {
+                if (body['data'] != null) {
+                  final d = body['data'];
+                  if (d is List) items = List.from(d);
+                  else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
+                } else if (body['posts'] != null) {
+                  items = List.from(body['posts']);
+                } else if (body['docs'] != null) {
+                  items = List.from(body['docs']);
+                } else if (body['result'] != null) {
+                  final r = body['result'];
+                  if (r is List) items = List.from(r);
+                }
+              }
+
+              if (items.isEmpty) {
+                try {
+                  final alt = jsonDecode(authResponse2.body);
+                  if (alt is List) items = List.from(alt);
+                } catch (_) {}
+              }
+
+              return items.map<Product>((item) {
+                final id = item is Map ? (item['_id'] ?? item['publication_id'] ?? item['id'] ?? item['uuid'] ?? '') : '';
+                final title = item is Map ? (item['title'] ?? item['name'] ?? '') : '';
+                final description = item is Map ? (item['description'] ?? item['desc'] ?? '') : '';
+                String imageUrl = '';
+                try {
+                  if (item is Map && item['publication_media'] is List && item['publication_media'].isNotEmpty) {
+                    imageUrl = item['publication_media'][0]['media_url'] ?? '';
+                  }
+                } catch (_) {}
+                if (imageUrl.isEmpty) imageUrl = item is Map ? (item['imageUrl'] ?? item['image'] ?? item['picture'] ?? '') : '';
+                final ecoPoints = (item is Map && item['trade'] != null)
+                    ? (item['trade']['points_price'] is int ? item['trade']['points_price'] : (int.tryParse('${item['trade']['points_price']}') ?? 0))
+                    : ((item is Map && item['ecoPoints'] != null) ? (item['ecoPoints'] is int ? item['ecoPoints'] : (int.tryParse('${item['ecoPoints']}') ?? 0)) : 0);
+                final traderId = item is Map ? (item['client_id'] ?? item['institution_id'] ?? item['userId'] ?? item['traderId'] ?? item['author'] ?? '') : '';
+
+                return Product(
+                  id: id.toString(),
+                  title: title.toString(),
+                  description: description.toString(),
+                  imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'https://via.placeholder.com/400',
+                  ecoPoints: ecoPoints,
+                  traderId: traderId.toString(),
+                );
+              }).toList();
+            }
+          } catch (e) {
+            print('PostsService.fetchPosts - error on auth2 GET: $e');
+          }
+        } else {
+          print('PostsService.fetchPosts - no token in AuthLocalDataSource cache');
+        }
+      } catch (e) {
+        print('PostsService.fetchPosts - error reading AuthLocalDataSource: $e');
+      }
+    }
+
+    // Try unauthenticated GET as fallback (some deployments allow public GET)
+    final response = await http.get(Uri.parse(url), headers: {'Content-Type': 'application/json'});
+    print('PostsService.fetchPosts - GET (unauth) $url -> ${response.statusCode}');
+    print('PostsService.fetchPosts - body: ${response.body}');
+
+    if (response.statusCode == 200) {
+      final body = jsonDecode(response.body);
+
+      List items = [];
+
+      if (body is List) {
+        items = List.from(body);
+      } else if (body is Map) {
+        if (body['data'] != null) {
+          final d = body['data'];
+          if (d is List) items = List.from(d);
+          else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
+        } else if (body['posts'] != null) {
+          items = List.from(body['posts']);
+        } else if (body['docs'] != null) {
+          items = List.from(body['docs']);
+        } else if (body['result'] != null) {
+          final r = body['result'];
+          if (r is List) items = List.from(r);
+        }
+      }
+
+      if (items.isEmpty) {
+        try {
+          final alt = jsonDecode(response.body);
+          if (alt is List) items = List.from(alt);
+        } catch (_) {}
+      }
+
+      return items.map<Product>((item) {
+        final id = item is Map ? (item['_id'] ?? item['publication_id'] ?? item['id'] ?? item['uuid'] ?? '') : '';
+        final title = item is Map ? (item['title'] ?? item['name'] ?? '') : '';
+        final description = item is Map ? (item['description'] ?? item['desc'] ?? '') : '';
+        String imageUrl = '';
+        try {
+          if (item is Map && item['publication_media'] is List && item['publication_media'].isNotEmpty) {
+            imageUrl = item['publication_media'][0]['media_url'] ?? '';
+          }
+        } catch (_) {}
+        if (imageUrl.isEmpty) imageUrl = item is Map ? (item['imageUrl'] ?? item['image'] ?? item['picture'] ?? '') : '';
+        final ecoPoints = (item is Map && item['trade'] != null)
+            ? (item['trade']['points_price'] is int ? item['trade']['points_price'] : (int.tryParse('${item['trade']['points_price']}') ?? 0))
+            : ((item is Map && item['ecoPoints'] != null) ? (item['ecoPoints'] is int ? item['ecoPoints'] : (int.tryParse('${item['ecoPoints']}') ?? 0)) : 0);
+        final traderId = item is Map ? (item['client_id'] ?? item['institution_id'] ?? item['userId'] ?? item['traderId'] ?? item['author'] ?? '') : '';
+
+        return Product(
+          id: id.toString(),
+          title: title.toString(),
+          description: description.toString(),
+          imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'https://via.placeholder.com/400',
+          ecoPoints: ecoPoints,
+          traderId: traderId.toString(),
+        );
+      }).toList();
+    } else {
+      if (response.statusCode == 401 || response.statusCode == 403) {
+        throw Exception('Acceso denegado al obtener publicaciones: ${response.statusCode}. Token inválido o expirado.');
+      }
+      throw Exception('Error fetching posts: ${response.statusCode} ${response.body}');
+    }
+  }
+
+  Future<Product> createPost({
+    required String title,
+    required String description,
+    required String imageUrl,
+    required int ecoPoints,
+  }) async {
+    final url = '${_baseUrl()}/publications/trades';
+
+    final payload = jsonEncode({
+      'title': title,
+      'description': description,
+      'itemState': 'New',
+      'pointsPrice': ecoPoints,
+      'mediaUrl': imageUrl,
+    });
+
+    // Ensure token is available for SessionManager.postWithAuth
+    var token = await SessionManager.getToken();
+    if (token == null) {
+      // Try to read directly from secure storage (fallback)
+      try {
+        const storage = FlutterSecureStorage();
+        final t = await storage.read(key: 'jwt_token');
+        if (t != null) {
+          await SessionManager.saveToken(t);
+          token = t;
+        }
+      } catch (e) {
+        // ignore fallback errors, will throw below if still null
+      }
+    }
+
+    if (token == null) {
+      throw Exception('No hay token de autenticación');
+    }
+
+    try {
+      print('PostsService.createPost - token preview: ${token.length>10 ? token.substring(0,10) + '...' : token}');
+    } catch (_) {}
+
+    final response = await http.post(
+      Uri.parse(url),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: payload,
+    );
+
+    if (response.statusCode == 201 || response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      final item = data is Map && data['data'] != null ? data['data'] : data;
+
+      final id = item['_id'] ?? item['id'] ?? '';
+      final titleR = item['title'] ?? '';
+      final descriptionR = item['description'] ?? '';
+      final imageUrlR = item['imageUrl'] ?? imageUrl ?? '';
+      final ecoPointsR = item['ecoPoints'] is int ? item['ecoPoints'] : (int.tryParse('${item['ecoPoints']}') ?? 0);
+      final traderId = item['userId'] ?? item['traderId'] ?? '';
+
+      return Product(
+        id: id.toString(),
+        title: titleR.toString(),
+        description: descriptionR.toString(),
+        imageUrl: imageUrlR.toString().isNotEmpty ? imageUrlR.toString() : 'https://via.placeholder.com/400',
+        ecoPoints: ecoPointsR,
+        traderId: traderId.toString(),
+      );
+    } else {
+      throw Exception('Error creating post: ${response.statusCode} ${response.body}');
+    }
+  }
+}

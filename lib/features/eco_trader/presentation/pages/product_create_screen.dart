@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../domain/entities/product.dart';
+import '../../../../session_manager.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../authentication/presentation/pages/login_page.dart';
+import '../../data/posts_service.dart';
 
 /// Pantalla para crear un nuevo producto (placeholder local)
 class ProductCreateScreen extends StatefulWidget {
@@ -29,18 +32,61 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
 
-    final product = Product(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      title: _titleCtrl.text.trim(),
-      description: _descCtrl.text.trim(),
-      imageUrl: _imageCtrl.text.trim().isNotEmpty
-          ? _imageCtrl.text.trim()
-          : 'https://via.placeholder.com/400',
-      ecoPoints: int.tryParse(_pointsCtrl.text.trim()) ?? 0,
-      traderId: 'me',
+    // Requerir que el usuario esté loggeado para crear posts
+    if (!SessionManager.isLoggedIn) {
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(AppLocalizations.of(context)!.loginRequired),
+          content: Text(AppLocalizations.of(context)!.loginToCreateProduct),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(context)!.cancel)),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
+              },
+              child: Text(AppLocalizations.of(context)!.login),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    // Enviar al backend si es posible
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
     );
 
-    Navigator.of(context).pop(product);
+    final title = _titleCtrl.text.trim();
+    final desc = _descCtrl.text.trim();
+    final image = _imageCtrl.text.trim().isNotEmpty ? _imageCtrl.text.trim() : 'https://via.placeholder.com/400';
+    final points = int.tryParse(_pointsCtrl.text.trim()) ?? 0;
+
+    PostsService().createPost(
+      title: title,
+      description: desc,
+      imageUrl: image,
+      ecoPoints: points,
+    ).then((product) {
+      Navigator.of(context).pop(); // close progress
+      Navigator.of(context).pop(product);
+    }).catchError((e) {
+      Navigator.of(context).pop(); // close progress
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text('Error'),
+          content: Text('No se pudo crear el producto: $e'),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK')),
+          ],
+        ),
+      );
+    });
   }
 
   @override
