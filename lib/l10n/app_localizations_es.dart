@@ -447,4 +447,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tooShort => 'Valor demasiado corto';
+
+  @override
+  String get detectionTitle => 'Residuo detectado!';
+
+  @override
+  String get noWasteDetected => 'Residuo no detectado';
+
+  @override
+  String get confidence => 'Confianza';
+
+  @override
+  String get itemsDetected => 'Objetos detectados';
+
+  @override
+  String get containers => 'Contenedor';
+
+  @override
+  String get errorCapturingImage => 'Error al capturar la imagen';
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String get error => 'Error';
 }

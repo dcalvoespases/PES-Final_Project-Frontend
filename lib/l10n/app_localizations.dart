@@ -957,6 +957,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Too short value'**
   String get tooShort;
+
+  /// No description provided for @detectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste Detected!'**
+  String get detectionTitle;
+
+  /// No description provided for @noWasteDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'No waste detected'**
+  String get noWasteDetected;
+
+  /// No description provided for @confidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence'**
+  String get confidence;
+
+  /// No description provided for @itemsDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Items Detected'**
+  String get itemsDetected;
+
+  /// No description provided for @containers.
+  ///
+  /// In en, this message translates to:
+  /// **'Containers'**
+  String get containers;
+
+  /// No description provided for @errorCapturingImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Error capturing image'**
+  String get errorCapturingImage;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get error;
 }
 
 class _AppLocalizationsDelegate

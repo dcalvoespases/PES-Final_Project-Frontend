@@ -444,4 +444,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tooShort => 'Too short value';
+
+  @override
+  String get detectionTitle => 'Waste Detected!';
+
+  @override
+  String get noWasteDetected => 'No waste detected';
+
+  @override
+  String get confidence => 'Confidence';
+
+  @override
+  String get itemsDetected => 'Items Detected';
+
+  @override
+  String get containers => 'Containers';
+
+  @override
+  String get errorCapturingImage => 'Error capturing image';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get error => 'Error';
 }

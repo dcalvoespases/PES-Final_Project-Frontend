@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter/foundation.dart';
 
 // Authentication
 import '../../features/authentication/data/datasources/auth_local_data_source.dart';
@@ -49,6 +50,11 @@ import '../../features/eco_scanner/domain/usecases/get_product_info_usecase.dart
 import '../../features/eco_scanner/domain/usecases/save_scan_history_usecase.dart';
 import '../../features/eco_scanner/domain/usecases/scan_barcode_usecase.dart';
 import '../../features/eco_scanner/presentation/bloc/scanner_bloc.dart';
+import '../../features/eco_scanner/data/datasources/detect_remote_data_source.dart';
+import '../../features/eco_scanner/data/repositories/detect_repository_impl.dart';
+import '../../features/eco_scanner/domain/repositories/detect_repository.dart';
+import '../../features/eco_scanner/domain/usecases/detect_waste.dart';
+import '../../features/eco_scanner/presentation/bloc/detect_bloc.dart';
 
 final sl = GetIt.instance;
 
@@ -74,6 +80,21 @@ Future<void> init() async {
         return 'http://$apiIp:$apiIpPort';
       },
       instanceName: 'baseUrl',
+    );
+  }
+
+  // -------------------- API Key (optional) --------------------
+  if (!sl.isRegistered<String>(instanceName: 'apiKey')) {
+    final _apiKeyValue = dotenv.env['apiKey'] ?? dotenv.env['AI_SERVICE_API_KEY'] ?? '';
+    if (_apiKeyValue.isNotEmpty) {
+      final display = _apiKeyValue.length > 6 ? '${_apiKeyValue.substring(0, 4)}...${_apiKeyValue.substring(_apiKeyValue.length-2)}' : '***';
+      debugPrint('[DI] apiKey loaded (masked): $display');
+    } else {
+      debugPrint('[DI] apiKey not found in .env');
+    }
+    sl.registerLazySingleton<String>(
+      () => _apiKeyValue,
+      instanceName: 'apiKey',
     );
   }
 
@@ -272,4 +293,36 @@ Future<void> init() async {
       sharedPreferences: sl(), // ✅ Ahora existe
     ),
   );
+
+    // -------------------- Detect (Image detection) --------------------
+  
+  // Data Source
+  sl.registerLazySingleton<DetectRemoteDataSource>(
+    () => DetectRemoteDataSourceImpl(
+      client: sl(),
+      baseUrl: sl<String>(instanceName: 'baseUrl'),
+      authLocalDataSource: sl(),
+      apiKey: sl<String>(instanceName: 'apiKey'),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<DetectRepository>(
+    () => DetectRepositoryImpl(
+      remoteDataSource: sl(),
+    ),
+  );
+
+  // Use Case
+  sl.registerLazySingleton<DetectWaste>(
+    () => DetectWaste(sl<DetectRepository>()),
+  );
+
+  // BLoC
+  sl.registerFactory<DetectBloc>(
+    () => DetectBloc(
+      detectWaste: sl<DetectWaste>(),
+    ),
+  );
+
 }

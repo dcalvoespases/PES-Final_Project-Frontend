@@ -448,4 +448,28 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get tooShort => 'Valor massa curt';
+
+  @override
+  String get detectionTitle => 'Residu detectat!';
+
+  @override
+  String get noWasteDetected => 'Residu no detectat';
+
+  @override
+  String get confidence => 'Confiança';
+
+  @override
+  String get itemsDetected => 'Objectes detectats';
+
+  @override
+  String get containers => 'Contenidor';
+
+  @override
+  String get errorCapturingImage => 'Error al capturar la imatge';
+
+  @override
+  String get close => 'Tancar';
+
+  @override
+  String get error => 'Error';
 }
