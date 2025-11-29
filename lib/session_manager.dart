@@ -263,6 +263,45 @@ class SessionManager {
     }
   }
 
+  /// Obtener información pública de un usuario por su id
+  /// Devuelve el JSON decodificado del usuario, o null si no se pudo obtener.
+  static Future<Map<String, dynamic>?> getUserById(String id) async {
+    if (id.isEmpty) return null;
+
+    final url = '$apiURI/$id';
+
+    try {
+      final token = await getToken();
+      http.Response response;
+
+      if (token != null) {
+        response = await http.get(
+          Uri.parse(url),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+        );
+      } else {
+        response = await http.get(Uri.parse(url), headers: {'Content-Type': 'application/json'});
+      }
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map && decoded['data'] != null) {
+          final d = decoded['data'];
+          if (d is Map) return d as Map<String, dynamic>;
+        }
+        if (decoded is Map) return decoded as Map<String, dynamic>;
+      }
+
+      return null;
+    } catch (e) {
+      print('Error getUserById: $e');
+      return null;
+    }
+  }
+
   /// Actualizar idioma del usuario
   static Future<void> updateLanguage(String language) async {
     try {

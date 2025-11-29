@@ -13,17 +13,81 @@ import '../../../../core/di/injection_container.dart' as di;
 import '../bloc/traders_bloc.dart';
 import '../bloc/traders_event.dart';
 import '../bloc/traders_state.dart';
-import 'dart:math' as math;
 
 import '../../domain/entities/trader_user.dart';
+import '../../data/models/trader_user_model.dart';
 import '../../domain/entities/product.dart';
+import '../../data/posts_service.dart';
 import 'product_detail_screen.dart';
 import 'product_create_screen.dart';
 import '../../../../session_manager.dart';
 import '../../../authentication/presentation/pages/login_page.dart';
 
-class EcoTraderScreen extends StatelessWidget {
+class EcoTraderScreen extends StatefulWidget {
   const EcoTraderScreen({super.key});
+
+  @override
+  State<EcoTraderScreen> createState() => _EcoTraderScreenState();
+}
+
+class _EcoTraderScreenState extends State<EcoTraderScreen> {
+  late Future<List<Product>> _postsFuture;
+  final Map<String, TraderUser> _fetchedTraders = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _postsFuture = PostsService().fetchPosts();
+  }
+
+  void _reloadPosts() {
+    setState(() {
+      _postsFuture = PostsService().fetchPosts();
+    });
+  }
+
+  Future<void> _ensureTraderLoaded(String id) async {
+    if (id.isEmpty) return;
+    if (_fetchedTraders.containsKey(id)) return;
+
+    try {
+      final data = await SessionManager.getUserById(id);
+      if (data == null) return;
+
+      String name = '';
+      String town = '';
+      String avatar = '';
+
+      if (data['name'] != null) name = '${data['name']}';
+      else if (data['displayName'] != null) name = '${data['displayName']}';
+      else if (data['username'] != null) name = '${data['username']}';
+
+      if (data['town'] != null) town = '${data['town']}';
+      else if (data['city'] != null) town = '${data['city']}';
+
+      if (data['avatar'] != null) avatar = '${data['avatar']}';
+      else if (data['avatar_url'] != null) avatar = '${data['avatar_url']}';
+      else if (data['picture'] != null) avatar = '${data['picture']}';
+      else if (data['photo'] != null) avatar = '${data['photo']}';
+
+      if (avatar.isEmpty && data['image'] != null) avatar = '${data['image']}';
+
+      final trader = TraderUserModel(
+        id: id,
+        name: name.isNotEmpty ? name : 'Usuario',
+        town: town,
+        avatarUrl: avatar.isNotEmpty ? avatar : 'https://via.placeholder.com/150',
+      );
+
+      if (mounted) {
+        setState(() {
+          _fetchedTraders[id] = trader;
+        });
+      }
+    } catch (e) {
+      print('Error cargando usuario $id: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -104,50 +168,9 @@ class EcoTraderScreen extends StatelessWidget {
             } 
             
             else if (state is TradersLoaded) {
-              // Build a flat list of placeholder products from traders' productsCount
-              final productItems = <Map<String, dynamic>>[];
-              for (final t in state.traders) {
-                final int count = t.productsCount ?? 0;
-                // cap to avoid huge lists
-                final int cap = math.min(count, 12);
-                for (var i = 0; i < cap; i++) {
-                  productItems.add({'trader': t, 'index': i});
-                }
-              }
-
-              if (productItems.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.people_outline,
-                        color: Colors.white,
-                        size: 64,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        state.isSearchResult
-                            ? AppLocalizations.of(context)!.noProductsFound
-                            : AppLocalizations.of(context)!.noProductsAvailable,
-                        style: GoogleFonts.montserrat(
-                          color: Colors.white,
-                          fontSize: 16,
-                        ),
-                      ),
-                      if (state.isSearchResult) ...[
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: () {
-                            context.read<TradersBloc>().add(const ClearSearch());
-                          },
-                          child: Text(AppLocalizations.of(context)!.seeAll),
-                        ),
-                      ],
-                    ],
-                  ),
-                );
-              }
+              // Cargar posts reales desde backend y mostrarlos
+              // Nota: aunque no haya traders cargados, mostramos las publicaciones
+              // (los traders se usan solo para mostrar info del autor si existe).
 
               return Column(
                 children: [
@@ -184,28 +207,72 @@ class EcoTraderScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                  
+
                   Expanded(
                     child: RefreshIndicator(
                       onRefresh: () async {
                         context.read<TradersBloc>().add(const LoadTraders());
+                        _reloadPosts();
                       },
                       child: Padding(
                         padding: const EdgeInsets.all(12.0),
-                        child: GridView.builder(
-                          itemCount: productItems.length,
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            childAspectRatio: 0.75,
-                          ),
-                          itemBuilder: (context, index) {
-                            final item = productItems[index];
-                            final trader = item['trader'] as TraderUser;
-                            final pIndex = item['index'] as int;
-                            return _ProductCard(trader: trader, productIndex: pIndex);
+                        child: FutureBuilder<List<Product>>(
+                          future: _postsFuture,
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState == ConnectionState.waiting) {
+                              return const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Colors.white)));
+                            }
+
+                            if (snapshot.hasError) {
+                              return Center(
+                                child: Text('Error cargando publicaciones: ${snapshot.error}', style: GoogleFonts.montserrat(color: Colors.white)),
+                              );
+                            }
+
+                            final posts = snapshot.data ?? [];
+
+                            if (posts.isEmpty) {
+                              return Center(
+                                child: Text(AppLocalizations.of(context)!.noProductsAvailable, style: GoogleFonts.montserrat(color: Colors.white)),
+                              );
+                            }
+
+                            return GridView.builder(
+                              itemCount: posts.length,
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                childAspectRatio: 0.75,
+                              ),
+                              itemBuilder: (context, index) {
+                                final product = posts[index];
+                                // Intentar obtener el trader desde el estado cargado
+                                TraderUser? traderFromState;
+                                try {
+                                  traderFromState = state.traders.firstWhere((t) => t.id == product.traderId);
+                                } catch (_) {
+                                  traderFromState = null;
+                                }
+
+                                final cached = _fetchedTraders[product.traderId];
+
+                                if (cached == null && traderFromState == null && product.traderId.isNotEmpty) {
+                                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                                    _ensureTraderLoaded(product.traderId);
+                                  });
+                                }
+
+                                final TraderUser trader = traderFromState ?? cached ?? TraderUserModel(
+                                  id: product.traderId,
+                                  name: 'Usuario',
+                                  town: '',
+                                  avatarUrl: product.imageUrl,
+                                );
+
+                                return _ProductCard(trader: trader, product: product);
+                              },
+                            );
                           },
                         ),
                       ),
@@ -254,6 +321,8 @@ class EcoTraderScreen extends StatelessWidget {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text('${AppLocalizations.of(context)!.productCreated}: ${result.title}'),
               ));
+              // Recargar publicaciones al volver de crear
+              _reloadPosts();
             }
           },
           tooltip: AppLocalizations.of(context)!.createProd,
@@ -312,9 +381,9 @@ class EcoTraderScreen extends StatelessWidget {
 
 class _ProductCard extends StatelessWidget {
   final TraderUser trader;
-  final int productIndex;
+  final Product product;
 
-  const _ProductCard({required this.trader, required this.productIndex});
+  const _ProductCard({required this.trader, required this.product});
 
   @override
   Widget build(BuildContext context) {
@@ -323,19 +392,14 @@ class _ProductCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () {
-          // FALTA MODIFICAR PARA CARGAR DATOS REALES
-          final product = Product(
-            id: '${trader.id}_$productIndex',
-            title: 'Producto ${productIndex + 1}',
-            description: 'Descripción provisional del producto ${productIndex + 1} ofrecido por ${trader.name}.',
-            imageUrl: trader.avatarUrl,
-            ecoPoints: (productIndex + 1) * 5,
-            traderId: trader.id,
-          );
-
           Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => ProductDetailScreen(product: product, trader: trader),
-          ));
+          )).then((res) {
+            if (res == true) {
+              final parent = context.findAncestorStateOfType<_EcoTraderScreenState>();
+              parent?._reloadPosts();
+            }
+          });
         },
         child: Container(
           decoration: BoxDecoration(
@@ -349,7 +413,7 @@ class _ProductCard extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
                   child: Image.network(
-                    trader.avatarUrl,
+                    product.imageUrl,
                     width: double.infinity,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => Container(
@@ -364,9 +428,8 @@ class _ProductCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // FALTA MODIFICAR PARA CARGAR DATOS REALES
                     Text(
-                      'Producto ${productIndex + 1}',
+                      product.title,
                       style: GoogleFonts.montserrat(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -375,11 +438,23 @@ class _ProductCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      trader.name,
-                      style: GoogleFonts.montserrat(color: Colors.white70, fontSize: 12),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 10,
+                          backgroundColor: Colors.grey[300],
+                          backgroundImage: trader.avatarUrl.isNotEmpty ? NetworkImage(trader.avatarUrl) : null,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            trader.name,
+                            style: GoogleFonts.montserrat(color: Colors.white70, fontSize: 12),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

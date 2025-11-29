@@ -15,6 +15,7 @@ import 'package:peskaos_front/Home/home_screen.dart';
 import 'package:peskaos_front/features/profile/presentation/pages/edit_profile_screen.dart';
 import 'package:peskaos_front/l10n/app_localizations_ca.dart';
 import '../../../../nav_bar.dart';
+import '../../../../session_manager.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -72,6 +73,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is Unauthenticated) {
+          // Asegurar que legacy SessionManager refleja el logout
+          SessionManager.logout();
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(builder: (_) => const WelcomeScreen()),
             (route) => false,
