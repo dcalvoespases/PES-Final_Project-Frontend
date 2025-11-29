@@ -94,6 +94,13 @@ class PostsService {
               ? (item['trade']['points_price'] is int ? item['trade']['points_price'] : (int.tryParse('${item['trade']['points_price']}') ?? 0))
               : ((item is Map && item['ecoPoints'] != null) ? (item['ecoPoints'] is int ? item['ecoPoints'] : (int.tryParse('${item['ecoPoints']}') ?? 0)) : 0);
           final traderId = item is Map ? (item['client_id'] ?? item['institution_id'] ?? item['userId'] ?? item['traderId'] ?? item['author'] ?? '') : '';
+          String? tradeId;
+          try {
+            if (item is Map && item['trade'] is Map) {
+              final t = item['trade'] as Map;
+              tradeId = (t['trade_id'] ?? t['_id'] ?? t['id'] ?? t['uuid'])?.toString();
+            }
+          } catch (_) {}
 
           return Product(
             id: id.toString(),
@@ -102,6 +109,7 @@ class PostsService {
             imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'https://via.placeholder.com/400',
             ecoPoints: ecoPoints,
             traderId: traderId.toString(),
+            tradeId: tradeId,
           );
         }).toList();
       }
@@ -176,6 +184,13 @@ class PostsService {
                     ? (item['trade']['points_price'] is int ? item['trade']['points_price'] : (int.tryParse('${item['trade']['points_price']}') ?? 0))
                     : ((item is Map && item['ecoPoints'] != null) ? (item['ecoPoints'] is int ? item['ecoPoints'] : (int.tryParse('${item['ecoPoints']}') ?? 0)) : 0);
                 final traderId = item is Map ? (item['client_id'] ?? item['institution_id'] ?? item['userId'] ?? item['traderId'] ?? item['author'] ?? '') : '';
+                String? tradeId;
+                try {
+                  if (item is Map && item['trade'] is Map) {
+                    final t = item['trade'] as Map;
+                    tradeId = (t['trade_id'] ?? t['_id'] ?? t['id'] ?? t['uuid'])?.toString();
+                  }
+                } catch (_) {}
 
                 return Product(
                   id: id.toString(),
@@ -184,6 +199,7 @@ class PostsService {
                   imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'https://via.placeholder.com/400',
                   ecoPoints: ecoPoints,
                   traderId: traderId.toString(),
+                  tradeId: tradeId,
                 );
               }).toList();
             }
@@ -247,6 +263,13 @@ class PostsService {
             ? (item['trade']['points_price'] is int ? item['trade']['points_price'] : (int.tryParse('${item['trade']['points_price']}') ?? 0))
             : ((item is Map && item['ecoPoints'] != null) ? (item['ecoPoints'] is int ? item['ecoPoints'] : (int.tryParse('${item['ecoPoints']}') ?? 0)) : 0);
         final traderId = item is Map ? (item['client_id'] ?? item['institution_id'] ?? item['userId'] ?? item['traderId'] ?? item['author'] ?? '') : '';
+        String? tradeId;
+        try {
+          if (item is Map && item['trade'] is Map) {
+            final t = item['trade'] as Map;
+            tradeId = (t['trade_id'] ?? t['_id'] ?? t['id'] ?? t['uuid'])?.toString();
+          }
+        } catch (_) {}
 
         return Product(
           id: id.toString(),
@@ -255,6 +278,7 @@ class PostsService {
           imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'https://via.placeholder.com/400',
           ecoPoints: ecoPoints,
           traderId: traderId.toString(),
+          tradeId: tradeId,
         );
       }).toList();
     } else {
@@ -339,18 +363,56 @@ class PostsService {
   }
 
   /// Eliminar una publicación por id. Requiere autenticación.
-  Future<bool> deletePost(String id) async {
-    final url = '${_baseUrl()}/publications/trades/$id';
+  /// Eliminar una publicación. Se intenta primero por `tradeId` (si se pasa),
+  /// luego por `publicationId`.
+  Future<bool> deletePost({required String publicationId, String? tradeId}) async {
+    // Prioritize the publicationId (swagger defines DELETE /api/publications/{id})
+    List<String> idCandidates = [];
+    if (publicationId.isNotEmpty) idCandidates.add(publicationId);
+    if (tradeId != null && tradeId.isNotEmpty) idCandidates.add(tradeId);
 
-    try {
-      final response = await SessionManager.deleteWithAuth(url);
-      if (response.statusCode == 200 || response.statusCode == 204) {
-        return true;
+    Exception? lastError;
+
+    // For each id candidate try several plausible endpoint patterns.
+    for (final id in idCandidates) {
+      // Order of attempted paths: prefer the swagger-defined publication delete,
+      // then try other plausible variants if backend uses different routing.
+      final urlPaths = <String>[
+        '/publications/$id',
+        '/publications/trades/$id',
+        '/publications/trade/$id',
+        '/trades/$id',
+        '/trades/publications/$id',
+        '/publication/trades/$id',
+        '/publication/$id',
+        // try as query param in case the API expects it
+        '/publications?id=$id',
+        '/publications/trades?id=$id',
+      ];
+
+      for (final path in urlPaths) {
+        final url = '${_baseUrl()}$path';
+        try {
+          print('PostsService.deletePost - trying DELETE $url');
+          final response = await SessionManager.deleteWithAuth(url);
+          print('PostsService.deletePost - response: ${response.statusCode} ${response.body}');
+          if (response.statusCode == 200 || response.statusCode == 204) {
+            return true;
+          }
+          // Save last error and try next candidate
+          lastError = Exception('Error deleting post: ${response.statusCode} ${response.body}');
+          // if 404 continue to try next candidate
+          if (response.statusCode == 404) continue;
+          // for other codes throw immediately
+          throw lastError;
+        } catch (e) {
+          lastError = e is Exception ? e : Exception(e.toString());
+          // try next endpoint pattern
+        }
       }
-      // Si 401/403, lanzamos excepción para que el caller la maneje
-      throw Exception('Error deleting post: ${response.statusCode} ${response.body}');
-    } catch (e) {
-      rethrow;
     }
+
+    if (lastError != null) throw lastError;
+    return false;
   }
 }

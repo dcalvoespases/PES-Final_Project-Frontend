@@ -79,7 +79,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     setState(() => _deleting = true);
     try {
-      final ok = await PostsService().deletePost(widget.product.id);
+      final ok = await PostsService().deletePost(publicationId: widget.product.id, tradeId: widget.product.tradeId);
       if (ok) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.deleteProductSuccess)));
@@ -116,14 +116,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Debug visual: muestra currentUserId y product.traderId siempre para depuración
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(6)),
-                child: Text('debug: currentUserId=${_currentUserId.isNotEmpty ? _currentUserId : '(empty)'}  •  traderId=${widget.product.traderId}', style: GoogleFonts.montserrat(fontSize: 12, color: Colors.white70)),
-              ),
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.network(
