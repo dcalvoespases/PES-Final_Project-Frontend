@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'Home/home_screen.dart';
 import 'features/authentication/presentation/bloc/auth_state.dart';
 import 'features/eco_trader/presentation/pages/ecotrader_screen.dart';
-import 'ecoscanner_screen.dart';
+import 'package:peskaos_front/features/eco_scanner/presentation/pages/eco_scanner_screen.dart';
 import 'Chats/chats_screen.dart';
 import 'package:peskaos_front/features/profile/presentation/pages/profile_screen.dart';
 import 'package:peskaos_front/features/profile/presentation/pages/no_log_profile_screen.dart';
@@ -87,7 +87,7 @@ class NavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color barColor = Color(0xFF2E7D32);
+    const Color barColor = Color(0xFF4E8138);
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
     return Container(

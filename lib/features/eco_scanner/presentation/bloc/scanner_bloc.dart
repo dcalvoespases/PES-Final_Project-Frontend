@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../domain/usecases/get_product_info_usecase.dart';
-import '../../domain/usecases/save_scan_history_usecase.dart';
 import '../../domain/usecases/scan_barcode_usecase.dart';
 import 'scanner_event.dart';
 import 'scanner_state.dart';
@@ -10,12 +9,10 @@ import 'scanner_state.dart';
 class ScannerBloc extends Bloc<ScannerEvent, ScannerState> {
   final ScanBarcodeUseCase scanBarcodeUseCase;
   final GetProductInfoUseCase getProductInfoUseCase;
-  final SaveScanHistoryUseCase saveScanHistoryUseCase;
 
   ScannerBloc({
     required this.scanBarcodeUseCase,
     required this.getProductInfoUseCase,
-    required this.saveScanHistoryUseCase,
   }) : super(const ScannerInitial()) {
     on<StartScanRequested>(_onStartScanRequested);
     on<GetProductInfoRequested>(_onGetProductInfoRequested);

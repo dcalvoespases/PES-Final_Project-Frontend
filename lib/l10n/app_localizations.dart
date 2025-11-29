@@ -622,6 +622,12 @@ abstract class AppLocalizations {
   /// **'Address'**
   String get labelAddress;
 
+  /// No description provided for @labelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get labelDescription;
+
   /// No description provided for @aboutMe.
   ///
   /// In en, this message translates to:
@@ -1011,6 +1017,101 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete product'**
   String get deleteProductButton;
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @updatedProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get updatedProfile;
+
+  /// No description provided for @tooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Too short value'**
+  String get tooShort;
+
+  /// No description provided for @detectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste Detected!'**
+  String get detectionTitle;
+
+  /// No description provided for @noWasteDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'No waste detected'**
+  String get noWasteDetected;
+
+  /// No description provided for @confidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence'**
+  String get confidence;
+
+  /// No description provided for @itemsDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Items Detected'**
+  String get itemsDetected;
+
+  /// No description provided for @containers.
+  ///
+  /// In en, this message translates to:
+  /// **'Containers'**
+  String get containers;
+
+  /// No description provided for @errorCapturingImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Error capturing image'**
+  String get errorCapturingImage;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get error;
+
+  /// No description provided for @containerPlastic.
+  ///
+  /// In en, this message translates to:
+  /// **'Plastic'**
+  String get containerPlastic;
+
+  /// No description provided for @containerGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass'**
+  String get containerGlass;
+
+  /// No description provided for @containerPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get containerPaper;
+
+  /// No description provided for @containerOrganic.
+  ///
+  /// In en, this message translates to:
+  /// **'Organic'**
+  String get containerOrganic;
+
+  /// No description provided for @containerMetal.
+  ///
+  /// In en, this message translates to:
+  /// **'Metal'**
+  String get containerMetal;
 }
 
 class _AppLocalizationsDelegate

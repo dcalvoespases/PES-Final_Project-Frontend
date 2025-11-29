@@ -28,9 +28,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscureConfirmPassword = true;
   bool _termsAccepted = false;
 
-  static const Color backgroundColor = Color(0xFF38A83F);
+  static const Color backgroundColor = Color(0xFFF5F5F5);
   static const Color buttonColor = Color(0xFF1B5E20);
-  static const Color lightGreen = Color(0xFF66BB6A);
+  static const Color logoColor = Color(0xFF4E8138);
+  static const Color boxColor = Color(0xFF639D4A);
+  static const Color darkColor = Color(0xFF14240F);
+
 
   @override
   void dispose() {
@@ -63,7 +66,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         backgroundColor: backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: logoColor, size: 30),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -100,7 +103,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       style: GoogleFonts.montserrat(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: logoColor,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -108,7 +111,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       AppLocalizations.of(context)!.registerSubtitle,
                       style: GoogleFonts.montserrat(
                         fontSize: 16,
-                        color: Colors.white70,
+                        color: logoColor,
+                        fontWeight: FontWeight.w500
                       ),
                     ),
                     const SizedBox(height: 30),
@@ -116,24 +120,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     // Campo Nombre
                     TextFormField(
                       controller: _nameController,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: darkColor, fontWeight: FontWeight.w600, fontSize: 17),
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)!.name,
-                        labelStyle: const TextStyle(color: Colors.white70),
-                        prefixIcon: const Icon(Icons.person_outline, color: Colors.white70),
+                        labelStyle: const TextStyle(color: darkColor, fontWeight: FontWeight.w600),
+                        prefixIcon: const Icon(Icons.person_outline, color: darkColor),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.1),
+                        fillColor: logoColor.withOpacity(0.1),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white, width: 2),
+                          borderSide: const BorderSide(color: logoColor, width: 2),
                         ),
                         errorBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -155,24 +159,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     // Campo Username
                     TextFormField(
                       controller: _usernameController,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: darkColor, fontWeight: FontWeight.w600, fontSize: 17),
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)!.usernameHint,
-                        labelStyle: const TextStyle(color: Colors.white70),
-                        prefixIcon: const Icon(Icons.alternate_email, color: Colors.white70),
+                        labelStyle: const TextStyle(color: darkColor, fontWeight: FontWeight.w600),
+                        prefixIcon: const Icon(Icons.alternate_email, color: darkColor),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.1),
+                        fillColor: logoColor.withOpacity(0.1),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white, width: 2),
+                          borderSide: const BorderSide(color: logoColor, width: 2),
                         ),
                         errorBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -195,24 +199,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: darkColor, fontWeight: FontWeight.w600, fontSize: 17),
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)!.email,
-                        labelStyle: const TextStyle(color: Colors.white70),
-                        prefixIcon: const Icon(Icons.email_outlined, color: Colors.white70),
+                        labelStyle: const TextStyle(color: darkColor, fontWeight: FontWeight.w600),
+                        prefixIcon: const Icon(Icons.email_outlined, color: darkColor),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.1),
+                        fillColor: logoColor.withOpacity(0.1),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white, width: 2),
+                          borderSide: const BorderSide(color: logoColor, width: 2),
                         ),
                         errorBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -235,15 +239,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     TextFormField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: darkColor, fontWeight: FontWeight.w600, fontSize: 17),
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)!.passwordHint,
-                        labelStyle: const TextStyle(color: Colors.white70),
-                        prefixIcon: const Icon(Icons.lock_outline, color: Colors.white70),
+                        labelStyle: const TextStyle(color: darkColor, fontWeight: FontWeight.w600),
+                        prefixIcon: const Icon(Icons.lock_outline, color: darkColor),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                            color: Colors.white70,
+                            color: darkColor,
                           ),
                           onPressed: () {
                             setState(() {
@@ -252,18 +256,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           },
                         ),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.1),
+                        fillColor: logoColor.withOpacity(0.1),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white, width: 2),
+                          borderSide: const BorderSide(color: logoColor, width: 2),
                         ),
                         errorBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -286,15 +290,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     TextFormField(
                       controller: _confirmPasswordController,
                       obscureText: _obscureConfirmPassword,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: darkColor, fontWeight: FontWeight.w600, fontSize: 17),
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)!.confirmPassword,
-                        labelStyle: const TextStyle(color: Colors.white70),
-                        prefixIcon: const Icon(Icons.lock_outline, color: Colors.white70),
+                        labelStyle: const TextStyle(color: darkColor, fontWeight: FontWeight.w600),
+                        prefixIcon: const Icon(Icons.lock_outline, color: darkColor),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscureConfirmPassword ? Icons.visibility_off : Icons.visibility,
-                            color: Colors.white70,
+                            color: darkColor,
                           ),
                           onPressed: () {
                             setState(() {
@@ -303,18 +307,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           },
                         ),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.1),
+                        fillColor: logoColor.withOpacity(0.1),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white, width: 2),
+                          borderSide: const BorderSide(color: logoColor, width: 2),
                         ),
                         errorBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -345,7 +349,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             },
                             fillColor: MaterialStateProperty.resolveWith<Color>(
                               (Set<MaterialState> states) {
-                                if (states.contains(MaterialState.selected)) return lightGreen;
+                                if (states.contains(MaterialState.selected)) return boxColor;
                                 return Colors.white;
                               },
                             ),
@@ -357,7 +361,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               child: Text(
                                 AppLocalizations.of(context)!.acceptTerms,
                                 style: GoogleFonts.montserrat(
-                                  color: Colors.white,
+                                  color: darkColor,
+                                  fontWeight: FontWeight.w500,
                                   decoration: TextDecoration.underline,
                                 ),
                               ),
@@ -378,7 +383,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           child: ElevatedButton(
                             onPressed: isLoading ? null : _register,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: buttonColor,
+                              backgroundColor: logoColor,
                               foregroundColor: Colors.white,
                               disabledBackgroundColor: Colors.grey,
                               shape: RoundedRectangleBorder(
@@ -406,42 +411,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         );
                       },
                     ),
-                    const SizedBox(height: 20),
-
-                    // ¿Ya tienes cuenta?
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          AppLocalizations.of(context)!.haveAccount,
-                          style: GoogleFonts.montserrat(
-                            color: Colors.white70,
-                            fontSize: 15,
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const LoginScreen(),
-                              ),
-                            );
-                          },
-                          child: Text(
-                            AppLocalizations.of(context)!.login,
-                            style: GoogleFonts.montserrat(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              decoration: TextDecoration.underline,
-                              decorationColor: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 40),
 
                     // ¿Ya tienes cuenta?
                     Column(
@@ -449,8 +419,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         Text(
                           AppLocalizations.of(context)!.haveAccount,
                           style: GoogleFonts.montserrat(
-                            color: Colors.white70,
+                            color: buttonColor,
                             fontSize: 15,
+                            fontWeight: FontWeight.w500
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -467,16 +438,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           child: Text(
                             AppLocalizations.of(context)!.login,
                             style: GoogleFonts.montserrat(
-                              color: Colors.white,
+                              color: buttonColor,
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
                               decoration: TextDecoration.underline,
-                              decorationColor: Colors.white,
+                              decorationColor: buttonColor,
                             ),
                             textAlign: TextAlign.center,
                           ),
                         ),
-                        const SizedBox(height: 30),
                       ],
                     ),
 

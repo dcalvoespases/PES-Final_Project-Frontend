@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/login_page.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/register_page.dart';
 import 'package:peskaos_front/nav_bar.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 
 class NoLogProfileScreen extends StatefulWidget {
   const NoLogProfileScreen({super.key});
@@ -14,8 +15,11 @@ class NoLogProfileScreen extends StatefulWidget {
 class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
-    const Color darkGreen = Color(0xFF1B5E20);
+    const Color backgroundColor = Color(0xFFE0E0E0);
+    const Color logoColor = Color(0xFF4E8138);
+    const Color buttonColor = Color(0xFF1B5E20);
+
+
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -30,7 +34,7 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                 width: 100,
                 height: 100,
                 decoration: BoxDecoration(
-                  color: darkGreen.withOpacity(0.2),
+                  color: logoColor,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -40,9 +44,9 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                 ),
               ),
               const SizedBox(height: 30),
-              Text('Perfil', style: GoogleFonts.montserrat(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+              Text(AppLocalizations.of(context)!.profile, style: GoogleFonts.montserrat(color: logoColor, fontSize: 32, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
               const SizedBox(height: 20),
-              Text('Para obtener todas las funcionalidades debes iniciar sesión', style: GoogleFonts.montserrat(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500), textAlign: TextAlign.center),
+              Text(AppLocalizations.of(context)!.loginRequiredMessage, style: GoogleFonts.montserrat(color: logoColor, fontSize: 16, fontWeight: FontWeight.w600), textAlign: TextAlign.center),
               const SizedBox(height: 40),
               SizedBox(
                 width: double.infinity,
@@ -51,8 +55,8 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                   onPressed: () {
                     Navigator.push(context, MaterialPageRoute(builder: (context) => const LoginScreen()));
                   },
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: darkGreen, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), elevation: 3),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.login, size: 20), const SizedBox(width: 8), Text('Inicia sesión', style: GoogleFonts.montserrat(fontSize: 16, fontWeight: FontWeight.bold))]),
+                  style: ElevatedButton.styleFrom(backgroundColor: buttonColor, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), elevation: 3),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.login, size: 20), const SizedBox(width: 8), Text(AppLocalizations.of(context)!.login, style: GoogleFonts.montserrat(fontSize: 16, fontWeight: FontWeight.bold))]),
                 ),
               ),
               const SizedBox(height: 16),
@@ -63,8 +67,8 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                   onPressed: () {
                     Navigator.push(context, MaterialPageRoute(builder: (context) => const RegisterScreen()));
                   },
-                  style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white, width: 2), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                  child: Text('Regístrate aquí', style: GoogleFonts.montserrat(fontSize: 16, fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(foregroundColor: logoColor, side: const BorderSide(color: logoColor, width: 2), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                  child: Text(AppLocalizations.of(context)!.register, style: GoogleFonts.montserrat(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],

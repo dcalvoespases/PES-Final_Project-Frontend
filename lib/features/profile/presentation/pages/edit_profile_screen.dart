@@ -18,8 +18,12 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  static const Color backgroundColor = Color(0xFF38A83F);
+  static const Color backgroundColor = Color(0xFFF5F5F5);
   static const Color darkGreen = Color(0xFF1B5E20);
+  static const Color logoColor = Color(0xFF4E8138);
+  static const Color boxColor = Color(0xFF639D4A);
+  static const Color darkColor = Color(0xFF14240F);
+
 
   final _formKey = GlobalKey<FormState>();
   bool _isSaving = false;
@@ -54,12 +58,34 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
 
       if (state is ProfileUpdated) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Perfil actualizado'), backgroundColor: Colors.green));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.updatedProfile, style: TextStyle(fontWeight: FontWeight.w600)),
+            backgroundColor: logoColor,
+            behavior: SnackBarBehavior.floating,
+            margin: EdgeInsets.only(
+              bottom: 5,
+              left: 10,
+              right: 10,
+            ),
+          ),
+        );
         Navigator.pop(context, true);
       }
 
       if (state is ProfileError) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message), backgroundColor: Colors.red));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(state.message, style: TextStyle(fontWeight: FontWeight.w600)),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            margin: EdgeInsets.only(
+              bottom: 10,
+              left: 10,
+              right: 10,
+            ),
+          ),
+        );
       }
     });
   }
@@ -90,7 +116,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (_descriptionController.text.trim().isNotEmpty) updatedFields['description'] = _descriptionController.text.trim();
 
     if (updatedFields.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No hay cambios para guardar')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('No hay cambios para guardar', style: TextStyle(fontWeight: FontWeight.w600)),
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(
+            bottom: 10,
+            left: 10,
+            right: 10,
+          ),
+        ),
+      );
       return;
     }
 
@@ -105,8 +141,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       appBar: AppBar(
         backgroundColor: backgroundColor,
         elevation: 0,
-        leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.pop(context)),
-        title: Text('Editar Perfil', style: GoogleFonts.montserrat(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+        leading: IconButton(icon: const Icon(Icons.arrow_back, color: logoColor, size: 30,), onPressed: () => Navigator.pop(context)),
+        title: Text(AppLocalizations.of(context)!.editProfile, style: GoogleFonts.montserrat(color: logoColor, fontSize: 26, fontWeight: FontWeight.bold)),
       ),
       body: SafeArea(
         child: Form(
@@ -114,27 +150,35 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              _buildTextField(controller: _nameController, label: 'Nombre', icon: Icons.person_outline),
+              _buildTextField(controller: _nameController, label: AppLocalizations.of(context)!.labelName, icon: Icons.person_outline),
               const SizedBox(height: 12),
-              _buildTextField(controller: _surnameController, label: 'Apellido', icon: Icons.person_outline),
+              _buildTextField(controller: _surnameController, label: AppLocalizations.of(context)!.labelSurname, icon: Icons.person_outline),
               const SizedBox(height: 12),
-              _buildTextField(controller: _usernameController, label: 'Usuario', icon: Icons.alternate_email),
+              _buildTextField(controller: _usernameController, label: AppLocalizations.of(context)!.usernameHint, icon: Icons.alternate_email),
               const SizedBox(height: 12),
-              _buildTextField(controller: _addressController, label: 'Dirección', icon: Icons.home),
+              _buildTextField(controller: _addressController, label: AppLocalizations.of(context)!.labelAddress, icon: Icons.home),
               const SizedBox(height: 12),
-              _buildTextField(controller: _phoneController, label: 'Teléfono', icon: Icons.phone, keyboardType: TextInputType.phone),
+              _buildTextField(controller: _phoneController, label: AppLocalizations.of(context)!.labelPhone, icon: Icons.phone, keyboardType: TextInputType.phone),
               const SizedBox(height: 12),
               _buildDateField(),
               const SizedBox(height: 12),
-              _buildTextField(controller: _descriptionController, label: 'Descripción', icon: Icons.note, maxLines: 3),
+              _buildTextField(controller: _descriptionController, label: AppLocalizations.of(context)!.labelDescription, icon: Icons.note, maxLines: 3),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
                   onPressed: _isSaving ? null : _saveProfile,
-                  style: ElevatedButton.styleFrom(backgroundColor: darkGreen),
-                  child: _isSaving ? const CircularProgressIndicator(color: Colors.white) : Text(AppLocalizations.of(context)!.save),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: darkGreen, 
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: _isSaving ? const CircularProgressIndicator() 
+                  : Text(AppLocalizations.of(context)!.save,
+                        style: GoogleFonts.montserrat(fontSize: 18, fontWeight: FontWeight.w600),),
                 ),
               ),
             ],
@@ -149,20 +193,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       controller: controller,
       keyboardType: keyboardType,
       maxLines: maxLines,
-      style: const TextStyle(color: Colors.white),
+      style: const TextStyle(color: darkColor, fontWeight: FontWeight.w600, fontSize: 17),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.white70),
-        prefixIcon: Icon(icon, color: Colors.white70),
+        labelStyle: const TextStyle(color: darkColor, fontWeight: FontWeight.w600),
+        prefixIcon: Icon(icon, color: darkColor),
         filled: true,
-        fillColor: Colors.white.withOpacity(0.1),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white30)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white30)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white, width: 2)),
+        fillColor: logoColor.withOpacity(0.1),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: boxColor)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: boxColor)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: logoColor, width: 2)),
         errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.red)),
       ),
       validator: (value) {
-        if (value != null && value.isNotEmpty && value.length < 2) return 'Valor demasiado corto';
+        if (value != null && value.isNotEmpty && value.length < 2) return AppLocalizations.of(context)!.tooShort;
         return null;
       },
     );
@@ -172,16 +216,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return TextFormField(
       controller: _birthDateController,
       readOnly: true,
-      style: const TextStyle(color: Colors.white),
+      style: const TextStyle(color: darkColor, fontWeight: FontWeight.w600, fontSize: 17),
       decoration: InputDecoration(
-        labelText: 'Fecha de nacimiento',
-        labelStyle: const TextStyle(color: Colors.white70),
-        prefixIcon: const Icon(Icons.cake, color: Colors.white70),
+        labelText: AppLocalizations.of(context)!.labelBirthdate,
+        labelStyle: const TextStyle(color: darkColor, fontWeight: FontWeight.w600),
+        prefixIcon: const Icon(Icons.cake, color: darkColor),
         filled: true,
-        fillColor: Colors.white.withOpacity(0.1),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white30)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white30)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.white, width: 2)),
+        fillColor: logoColor.withOpacity(0.1),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: boxColor)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: boxColor)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: logoColor, width: 2)),
       ),
       onTap: () async {
         final DateTime? picked = await showDatePicker(

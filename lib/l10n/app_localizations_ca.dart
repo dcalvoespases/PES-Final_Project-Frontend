@@ -278,6 +278,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get labelAddress => 'Adreça';
 
   @override
+  String get labelDescription => 'Descripció';
+
+  @override
   String get aboutMe => 'Sobre mi';
 
   @override
@@ -477,4 +480,52 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get deleteProductButton => 'Delete product';
+  
+  @override
+  String get editProfile => 'Editar perfil';
+
+  @override
+  String get updatedProfile => 'Perfil actualitzat';
+
+  @override
+  String get tooShort => 'Valor massa curt';
+
+  @override
+  String get detectionTitle => 'Residu detectat!';
+
+  @override
+  String get noWasteDetected => 'Residu no detectat';
+
+  @override
+  String get confidence => 'Confiança';
+
+  @override
+  String get itemsDetected => 'Objectes detectats';
+
+  @override
+  String get containers => 'Contenidor';
+
+  @override
+  String get errorCapturingImage => 'Error al capturar la imatge';
+
+  @override
+  String get close => 'Tancar';
+
+  @override
+  String get error => 'Error';
+
+  @override
+  String get containerPlastic => 'Plàstic';
+
+  @override
+  String get containerGlass => 'Vidre';
+
+  @override
+  String get containerPaper => 'Paper';
+
+  @override
+  String get containerOrganic => 'Orgànic';
+
+  @override
+  String get containerMetal => 'Metal';
 }

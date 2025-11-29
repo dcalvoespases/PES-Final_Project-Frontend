@@ -17,8 +17,11 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
 
-  static const Color backgroundColor = Color(0xFF38A83F);
+  static const Color backgroundColor = Color(0xFFF5F5F5);
   static const Color buttonColor = Color(0xFF1B5E20);
+  static const Color logoColor = Color(0xFF4E8138);
+  static const Color boxColor = Color(0xFF639D4A);  
+  static const Color darkColor = Color(0xFF14240F);
 
   @override
   void dispose() {
@@ -42,7 +45,7 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
         backgroundColor: backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: logoColor, size: 30,),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -52,7 +55,7 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(AppLocalizations.of(context)!.recoveryEmailSent),
-                backgroundColor: Colors.green,
+                backgroundColor: buttonColor,
               ),
             );
             Navigator.pop(context);
@@ -78,7 +81,7 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: logoColor,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -95,7 +98,7 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
                       style: GoogleFonts.montserrat(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: logoColor,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -104,8 +107,9 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
                     Text(
                       AppLocalizations.of(context)!.recoverPasswordSubtitle,
                       style: GoogleFonts.montserrat(
-                        fontSize: 15,
-                        color: Colors.white70,
+                        fontSize: 16,
+                        color: logoColor,
+                        fontWeight: FontWeight.w500
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -115,24 +119,24 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
                     TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: darkColor, fontWeight: FontWeight.w600, fontSize: 17),
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)!.email,
-                        labelStyle: const TextStyle(color: Colors.white70),
-                        prefixIcon: const Icon(Icons.email_outlined, color: Colors.white70),
+                        labelStyle: const TextStyle(color: darkColor, fontWeight: FontWeight.w600),
+                        prefixIcon: const Icon(Icons.email_outlined, color: darkColor),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.1),
+                        fillColor: logoColor.withOpacity(0.1),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white, width: 2),
+                          borderSide: const BorderSide(color: logoColor, width: 2),
                         ),
                         errorBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -190,7 +194,7 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
                         );
                       },
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 40),
 
                     // Volver al login
                     TextButton(
@@ -199,9 +203,10 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
                         AppLocalizations.of(context)!.backToLogin,
                         style: GoogleFonts.montserrat(
                           fontSize: 15,
-                          color: Colors.white,
+                          color: buttonColor,
                           decoration: TextDecoration.underline,
-                          decorationColor: Colors.white,
+                          decorationColor: buttonColor,
+                          fontWeight: FontWeight.w600
                         ),
                       ),
                     ),

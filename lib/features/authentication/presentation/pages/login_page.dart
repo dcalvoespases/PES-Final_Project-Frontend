@@ -23,8 +23,12 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
-  static const Color backgroundColor = Color(0xFF38A83F);
+  static const Color backgroundColor = Color(0xFFF5F5F5);
   static const Color buttonColor = Color(0xFF1B5E20);
+  static const Color logoColor = Color(0xFF4E8138);
+  static const Color boxColor = Color(0xFF639D4A);
+  static const Color darkColor = Color(0xFF14240F);
+
 
   @override
   void dispose() {
@@ -52,7 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
         backgroundColor: backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: logoColor, size: 30,),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -89,7 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: GoogleFonts.montserrat(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: logoColor,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -97,7 +101,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       AppLocalizations.of(context)!.loginSubtitle,
                       style: GoogleFonts.montserrat(
                         fontSize: 16,
-                        color: Colors.white70,
+                        color: logoColor,
+                        fontWeight: FontWeight.w500
                       ),
                     ),
                     const SizedBox(height: 40),
@@ -106,24 +111,24 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: darkColor, fontWeight: FontWeight.w600, fontSize: 17),
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)!.email,
-                        labelStyle: const TextStyle(color: Colors.white70),
-                        prefixIcon: const Icon(Icons.email_outlined, color: Colors.white70),
+                        labelStyle: const TextStyle(color: darkColor, fontWeight: FontWeight.w600),
+                        prefixIcon: const Icon(Icons.email_outlined, color: darkColor),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.1),
+                        fillColor: logoColor.withOpacity(0.1),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white, width: 2),
+                          borderSide: const BorderSide(color: logoColor, width: 2),
                         ),
                         errorBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -146,15 +151,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: darkColor, fontWeight: FontWeight.w600, fontSize: 17),
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)!.passwordHint,
-                        labelStyle: const TextStyle(color: Colors.white70),
-                        prefixIcon: const Icon(Icons.lock_outline, color: Colors.white70),
+                        labelStyle: const TextStyle(color: darkColor, fontWeight: FontWeight.w600),
+                        prefixIcon: const Icon(Icons.lock_outline, color: darkColor),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                            color: Colors.white70,
+                            color: darkColor,
                           ),
                           onPressed: () {
                             setState(() {
@@ -163,18 +168,18 @@ class _LoginScreenState extends State<LoginScreen> {
                           },
                         ),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.1),
+                        fillColor: logoColor.withOpacity(0.1),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white30),
+                          borderSide: const BorderSide(color: boxColor),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.white, width: 2),
+                          borderSide: const BorderSide(color: logoColor, width: 2),
                         ),
                         errorBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -191,11 +196,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 30),
 
                     // ¿Has olvidado tu contraseña?
                     Align(
-                      alignment: Alignment.centerRight,
+                      alignment: Alignment.center,
                       child: TextButton(
                         onPressed: () {
                           Navigator.push(
@@ -208,10 +213,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Text(
                           AppLocalizations.of(context)!.forgotPassword,
                           style: GoogleFonts.montserrat(
-                            color: Colors.white,
-                            fontSize: 14,
+                            color: darkColor,
+                            fontSize: 15,
                             decoration: TextDecoration.underline,
-                            decorationColor: Colors.white,
+                            decorationColor: darkColor,
+                            fontWeight: FontWeight.w600
                           ),
                         ),
                       ),
@@ -257,7 +263,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         );
                       },
                     ),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 70),
 
                     // ¿No tienes cuenta?
                     Column(
@@ -265,8 +271,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         Text(
                           AppLocalizations.of(context)!.noAccount,
                           style: GoogleFonts.montserrat(
-                            color: Colors.white70,
+                            color: buttonColor,
                             fontSize: 15,
+                            fontWeight: FontWeight.w500
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -283,11 +290,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Text(
                             AppLocalizations.of(context)!.register,
                             style: GoogleFonts.montserrat(
-                              color: Colors.white,
+                              color: buttonColor,
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
                               decoration: TextDecoration.underline,
-                              decorationColor: Colors.white,
+                              decorationColor: buttonColor,
                             ),
                             textAlign: TextAlign.center,
                           ),

@@ -277,6 +277,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get labelAddress => 'Dirección';
 
   @override
+  String get labelDescription => 'Descripción';
+
+  @override
   String get aboutMe => 'Sobre mí';
 
   @override
@@ -476,4 +479,52 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteProductButton => 'Eliminar producto';
+  
+  @override
+  String get editProfile => 'Editar perfil';
+
+  @override
+  String get updatedProfile => 'Perfil actualizado';
+
+  @override
+  String get tooShort => 'Valor demasiado corto';
+
+  @override
+  String get detectionTitle => 'Residuo detectado!';
+
+  @override
+  String get noWasteDetected => 'Residuo no detectado';
+
+  @override
+  String get confidence => 'Confianza';
+
+  @override
+  String get itemsDetected => 'Objetos detectados';
+
+  @override
+  String get containers => 'Contenedor';
+
+  @override
+  String get errorCapturingImage => 'Error al capturar la imagen';
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String get error => 'Error';
+
+  @override
+  String get containerPlastic => 'Plástico';
+
+  @override
+  String get containerGlass => 'Vidrio';
+
+  @override
+  String get containerPaper => 'Papel';
+
+  @override
+  String get containerOrganic => 'Orgánico';
+
+  @override
+  String get containerMetal => 'Metal';
 }
