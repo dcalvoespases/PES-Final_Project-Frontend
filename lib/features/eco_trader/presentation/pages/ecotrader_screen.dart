@@ -13,7 +13,6 @@ import '../../../../core/di/injection_container.dart' as di;
 import '../bloc/traders_bloc.dart';
 import '../bloc/traders_event.dart';
 import '../bloc/traders_state.dart';
-// dart:math removed (not needed)
 
 import '../../domain/entities/trader_user.dart';
 import '../../data/models/trader_user_model.dart';
@@ -33,6 +32,7 @@ class EcoTraderScreen extends StatefulWidget {
 
 class _EcoTraderScreenState extends State<EcoTraderScreen> {
   late Future<List<Product>> _postsFuture;
+  final Map<String, TraderUser> _fetchedTraders = {};
 
   @override
   void initState() {
@@ -44,6 +44,49 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
     setState(() {
       _postsFuture = PostsService().fetchPosts();
     });
+  }
+
+  Future<void> _ensureTraderLoaded(String id) async {
+    if (id.isEmpty) return;
+    if (_fetchedTraders.containsKey(id)) return;
+
+    try {
+      final data = await SessionManager.getUserById(id);
+      if (data == null) return;
+
+      String name = '';
+      String town = '';
+      String avatar = '';
+
+      if (data['name'] != null) name = '${data['name']}';
+      else if (data['displayName'] != null) name = '${data['displayName']}';
+      else if (data['username'] != null) name = '${data['username']}';
+
+      if (data['town'] != null) town = '${data['town']}';
+      else if (data['city'] != null) town = '${data['city']}';
+
+      if (data['avatar'] != null) avatar = '${data['avatar']}';
+      else if (data['avatar_url'] != null) avatar = '${data['avatar_url']}';
+      else if (data['picture'] != null) avatar = '${data['picture']}';
+      else if (data['photo'] != null) avatar = '${data['photo']}';
+
+      if (avatar.isEmpty && data['image'] != null) avatar = '${data['image']}';
+
+      final trader = TraderUserModel(
+        id: id,
+        name: name.isNotEmpty ? name : 'Usuario',
+        town: town,
+        avatarUrl: avatar.isNotEmpty ? avatar : 'https://via.placeholder.com/150',
+      );
+
+      if (mounted) {
+        setState(() {
+          _fetchedTraders[id] = trader;
+        });
+      }
+    } catch (e) {
+      print('Error cargando usuario $id: $e');
+    }
   }
 
   @override
@@ -204,14 +247,27 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                               ),
                               itemBuilder: (context, index) {
                                 final product = posts[index];
-                                final trader = state.traders.firstWhere(
-                                  (t) => t.id == product.traderId,
-                                  orElse: () => TraderUserModel(
-                                    id: product.traderId,
-                                    name: 'Usuario',
-                                    town: '',
-                                    avatarUrl: product.imageUrl,
-                                  ),
+                                // Intentar obtener el trader desde el estado cargado
+                                TraderUser? traderFromState;
+                                try {
+                                  traderFromState = state.traders.firstWhere((t) => t.id == product.traderId);
+                                } catch (_) {
+                                  traderFromState = null;
+                                }
+
+                                final cached = _fetchedTraders[product.traderId];
+
+                                if (cached == null && traderFromState == null && product.traderId.isNotEmpty) {
+                                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                                    _ensureTraderLoaded(product.traderId);
+                                  });
+                                }
+
+                                final TraderUser trader = traderFromState ?? cached ?? TraderUserModel(
+                                  id: product.traderId,
+                                  name: 'Usuario',
+                                  town: '',
+                                  avatarUrl: product.imageUrl,
                                 );
 
                                 return _ProductCard(trader: trader, product: product);
@@ -338,7 +394,12 @@ class _ProductCard extends StatelessWidget {
         onTap: () {
           Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => ProductDetailScreen(product: product, trader: trader),
-          ));
+          )).then((res) {
+            if (res == true) {
+              final parent = context.findAncestorStateOfType<_EcoTraderScreenState>();
+              parent?._reloadPosts();
+            }
+          });
         },
         child: Container(
           decoration: BoxDecoration(
@@ -377,11 +438,23 @@ class _ProductCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      trader.name,
-                      style: GoogleFonts.montserrat(color: Colors.white70, fontSize: 12),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 10,
+                          backgroundColor: Colors.grey[300],
+                          backgroundImage: trader.avatarUrl.isNotEmpty ? NetworkImage(trader.avatarUrl) : null,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            trader.name,
+                            style: GoogleFonts.montserrat(color: Colors.white70, fontSize: 12),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

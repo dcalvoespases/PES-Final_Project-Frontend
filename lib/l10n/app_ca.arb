@@ -110,8 +110,7 @@
   "createProd": "Crear producte",
   "searchUsers": "Buscar usuaris",
   "nameOrCity": "Nom o ciutat...",
-
-   "welcomeSubtitle": "Recicla amb nosaltres",
+  "welcomeSubtitle": "Recicla amb nosaltres",
   "or": "O",
   "loginTitle": "Inicia sessió",
   "loginSubtitle": "Benvingut de nou!",
@@ -139,5 +138,18 @@
   "usernameMinLength": "Mínim 3 caràcters",
   "passwordsDoNotMatch": "Les contrasenyes no coincideixen",
   "confirmPasswordRequired": "Confirma la contrasenya",
-  "save": "Guardar"
+  "save": "Guardar",
+  "description": "Descripció",
+  "contactTraderPlaceholder": "Contactar amb el venedor",
+  "contactTraderButton": "Contactar",
+  "errorCreatingProduct": "No s'ha pogut crear el producte",
+  "newProduct": "Nou producte",
+  "title": "Títol",
+  "enterTitle": "Introdueix un títol",
+  "enterDescription": "Introdueix una descripció",
+  "imageOptional": "Imatge (opcional)",
+  "deleteProductTitle": "Eliminar producte",
+  "deleteProductConfirm": "Estàs segur que vols eliminar aquest producte? Aquesta acció és permanent i irreversible.",
+  "deleteProductSuccess": "El producte ha estat eliminat correctament.",
+  "deleteProfileButton": "Eliminar producte"
 }

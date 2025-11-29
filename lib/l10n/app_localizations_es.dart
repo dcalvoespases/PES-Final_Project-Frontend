@@ -435,4 +435,45 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get save => 'Guardar';
+
+  @override
+  String get description => 'Descripción';
+
+  @override
+  String get contactTraderPlaceholder => 'Contactar al vendedor';
+
+  @override
+  String get contactTraderButton => 'Contactar';
+
+  @override
+  String get errorCreatingProduct => 'No se pudo crear el producto';
+
+  @override
+  String get newProduct => 'Nuevo producto';
+
+  @override
+  String get title => 'Título';
+
+  @override
+  String get enterTitle => 'Introduce título';
+
+  @override
+  String get enterDescription => 'Introduce una descripción';
+
+  @override
+  String get imageOptional => 'Imagen (opcional)';
+
+  @override
+  String get deleteProductTitle => 'Eliminar producto';
+
+  @override
+  String get deleteProductConfirm =>
+      '¿Estás seguro de que quieres eliminar este producto? Esta acción es permanente e irreversible.';
+
+  @override
+  String get deleteProductSuccess =>
+      'El producto ha sido eliminado correctamente.';
+
+  @override
+  String get deleteProductButton => 'Eliminar producto';
 }

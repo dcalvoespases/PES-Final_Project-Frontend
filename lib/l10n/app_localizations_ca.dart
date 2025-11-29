@@ -254,7 +254,7 @@ class AppLocalizationsCa extends AppLocalizations {
       'El teu compte ha estat eliminat correctament.';
 
   @override
-  String get deleteProfileButton => 'Eliminar perfil';
+  String get deleteProfileButton => 'Eliminar producte';
 
   @override
   String get loadingProfile => 'Carregant perfil...';
@@ -436,4 +436,45 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get save => 'Guardar';
+
+  @override
+  String get description => 'Descripció';
+
+  @override
+  String get contactTraderPlaceholder => 'Contactar amb el venedor';
+
+  @override
+  String get contactTraderButton => 'Contactar';
+
+  @override
+  String get errorCreatingProduct => 'No s\'ha pogut crear el producte';
+
+  @override
+  String get newProduct => 'Nou producte';
+
+  @override
+  String get title => 'Títol';
+
+  @override
+  String get enterTitle => 'Introdueix un títol';
+
+  @override
+  String get enterDescription => 'Introdueix una descripció';
+
+  @override
+  String get imageOptional => 'Imatge (opcional)';
+
+  @override
+  String get deleteProductTitle => 'Eliminar producte';
+
+  @override
+  String get deleteProductConfirm =>
+      'Estàs segur que vols eliminar aquest producte? Aquesta acció és permanent i irreversible.';
+
+  @override
+  String get deleteProductSuccess =>
+      'El producte ha estat eliminat correctament.';
+
+  @override
+  String get deleteProductButton => 'Delete product';
 }

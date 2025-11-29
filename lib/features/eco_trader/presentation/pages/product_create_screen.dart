@@ -80,7 +80,7 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
         context: context,
         builder: (_) => AlertDialog(
           title: const Text('Error'),
-          content: Text('No se pudo crear el producto: $e'),
+          content: Text('${AppLocalizations.of(context)!.errorCreatingProduct}: $e'),
           actions: [
             TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK')),
           ],
@@ -93,7 +93,7 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Nuevo producto', style: GoogleFonts.montserrat()),
+        title: Text(AppLocalizations.of(context)!.newProduct, style: GoogleFonts.montserrat()),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -103,33 +103,33 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
             children: [
               TextFormField(
                 controller: _titleCtrl,
-                decoration: const InputDecoration(labelText: 'Título'),
-                validator: (v) => v == null || v.trim().isEmpty ? 'Introduce un título' : null,
+                decoration: InputDecoration(labelText: AppLocalizations.of(context)!.title),
+                validator: (v) => v == null || v.trim().isEmpty ? AppLocalizations.of(context)!.enterTitle : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _descCtrl,
-                decoration: const InputDecoration(labelText: 'Descripción'),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context)!.description),
                 minLines: 2,
                 maxLines: 4,
-                validator: (v) => v == null || v.trim().isEmpty ? 'Introduce una descripción' : null,
+                validator: (v) => v == null || v.trim().isEmpty ? AppLocalizations.of(context)!.enterDescription : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _pointsCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Ecopoints (precio)'),
+                decoration: InputDecoration(labelText: 'Ecopoints'),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _imageCtrl,
-                decoration: const InputDecoration(labelText: 'URL imagen (opcional)'),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context)!.imageOptional),
               ),
               const Spacer(),
               ElevatedButton(
                 onPressed: _submit,
                 style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                child: const Text('Crear producto'),
+                child: Text(AppLocalizations.of(context)!.createProd),
               ),
             ],
           ),

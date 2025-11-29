@@ -337,4 +337,20 @@ class PostsService {
       throw Exception('Error creating post: ${response.statusCode} ${response.body}');
     }
   }
+
+  /// Eliminar una publicación por id. Requiere autenticación.
+  Future<bool> deletePost(String id) async {
+    final url = '${_baseUrl()}/publications/trades/$id';
+
+    try {
+      final response = await SessionManager.deleteWithAuth(url);
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return true;
+      }
+      // Si 401/403, lanzamos excepción para que el caller la maneje
+      throw Exception('Error deleting post: ${response.statusCode} ${response.body}');
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

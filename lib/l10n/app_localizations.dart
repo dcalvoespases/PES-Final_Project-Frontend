@@ -933,6 +933,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get save;
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @contactTraderPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact trader placeholder'**
+  String get contactTraderPlaceholder;
+
+  /// No description provided for @contactTraderButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get contactTraderButton;
+
+  /// No description provided for @errorCreatingProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'The product could not be created'**
+  String get errorCreatingProduct;
+
+  /// No description provided for @newProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'New product'**
+  String get newProduct;
+
+  /// No description provided for @title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get title;
+
+  /// No description provided for @enterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter title'**
+  String get enterTitle;
+
+  /// No description provided for @enterDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter description'**
+  String get enterDescription;
+
+  /// No description provided for @imageOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Image (optional)'**
+  String get imageOptional;
+
+  /// No description provided for @deleteProductTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete product'**
+  String get deleteProductTitle;
+
+  /// No description provided for @deleteProductConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this product? This action is permanent and irreversible.'**
+  String get deleteProductConfirm;
+
+  /// No description provided for @deleteProductSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'The product has been deleted successfully.'**
+  String get deleteProductSuccess;
+
+  /// No description provided for @deleteProductButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete product'**
+  String get deleteProductButton;
 }
 
 class _AppLocalizationsDelegate

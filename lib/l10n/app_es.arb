@@ -110,7 +110,6 @@
   "createProd": "Crear producto",
   "searchUsers": "Buscar usuarios",
   "nameOrCity": "Nombre o ciudad...",
-  
   "welcomeSubtitle": "Recicla con nosotros",
   "or": "O",
   "loginTitle": "Iniciar sesión",
@@ -139,5 +138,18 @@
   "usernameMinLength": "Mínimo 3 caracteres",
   "passwordsDoNotMatch": "Las contraseñas no coinciden",
   "confirmPasswordRequired": "Confirma la contraseña",
-  "save": "Guardar"
+  "save": "Guardar",
+  "description": "Descripción",
+  "contactTraderPlaceholder": "Contactar al vendedor",
+  "contactTraderButton": "Contactar",
+  "errorCreatingProduct": "No se pudo crear el producto",
+  "newProduct": "Nuevo producto",
+  "title": "Título",
+  "enterTitle": "Introduce título",
+  "enterDescription": "Introduce una descripción",
+  "imageOptional": "Imagen (opcional)",
+  "deleteProductTitle": "Eliminar producto",
+  "deleteProductConfirm": "¿Estás seguro de que quieres eliminar este producto? Esta acción es permanente e irreversible.",
+  "deleteProductSuccess": "El producto ha sido eliminado correctamente.",
+  "deleteProductButton": "Eliminar producto"
 }
