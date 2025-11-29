@@ -479,7 +479,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteProductButton => 'Eliminar producto';
-  
+
   @override
   String get editProfile => 'Editar perfil';
 
