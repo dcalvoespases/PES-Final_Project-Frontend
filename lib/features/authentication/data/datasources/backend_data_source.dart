@@ -18,6 +18,9 @@ abstract class BackendDataSource {
 
   /// Cierra sesión en el backend
   Future<void> logoutUser(String jwtToken);
+
+  /// Borrar cuenta en el backend
+  Future<void> deleteUser(String jwtToken);
 }
 
 class BackendDataSourceImpl implements BackendDataSource {
@@ -189,4 +192,41 @@ class BackendDataSourceImpl implements BackendDataSource {
       return;
     }
   }
+
+  @override
+  Future<void> deleteUser(String jwtToken) async {
+    try {
+      print('🔵 DEBUG BackendDataSource - Eliminando usuario en backend');
+      print('🔵 URL: $_baseUrl/me');
+      print('🔵 JWT Token: ${jwtToken.substring(0, 20)}...');
+
+      final response = await client.delete(
+        Uri.parse('$_baseUrl/me'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $jwtToken',
+        },
+      );
+
+      print('🔵 Response Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        print('✅ Eliminación exitosa en backend');
+        return;
+      } else if (response.statusCode == 401) {
+        // Token ya expirado, no es un error crítico
+        print('⚠️ Token ya expirado en backend');
+        return;
+      } else {
+        print('⚠️ Error al borrar cuenta en backend (${response.statusCode})');
+        // No lanzar excepción, continuar con logout local
+        return;
+      }
+    } catch (e) {
+      print('⚠️ ERROR en deleteUser (no crítico): $e');
+      // No lanzar excepción, permitir que el logout local continúe
+      return;
+    }
+  }
+
 }

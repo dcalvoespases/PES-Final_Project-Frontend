@@ -34,4 +34,7 @@ abstract class AuthRepository {
 
   /// Sincronizar con backend
   Future<Either<Failure, void>> syncWithBackend(String firebaseToken);
+
+  // Eliminar cuenta
+  Future<Either<Failure, void>> deleteAccount();
 }

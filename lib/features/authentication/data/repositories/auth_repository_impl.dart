@@ -268,5 +268,29 @@ class AuthRepositoryImpl implements AuthRepository {
       return Left(ServerFailure('Error en sincronización: ${e.toString()}'));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> deleteAccount() async {
+    try {
+      // 1. Obtener token JWT
+      final tokenModel = await localDataSource.getCachedToken();
+
+      // 2. Borrar cuenta backend (si hay token)
+      if (tokenModel != null) {
+        try {
+          await backendDataSource.deleteUser(tokenModel.token);
+        } catch (e) {
+          // Continuar aunque falle el logout en backend
+        }
+      }
+
+      // 3. Limpiar caché local
+      await localDataSource.clearAllCache();
+
+      return const Right(null);
+    } catch (e) {
+      return Left(AuthenticationFailure('Error al borrar cuenta: ${e.toString()}'));
+    }
+  }
 }
       

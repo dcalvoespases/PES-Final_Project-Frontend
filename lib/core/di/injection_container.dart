@@ -20,6 +20,7 @@ import '../../features/authentication/domain/usecases/logout_usecase.dart';
 import '../../features/authentication/domain/usecases/send_password_reset_usecase.dart';
 import '../../features/authentication/domain/usecases/get_current_user_usecase.dart';
 import '../../features/authentication/domain/usecases/check_auth_status_usecase.dart';
+import '../../features/authentication/domain/usecases/delete_account_usecase.dart';
 import '../../features/authentication/presentation/bloc/auth_bloc.dart';
 
 // EcoTrader imports
@@ -123,6 +124,7 @@ Future<void> init() async {
       sendPasswordReset: sl(),
       getCurrentUser: sl(),
       checkAuthStatus: sl(),
+      deleteAccount: sl(),
     ),
   );
 
@@ -134,6 +136,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => SendPasswordResetUseCase(sl()));
   sl.registerLazySingleton(() => GetCurrentUserUseCase(sl()));
   sl.registerLazySingleton(() => CheckAuthStatusUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteAccountUsecase(sl()));
 
   // -------------------- Repository --------------------
   sl.registerLazySingleton<AuthRepository>(

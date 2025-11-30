@@ -65,3 +65,7 @@ class AuthErrorDismissed extends AuthEvent {
 class ContinueWithoutLoginRequested extends AuthEvent {
   const ContinueWithoutLoginRequested();
 }
+
+class DeletionRequested extends AuthEvent {
+  const DeletionRequested();
+}

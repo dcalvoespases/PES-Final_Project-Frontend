@@ -6,6 +6,7 @@ import '../../domain/usecases/logout_usecase.dart';
 import '../../domain/usecases/send_password_reset_usecase.dart';
 import '../../domain/usecases/get_current_user_usecase.dart';
 import '../../domain/usecases/check_auth_status_usecase.dart';
+import '../../domain/usecases/delete_account_usecase.dart';
 import '../../../../core/usecases/usecase.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
@@ -18,6 +19,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final SendPasswordResetUseCase sendPasswordReset;
   final GetCurrentUserUseCase getCurrentUser;
   final CheckAuthStatusUseCase checkAuthStatus;
+  final DeleteAccountUsecase deleteAccount;
 
   AuthBloc({
     required this.loginWithEmail,
@@ -27,6 +29,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required this.sendPasswordReset,
     required this.getCurrentUser,
     required this.checkAuthStatus,
+    required this.deleteAccount,
   }) : super(const AuthInitial()) {
     on<LoginWithEmailRequested>(_onLoginWithEmail);
     on<LoginWithGoogleRequested>(_onLoginWithGoogle);
@@ -36,6 +39,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<CheckAuthStatusRequested>(_onCheckAuthStatus);
     on<AuthErrorDismissed>(_onAuthErrorDismissed);
     on<ContinueWithoutLoginRequested>(_onContinueWithoutLoginRequested);
+    on<DeletionRequested>(_onDeletion);
   }
 
   Future<void> _onLoginWithEmail(
@@ -157,4 +161,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     // UI can react (profile will show login/register message).
     emit(const Unauthenticated());
   }
+
+  Future<void> _onDeletion(
+    DeletionRequested event,
+    Emitter<AuthState> emit,
+    ) async {
+      emit(const AuthLoading());
+
+      final result = await deleteAccount(NoParams());
+
+      result.fold(
+      (failure) => emit(AuthError(failure.message)),
+      (_) => emit(const Unauthenticated()),
+    );
+    }
 }

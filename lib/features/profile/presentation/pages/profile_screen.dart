@@ -67,6 +67,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  void _handleDeleteAccount() {
+    // Disparar evento de eliminación de cuenta al AuthBloc
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    context.read<AuthBloc>().add(const DeletionRequested());
+    context.read<ProfileBloc>().add(const ResetProfileRequested());
+  }
+
+  void _confirmDeleteAccount() {
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(AppLocalizations.of(context)!.deleteAccountTitle),
+          content: Text(
+            AppLocalizations.of(context)!.deleteAccountConfirm,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(AppLocalizations.of(context)!.cancel),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                _handleDeleteAccount();
+              },
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              child: Text(AppLocalizations.of(context)!.deleteAccountTitle),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
@@ -205,6 +240,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _buildInfoSection(profile),
               const SizedBox(height: 30),
               _buildLogoutButton(),
+              const SizedBox(height: 30),
+              _buildDeleteButton(),
             ],
           ),
         ),
@@ -518,6 +555,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         child: Text(AppLocalizations.of(context)!.logout),
+      ),
+    );
+  }
+
+  Widget _buildDeleteButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: ElevatedButton(
+        onPressed: _confirmDeleteAccount,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.red.shade600,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: GoogleFonts.montserrat(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        child: Text(AppLocalizations.of(context)!.deleteProfileButton),
       ),
     );
   }
