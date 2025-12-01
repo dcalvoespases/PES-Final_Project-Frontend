@@ -98,17 +98,16 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
       child: Scaffold(
         backgroundColor: backgroundColor,
         appBar: AppBar(
+          centerTitle: true,
           backgroundColor: backgroundColor,
           elevation: 0,
           automaticallyImplyLeading: false,
-          title: Center(
-            child: Text(
-              AppLocalizations.of(context)!.ecotraderTitle,
-              style: GoogleFonts.montserrat(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
+          title: Text(
+            AppLocalizations.of(context)!.ecotraderTitle,
+            style: GoogleFonts.montserrat(
+              color: Colors.white,
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
             ),
           ),
           actions: [
@@ -225,7 +224,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
                             if (snapshot.hasError) {
                               return Center(
-                                child: Text('Error cargando publicaciones: ${snapshot.error}', style: GoogleFonts.montserrat(color: Colors.white)),
+                                child: Text(AppLocalizations.of(context)!.loginRequiredMessage, style: GoogleFonts.montserrat(color: Colors.white)),
                               );
                             }
 
