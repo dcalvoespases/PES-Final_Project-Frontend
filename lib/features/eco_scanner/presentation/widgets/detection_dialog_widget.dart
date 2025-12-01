@@ -29,9 +29,12 @@ class DetectionDialogWidget extends StatelessWidget {
     const containerColors = {
       'PlasticContainer': Color(0xFFFFD700),
       'GlassContainer': Color(0xFF90EE90),
-      'PaperContainer': Color(0xFFA0522D),
-      'OrganicContainer': Color(0xFF008000),
+      'PaperContainer': Color.fromARGB(255, 17, 0, 205),
+      'OrganicContainer': Color.fromARGB(255, 143, 86, 1),
       'MetalContainer': Color(0xFFC0C0C0),
+      'ElectricContainer': Color.fromARGB(255, 245, 21, 21),
+      'TextileContainer'  : Color.fromARGB(255, 255, 106, 0),
+      'Unrecyclable' : Color(0xFF808080),
     };
 
     return Dialog(

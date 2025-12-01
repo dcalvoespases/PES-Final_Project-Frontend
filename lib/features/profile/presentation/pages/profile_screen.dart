@@ -420,6 +420,65 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          // Description shown with multiline styling (matches app style)
+          _buildMultilineInfoTile(
+            Icons.info_outline,
+            AppLocalizations.of(context)!.labelDescription ?? 'Descripción',
+            profile.description ?? '',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMultilineInfoTile(IconData icon, String label, String value) {
+    final displayValue = value.isNotEmpty ? value : AppLocalizations.of(context)!.notSpecified;
+    final isEmpty = value.trim().isEmpty;
+
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: isEmpty ? Colors.grey.shade100 : logoColor.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isEmpty ? Colors.grey.shade300 : boxColor,
+          width: 1,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            icon,
+            color: isEmpty ? Colors.grey : logoColor,
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: GoogleFonts.montserrat(
+                    color: isEmpty ? Colors.grey.shade500 : darkGreen,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  displayValue,
+                  style: GoogleFonts.montserrat(
+                    color: isEmpty ? Colors.grey : darkGreen,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
