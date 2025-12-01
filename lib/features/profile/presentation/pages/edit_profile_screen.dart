@@ -113,7 +113,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (_addressController.text.trim().isNotEmpty) updatedFields['address'] = _addressController.text.trim();
     if (_phoneController.text.trim().isNotEmpty) updatedFields['phone'] = int.tryParse(_phoneController.text.trim());
     if (_birthDateController.text.trim().isNotEmpty) updatedFields['birth_date'] = _birthDateController.text.trim();
-    if (_descriptionController.text.trim().isNotEmpty) updatedFields['description'] = _descriptionController.text.trim();
+    // Allow clearing the description: send an empty string if the user removed it.
+    final currentDesc = (widget.currentData['description'] ?? '').toString().trim();
+    final newDesc = _descriptionController.text.trim();
+    if (newDesc != currentDesc) updatedFields['description'] = newDesc;
 
     if (updatedFields.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
