@@ -152,7 +152,7 @@
   "deleteProductTitle": "Eliminar producte",
   "deleteProductConfirm": "Estàs segur que vols eliminar aquest producte? Aquesta acció és permanent i irreversible.",
   "deleteProductSuccess": "El producte ha estat eliminat correctament.",
-  "deleteProfileButton": "Eliminar producte",
+  "deleteProductButton": "Eliminar producte",
   "editProfile": "Editar perfil",
   "updatedProfile": "Perfil actualitzat",
   "tooShort": "Valor massa curt",
