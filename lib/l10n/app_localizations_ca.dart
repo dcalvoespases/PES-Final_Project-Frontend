@@ -480,7 +480,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get deleteProductButton => 'Delete product';
-  
+
   @override
   String get editProfile => 'Editar perfil';
 

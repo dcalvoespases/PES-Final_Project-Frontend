@@ -1017,6 +1017,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete product'**
   String get deleteProductButton;
+
   /// No description provided for @editProfile.
   ///
   /// In en, this message translates to:

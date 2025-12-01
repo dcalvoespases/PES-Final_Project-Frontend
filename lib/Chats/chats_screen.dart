@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../nav_bar.dart';
 import '../l10n/app_localizations.dart';
-import 'sample_chat.dart'; // <-- importamos la pantalla de ejemplo
+import 'chats_controller.dart';
+import 'sample_chat.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 
 class ChatsScreen extends StatefulWidget {
   const ChatsScreen({super.key});
@@ -15,39 +18,41 @@ class ChatsScreen extends StatefulWidget {
 class _ChatsScreenState extends State<ChatsScreen> {
   final Color backgroundColor = const Color(0xFF38A83F);
 
-  // 💬 Lista de chats (antes fakeChats)
   List<Map<String, dynamic>> chats = [];
 
   @override
   void initState() {
     super.initState();
-    _loadChats(); // Cargar chats al iniciar (placeholder)
+    _loadChats();
   }
 
-  // 🔹 Placeholder para cargar chats desde backend
   Future<void> _loadChats() async {
-    // Temporal: datos de prueba
+    final url = Uri.parse("https://tu-backend.com/api/chats");
+
+    final res = await http.get(url, headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+    });
+
+    if (res.statusCode != 200) return;
+
+    final data = jsonDecode(res.body) as List<dynamic>;
+
     setState(() {
-      chats = [
-        {
-          'id': 'chat1',
-          'name': 'Marta',
-          'lastMessage': 'De acuerdo!!',
-          'image':
-              'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBBL0wZkKc0BaJDo3kDOlmjU5BFLMpCh4D9A&s',
-        },
-        {
-          'id': 'chat2',
-          'name': 'Carlos',
-          'lastMessage': 'Perfee',
-          'image':
-              'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJM1dUaoL8kqjZ5zfUhacQHIMF41uP1psAKQ&s',
-        },
-      ];
+      chats = data.map((c) {
+        final other = c["other_user"];
+        final last = c["last_message"];
+
+        return {
+          "id": c["id"],
+          "name": "${other["name"]} ${other["surname"]}",
+          "lastMessage": last?["content"] ?? "",
+          "image": other["profile_picture"],
+        };
+      }).toList();
     });
   }
 
-  // 🔹 Abrir chat individual
   void _openChat(Map<String, dynamic> chat) {
     if (chat['name'] == 'Marta') {
       Navigator.push(
@@ -66,7 +71,6 @@ class _ChatsScreenState extends State<ChatsScreen> {
       body: SafeArea(
         child: Stack(
           children: [
-            // 🔝 Cabecera superior
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Row(
@@ -82,16 +86,13 @@ class _ChatsScreenState extends State<ChatsScreen> {
                     ),
                   ),
                   IconButton(
-                    onPressed: () {
-                      // (Futuro) búsqueda de chats
-                    },
+                    onPressed: () {},
                     icon: const Icon(Icons.search, color: Colors.white, size: 28),
                   ),
                 ],
               ),
             ),
 
-            // 💬 Lista de chats
             Padding(
               padding: const EdgeInsets.only(top: 70, bottom: 70),
               child: ListView.builder(
@@ -131,7 +132,6 @@ class _ChatsScreenState extends State<ChatsScreen> {
               ),
             ),
 
-            // 🔽 Barra inferior (reutilizable)
             const Align(
               alignment: Alignment.bottomCenter,
               child: NavBar(currentScreen: 'chats'),
