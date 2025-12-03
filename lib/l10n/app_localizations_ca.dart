@@ -254,7 +254,7 @@ class AppLocalizationsCa extends AppLocalizations {
       'El teu compte ha estat eliminat correctament.';
 
   @override
-  String get deleteProfileButton => 'Eliminar producte';
+  String get deleteProfileButton => 'Eliminar perfil';
 
   @override
   String get loadingProfile => 'Carregant perfil...';
@@ -479,7 +479,7 @@ class AppLocalizationsCa extends AppLocalizations {
       'El producte ha estat eliminat correctament.';
 
   @override
-  String get deleteProductButton => 'Delete product';
+  String get deleteProductButton => 'Eliminar producte';
 
   @override
   String get editProfile => 'Editar perfil';

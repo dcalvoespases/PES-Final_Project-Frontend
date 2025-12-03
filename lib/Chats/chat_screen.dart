@@ -1,11 +1,9 @@
+// chat_screen.dart
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:peskaos_front/l10n/app_localizations.dart';
-import 'package:intl/intl.dart';
-import 'chats_screen.dart';
-import 'chat_controller.dart';
-import 'message.dart';
+import 'package:provider/provider.dart';
 import 'chat.dart';
+import 'chat_controller.dart';
+import '../l10n/app_localizations.dart';
 
 class ChatScreen extends StatefulWidget {
   final Chat chat;
@@ -17,43 +15,15 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  late ChatDetailController controller;
-  final TextEditingController inputController = TextEditingController();
-  final ScrollController scrollController = ScrollController();
+  final TextEditingController _textController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
 
-  @override
-  void initState() {
-    super.initState();
-    controller = ChatDetailController(chat: widget.chat);
-
-    controller.loadMessages();
-    controller.addListener(() {
-      setState(() {});
-      _scrollToBottom();
-    });
-  }
-
-  @override
-  void dispose() {
-    controller.dispose();
-    inputController.dispose();
-    scrollController.dispose();
-    super.dispose();
-  }
-
-  void _send() {
-    final text = inputController.text.trim();
-    if (text.isEmpty) return;
-    controller.sendMessage(text);
-    inputController.clear();
-  }
-
-  void _scrollToBottom() {
+  void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (scrollController.hasClients) {
-        scrollController.animateTo(
-          scrollController.position.maxScrollExtent + 80,
-          duration: const Duration(milliseconds: 200),
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
         );
       }
@@ -61,31 +31,48 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    final controller = Provider.of<ChatController>(context, listen: false);
+    controller.loadMessages();
+    controller.markMessagesAsRead();
+    controller.setupSocketListener();
+
+    // Escuchar cambios y hacer scroll automático
+    controller.addListener(_scrollToEnd);
+  }
+
+  @override
+  void dispose() {
+    final controller = Provider.of<ChatController>(context, listen: false);
+    controller.removeListener(_scrollToEnd);
+    _textController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _sendMessage() {
+    final text = _textController.text.trim();
+    if (text.isEmpty) return;
+    final controller = Provider.of<ChatController>(context, listen: false);
+    controller.sendMessage(text);
+    _textController.clear();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
+    final controller = Provider.of<ChatController>(context);
 
     return Scaffold(
-      backgroundColor: backgroundColor,
       appBar: AppBar(
-        backgroundColor: backgroundColor,
-        elevation: 0,
-        titleSpacing: 0,
+        backgroundColor: const Color(0xFF38A83F),
         title: Row(
           children: [
             CircleAvatar(
-              radius: 20,
-              child:
-                  Text(widget.chat.otherUserId.substring(0, 1).toUpperCase()),
+              backgroundImage: NetworkImage(widget.chat.other.avatarUrl ?? ''),
             ),
             const SizedBox(width: 10),
-            Text(
-              widget.chat.otherUserId,
-              style: GoogleFonts.montserrat(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
+            Text(widget.chat.other.name ?? widget.chat.other.username),
           ],
         ),
       ),
@@ -93,114 +80,50 @@ class _ChatScreenState extends State<ChatScreen> {
         children: [
           Expanded(
             child: ListView.builder(
-              controller: scrollController,
-              padding:
-                  const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-              itemCount: controller.messages.length,
+              controller: _scrollController,
+              padding: const EdgeInsets.all(10),
+              itemCount: controller.chat.messages.length,
               itemBuilder: (context, index) {
-                final msg = controller.messages[index];
-                final isMe = msg.senderId == widget.chat.myUserId;
+                final msg = controller.chat.messages[index];
+                final isMe = msg.sender.id == controller.currentUser.id;
 
                 return Align(
-                  alignment:
-                      isMe ? Alignment.centerRight : Alignment.centerLeft,
+                  alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
                   child: Container(
                     margin: const EdgeInsets.symmetric(vertical: 4),
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 8, horizontal: 12),
-                    constraints: BoxConstraints(
-                        maxWidth:
-                            MediaQuery.of(context).size.width * 0.75),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: isMe
-                          ? Colors.greenAccent.shade700
-                          : Colors.white.withOpacity(0.9),
-                      borderRadius: BorderRadius.only(
-                        topLeft: const Radius.circular(12),
-                        topRight: const Radius.circular(12),
-                        bottomLeft: Radius.circular(isMe ? 12 : 0),
-                        bottomRight: Radius.circular(isMe ? 0 : 12),
-                      ),
+                      color: isMe ? Colors.green[400] : Colors.white12,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          msg.text,
-                          style: TextStyle(
-                              color:
-                                  isMe ? Colors.white : Colors.black87),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              DateFormat('dd/MM/yy HH:mm')
-                                  .format(msg.timestamp),
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: isMe
-                                    ? Colors.white70
-                                    : Colors.black54,
-                              ),
-                            ),
-                            if (isMe) ...[
-                              const SizedBox(width: 4),
-                              Icon(
-                                msg.isRead ? Icons.done_all : Icons.done,
-                                size: 18,
-                                color: msg.isRead
-                                    ? Colors.blue
-                                    : Colors.white,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ],
+                    child: Text(
+                      msg.text,
+                      style: const TextStyle(color: Colors.white),
                     ),
                   ),
                 );
               },
             ),
           ),
-          SafeArea(
-            child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              color: Colors.white.withOpacity(0.05),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: inputController,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: InputDecoration(
-                        hintText:
-                            AppLocalizations.of(context)!.typeMessage,
-                        hintStyle: const TextStyle(color: Colors.white70),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        filled: true,
-                        fillColor: Colors.white.withOpacity(0.15),
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
-                      ),
-                      onSubmitted: (_) => _send(), // igual que el mock
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            color: Colors.black12,
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _textController,
+                    decoration: InputDecoration(
+                      hintText: AppLocalizations.of(context)!.typeMessage,
+                      border: InputBorder.none,
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  CircleAvatar(
-                    backgroundColor: Colors.white.withOpacity(0.2),
-                    child: IconButton(
-                      icon: const Icon(Icons.send, color: Colors.white),
-                      onPressed: _send,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.send, color: Colors.white),
+                  onPressed: _sendMessage,
+                ),
+              ],
             ),
           ),
         ],

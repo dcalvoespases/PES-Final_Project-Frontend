@@ -1,79 +1,72 @@
 // chat.dart
+import 'user.dart';
 import 'message.dart';
 
-/// Representa un chat 1:1 entre dos usuarios
 class Chat {
-  final String id;          // ID único del chat
-  final String myUserId;    // Mi usuario
-  final String otherUserId; // Usuario con el que hablo
-  List<Message> messages;    // Lista de mensajes del chat
+  final String id;
+  final User me;
+  final User other;
+  List<Message> messages;
+  String? lastMessage;
+  DateTime? updatedAt;
+  int unreadCount;
 
   Chat({
     required this.id,
-    required this.myUserId,
-    required this.otherUserId,
+    required this.me,
+    required this.other,
     this.messages = const [],
+    this.lastMessage,
+    this.updatedAt,
+    this.unreadCount = 0,
   });
 
-  /// Crear Chat desde JSON (por ejemplo desde backend)
-  factory Chat.fromJson(Map<String, dynamic> json, String currentUserId) {
-    // Determinar quién es "otro usuario"
-    String otherId = (json['user1Id'] == currentUserId)
-        ? json['user2Id']
-        : json['user1Id'];
+  factory Chat.fromJson(Map<String, dynamic> json, User currentUser) {
+    final user1 = User.fromJson(json['user1']);
+    final user2 = User.fromJson(json['user2']);
+    final otherUser = (user1.id == currentUser.id) ? user2 : user1;
 
     return Chat(
       id: json['id'] ?? '',
-      myUserId: currentUserId,
-      otherUserId: otherId,
+      me: currentUser,
+      other: otherUser,
       messages: (json['messages'] as List<dynamic>? ?? [])
-          .map((msg) => Message.fromJson(msg))
-          .toList(),
+        .map((m) => Message.fromJson(
+              json: m,
+              sender: (m['sender_id'] == currentUser.id) ? currentUser : otherUser,
+              receiver: (m['sender_id'] == currentUser.id) ? otherUser : currentUser,
+            ))
+        .toList(),
+      lastMessage: json['lastMessage'],
+      updatedAt: json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : null,
+      unreadCount: json['unread_count'] ?? 0,
     );
   }
 
-  /// Convertir Chat a JSON (para enviar al backend)
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'myUserId': myUserId,
-      'otherUserId': otherUserId,
-      'messages': messages.map((msg) => msg.toJson()).toList(),
+      'user1': me.toJson(),
+      'user2': other.toJson(),
+      'messages': messages.map((m) => m.toJson()).toList(),
     };
   }
 
-  /// Placeholder: cargar mensajes desde backend
-  Future<void> loadMessages() async {
-    // TODO: reemplazar con llamada real a backend
-    messages = [
-      Message(
-        id: 'msg1',
-        senderId: myUserId,
-        receiverId: otherUserId,
-        text: 'Hola, ¿cómo estás?',
-        timestamp: DateTime.now().subtract(const Duration(minutes: 5)),
-      ),
-      Message(
-        id: 'msg2',
-        senderId: otherUserId,
-        receiverId: myUserId,
-        text: '¡Bien! ¿Y tú?',
-        timestamp: DateTime.now().subtract(const Duration(minutes: 2)),
-      ),
-    ];
+  /// Añadir mensaje nuevo (real del usuario o recibido por socket)
+  void addMessage(Message message) {
+    messages.add(message);
+    lastMessage = message.text;
+    updatedAt = message.timestamp;
+    if (message.sender.id != me.id) unreadCount++;
   }
 
-  /// Placeholder: enviar mensaje
-  Future<void> sendMessage(String text) async {
-    final message = Message(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      senderId: myUserId,
-      receiverId: otherUserId,
-      text: text,
-      timestamp: DateTime.now(),
-    );
-
-    // TODO: enviar mensaje al backend
-    messages.add(message);
+  /// Marcar todos los mensajes como leídos
+  void markAsRead() {
+    unreadCount = 0;
+    for (var msg in messages) {
+      if (msg.status.index < MessageStatus.read.index) {
+        msg.status = MessageStatus.read;
+      }
+    }
   }
 }

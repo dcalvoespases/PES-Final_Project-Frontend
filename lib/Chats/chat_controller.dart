@@ -1,85 +1,85 @@
-import 'package:flutter/foundation.dart';
-import 'chat_screen.dart';
-import 'message.dart';
+// chat_controller.dart
+import 'package:flutter/material.dart';
 import 'chat.dart';
+import 'user.dart';
+import 'message.dart';
+import 'chat_service.dart';
 
-/// Controller para manejar un chat 1:1 entre dos usuarios
-class ChatDetailController extends ChangeNotifier {
+class ChatController extends ChangeNotifier {
   final Chat chat;
+  final User currentUser;
 
-  ChatDetailController({required this.chat});
-
-  /// Mensajes del chat ordenados por timestamp
-  List<Message> get messages {
-    final sorted = List<Message>.from(chat.messages);
-    sorted.sort((a, b) => a.timestamp.compareTo(b.timestamp));
-    return sorted;
+  ChatController({required this.chat, required this.currentUser}) {
+    loadMessages();
+    setupSocketListener();
+    markMessagesAsRead();
   }
 
-  /// Carga los mensajes desde backend (placeholder)
-  Future<void> loadMessages() async {
-    // TODO: Reemplazar por llamada real al backend
-    await chat.loadMessages();
-
-    // Ordenar por fecha (por si backend devuelve desordenados)
-    chat.messages.sort((a, b) => a.timestamp.compareTo(b.timestamp));
-
+  /// Cargar historial de mensajes desde backend
+  Future<void> loadMessages({int limit = 50}) async {
+    final messages = await ChatService.fetchMessages(chat.id, currentUser.id, limit: limit);
+    chat.messages = messages;
     notifyListeners();
   }
 
-  /// Envía un mensaje
-  Future<void> sendMessage(String text) async {
-    if (text.trim().isEmpty) return;
-
-    // Crear mensaje local
+  /// Enviar mensaje
+  Future<void> sendMessage(String text, {List<String>? mediaUrls}) async {
     final message = Message(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
-      senderId: chat.myUserId,
-      receiverId: chat.otherUserId,
+      sender: currentUser,
+      receiver: chat.other,
       text: text,
+      mediaUrls: mediaUrls ?? [],
       timestamp: DateTime.now(),
+      status: MessageStatus.sending,
     );
 
-    // Añadir a la lista local de mensajes
-    chat.messages.add(message);
+    chat.addMessage(message);
     notifyListeners();
 
-    // TODO: Enviar mensaje al backend
-    // await Api.sendMessage(chat.id, message);
-  }
+    try {
+      final sentMessage = await ChatService.sendMessage(
+        chat.id,
+        text,
+        currentUser.id,
+        chat.other.id,
+        mediaUrls: mediaUrls,
+      );
 
-  /// Marca todos los mensajes del otro usuario como leídos
-  Future<void> markAllAsRead() async {
-    for (var msg in chat.messages) {
-      if (msg.senderId == chat.otherUserId && !msg.isRead) {
-        msg.isRead = true;
+      // Reemplazar el mensaje temporal por el real del backend
+      final index = chat.messages.indexWhere((m) => m.id == message.id);
+      if (index != -1) chat.messages[index] = sentMessage;
 
-        // TODO: Notificar backend que se leyó el mensaje
-        // await Api.markMessageAsRead(msg.id);
-      }
+      notifyListeners();
+    } catch (e) {
+      // Opcional: marcar mensaje como fallido
+      message.status = MessageStatus.sending;
+      notifyListeners();
     }
+  }
+
+  /// Marcar todos los mensajes como leídos
+  Future<void> markMessagesAsRead() async {
+    await ChatService.markChatAsRead(chat.id);
+    chat.markAsRead();
     notifyListeners();
   }
 
-  /// Agrega un mensaje recibido desde backend en tiempo real
-  void receiveMessage(Message message) {
-    chat.messages.add(message);
-    notifyListeners();
-  }
+  /// Escuchar mensajes entrantes en tiempo real
+  void setupSocketListener() {
+    ChatService.onNewMessage((payload) {
+      // Determinar sender y receiver usando chat.me y chat.other
+      final sender = payload['sender_id'] == currentUser.id ? currentUser : chat.other;
+      final receiver = sender.id == currentUser.id ? chat.other : currentUser;
 
-  /// Borra un mensaje (opcional)
-  Future<void> deleteMessage(String messageId) async {
-    chat.messages.removeWhere((msg) => msg.id == messageId);
+      final msg = Message.fromJson(
+        json: payload,
+        sender: sender,
+        receiver: receiver,
+      );
 
-    // TODO: Llamada al backend para borrar
-    // await Api.deleteMessage(messageId);
-
-    notifyListeners();
-  }
-
-  /// Vacía la lista de mensajes (por ejemplo al salir del chat)
-  void clearMessages() {
-    chat.messages.clear();
-    notifyListeners();
+      chat.addMessage(msg);
+      notifyListeners();
+    });
   }
 }
