@@ -1113,6 +1113,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Metal'**
   String get containerMetal;
+
+  /// No description provided for @foundPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'site found'**
+  String get foundPoint;
+
+  /// No description provided for @foundPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'sites found'**
+  String get foundPoints;
+
+  /// No description provided for @areas.
+  ///
+  /// In en, this message translates to:
+  /// **'Regions'**
+  String get areas;
+
+  /// No description provided for @siteRecyclingCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Recycling center'**
+  String get siteRecyclingCenter;
+
+  /// No description provided for @siteBatteries.
+  ///
+  /// In en, this message translates to:
+  /// **'Batteries'**
+  String get siteBatteries;
+
+  /// No description provided for @siteMedicinesAndPackaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines and packaging'**
+  String get siteMedicinesAndPackaging;
+
+  /// No description provided for @siteGardenWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden waste'**
+  String get siteGardenWaste;
+
+  /// No description provided for @siteClothingAndFootwear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clothing and footwear'**
+  String get siteClothingAndFootwear;
+
+  /// No description provided for @siteBulkyWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulky waste'**
+  String get siteBulkyWaste;
+
+  /// No description provided for @siteGlassContainers.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass containers'**
+  String get siteGlassContainers;
+
+  /// No description provided for @siteCoffeeCapsules.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee capsules'**
+  String get siteCoffeeCapsules;
+
+  /// No description provided for @siteUsedCookingOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Used cooking oil'**
+  String get siteUsedCookingOil;
+
+  /// No description provided for @siteHouseholdConstructionWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Household construction waste'**
+  String get siteHouseholdConstructionWaste;
+
+  /// No description provided for @siteCommunityComposting.
+  ///
+  /// In en, this message translates to:
+  /// **'Community composting'**
+  String get siteCommunityComposting;
+
+  /// No description provided for @productGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass'**
+  String get productGlass;
+
+  /// No description provided for @productPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get productPaper;
+
+  /// No description provided for @productPlastic.
+  ///
+  /// In en, this message translates to:
+  /// **'Plastic'**
+  String get productPlastic;
+
+  /// No description provided for @productOrganic.
+  ///
+  /// In en, this message translates to:
+  /// **'Organic'**
+  String get productOrganic;
+
+  /// No description provided for @productGeneralWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'General waste'**
+  String get productGeneralWaste;
+
+  /// No description provided for @productTextile.
+  ///
+  /// In en, this message translates to:
+  /// **'Textile'**
+  String get productTextile;
+
+  /// No description provided for @productElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics'**
+  String get productElectronics;
+
+  /// No description provided for @productOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil'**
+  String get productOil;
+
+  /// No description provided for @productHazardous.
+  ///
+  /// In en, this message translates to:
+  /// **'Hazardous'**
+  String get productHazardous;
 }
 
 class _AppLocalizationsDelegate

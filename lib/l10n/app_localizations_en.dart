@@ -524,4 +524,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get containerMetal => 'Metal';
+
+  @override
+  String get foundPoint => 'site found';
+
+  @override
+  String get foundPoints => 'sites found';
+
+  @override
+  String get areas => 'Regions';
+
+  @override
+  String get siteRecyclingCenter => 'Recycling center';
+
+  @override
+  String get siteBatteries => 'Batteries';
+
+  @override
+  String get siteMedicinesAndPackaging => 'Medicines and packaging';
+
+  @override
+  String get siteGardenWaste => 'Garden waste';
+
+  @override
+  String get siteClothingAndFootwear => 'Clothing and footwear';
+
+  @override
+  String get siteBulkyWaste => 'Bulky waste';
+
+  @override
+  String get siteGlassContainers => 'Glass containers';
+
+  @override
+  String get siteCoffeeCapsules => 'Coffee capsules';
+
+  @override
+  String get siteUsedCookingOil => 'Used cooking oil';
+
+  @override
+  String get siteHouseholdConstructionWaste => 'Household construction waste';
+
+  @override
+  String get siteCommunityComposting => 'Community composting';
+
+  @override
+  String get productGlass => 'Glass';
+
+  @override
+  String get productPaper => 'Paper';
+
+  @override
+  String get productPlastic => 'Plastic';
+
+  @override
+  String get productOrganic => 'Organic';
+
+  @override
+  String get productGeneralWaste => 'General waste';
+
+  @override
+  String get productTextile => 'Textile';
+
+  @override
+  String get productElectronics => 'Electronics';
+
+  @override
+  String get productOil => 'Oil';
+
+  @override
+  String get productHazardous => 'Hazardous';
 }
