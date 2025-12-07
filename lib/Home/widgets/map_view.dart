@@ -28,7 +28,7 @@ class MapView extends StatelessWidget {
               target: LatLng(currentPosition.latitude, currentPosition.longitude),
               zoom: 14,
             )
-          : const CameraPosition(target: LatLng(0, 0), zoom: 2),
+          : const CameraPosition(target: LatLng(41.3891111, 2.11369445), zoom: 10),
       markers: markers,
       onMapCreated: onMapCreated,
       myLocationEnabled: true,
