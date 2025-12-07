@@ -139,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
           // Toggle entre mapa y lista (centrado)
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Colors.grey[200],
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -213,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF4E8138) : Colors.transparent,
+          color: isSelected ? const Color(0xFF1B5E20) : Colors.grey[200],
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(
