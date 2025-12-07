@@ -597,4 +597,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get productHazardous => 'Peligroso';
+
+  @override
+  String get seeMoreInfo => 'Ver más información';
+
+  @override
+  String noPointsFoundWithFilters(String query) {
+    return 'No se han encontrado puntos con el nombre \'$query\' que cumplan los filtros';
+  }
+
+  @override
+  String noPointsFoundWithName(String query) {
+    return 'No se han encontrado puntos de reciclaje con el nombre \'$query\'';
+  }
 }

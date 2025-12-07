@@ -191,5 +191,22 @@
   "productTextile": "Textil",
   "productElectronics": "Electrónica",
   "productOil": "Aceite",
-  "productHazardous": "Peligroso"
+  "productHazardous": "Peligroso",
+  "seeMoreInfo": "Ver más información",
+  "noPointsFoundWithFilters": "No se han encontrado puntos con el nombre '{query}' que cumplan los filtros",
+  "@noPointsFoundWithFilters": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noPointsFoundWithName": "No se han encontrado puntos de reciclaje con el nombre '{query}'",
+  "@noPointsFoundWithName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  }
 }

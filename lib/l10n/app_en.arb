@@ -191,5 +191,22 @@
   "productTextile": "Textile",
   "productElectronics": "Electronics",
   "productOil": "Oil",
-  "productHazardous": "Hazardous"
+  "productHazardous": "Hazardous",
+  "seeMoreInfo": "See more information",
+  "noPointsFoundWithFilters": "No points found with the name '{query}' matching the filters",
+  "@noPointsFoundWithFilters": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noPointsFoundWithName": "No recycling points found with the name '{query}'",
+  "@noPointsFoundWithName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  }
 }
