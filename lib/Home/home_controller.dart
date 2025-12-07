@@ -70,50 +70,52 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
 
   // Función de traducción
   TranslateKey translateKey = (BuildContext context, String key) {
+    final localizations = AppLocalizations.of(context)!;
+    
     switch (key) {
       // Tipos de sitio (equipment_type)
       case "Recycling_center":
-        return "Centre de reciclatge";
+        return localizations.siteRecyclingCenter;
       case "Batteries":
-        return "Piles";
+        return localizations.siteBatteries;
       case "Medicines_and_packaging":
-        return "Medicaments i envasos";
+        return localizations.siteMedicinesAndPackaging;
       case "Garden_waste":
-        return "Residus de jardí";
+        return localizations.siteGardenWaste;
       case "Clothing_and_footwear":
-        return "Roba i calçat";
+        return localizations.siteClothingAndFootwear;
       case "Bulky_waste":
-        return "Residus voluminosos";
+        return localizations.siteBulkyWaste;
       case "Glass_containers":
-        return "Contenidors de vidre";
+        return localizations.siteGlassContainers;
       case "Coffee_capsules":
-        return "Càpsules de cafè";
+        return localizations.siteCoffeeCapsules;
       case "Used_cooking_oil":
-        return "Oli de cuina usat";
+        return localizations.siteUsedCookingOil;
       case "Household_construction_waste":
-        return "Residus de construcció domèstica";
+        return localizations.siteHouseholdConstructionWaste;
       case "Community_composting":
-        return "Compostatge comunitari";
+        return localizations.siteCommunityComposting;
       
       // Tipos de producto (wasteType)
       case "Glass":
-        return "Vidre";
+        return localizations.productGlass;
       case "Paper":
-        return "Paper";
+        return localizations.productPaper;
       case "Plastic":
-        return "Plàstic";
+        return localizations.productPlastic;
       case "Organic":
-        return "Orgànic";
+        return localizations.productOrganic;
       case "General_waste":
-        return "Residus generals";
+        return localizations.productGeneralWaste;
       case "Textile":
-        return "Tèxtil";
+        return localizations.productTextile;
       case "Electronics":
-        return "Electrònica";
+        return localizations.productElectronics;
       case "Oil":
-        return "Oli";
+        return localizations.productOil;
       case "Hazardous":
-        return "Perillós";
+        return localizations.productHazardous;
       
       // Regiones
       case "barcelona":

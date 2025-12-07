@@ -15,7 +15,7 @@ class NoLogProfileScreen extends StatefulWidget {
 class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFFE0E0E0);
+    const Color backgroundColor = Color(0xFFF5F5F5);
     const Color logoColor = Color(0xFF4E8138);
     const Color buttonColor = Color(0xFF1B5E20);
 
