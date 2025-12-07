@@ -237,9 +237,10 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
       // Mostrar mensaje si no hay resultados y es una búsqueda
       if (points.isEmpty && searchQuery != null && searchQuery.isNotEmpty && showMessage && mounted) {
         final hasFilters = selectedSiteTypes.isNotEmpty || selectedProductTypes.isNotEmpty;
+        final localizations = AppLocalizations.of(context)!;
         final message = hasFilters 
-          ? 'No s\'han trobat punts amb el nom "$searchQuery" que compleixin els filtres'
-          : 'No s\'han trobat punts de reciclatge amb el nom "$searchQuery"';
+          ? localizations.noPointsFoundWithFilters(searchQuery)
+          : localizations.noPointsFoundWithName(searchQuery);
         
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -266,8 +267,8 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
             ),
           ),
         );
-      } else if (searchQuery == null) {
-        // Si no es búsqueda, intentar centrar en ubicación actual
+      } else if (searchQuery == null && selectedPoint == null) {
+        // Si no es búsqueda y no hay punto seleccionado, intentar centrar en ubicación actual
         try {
           currentPosition = await LocationService.getCurrentLocation();
           if (currentPosition != null) {

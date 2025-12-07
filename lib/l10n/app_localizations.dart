@@ -1251,6 +1251,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hazardous'**
   String get productHazardous;
+
+  /// No description provided for @seeMoreInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'See more information'**
+  String get seeMoreInfo;
+
+  /// No description provided for @noPointsFoundWithFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No points found with the name \'{query}\' matching the filters'**
+  String noPointsFoundWithFilters(String query);
+
+  /// No description provided for @noPointsFoundWithName.
+  ///
+  /// In en, this message translates to:
+  /// **'No recycling points found with the name \'{query}\''**
+  String noPointsFoundWithName(String query);
 }
 
 class _AppLocalizationsDelegate

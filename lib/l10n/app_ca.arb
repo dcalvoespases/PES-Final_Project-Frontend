@@ -191,5 +191,22 @@
   "productTextile": "Tèxtil",
   "productElectronics": "Electrònica",
   "productOil": "Oli",
-  "productHazardous": "Perillós"
+  "productHazardous": "Perillós",
+  "seeMoreInfo": "Veure més informació",
+  "noPointsFoundWithFilters": "No s'han trobat punts amb el nom '{query}' que compleixin els filtres",
+  "@noPointsFoundWithFilters": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noPointsFoundWithName": "No s'han trobat punts de reciclatge amb el nom '{query}'",
+  "@noPointsFoundWithName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -598,4 +598,17 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get productHazardous => 'Perillós';
+
+  @override
+  String get seeMoreInfo => 'Veure més informació';
+
+  @override
+  String noPointsFoundWithFilters(String query) {
+    return 'No s\'han trobat punts amb el nom \'$query\' que compleixin els filtres';
+  }
+
+  @override
+  String noPointsFoundWithName(String query) {
+    return 'No s\'han trobat punts de reciclatge amb el nom \'$query\'';
+  }
 }
