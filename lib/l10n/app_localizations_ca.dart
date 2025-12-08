@@ -603,6 +603,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get seeMoreInfo => 'Veure més informació';
 
   @override
+  String get rewards => 'Recompenses';
+
+  @override
   String noPointsFoundWithFilters(String query) {
     return 'No s\'han trobat punts amb el nom \'$query\' que compleixin els filtres';
   }

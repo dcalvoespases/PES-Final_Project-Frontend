@@ -1,15 +1,11 @@
-/// =============================================================================
-/// PRESENTATION LAYER: Screen
-/// =============================================================================
-/// Pantalla de EcoTrader - Lista de usuarios traders
-/// =============================================================================
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../nav_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/di/injection_container.dart' as di;
+import '../../../rewards/presentation/pages/rewards_list_page.dart';
+import '../../../../features/rewards/presentation/bloc/rewards_bloc.dart';
 import '../bloc/traders_bloc.dart';
 import '../bloc/traders_event.dart';
 import '../bloc/traders_state.dart';
@@ -115,6 +111,18 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             IconButton(
               icon: const Icon(Icons.search, color: Colors.white),
               onPressed: () => _showSearchDialog(context),
+            ),
+            IconButton(
+              icon: const Icon(Icons.card_giftcard, color: Colors.white),
+              tooltip: AppLocalizations.of(context)!.rewards,
+              onPressed: () {
+                Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => BlocProvider(
+                    create: (_) => di.sl<RewardsBloc>(),
+                    child: const RewardsListPage(),
+                  ),
+                ));
+              },
             ),
           ],
         ),

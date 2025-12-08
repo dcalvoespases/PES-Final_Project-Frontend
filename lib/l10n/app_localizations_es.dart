@@ -602,6 +602,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seeMoreInfo => 'Ver más información';
 
   @override
+  String get rewards => 'Recompensas';
+
+  @override
   String noPointsFoundWithFilters(String query) {
     return 'No se han encontrado puntos con el nombre \'$query\' que cumplan los filtros';
   }

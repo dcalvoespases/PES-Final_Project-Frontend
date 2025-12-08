@@ -193,6 +193,7 @@
   "productOil": "Oli",
   "productHazardous": "Perillós",
   "seeMoreInfo": "Veure més informació",
+  "rewards": "Recompenses",
   "noPointsFoundWithFilters": "No s'han trobat punts amb el nom '{query}' que compleixin els filtres",
   "@noPointsFoundWithFilters": {
     "placeholders": {
