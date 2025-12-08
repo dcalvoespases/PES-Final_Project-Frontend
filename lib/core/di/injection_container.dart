@@ -55,6 +55,15 @@ import '../../features/eco_scanner/domain/repositories/detect_repository.dart';
 import '../../features/eco_scanner/domain/usecases/detect_waste.dart';
 import '../../features/eco_scanner/presentation/bloc/detect_bloc.dart';
 
+// Rewards Feature
+import '../../features/rewards/data/datasources/rewards_remote_data_source.dart';
+import '../../features/rewards/data/datasources/rewards_local_data_source.dart';
+import '../../features/rewards/data/repositories/rewards_repository_impl.dart';
+import '../../features/rewards/domain/repositories/rewards_repository.dart';
+import '../../features/rewards/domain/usecases/get_rewards_usecase.dart';
+import '../../features/rewards/domain/usecases/get_reward_detail_usecase.dart';
+import '../../features/rewards/presentation/bloc/rewards_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> init() async {
@@ -322,4 +331,37 @@ Future<void> init() async {
     ),
   );
 
+  // ============================================================================
+  // REWARDS FEATURE
+  // ============================================================================
+  sl.registerSingleton<RewardsRemoteDataSource>(
+    RewardsRemoteDataSourceImpl(),
+  );
+  sl.registerSingleton<RewardsLocalDataSource>(
+    RewardsLocalDataSourceImpl(),
+  );
+
+  // Repositories
+  sl.registerSingleton<RewardsRepository>(
+    RewardsRepositoryImpl(
+      remoteDataSource: sl(),
+      localDataSource: sl(),
+    ),
+  );
+
+  // UseCases
+  sl.registerSingleton<GetRewardsUseCase>(
+    GetRewardsUseCase(sl()),
+  );
+  sl.registerSingleton<GetRewardDetailUseCase>(
+    GetRewardDetailUseCase(sl()),
+  );
+
+  // BLoC
+  sl.registerSingleton<RewardsBloc>(
+    RewardsBloc(
+      getRewardsUseCase: sl(),
+      getRewardDetailUseCase: sl(),
+    ),
+  );
 }

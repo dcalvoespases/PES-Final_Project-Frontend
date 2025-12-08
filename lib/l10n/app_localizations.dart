@@ -1258,6 +1258,12 @@ abstract class AppLocalizations {
   /// **'See more information'**
   String get seeMoreInfo;
 
+  /// No description provided for @rewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get rewards;
+
   /// No description provided for @noPointsFoundWithFilters.
   ///
   /// In en, this message translates to:

@@ -193,6 +193,7 @@
   "productOil": "Oil",
   "productHazardous": "Hazardous",
   "seeMoreInfo": "See more information",
+  "rewards": "Rewards",
   "noPointsFoundWithFilters": "No points found with the name '{query}' matching the filters",
   "@noPointsFoundWithFilters": {
     "placeholders": {
