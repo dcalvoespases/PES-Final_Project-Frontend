@@ -38,6 +38,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   StreamSubscription<ProfileState>? _sub;
 
+  /// Convierte DateTime a formato DD-MM-YYYY
+  String _formatDateDDMMYYYY(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}-${date.year}';
+  }
+
+  /// Parsea string en formato DD-MM-YYYY a DateTime
+  DateTime? _parseDateDDMMYYYY(String dateString) {
+    try {
+      final parts = dateString.split('-');
+      if (parts.length != 3) return null;
+      final day = int.parse(parts[0]);
+      final month = int.parse(parts[1]);
+      final year = int.parse(parts[2]);
+      return DateTime(year, month, day);
+    } catch (e) {
+      return null;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -103,6 +122,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
+  /// Convierte de formato DD-MM-YYYY a YYYY-MM-DD para enviar al servidor
+  String _convertDateToServerFormat(String dateString) {
+    try {
+      if (dateString.isEmpty) return '';
+      final parts = dateString.split('-');
+      if (parts.length != 3) return dateString;
+      final day = parts[0];
+      final month = parts[1];
+      final year = parts[2];
+      return '$year-$month-$day'; // Convertir a YYYY-MM-DD
+    } catch (e) {
+      return dateString;
+    }
+  }
+
   void _saveProfile() {
     if (!_formKey.currentState!.validate()) return;
 
@@ -111,8 +145,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (_surnameController.text.trim().isNotEmpty) updatedFields['surname'] = _surnameController.text.trim();
     if (_usernameController.text.trim().isNotEmpty) updatedFields['username'] = _usernameController.text.trim();
     if (_addressController.text.trim().isNotEmpty) updatedFields['address'] = _addressController.text.trim();
-    if (_phoneController.text.trim().isNotEmpty) updatedFields['phone'] = int.tryParse(_phoneController.text.trim());
-    if (_birthDateController.text.trim().isNotEmpty) updatedFields['birth_date'] = _birthDateController.text.trim();
+    if (_phoneController.text.trim().isNotEmpty) updatedFields['phone'] = _phoneController.text.trim();
+    if (_birthDateController.text.trim().isNotEmpty) updatedFields['birth_date'] = _convertDateToServerFormat(_birthDateController.text.trim());
     // Allow clearing the description: send an empty string if the user removed it.
     final currentDesc = (widget.currentData['description'] ?? '').toString().trim();
     final newDesc = _descriptionController.text.trim();
@@ -233,19 +267,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       onTap: () async {
         final DateTime? picked = await showDatePicker(
           context: context,
-          initialDate: _birthDateController.text.isNotEmpty ? DateTime.tryParse(_birthDateController.text) ?? DateTime.now() : DateTime.now(),
+          initialDate: _birthDateController.text.isNotEmpty ? _parseDateDDMMYYYY(_birthDateController.text) ?? DateTime.now() : DateTime.now(),
           firstDate: DateTime(1900),
           lastDate: DateTime.now(),
         );
         if (picked != null) {
           setState(() {
-            _birthDateController.text = picked.toIso8601String().split('T')[0];
+            _birthDateController.text = _formatDateDDMMYYYY(picked);
           });
         }
       },
       validator: (value) {
         if (value != null && value.isNotEmpty) {
-          if (DateTime.tryParse(value) == null) return 'Formato inválido (YYYY-MM-DD)';
+          if (_parseDateDDMMYYYY(value) == null) return 'Formato inválido (DD-MM-YYYY)';
         }
         return null;
       },
