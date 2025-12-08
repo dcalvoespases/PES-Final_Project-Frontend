@@ -102,15 +102,15 @@ class PostsService {
             }
           } catch (_) {}
 
-          return Product(
-            id: id.toString(),
-            title: title.toString(),
-            description: description.toString(),
-            imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'https://via.placeholder.com/400',
-            ecoPoints: ecoPoints,
-            traderId: traderId.toString(),
-            tradeId: tradeId,
-          );
+            return Product(
+              id: id.toString(),
+              title: title.toString(),
+              description: description.toString(),
+              imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'assets/images/ecomap_logo.png',
+              ecoPoints: ecoPoints,
+              traderId: traderId.toString(),
+              tradeId: tradeId,
+            );
         }).toList();
       }
       // if authResponse not 200 continue to try unauthenticated
@@ -173,7 +173,7 @@ class PostsService {
                 final id = item is Map ? (item['_id'] ?? item['publication_id'] ?? item['id'] ?? item['uuid'] ?? '') : '';
                 final title = item is Map ? (item['title'] ?? item['name'] ?? '') : '';
                 final description = item is Map ? (item['description'] ?? item['desc'] ?? '') : '';
-                String imageUrl = '';
+                String imageUrl = ''; 
                 try {
                   if (item is Map && item['publication_media'] is List && item['publication_media'].isNotEmpty) {
                     imageUrl = item['publication_media'][0]['media_url'] ?? '';
@@ -192,15 +192,15 @@ class PostsService {
                   }
                 } catch (_) {}
 
-                return Product(
-                  id: id.toString(),
-                  title: title.toString(),
-                  description: description.toString(),
-                  imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'https://via.placeholder.com/400',
-                  ecoPoints: ecoPoints,
-                  traderId: traderId.toString(),
-                  tradeId: tradeId,
-                );
+                  return Product(
+                    id: id.toString(),
+                    title: title.toString(),
+                    description: description.toString(),
+                    imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'assets/images/ecomap_logo.png',
+                    ecoPoints: ecoPoints,
+                    traderId: traderId.toString(),
+                    tradeId: tradeId,
+                  );
               }).toList();
             }
           } catch (e) {
@@ -271,15 +271,15 @@ class PostsService {
           }
         } catch (_) {}
 
-        return Product(
-          id: id.toString(),
-          title: title.toString(),
-          description: description.toString(),
-          imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'https://via.placeholder.com/400',
-          ecoPoints: ecoPoints,
-          traderId: traderId.toString(),
-          tradeId: tradeId,
-        );
+                return Product(
+                  id: id.toString(),
+                  title: title.toString(),
+                  description: description.toString(),
+                  imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'assets/images/ecomap_logo.png',
+                  ecoPoints: ecoPoints,
+                  traderId: traderId.toString(),
+                  tradeId: tradeId,
+                );
       }).toList();
     } else {
       if (response.statusCode == 401 || response.statusCode == 403) {
@@ -353,7 +353,7 @@ class PostsService {
         id: id.toString(),
         title: titleR.toString(),
         description: descriptionR.toString(),
-        imageUrl: imageUrlR.toString().isNotEmpty ? imageUrlR.toString() : 'https://via.placeholder.com/400',
+        imageUrl: imageUrlR.toString().isNotEmpty ? imageUrlR.toString() : 'assets/images/ecomap_logo.png',
         ecoPoints: ecoPointsR,
         traderId: traderId.toString(),
       );

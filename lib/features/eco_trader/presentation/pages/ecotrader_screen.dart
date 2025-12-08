@@ -72,7 +72,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
         id: id,
         name: name.isNotEmpty ? name : 'Usuario',
         town: town,
-        avatarUrl: avatar.isNotEmpty ? avatar : 'https://via.placeholder.com/150',
+        avatarUrl: avatar.isNotEmpty ? avatar : '',
       );
 
       if (mounted) {
@@ -87,21 +87,22 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
+    const Color pageBackground = Color(0xFFF5F5F5);
+    const Color accentColor = Color(0xFF1B5E20);
 
     return BlocProvider(
       create: (_) => di.sl<TradersBloc>()..add(const LoadTraders()),
       child: Scaffold(
-        backgroundColor: backgroundColor,
+        backgroundColor: pageBackground,
         appBar: AppBar(
-          backgroundColor: backgroundColor,
+          backgroundColor: pageBackground,
           elevation: 0,
           automaticallyImplyLeading: false,
           title: Center(
             child: Text(
               AppLocalizations.of(context)!.ecotraderTitle,
-              style: GoogleFonts.montserrat(
-                color: Colors.white,
+                style: GoogleFonts.montserrat(
+                color: Colors.black,
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
               ),
@@ -109,11 +110,11 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
           ),
           actions: [
             IconButton(
-              icon: const Icon(Icons.search, color: Colors.white),
+              icon: const Icon(Icons.search, color: Colors.black),
               onPressed: () => _showSearchDialog(context),
             ),
             IconButton(
-              icon: const Icon(Icons.card_giftcard, color: Colors.white),
+              icon: const Icon(Icons.card_giftcard, color: Colors.black),
               tooltip: AppLocalizations.of(context)!.rewards,
               onPressed: () {
                 Navigator.of(context).push(MaterialPageRoute(
@@ -131,12 +132,10 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             if (state is TradersLoading) {
               return const Center(
                 child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  valueColor: AlwaysStoppedAnimation<Color>(accentColor),
                 ),
               );
-            } 
-            
-            else if (state is TradersError) {
+            } else if (state is TradersError) {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -145,14 +144,14 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                     children: [
                       const Icon(
                         Icons.error_outline,
-                        color: Colors.white,
+                        color: Colors.black,
                         size: 64,
                       ),
                       const SizedBox(height: 16),
                       Text(
                         state.message,
                         style: GoogleFonts.montserrat(
-                          color: Colors.white,
+                          color: Colors.black,
                           fontSize: 16,
                         ),
                         textAlign: TextAlign.center,
@@ -165,8 +164,8 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                         icon: const Icon(Icons.refresh),
                         label: Text(AppLocalizations.of(context)!.retry),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: backgroundColor,
+                          backgroundColor: accentColor,
+                          foregroundColor: Colors.white,
                         ),
                       ),
                     ],
@@ -185,7 +184,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                   if (state.isSearchResult)
                     Container(
                       width: double.infinity,
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.grey[100],
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 8,
@@ -195,7 +194,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                           Text(
                             '${state.traders.length} usuario(s) encontrado(s)',
                             style: GoogleFonts.montserrat(
-                              color: Colors.white,
+                              color: Colors.black,
                               fontSize: 14,
                             ),
                           ),
@@ -207,7 +206,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                             child: Text(
                               AppLocalizations.of(context)!.clear,
                               style: GoogleFonts.montserrat(
-                                color: Colors.white,
+                                color: Colors.black,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -228,12 +227,12 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                           future: _postsFuture,
                           builder: (context, snapshot) {
                             if (snapshot.connectionState == ConnectionState.waiting) {
-                              return const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Colors.white)));
+                              return const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(accentColor)));
                             }
 
                             if (snapshot.hasError) {
                               return Center(
-                                child: Text('Error cargando publicaciones: ${snapshot.error}', style: GoogleFonts.montserrat(color: Colors.white)),
+                                child: Text('Error cargando publicaciones: ${snapshot.error}', style: GoogleFonts.montserrat(color: Colors.black)),
                               );
                             }
 
@@ -241,7 +240,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
                             if (posts.isEmpty) {
                               return Center(
-                                child: Text(AppLocalizations.of(context)!.noProductsAvailable, style: GoogleFonts.montserrat(color: Colors.white)),
+                                child: Text(AppLocalizations.of(context)!.noProductsAvailable, style: GoogleFonts.montserrat(color: Colors.black)),
                               );
                             }
 
@@ -411,24 +410,32 @@ class _ProductCard extends StatelessWidget {
         },
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.08),
+            color: Colors.grey[100],
             borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Color(0xFF4E8138), width: 1.2),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: ClipRRect(
+                  child: ClipRRect(
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                  child: Image.network(
-                    product.imageUrl,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      color: Colors.grey[300],
-                      child: const Center(child: Icon(Icons.image_not_supported)),
-                    ),
-                  ),
+                  child: (product.imageUrl.startsWith('assets/') || product.imageUrl.contains('via.placeholder.com'))
+                      ? Image.asset(
+                          'assets/images/ecomap_logo.png',
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                        )
+                      : Image.network(
+                          product.imageUrl,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Image.asset(
+                            'assets/images/ecomap_logo.png',
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
                 ),
               ),
               Padding(
@@ -439,7 +446,7 @@ class _ProductCard extends StatelessWidget {
                     Text(
                       product.title,
                       style: GoogleFonts.montserrat(
-                        color: Colors.white,
+                        color: Colors.black,
                         fontWeight: FontWeight.bold,
                       ),
                       maxLines: 1,
@@ -450,14 +457,21 @@ class _ProductCard extends StatelessWidget {
                       children: [
                         CircleAvatar(
                           radius: 10,
-                          backgroundColor: Colors.grey[300],
-                          backgroundImage: trader.avatarUrl.isNotEmpty ? NetworkImage(trader.avatarUrl) : null,
+                          backgroundColor: Colors.grey[400],
+                          backgroundImage: (trader.avatarUrl.isNotEmpty && !trader.avatarUrl.contains('via.placeholder.com')) ? NetworkImage(trader.avatarUrl) : null,
+                          child: (trader.avatarUrl.isEmpty || trader.avatarUrl.contains('via.placeholder.com'))
+                              ? const Icon(
+                                  Icons.person,
+                                  size: 12,
+                                  color: Colors.white,
+                                )
+                              : null,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             trader.name,
-                            style: GoogleFonts.montserrat(color: Colors.white70, fontSize: 12),
+                            style: GoogleFonts.montserrat(color: Colors.black, fontSize: 12),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),

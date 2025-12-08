@@ -118,24 +118,34 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  product.imageUrl,
-                  width: double.infinity,
-                  height: 220,
-                  fit: BoxFit.cover,
-                  errorBuilder: (c, e, s) => Container(
-                    color: Colors.grey[300],
-                    height: 220,
-                    child: const Center(child: Icon(Icons.image_not_supported, size: 64)),
-                  ),
-                ),
+                child: (product.imageUrl.startsWith('assets/') || product.imageUrl.contains('via.placeholder.com'))
+                    ? Image.asset(
+                        'assets/images/ecomap_logo.png',
+                        width: double.infinity,
+                        height: 220,
+                        fit: BoxFit.cover,
+                      )
+                    : Image.network(
+                        product.imageUrl,
+                        width: double.infinity,
+                        height: 220,
+                        fit: BoxFit.cover,
+                        errorBuilder: (c, e, s) => Container(
+                          color: Colors.grey[300],
+                          height: 220,
+                          child: const Center(child: Icon(Icons.image_not_supported, size: 64)),
+                        ),
+                      ),
               ),
               const SizedBox(height: 12),
               Text(product.title, style: GoogleFonts.montserrat(fontSize: 20, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Row(
                 children: [
-                  CircleAvatar(backgroundImage: NetworkImage(trader.avatarUrl)),
+                  CircleAvatar(
+                    backgroundImage: (trader.avatarUrl.isNotEmpty && !trader.avatarUrl.contains('via.placeholder.com')) ? NetworkImage(trader.avatarUrl) : null,
+                    child: (trader.avatarUrl.isEmpty || trader.avatarUrl.contains('via.placeholder.com')) ? const Icon(Icons.person) : null,
+                  ),
                   const SizedBox(width: 8),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

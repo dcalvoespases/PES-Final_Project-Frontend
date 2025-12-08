@@ -63,7 +63,7 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
 
     final title = _titleCtrl.text.trim();
     final desc = _descCtrl.text.trim();
-    final image = _imageCtrl.text.trim().isNotEmpty ? _imageCtrl.text.trim() : 'https://via.placeholder.com/400';
+    final image = _imageCtrl.text.trim().isNotEmpty ? _imageCtrl.text.trim() : 'assets/images/ecomap_logo.png';
     final points = int.tryParse(_pointsCtrl.text.trim()) ?? 0;
 
     PostsService().createPost(

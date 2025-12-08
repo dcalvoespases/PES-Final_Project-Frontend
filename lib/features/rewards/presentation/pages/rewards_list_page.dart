@@ -36,19 +36,19 @@ class _RewardsListPageState extends State<RewardsListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.grey[50],
+        backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF38A83F)),
+          icon: const Icon(Icons.arrow_back, color: Color(0xFF4E8138)),
           onPressed: () => Navigator.of(context).pop(),
         ),
         centerTitle: true,
         title: Text(
           AppLocalizations.of(context)!.rewards,
           style: GoogleFonts.montserrat(
-            color: Colors.grey[800],
+            color: Colors.black87,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -65,7 +65,7 @@ class _RewardsListPageState extends State<RewardsListPage> {
                   'Redeem your EcoPoints for amazing rewards',
                   style: GoogleFonts.montserrat(
                     fontSize: 14,
-                    color: Colors.grey[600],
+                    color: Colors.black54,
                   ),
                 ),
               ),
@@ -78,7 +78,7 @@ class _RewardsListPageState extends State<RewardsListPage> {
                   if (state is RewardsLoading) {
                     return const Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFF38A83F),
+                        color: Color(0xFF4E8138),
                       ),
                     );
                   } else if (state is RewardsLoaded) {
@@ -106,7 +106,7 @@ class _RewardsListPageState extends State<RewardsListPage> {
                           Text(
                             'Error loading rewards',
                             style: TextStyle(
-                              color: Colors.grey[700],
+                              color: Colors.black87,
                               fontSize: 16,
                             ),
                           ),
@@ -114,7 +114,7 @@ class _RewardsListPageState extends State<RewardsListPage> {
                           Text(
                             state.message,
                             style: TextStyle(
-                              color: Colors.grey[600],
+                              color: Colors.black54,
                               fontSize: 12,
                             ),
                           ),
@@ -126,7 +126,7 @@ class _RewardsListPageState extends State<RewardsListPage> {
                                   .add(const GetRewardsEvent());
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF38A83F),
+                              backgroundColor: const Color(0xFF4E8138),
                             ),
                             child: Text(
                               'Retry',

@@ -78,8 +78,15 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                               controller: _pageController,
                               itemCount: widget.reward.imageUrls.length,
                               itemBuilder: (context, index) {
+                                final url = widget.reward.imageUrls[index];
+                                if (url.startsWith('assets/') || url.contains('via.placeholder.com')) {
+                                  return Image.asset(
+                                    'assets/images/ecomap_logo.png',
+                                    fit: BoxFit.cover,
+                                  );
+                                }
                                 return Image.network(
-                                  widget.reward.imageUrls[index],
+                                  url,
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => Center(
                                     child: Icon(
