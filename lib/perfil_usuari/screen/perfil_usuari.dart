@@ -35,6 +35,36 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
     });
   }
 
+  void _confirmAction({
+    required String title,
+    required String message,
+    required VoidCallback onConfirm,
+  }) {
+    showDialog(
+      context: context,
+      builder: (_) {
+        return AlertDialog(
+          title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Cancelar"),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              onPressed: () {
+                Navigator.pop(context);
+                onConfirm();
+              },
+              child: const Text("Confirmar"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final userCtrl = context.watch<UserController>();
@@ -77,7 +107,70 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
               else if (userCtrl.user != null)
                 UserHeaderInfo(user: userCtrl.user!),
 
-              const SizedBox(height: 30),
+              const SizedBox(height: 25),
+
+              //=========== REPORTAR / BLOQUEAR ===========//
+              if (userCtrl.user != null) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          _confirmAction(
+                            title: "Reportar usuario",
+                            message: "¿Seguro que deseas reportar a este usuario?",
+                            onConfirm: () {
+                              // TODO: llamada al backend para reportar
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Usuario reportado"),
+                                  backgroundColor: Colors.orange,
+                                ),
+                              );
+                            },
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.orange,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        child: const Text("Reportar"),
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          _confirmAction(
+                            title: "Bloquear usuario",
+                            message: "¿Seguro que deseas bloquear a este usuario?",
+                            onConfirm: () {
+                              // TODO: llamada al backend para bloquear
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Usuario bloqueado"),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            },
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        child: const Text("Bloquear"),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 30),
+              ],
 
               //=========== VALORACIONES ===========//
               Text(
