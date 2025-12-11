@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../entities/user_review.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 
 class UserReviewsList extends StatelessWidget {
   final List<UserReview> reviews;
@@ -10,7 +11,7 @@ class UserReviewsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (reviews.isEmpty) {
-      return const Text("No hay valoraciones aún.");
+      return Text(AppLocalizations.of(context)!.noReviewsYet);
     }
 
     return Column(

@@ -1113,6 +1113,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Metal'**
   String get containerMetal;
+
+  /// No description provided for @noProductsOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'This user doesnt have products published'**
+  String get noProductsOwner;
+
+  /// No description provided for @noReviewsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews for this user yet'**
+  String get noReviewsYet;
 }
 
 class _AppLocalizationsDelegate

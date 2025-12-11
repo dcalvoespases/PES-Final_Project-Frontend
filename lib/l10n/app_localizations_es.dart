@@ -527,4 +527,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get containerMetal => 'Metal';
+
+  @override
+  String get noProductsOwner => 'Este usuario no tiene productos disponibles';
+
+  @override
+  String get noReviewsYet => 'Este usuario todavía no tiene reseñas';
 }

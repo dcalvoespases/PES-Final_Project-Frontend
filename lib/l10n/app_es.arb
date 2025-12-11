@@ -168,5 +168,7 @@
   "containerGlass": "Vidrio",
   "containerPaper": "Papel",
   "containerOrganic": "Orgánico",
-  "containerMetal": "Metal"
+  "containerMetal": "Metal",
+  "noProductsOwner" : "Este usuario no tiene productos disponibles",
+  "noReviewsYet" : "Este usuario todavía no tiene reseñas"
 }

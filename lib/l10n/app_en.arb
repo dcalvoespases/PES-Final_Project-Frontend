@@ -168,5 +168,7 @@
   "containerGlass": "Glass",
   "containerPaper": "Paper",
   "containerOrganic": "Organic",
-  "containerMetal": "Metal"
+  "containerMetal": "Metal",
+  "noProductsOwner" : "This user doesnt have products published",
+  "noReviewsYet" : "No reviews for this user yet"
 }

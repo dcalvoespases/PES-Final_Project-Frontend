@@ -168,5 +168,7 @@
   "containerGlass": "Vidre",
   "containerPaper": "Paper",
   "containerOrganic": "Orgànic",
-  "containerMetal": "Metal"
+  "containerMetal": "Metal",
+  "noProductsOwner" : "Aquest usuari no té productes disponibles",
+  "noReviewsYet" : "Aquest usuari encara no té valoracions" 
 }

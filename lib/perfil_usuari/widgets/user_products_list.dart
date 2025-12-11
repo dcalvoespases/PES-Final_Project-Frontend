@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../entities/user_product.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 
 class UserProductsList extends StatelessWidget {
   final List<UserProduct> products;
@@ -10,7 +11,7 @@ class UserProductsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (products.isEmpty) {
-      return const Text("No hay productos activos.");
+      return Text(AppLocalizations.of(context)!.noProductsOwner);
     }
 
     return Column(
