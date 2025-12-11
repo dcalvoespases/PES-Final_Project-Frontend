@@ -209,5 +209,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "availablePoints": "Punts Disponibles",
+  "howToEarnPoints": "Com guanyar punts?",
+  "recycleAtCleanPoints": "Recicla en punts nets",
+  "useEcoScanner": "Usa l'EcoScanner",
+  "participateInEcoTrader": "Participa en EcoTrader",
+  "actionHistory": "Historial d'accions",
+  "noTransactions": "No hi ha transaccions",
+  "startRecyclingToEarnPoints": "Comença a reciclar per guanyar punts!",
+  "tapToViewMore": "Toca per veure més"
 }

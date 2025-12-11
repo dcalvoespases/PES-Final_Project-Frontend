@@ -23,6 +23,14 @@ import '../../features/authentication/domain/usecases/get_current_user_usecase.d
 import '../../features/authentication/domain/usecases/check_auth_status_usecase.dart';
 import '../../features/authentication/presentation/bloc/auth_bloc.dart';
 
+// EcoPoints Feature
+import '../../features/ecopoints/data/datasources/ecopoints_remote_data_source.dart';
+import '../../features/ecopoints/data/repositories/ecopoints_repository_impl.dart';
+import '../../features/ecopoints/domain/repositories/ecopoints_repository.dart';
+import '../../features/ecopoints/domain/usecases/get_current_points.dart';
+import '../../features/ecopoints/domain/usecases/get_transaction_history.dart';
+import '../../features/ecopoints/presentation/bloc/ecopoints_bloc.dart';
+
 // EcoTrader imports
 import '../../features/eco_trader/data/datasources/traders_local_data_source.dart';
 import '../../features/eco_trader/data/repositories/traders_repository_impl.dart';
@@ -362,6 +370,38 @@ Future<void> init() async {
     RewardsBloc(
       getRewardsUseCase: sl(),
       getRewardDetailUseCase: sl(),
+    ),
+  );
+
+  // ============================================================================
+  // ECOPOINTS FEATURE
+  // ============================================================================
+  
+  // Data Sources
+  sl.registerLazySingleton<EcoPointsRemoteDataSource>(
+    () => EcoPointsRemoteDataSourceImpl(),
+  );
+
+  // Repository
+  sl.registerLazySingleton<EcoPointsRepository>(
+    () => EcoPointsRepositoryImpl(
+      remoteDataSource: sl(),
+    ),
+  );
+
+  // Use Cases
+  sl.registerLazySingleton<GetCurrentPoints>(
+    () => GetCurrentPoints(sl()),
+  );
+  sl.registerLazySingleton<GetTransactionHistory>(
+    () => GetTransactionHistory(sl()),
+  );
+
+  // BLoC
+  sl.registerFactory<EcoPointsBloc>(
+    () => EcoPointsBloc(
+      getCurrentPoints: sl(),
+      getTransactionHistory: sl(),
     ),
   );
 }

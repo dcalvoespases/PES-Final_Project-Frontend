@@ -614,4 +614,32 @@ class AppLocalizationsCa extends AppLocalizations {
   String noPointsFoundWithName(String query) {
     return 'No s\'han trobat punts de reciclatge amb el nom \'$query\'';
   }
+
+  @override
+  String get availablePoints => 'Punts Disponibles';
+
+  @override
+  String get howToEarnPoints => 'Com guanyar punts?';
+
+  @override
+  String get recycleAtCleanPoints => 'Recicla en punts nets';
+
+  @override
+  String get useEcoScanner => 'Usa l\'EcoScanner';
+
+  @override
+  String get participateInEcoTrader => 'Participa en EcoTrader';
+
+  @override
+  String get actionHistory => 'Historial d\'accions';
+
+  @override
+  String get noTransactions => 'No hi ha transaccions';
+
+  @override
+  String get startRecyclingToEarnPoints =>
+      'Comença a reciclar per guanyar punts!';
+
+  @override
+  String get tapToViewMore => 'Toca per veure més';
 }

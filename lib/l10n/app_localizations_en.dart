@@ -609,4 +609,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String noPointsFoundWithName(String query) {
     return 'No recycling points found with the name \'$query\'';
   }
+
+  @override
+  String get availablePoints => 'Available Points';
+
+  @override
+  String get howToEarnPoints => 'How to earn points?';
+
+  @override
+  String get recycleAtCleanPoints => 'Recycle at clean points';
+
+  @override
+  String get useEcoScanner => 'Use the EcoScanner';
+
+  @override
+  String get participateInEcoTrader => 'Participate in EcoTrader';
+
+  @override
+  String get actionHistory => 'Action History';
+
+  @override
+  String get noTransactions => 'No transactions';
+
+  @override
+  String get startRecyclingToEarnPoints => 'Start recycling to earn points!';
+
+  @override
+  String get tapToViewMore => 'Tap to view more';
 }

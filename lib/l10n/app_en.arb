@@ -209,5 +209,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "availablePoints": "Available Points",
+  "howToEarnPoints": "How to earn points?",
+  "recycleAtCleanPoints": "Recycle at clean points",
+  "useEcoScanner": "Use the EcoScanner",
+  "participateInEcoTrader": "Participate in EcoTrader",
+  "actionHistory": "Action History",
+  "noTransactions": "No transactions",
+  "startRecyclingToEarnPoints": "Start recycling to earn points!",
+  "tapToViewMore": "Tap to view more"
 }
