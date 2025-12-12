@@ -614,4 +614,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String noPointsFoundWithName(String query) {
     return 'No s\'han trobat punts de reciclatge amb el nom \'$query\'';
   }
+
+  @override
+  String get ecoPointsAbbrev => 'pts';
 }

@@ -35,10 +35,11 @@ class _RewardsListPageState extends State<RewardsListPage> {
 
   @override
   Widget build(BuildContext context) {
+    const Color pageBackground = Color(0xFFF5F5F5);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: pageBackground,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: pageBackground,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Color(0xFF4E8138)),

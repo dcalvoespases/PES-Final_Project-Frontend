@@ -1275,6 +1275,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No recycling points found with the name \'{query}\''**
   String noPointsFoundWithName(String query);
+
+  /// No description provided for @ecoPointsAbbrev.
+  ///
+  /// In en, this message translates to:
+  /// **'pts'**
+  String get ecoPointsAbbrev;
 }
 
 class _AppLocalizationsDelegate

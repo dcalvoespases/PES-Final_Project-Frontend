@@ -96,89 +96,213 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    const Color pageBackground = Color(0xFFF5F5F5);
     final product = widget.product;
     final trader = widget.trader;
 
     return Scaffold(
+      backgroundColor: pageBackground,
       appBar: AppBar(
-        title: Text(product.title, style: GoogleFonts.montserrat()),
+        backgroundColor: pageBackground,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Color(0xFF4E8138)),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(
+          product.title,
+          style: GoogleFonts.montserrat(color: Colors.black87, fontWeight: FontWeight.w700),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
           if (_isOwner)
             IconButton(
               onPressed: _deleting ? null : _deleteProduct,
-              icon: _deleting ? const CircularProgressIndicator(color: Colors.white) : const Icon(Icons.delete),
+              icon: _deleting ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Color(0xFF4E8138), strokeWidth: 2)) : const Icon(Icons.delete, color: Color(0xFF4E8138)),
             ),
         ],
       ),
       body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 📷 Imagen del producto
+            Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xFF4E8138), width: 2),
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(16),
+                  bottomRight: Radius.circular(16),
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(16),
+                  bottomRight: Radius.circular(16),
+                ),
                 child: (product.imageUrl.startsWith('assets/') || product.imageUrl.contains('via.placeholder.com'))
                     ? Image.asset(
                         'assets/images/ecomap_logo.png',
                         width: double.infinity,
-                        height: 220,
-                        fit: BoxFit.cover,
+                        height: 250,
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.center,
                       )
                     : Image.network(
                         product.imageUrl,
                         width: double.infinity,
-                        height: 220,
+                        height: 250,
                         fit: BoxFit.cover,
                         errorBuilder: (c, e, s) => Container(
                           color: Colors.grey[300],
-                          height: 220,
-                          child: const Center(child: Icon(Icons.image_not_supported, size: 64)),
+                          height: 250,
+                          child: Center(
+                            child: Icon(Icons.image_not_supported, size: 64, color: Colors.grey[600]),
+                          ),
                         ),
                       ),
               ),
-              const SizedBox(height: 12),
-              Text(product.title, style: GoogleFonts.montserrat(fontSize: 20, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Row(
+            ),
+            // 📝 Contenido
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CircleAvatar(
-                    backgroundImage: (trader.avatarUrl.isNotEmpty && !trader.avatarUrl.contains('via.placeholder.com')) ? NetworkImage(trader.avatarUrl) : null,
-                    child: (trader.avatarUrl.isEmpty || trader.avatarUrl.contains('via.placeholder.com')) ? const Icon(Icons.person) : null,
-                  ),
-                  const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(trader.name, style: GoogleFonts.montserrat(fontWeight: FontWeight.w600)),
-                      Text(trader.town, style: GoogleFonts.montserrat(fontSize: 12, color: Colors.grey)),
-                    ],
-                  ),
-                  const Spacer(),
-                  if (product.ecoPoints != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                      decoration: BoxDecoration(color: Colors.green.shade700, borderRadius: BorderRadius.circular(8)),
-                      child: Text('${product.ecoPoints} pts', style: GoogleFonts.montserrat(color: Colors.white)),
+                  // Título del producto
+                  Text(
+                    product.title,
+                    style: GoogleFonts.montserrat(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.black87,
+                      height: 1.3,
                     ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Información del trader en tarjeta
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 4, offset: const Offset(0, 2))],
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 28,
+                          backgroundColor: Colors.grey[200],
+                          backgroundImage: (trader.avatarUrl.isNotEmpty && !trader.avatarUrl.contains('via.placeholder.com')) ? NetworkImage(trader.avatarUrl) : null,
+                          child: (trader.avatarUrl.isEmpty || trader.avatarUrl.contains('via.placeholder.com')) ? Icon(Icons.person, size: 28, color: Colors.grey[600]) : null,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                trader.name,
+                                style: GoogleFonts.montserrat(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.black87,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                trader.town,
+                                style: GoogleFonts.montserrat(
+                                  fontSize: 12,
+                                  color: Colors.black54,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (product.ecoPoints != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF4E8138).withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: const Color(0xFF4E8138), width: 1),
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  '${product.ecoPoints}',
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: const Color(0xFF4E8138),
+                                  ),
+                                ),
+                                Text(
+                                  'pts',
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFF4E8138),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Descripción
+                  Text(
+                    AppLocalizations.of(context)!.description,
+                    style: GoogleFonts.montserrat(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    product.description,
+                    style: GoogleFonts.montserrat(
+                      fontSize: 14,
+                      color: Colors.black87,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Botón de contacto
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(AppLocalizations.of(context)!.contactTraderPlaceholder)),
+                      );
+                    },
+                    icon: const Icon(Icons.chat_outlined),
+                    label: Text(
+                      AppLocalizations.of(context)!.contactTraderButton,
+                      style: GoogleFonts.montserrat(fontWeight: FontWeight.w600),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF4E8138),
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(50),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Text(AppLocalizations.of(context)!.description, style: GoogleFonts.montserrat(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 6),
-              Text(product.description, style: GoogleFonts.montserrat()),
-              const SizedBox(height: 20),
-              ElevatedButton.icon(
-                onPressed: () {
-                  // Placeholder action — en el futuro abrir chat/contacto
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.contactTraderPlaceholder)));
-                },
-                icon: const Icon(Icons.chat),
-                label: Text(AppLocalizations.of(context)!.contactTraderButton),
-                style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
