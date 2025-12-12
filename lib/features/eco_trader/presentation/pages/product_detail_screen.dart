@@ -130,7 +130,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             // 📷 Imagen del producto
             Container(
               decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xFF4E8138), width: 2),
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.12),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(16),
                   bottomRight: Radius.circular(16),
@@ -232,7 +239,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF4E8138).withOpacity(0.1),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFF4E8138), width: 1),
                             ),
                             child: Column(
                               children: [
