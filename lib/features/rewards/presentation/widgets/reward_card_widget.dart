@@ -45,17 +45,26 @@ class RewardCardWidget extends StatelessWidget {
                 height: 72,
                 color: Colors.grey[200],
                 child: reward.imageUrls.isNotEmpty
-                    ? Image.network(
-                        reward.imageUrls.first,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Center(
-                          child: Icon(
-                            Icons.image_not_supported,
-                            color: Colors.grey[400],
-                            size: 36,
+                    ? (() {
+                        final url = reward.imageUrls.first;
+                        if (url.startsWith('assets/') || url.contains('via.placeholder.com')) {
+                          return Image.asset(
+                            'assets/images/ecomap_logo.png',
+                            fit: BoxFit.cover,
+                          );
+                        }
+                        return Image.network(
+                          url,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Center(
+                            child: Icon(
+                              Icons.image_not_supported,
+                              color: Colors.grey[400],
+                              size: 36,
+                            ),
                           ),
-                        ),
-                      )
+                        );
+                      })()
                     : Center(
                         child: Icon(
                           Icons.image_not_supported,

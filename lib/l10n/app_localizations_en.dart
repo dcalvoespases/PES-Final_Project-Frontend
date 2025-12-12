@@ -609,4 +609,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String noPointsFoundWithName(String query) {
     return 'No recycling points found with the name \'$query\'';
   }
+
+  @override
+  String get ecoPointsAbbrev => 'pts';
 }

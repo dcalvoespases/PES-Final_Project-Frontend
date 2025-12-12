@@ -209,5 +209,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "ecoPointsAbbrev": "pts"
 }
