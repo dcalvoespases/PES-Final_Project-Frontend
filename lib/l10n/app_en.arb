@@ -188,5 +188,27 @@
   "reviewsSectionTitle": "Reviews",
   "activeProductsSectionTitle": "Active products",
 
-  "errorLabel": "Error"
+  "errorLabel": "Error",
+  "reportUserTitle": "Report user",
+
+  "reportReasonLabel": "Reason for reporting",
+  "reportReasonInappropriateContent": "Inappropriate content",
+  "reportReasonHarassment": "Harassment or offensive language",
+  "reportReasonFakeProfile": "Fake profile or impersonation",
+  "reportReasonSpam": "Spam or scam",
+  "reportReasonOther": "Other",
+
+  "reportDescriptionLabel": "Description (optional)",
+  "reportDescriptionHint": "Briefly explain what happened",
+
+  "reportLegalNotice": "False or abusive reports may result in penalties.",
+
+  "sendReportButton": "Submit report",
+
+  "reportReasonRequired": "You must select a reason to continue",
+  "reportDescriptionRequiredForOther": "Please provide a description for this reason",
+  "reportDescriptionTooLong": "The description is too long",
+  "genericErrorMessage": "An error occurred. Please try again later",
+
+  "userReportedMessage": "Thank you for your report. We will review it as soon as possible."
 }

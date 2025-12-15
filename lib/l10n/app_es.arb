@@ -188,5 +188,27 @@
   "reviewsSectionTitle": "Valoraciones",
   "activeProductsSectionTitle": "Productos activos",
 
-  "errorLabel": "Error"
+  "errorLabel": "Error",
+  "reportUserTitle": "Reportar usuario",
+
+  "reportReasonLabel": "Motivo del reporte",
+  "reportReasonInappropriateContent": "Contenido inapropiado",
+  "reportReasonHarassment": "Lenguaje ofensivo o acoso",
+  "reportReasonFakeProfile": "Perfil falso o suplantación de identidad",
+  "reportReasonSpam": "Spam o estafa",
+  "reportReasonOther": "Otro",
+
+  "reportDescriptionLabel": "Descripción (opcional)",
+  "reportDescriptionHint": "Explícanos brevemente qué ha ocurrido",
+
+  "reportLegalNotice": "Los reportes falsos o abusivos pueden conllevar sanciones.",
+
+  "sendReportButton": "Enviar reporte",
+
+  "reportReasonRequired": "Debes seleccionar un motivo para continuar",
+  "reportDescriptionRequiredForOther": "Por favor, añade una descripción para este motivo",
+  "reportDescriptionTooLong": "La descripción es demasiado larga",
+  "genericErrorMessage": "Ha ocurrido un error. Inténtalo de nuevo más tarde",
+
+  "userReportedMessage": "Gracias por tu reporte. Lo revisaremos lo antes posible."
 }

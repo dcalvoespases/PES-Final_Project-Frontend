@@ -12,6 +12,8 @@ import '../widgets/user_header_info.dart';
 import '../widgets/user_reviews_list.dart';
 import '../widgets/user_products_list.dart';
 
+import 'report_user_screen.dart';
+
 class PerfilUsuari extends StatefulWidget {
   final String userId;
 
@@ -24,7 +26,6 @@ class PerfilUsuari extends StatefulWidget {
 class _PerfilUsuariState extends State<PerfilUsuari> {
   static const Color backgroundColor = Color(0xFFF5F5F5);
   static const Color primaryColor = Color(0xFF4E8138);
-  static const Color darkColor = Color(0xFF14240F);
 
   @override
   void initState() {
@@ -96,7 +97,6 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
           ),
         ),
       ),
-
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -104,7 +104,6 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
 
-              //=========== INFO DEL USUARIO ===========//
               if (userCtrl.isLoading)
                 const Center(child: CircularProgressIndicator())
               else if (userCtrl.error != null)
@@ -117,24 +116,19 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
 
               const SizedBox(height: 25),
 
-              //=========== REPORTAR / BLOQUEAR ===========//
               if (userCtrl.user != null) ...[
                 Row(
                   children: [
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () {
-                          _confirmAction(
-                            title: l10n.reportUserTitle,
-                            message: l10n.reportUserConfirmationMessage,
-                            onConfirm: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(l10n.userReportedMessage),
-                                  backgroundColor: Colors.orange,
-                                ),
-                              );
-                            },
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ReportUserScreen(
+                                userId: userCtrl.user!.id,
+                              ),
+                            ),
                           );
                         },
                         style: ElevatedButton.styleFrom(
@@ -178,7 +172,6 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                 const SizedBox(height: 30),
               ],
 
-              //=========== VALORACIONES ===========//
               Text(
                 l10n.reviewsSectionTitle,
                 style: GoogleFonts.montserrat(
@@ -201,7 +194,6 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
 
               const SizedBox(height: 30),
 
-              //=========== PRODUCTOS ACTIVOS ===========//
               Text(
                 l10n.activeProductsSectionTitle,
                 style: GoogleFonts.montserrat(

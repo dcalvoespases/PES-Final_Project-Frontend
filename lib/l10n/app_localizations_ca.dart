@@ -552,7 +552,8 @@ class AppLocalizationsCa extends AppLocalizations {
   String get reportUserButton => 'Reportar';
 
   @override
-  String get userReportedMessage => 'Usuari reportat';
+  String get userReportedMessage =>
+      'Gràcies pel teu report. El revisarem al més aviat possible.';
 
   @override
   String get blockUserTitle => 'Bloquejar usuari';
@@ -575,4 +576,51 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get errorLabel => 'Error';
+
+  @override
+  String get reportReasonLabel => 'Motiu del report';
+
+  @override
+  String get reportReasonInappropriateContent => 'Contingut inapropiat';
+
+  @override
+  String get reportReasonHarassment => 'Llenguatge ofensiu o assetjament';
+
+  @override
+  String get reportReasonFakeProfile =>
+      'Perfil fals o suplantació d\'identitat';
+
+  @override
+  String get reportReasonSpam => 'Spam o estafa';
+
+  @override
+  String get reportReasonOther => 'Altres';
+
+  @override
+  String get reportDescriptionLabel => 'Descripció (opcional)';
+
+  @override
+  String get reportDescriptionHint => 'Explica\'ns breument què ha passat';
+
+  @override
+  String get reportLegalNotice =>
+      'Els reports falsos o abusius poden comportar sancions.';
+
+  @override
+  String get sendReportButton => 'Enviar report';
+
+  @override
+  String get reportReasonRequired =>
+      'Has de seleccionar un motiu per continuar';
+
+  @override
+  String get reportDescriptionRequiredForOther =>
+      'Si us plau, afegeix una descripció per a aquest motiu';
+
+  @override
+  String get reportDescriptionTooLong => 'La descripció és massa llarga';
+
+  @override
+  String get genericErrorMessage =>
+      'S\'ha produït un error. Torna-ho a intentar més tard';
 }

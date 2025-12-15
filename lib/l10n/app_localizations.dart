@@ -1159,7 +1159,7 @@ abstract class AppLocalizations {
   /// No description provided for @userReportedMessage.
   ///
   /// In en, this message translates to:
-  /// **'User reported'**
+  /// **'Thank you for your report. We will review it as soon as possible.'**
   String get userReportedMessage;
 
   /// No description provided for @blockUserTitle.
@@ -1203,6 +1203,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error'**
   String get errorLabel;
+
+  /// No description provided for @reportReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for reporting'**
+  String get reportReasonLabel;
+
+  /// No description provided for @reportReasonInappropriateContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate content'**
+  String get reportReasonInappropriateContent;
+
+  /// No description provided for @reportReasonHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment or offensive language'**
+  String get reportReasonHarassment;
+
+  /// No description provided for @reportReasonFakeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake profile or impersonation'**
+  String get reportReasonFakeProfile;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or scam'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get reportDescriptionLabel;
+
+  /// No description provided for @reportDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Briefly explain what happened'**
+  String get reportDescriptionHint;
+
+  /// No description provided for @reportLegalNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'False or abusive reports may result in penalties.'**
+  String get reportLegalNotice;
+
+  /// No description provided for @sendReportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report'**
+  String get sendReportButton;
+
+  /// No description provided for @reportReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'You must select a reason to continue'**
+  String get reportReasonRequired;
+
+  /// No description provided for @reportDescriptionRequiredForOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Please provide a description for this reason'**
+  String get reportDescriptionRequiredForOther;
+
+  /// No description provided for @reportDescriptionTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The description is too long'**
+  String get reportDescriptionTooLong;
+
+  /// No description provided for @genericErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred. Please try again later'**
+  String get genericErrorMessage;
 }
 
 class _AppLocalizationsDelegate

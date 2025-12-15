@@ -548,7 +548,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportUserButton => 'Report';
 
   @override
-  String get userReportedMessage => 'User reported';
+  String get userReportedMessage =>
+      'Thank you for your report. We will review it as soon as possible.';
 
   @override
   String get blockUserTitle => 'Block user';
@@ -571,4 +572,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorLabel => 'Error';
+
+  @override
+  String get reportReasonLabel => 'Reason for reporting';
+
+  @override
+  String get reportReasonInappropriateContent => 'Inappropriate content';
+
+  @override
+  String get reportReasonHarassment => 'Harassment or offensive language';
+
+  @override
+  String get reportReasonFakeProfile => 'Fake profile or impersonation';
+
+  @override
+  String get reportReasonSpam => 'Spam or scam';
+
+  @override
+  String get reportReasonOther => 'Other';
+
+  @override
+  String get reportDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get reportDescriptionHint => 'Briefly explain what happened';
+
+  @override
+  String get reportLegalNotice =>
+      'False or abusive reports may result in penalties.';
+
+  @override
+  String get sendReportButton => 'Submit report';
+
+  @override
+  String get reportReasonRequired => 'You must select a reason to continue';
+
+  @override
+  String get reportDescriptionRequiredForOther =>
+      'Please provide a description for this reason';
+
+  @override
+  String get reportDescriptionTooLong => 'The description is too long';
+
+  @override
+  String get genericErrorMessage => 'An error occurred. Please try again later';
 }
