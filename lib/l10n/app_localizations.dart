@@ -1287,6 +1287,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An error occurred. Please try again later'**
   String get genericErrorMessage;
+
+  /// No description provided for @confirmBlockButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Block user'**
+  String get confirmBlockButton;
+
+  /// No description provided for @blockReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for blocking'**
+  String get blockReasonLabel;
+
+  /// No description provided for @blockReasonHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment'**
+  String get blockReasonHarassment;
+
+  /// No description provided for @blockReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam'**
+  String get blockReasonSpam;
+
+  /// No description provided for @blockReasonInappropriateContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate content'**
+  String get blockReasonInappropriateContent;
+
+  /// No description provided for @blockReasonUnwantedContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Unwanted contact'**
+  String get blockReasonUnwantedContact;
+
+  /// No description provided for @blockReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get blockReasonOther;
+
+  /// No description provided for @blockReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'You must select a reason to block this user.'**
+  String get blockReasonRequired;
+
+  /// No description provided for @blockLegalNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'By blocking this user, you will no longer be able to see their content or communicate with them. You can unblock them later from settings.'**
+  String get blockLegalNotice;
 }
 
 class _AppLocalizationsDelegate

@@ -622,4 +622,33 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get genericErrorMessage =>
       'Ha ocurrido un error. Inténtalo de nuevo más tarde';
+
+  @override
+  String get confirmBlockButton => 'Bloquear usuario';
+
+  @override
+  String get blockReasonLabel => 'Motivo del bloqueo';
+
+  @override
+  String get blockReasonHarassment => 'Acoso';
+
+  @override
+  String get blockReasonSpam => 'Spam';
+
+  @override
+  String get blockReasonInappropriateContent => 'Contenido inapropiado';
+
+  @override
+  String get blockReasonUnwantedContact => 'Contacto no deseado';
+
+  @override
+  String get blockReasonOther => 'Otro';
+
+  @override
+  String get blockReasonRequired =>
+      'Debes seleccionar un motivo para bloquear al usuario.';
+
+  @override
+  String get blockLegalNotice =>
+      'Al bloquear a este usuario no podrás ver su contenido ni comunicarte con él. Podrás desbloquearlo más adelante desde la configuración.';
 }

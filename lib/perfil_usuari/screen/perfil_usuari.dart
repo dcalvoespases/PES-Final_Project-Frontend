@@ -13,6 +13,7 @@ import '../widgets/user_reviews_list.dart';
 import '../widgets/user_products_list.dart';
 
 import 'report_user_screen.dart';
+import 'block_user_screen.dart';
 
 class PerfilUsuari extends StatefulWidget {
   final String userId;
@@ -36,41 +37,6 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
       context.read<UserReviewsController>().loadReviews(widget.userId);
       context.read<UserProductsController>().loadUserProducts(widget.userId);
     });
-  }
-
-  void _confirmAction({
-    required String title,
-    required String message,
-    required VoidCallback onConfirm,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-
-    showDialog(
-      context: context,
-      builder: (_) {
-        return AlertDialog(
-          title: Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          content: Text(message),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.cancel),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-              onPressed: () {
-                Navigator.pop(context);
-                onConfirm();
-              },
-              child: Text(l10n.confirm),
-            ),
-          ],
-        );
-      },
-    );
   }
 
   @override
@@ -103,7 +69,6 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               if (userCtrl.isLoading)
                 const Center(child: CircularProgressIndicator())
               else if (userCtrl.error != null)
@@ -139,23 +104,17 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                         child: Text(l10n.reportUserButton),
                       ),
                     ),
-
                     const SizedBox(width: 12),
-
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () {
-                          _confirmAction(
-                            title: l10n.blockUserTitle,
-                            message: l10n.blockUserConfirmationMessage,
-                            onConfirm: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(l10n.userBlockedMessage),
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
-                            },
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => BlockUserScreen(
+                                userId: userCtrl.user!.id,
+                              ),
+                            ),
                           );
                         },
                         style: ElevatedButton.styleFrom(
@@ -168,7 +127,6 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 30),
               ],
 

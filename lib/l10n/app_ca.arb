@@ -210,6 +210,16 @@
   "reportDescriptionTooLong": "La descripció és massa llarga",
   "genericErrorMessage": "S'ha produït un error. Torna-ho a intentar més tard",
 
-  "userReportedMessage": "Gràcies pel teu report. El revisarem al més aviat possible."
+  "userReportedMessage": "Gràcies pel teu report. El revisarem al més aviat possible.",
+  "blockUserTitle": "Bloquejar usuari",
+  "confirmBlockButton": "Bloquejar usuari",
+  "blockReasonLabel": "Motiu del bloqueig",
+  "blockReasonHarassment": "Assetjament",
+  "blockReasonSpam": "Spam",
+  "blockReasonInappropriateContent": "Contingut inapropiat",
+  "blockReasonUnwantedContact": "Contacte no desitjat",
+  "blockReasonOther": "Altres",
+  "blockReasonRequired": "Has de seleccionar un motiu per bloquejar l'usuari.",
+  "blockLegalNotice": "En bloquejar aquest usuari no podràs veure el seu contingut ni comunicar-t'hi. El podràs desbloquejar més endavant des de la configuració."
   
 }

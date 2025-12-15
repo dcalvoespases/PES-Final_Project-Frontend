@@ -210,5 +210,16 @@
   "reportDescriptionTooLong": "La descripción es demasiado larga",
   "genericErrorMessage": "Ha ocurrido un error. Inténtalo de nuevo más tarde",
 
-  "userReportedMessage": "Gracias por tu reporte. Lo revisaremos lo antes posible."
+  "userReportedMessage": "Gracias por tu reporte. Lo revisaremos lo antes posible.",
+  "blockUserTitle": "Bloquear usuario",
+  "confirmBlockButton": "Bloquear usuario",
+  "blockReasonLabel": "Motivo del bloqueo",
+  "blockReasonHarassment": "Acoso",
+  "blockReasonSpam": "Spam",
+  "blockReasonInappropriateContent": "Contenido inapropiado",
+  "blockReasonUnwantedContact": "Contacto no deseado",
+  "blockReasonOther": "Otro",
+  "blockReasonRequired": "Debes seleccionar un motivo para bloquear al usuario.",
+  "blockLegalNotice": "Al bloquear a este usuario no podrás ver su contenido ni comunicarte con él. Podrás desbloquearlo más adelante desde la configuración."
+
 }

@@ -210,5 +210,15 @@
   "reportDescriptionTooLong": "The description is too long",
   "genericErrorMessage": "An error occurred. Please try again later",
 
-  "userReportedMessage": "Thank you for your report. We will review it as soon as possible."
+  "userReportedMessage": "Thank you for your report. We will review it as soon as possible.",
+  "blockUserTitle": "Block user",
+  "confirmBlockButton": "Block user",
+  "blockReasonLabel": "Reason for blocking",
+  "blockReasonHarassment": "Harassment",
+  "blockReasonSpam": "Spam",
+  "blockReasonInappropriateContent": "Inappropriate content",
+  "blockReasonUnwantedContact": "Unwanted contact",
+  "blockReasonOther": "Other",
+  "blockReasonRequired": "You must select a reason to block this user.",
+  "blockLegalNotice": "By blocking this user, you will no longer be able to see their content or communicate with them. You can unblock them later from settings."
 }

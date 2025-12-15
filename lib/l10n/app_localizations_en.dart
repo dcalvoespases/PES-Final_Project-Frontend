@@ -616,4 +616,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genericErrorMessage => 'An error occurred. Please try again later';
+
+  @override
+  String get confirmBlockButton => 'Block user';
+
+  @override
+  String get blockReasonLabel => 'Reason for blocking';
+
+  @override
+  String get blockReasonHarassment => 'Harassment';
+
+  @override
+  String get blockReasonSpam => 'Spam';
+
+  @override
+  String get blockReasonInappropriateContent => 'Inappropriate content';
+
+  @override
+  String get blockReasonUnwantedContact => 'Unwanted contact';
+
+  @override
+  String get blockReasonOther => 'Other';
+
+  @override
+  String get blockReasonRequired =>
+      'You must select a reason to block this user.';
+
+  @override
+  String get blockLegalNotice =>
+      'By blocking this user, you will no longer be able to see their content or communicate with them. You can unblock them later from settings.';
 }

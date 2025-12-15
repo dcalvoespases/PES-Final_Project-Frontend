@@ -623,4 +623,33 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get genericErrorMessage =>
       'S\'ha produït un error. Torna-ho a intentar més tard';
+
+  @override
+  String get confirmBlockButton => 'Bloquejar usuari';
+
+  @override
+  String get blockReasonLabel => 'Motiu del bloqueig';
+
+  @override
+  String get blockReasonHarassment => 'Assetjament';
+
+  @override
+  String get blockReasonSpam => 'Spam';
+
+  @override
+  String get blockReasonInappropriateContent => 'Contingut inapropiat';
+
+  @override
+  String get blockReasonUnwantedContact => 'Contacte no desitjat';
+
+  @override
+  String get blockReasonOther => 'Altres';
+
+  @override
+  String get blockReasonRequired =>
+      'Has de seleccionar un motiu per bloquejar l\'usuari.';
+
+  @override
+  String get blockLegalNotice =>
+      'En bloquejar aquest usuari no podràs veure el seu contingut ni comunicar-t\'hi. El podràs desbloquejar més endavant des de la configuració.';
 }
