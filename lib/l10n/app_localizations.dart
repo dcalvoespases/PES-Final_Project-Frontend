@@ -1125,6 +1125,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No reviews for this user yet'**
   String get noReviewsYet;
+
+  /// No description provided for @userProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'User profile'**
+  String get userProfileTitle;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @reportUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report user'**
+  String get reportUserTitle;
+
+  /// No description provided for @reportUserConfirmationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to report this user?'**
+  String get reportUserConfirmationMessage;
+
+  /// No description provided for @reportUserButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportUserButton;
+
+  /// No description provided for @userReportedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'User reported'**
+  String get userReportedMessage;
+
+  /// No description provided for @blockUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block user'**
+  String get blockUserTitle;
+
+  /// No description provided for @blockUserConfirmationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to block this user?'**
+  String get blockUserConfirmationMessage;
+
+  /// No description provided for @blockUserButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get blockUserButton;
+
+  /// No description provided for @userBlockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'User blocked'**
+  String get userBlockedMessage;
+
+  /// No description provided for @reviewsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get reviewsSectionTitle;
+
+  /// No description provided for @activeProductsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active products'**
+  String get activeProductsSectionTitle;
+
+  /// No description provided for @errorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get errorLabel;
 }
 
 class _AppLocalizationsDelegate

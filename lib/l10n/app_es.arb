@@ -164,11 +164,29 @@
   "errorCapturingImage": "Error al capturar la imagen",
   "close": "Cerrar",
   "error": "Error",
-    "containerPlastic": "Plástico",
+  "containerPlastic": "Plástico",
   "containerGlass": "Vidrio",
   "containerPaper": "Papel",
   "containerOrganic": "Orgánico",
   "containerMetal": "Metal",
   "noProductsOwner" : "Este usuario no tiene productos disponibles",
-  "noReviewsYet" : "Este usuario todavía no tiene reseñas"
+  "noReviewsYet" : "Este usuario todavía no tiene reseñas",
+  "userProfileTitle": "Perfil del usuario",
+
+  "confirm": "Confirmar",
+
+  "reportUserTitle": "Reportar usuario",
+  "reportUserConfirmationMessage": "¿Seguro que deseas reportar a este usuario?",
+  "reportUserButton": "Reportar",
+  "userReportedMessage": "Usuario reportado",
+
+  "blockUserTitle": "Bloquear usuario",
+  "blockUserConfirmationMessage": "¿Seguro que deseas bloquear a este usuario?",
+  "blockUserButton": "Bloquear",
+  "userBlockedMessage": "Usuario bloqueado",
+
+  "reviewsSectionTitle": "Valoraciones",
+  "activeProductsSectionTitle": "Productos activos",
+
+  "errorLabel": "Error"
 }

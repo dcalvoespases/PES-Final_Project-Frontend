@@ -533,4 +533,45 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noReviewsYet => 'Este usuario todavía no tiene reseñas';
+
+  @override
+  String get userProfileTitle => 'Perfil del usuario';
+
+  @override
+  String get confirm => 'Confirmar';
+
+  @override
+  String get reportUserTitle => 'Reportar usuario';
+
+  @override
+  String get reportUserConfirmationMessage =>
+      '¿Seguro que deseas reportar a este usuario?';
+
+  @override
+  String get reportUserButton => 'Reportar';
+
+  @override
+  String get userReportedMessage => 'Usuario reportado';
+
+  @override
+  String get blockUserTitle => 'Bloquear usuario';
+
+  @override
+  String get blockUserConfirmationMessage =>
+      '¿Seguro que deseas bloquear a este usuario?';
+
+  @override
+  String get blockUserButton => 'Bloquear';
+
+  @override
+  String get userBlockedMessage => 'Usuario bloqueado';
+
+  @override
+  String get reviewsSectionTitle => 'Valoraciones';
+
+  @override
+  String get activeProductsSectionTitle => 'Productos activos';
+
+  @override
+  String get errorLabel => 'Error';
 }

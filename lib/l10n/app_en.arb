@@ -170,5 +170,23 @@
   "containerOrganic": "Organic",
   "containerMetal": "Metal",
   "noProductsOwner" : "This user doesnt have products published",
-  "noReviewsYet" : "No reviews for this user yet"
+  "noReviewsYet" : "No reviews for this user yet",
+  "userProfileTitle": "User profile",
+
+  "confirm": "Confirm",
+
+  "reportUserTitle": "Report user",
+  "reportUserConfirmationMessage": "Are you sure you want to report this user?",
+  "reportUserButton": "Report",
+  "userReportedMessage": "User reported",
+
+  "blockUserTitle": "Block user",
+  "blockUserConfirmationMessage": "Are you sure you want to block this user?",
+  "blockUserButton": "Block",
+  "userBlockedMessage": "User blocked",
+
+  "reviewsSectionTitle": "Reviews",
+  "activeProductsSectionTitle": "Active products",
+
+  "errorLabel": "Error"
 }

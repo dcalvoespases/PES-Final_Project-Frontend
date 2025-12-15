@@ -534,4 +534,45 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get noReviewsYet => 'Aquest usuari encara no té valoracions';
+
+  @override
+  String get userProfileTitle => 'Perfil de l’usuari';
+
+  @override
+  String get confirm => 'Confirmar';
+
+  @override
+  String get reportUserTitle => 'Reportar usuari';
+
+  @override
+  String get reportUserConfirmationMessage =>
+      'Segur que vols reportar aquest usuari?';
+
+  @override
+  String get reportUserButton => 'Reportar';
+
+  @override
+  String get userReportedMessage => 'Usuari reportat';
+
+  @override
+  String get blockUserTitle => 'Bloquejar usuari';
+
+  @override
+  String get blockUserConfirmationMessage =>
+      'Segur que vols bloquejar aquest usuari?';
+
+  @override
+  String get blockUserButton => 'Bloquejar';
+
+  @override
+  String get userBlockedMessage => 'Usuari bloquejat';
+
+  @override
+  String get reviewsSectionTitle => 'Valoracions';
+
+  @override
+  String get activeProductsSectionTitle => 'Productes actius';
+
+  @override
+  String get errorLabel => 'Error';
 }

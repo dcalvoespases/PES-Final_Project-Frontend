@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:peskaos_front/l10n/app_localizations.dart';
+
 import '../controllers/user_controller.dart';
 import '../controllers/user_reviews_controller.dart';
 import '../controllers/user_products_controller.dart';
@@ -40,16 +42,21 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
     required String message,
     required VoidCallback onConfirm,
   }) {
+    final l10n = AppLocalizations.of(context)!;
+
     showDialog(
       context: context,
       builder: (_) {
         return AlertDialog(
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+          title: Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
           content: Text(message),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Cancelar"),
+              child: Text(l10n.cancel),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
@@ -57,7 +64,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                 Navigator.pop(context);
                 onConfirm();
               },
-              child: const Text("Confirmar"),
+              child: Text(l10n.confirm),
             ),
           ],
         );
@@ -67,6 +74,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final userCtrl = context.watch<UserController>();
     final reviewsCtrl = context.watch<UserReviewsController>();
     final productsCtrl = context.watch<UserProductsController>();
@@ -81,7 +89,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          "Perfil del Usuario",
+          l10n.userProfileTitle,
           style: GoogleFonts.montserrat(
             color: primaryColor,
             fontWeight: FontWeight.bold,
@@ -101,7 +109,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                 const Center(child: CircularProgressIndicator())
               else if (userCtrl.error != null)
                 Text(
-                  "Error: ${userCtrl.error}",
+                  '${l10n.errorLabel}: ${userCtrl.error}',
                   style: const TextStyle(color: Colors.red),
                 )
               else if (userCtrl.user != null)
@@ -117,13 +125,12 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                       child: ElevatedButton(
                         onPressed: () {
                           _confirmAction(
-                            title: "Reportar usuario",
-                            message: "¿Seguro que deseas reportar a este usuario?",
+                            title: l10n.reportUserTitle,
+                            message: l10n.reportUserConfirmationMessage,
                             onConfirm: () {
-                              // TODO: llamada al backend para reportar
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Usuario reportado"),
+                                SnackBar(
+                                  content: Text(l10n.userReportedMessage),
                                   backgroundColor: Colors.orange,
                                 ),
                               );
@@ -135,7 +142,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
-                        child: const Text("Reportar"),
+                        child: Text(l10n.reportUserButton),
                       ),
                     ),
 
@@ -145,13 +152,12 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                       child: ElevatedButton(
                         onPressed: () {
                           _confirmAction(
-                            title: "Bloquear usuario",
-                            message: "¿Seguro que deseas bloquear a este usuario?",
+                            title: l10n.blockUserTitle,
+                            message: l10n.blockUserConfirmationMessage,
                             onConfirm: () {
-                              // TODO: llamada al backend para bloquear
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Usuario bloqueado"),
+                                SnackBar(
+                                  content: Text(l10n.userBlockedMessage),
                                   backgroundColor: Colors.red,
                                 ),
                               );
@@ -163,7 +169,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
-                        child: const Text("Bloquear"),
+                        child: Text(l10n.blockUserButton),
                       ),
                     ),
                   ],
@@ -174,7 +180,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
 
               //=========== VALORACIONES ===========//
               Text(
-                "Valoraciones",
+                l10n.reviewsSectionTitle,
                 style: GoogleFonts.montserrat(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -187,7 +193,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                 const Center(child: CircularProgressIndicator())
               else if (reviewsCtrl.error != null)
                 Text(
-                  "Error: ${reviewsCtrl.error}",
+                  '${l10n.errorLabel}: ${reviewsCtrl.error}',
                   style: const TextStyle(color: Colors.red),
                 )
               else
@@ -197,7 +203,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
 
               //=========== PRODUCTOS ACTIVOS ===========//
               Text(
-                "Productos Activos",
+                l10n.activeProductsSectionTitle,
                 style: GoogleFonts.montserrat(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -210,7 +216,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                 const Center(child: CircularProgressIndicator())
               else if (productsCtrl.error != null)
                 Text(
-                  "Error: ${productsCtrl.error}",
+                  '${l10n.errorLabel}: ${productsCtrl.error}',
                   style: const TextStyle(color: Colors.red),
                 )
               else

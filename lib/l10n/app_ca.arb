@@ -170,5 +170,23 @@
   "containerOrganic": "Orgànic",
   "containerMetal": "Metal",
   "noProductsOwner" : "Aquest usuari no té productes disponibles",
-  "noReviewsYet" : "Aquest usuari encara no té valoracions" 
+  "noReviewsYet" : "Aquest usuari encara no té valoracions",
+  "userProfileTitle": "Perfil de l’usuari",
+
+  "confirm": "Confirmar",
+
+  "reportUserTitle": "Reportar usuari",
+  "reportUserConfirmationMessage": "Segur que vols reportar aquest usuari?",
+  "reportUserButton": "Reportar",
+  "userReportedMessage": "Usuari reportat",
+
+  "blockUserTitle": "Bloquejar usuari",
+  "blockUserConfirmationMessage": "Segur que vols bloquejar aquest usuari?",
+  "blockUserButton": "Bloquejar",
+  "userBlockedMessage": "Usuari bloquejat",
+
+  "reviewsSectionTitle": "Valoracions",
+  "activeProductsSectionTitle": "Productes actius",
+
+  "errorLabel": "Error"
 }
