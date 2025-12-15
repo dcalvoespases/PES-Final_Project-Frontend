@@ -652,4 +652,8 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get blockLegalNotice =>
       'En bloquejar aquest usuari no podràs veure el seu contingut ni comunicar-t\'hi. El podràs desbloquejar més endavant des de la configuració.';
+
+  @override
+  String get blockFinalConfirmationMessage =>
+      'Segur que vols bloquejar aquest usuari?';
 }

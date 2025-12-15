@@ -220,5 +220,6 @@
   "blockReasonUnwantedContact": "Unwanted contact",
   "blockReasonOther": "Other",
   "blockReasonRequired": "You must select a reason to block this user.",
-  "blockLegalNotice": "By blocking this user, you will no longer be able to see their content or communicate with them. You can unblock them later from settings."
+  "blockLegalNotice": "By blocking this user, you will no longer be able to see their content or communicate with them. You can unblock them later from settings.",
+  "blockFinalConfirmationMessage": "Are you sure you want to block this user?"
 }

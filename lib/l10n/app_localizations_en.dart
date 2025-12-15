@@ -645,4 +645,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get blockLegalNotice =>
       'By blocking this user, you will no longer be able to see their content or communicate with them. You can unblock them later from settings.';
+
+  @override
+  String get blockFinalConfirmationMessage =>
+      'Are you sure you want to block this user?';
 }

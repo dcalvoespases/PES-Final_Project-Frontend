@@ -1341,6 +1341,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By blocking this user, you will no longer be able to see their content or communicate with them. You can unblock them later from settings.'**
   String get blockLegalNotice;
+
+  /// No description provided for @blockFinalConfirmationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to block this user?'**
+  String get blockFinalConfirmationMessage;
 }
 
 class _AppLocalizationsDelegate

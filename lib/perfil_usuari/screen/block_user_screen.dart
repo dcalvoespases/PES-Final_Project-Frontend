@@ -39,7 +39,6 @@ class BlockUserScreen extends StatefulWidget {
 class _BlockUserScreenState extends State<BlockUserScreen> {
   BlockReason? _selectedReason;
   final BlockUserService _blockService = BlockUserService();
-
   bool _isSubmitting = false;
 
   Future<void> _submitBlock() async {
@@ -49,6 +48,9 @@ class _BlockUserScreenState extends State<BlockUserScreen> {
       _showError(l10n.blockReasonRequired);
       return;
     }
+
+    final confirmed = await _showBlockConfirmationDialog();
+    if (!confirmed) return;
 
     setState(() => _isSubmitting = true);
 
@@ -72,6 +74,34 @@ class _BlockUserScreenState extends State<BlockUserScreen> {
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
+  }
+
+  Future<bool> _showBlockConfirmationDialog() async {
+    final l10n = AppLocalizations.of(context)!;
+
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) {
+        return AlertDialog(
+          title: Text(l10n.blockUserTitle),
+          content: Text(l10n.blockFinalConfirmationMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.cancel),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.confirm),
+            ),
+          ],
+        );
+      },
+    );
+
+    return result ?? false;
   }
 
   void _showError(String message) {
@@ -102,26 +132,11 @@ class _BlockUserScreenState extends State<BlockUserScreen> {
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
-              _buildRadioTile(
-                reason: BlockReason.harassment,
-                label: l10n.blockReasonHarassment,
-              ),
-              _buildRadioTile(
-                reason: BlockReason.spam,
-                label: l10n.blockReasonSpam,
-              ),
-              _buildRadioTile(
-                reason: BlockReason.inappropriateContent,
-                label: l10n.blockReasonInappropriateContent,
-              ),
-              _buildRadioTile(
-                reason: BlockReason.unwantedContact,
-                label: l10n.blockReasonUnwantedContact,
-              ),
-              _buildRadioTile(
-                reason: BlockReason.other,
-                label: l10n.blockReasonOther,
-              ),
+              _buildRadioTile(reason: BlockReason.harassment, label: l10n.blockReasonHarassment),
+              _buildRadioTile(reason: BlockReason.spam, label: l10n.blockReasonSpam),
+              _buildRadioTile(reason: BlockReason.inappropriateContent, label: l10n.blockReasonInappropriateContent),
+              _buildRadioTile(reason: BlockReason.unwantedContact, label: l10n.blockReasonUnwantedContact),
+              _buildRadioTile(reason: BlockReason.other, label: l10n.blockReasonOther),
               const SizedBox(height: 24),
               Text(
                 l10n.blockLegalNotice,
@@ -155,16 +170,11 @@ class _BlockUserScreenState extends State<BlockUserScreen> {
     );
   }
 
-  Widget _buildRadioTile({
-    required BlockReason reason,
-    required String label,
-  }) {
+  Widget _buildRadioTile({required BlockReason reason, required String label}) {
     return RadioListTile<BlockReason>(
       value: reason,
       groupValue: _selectedReason,
-      onChanged: _isSubmitting
-          ? null
-          : (value) => setState(() => _selectedReason = value),
+      onChanged: _isSubmitting ? null : (value) => setState(() => _selectedReason = value),
       title: Text(label),
       dense: true,
     );
