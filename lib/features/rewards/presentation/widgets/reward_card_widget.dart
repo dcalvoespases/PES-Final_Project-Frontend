@@ -6,9 +6,7 @@ class RewardCardWidget extends StatelessWidget {
   final Reward reward;
   final VoidCallback onTap;
 
-  const RewardCardWidget({
-    required this.reward,
-    required this.onTap,
+  const RewardCardWidget({required this.reward, required this.onTap, super.key,
   });
 
   @override
@@ -20,12 +18,12 @@ class RewardCardWidget extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: const Color(0xFF1B5E20).withOpacity(0.18),
+            color: const Color(0xFF1B5E20).withValues(alpha: 0.18),
             width: 1.4,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withValues(alpha: 0.06),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),

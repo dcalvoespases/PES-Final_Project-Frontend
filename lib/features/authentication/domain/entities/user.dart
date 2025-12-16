@@ -16,12 +16,8 @@ class User extends Equatable {
     required this.uid,
     required this.email,
     required this.name,
-    this.surname,
+    required this.username, required this.role, required this.points, required this.streak, this.surname,
     this.profilePicture,
-    required this.username,
-    required this.role,
-    required this.points,
-    required this.streak,
     this.language,
   });
 

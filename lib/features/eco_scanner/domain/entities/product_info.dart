@@ -16,13 +16,11 @@ class ProductInfo extends Equatable {
   const ProductInfo({
     required this.id,
     required this.name,
-    this.brand,
+    required this.containerType, required this.isRecyclable, this.brand,
     this.category,
     this.imageUrl,
     this.description,
-    required this.containerType,
     this.recyclingInfo,
-    required this.isRecyclable,
     this.ecoPoints,
   });
 

@@ -146,7 +146,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFF38A83F)
-                                        .withOpacity(0.1),
+                                        .withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Text(

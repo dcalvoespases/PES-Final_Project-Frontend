@@ -1,20 +1,19 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'dart:typed_data';
+
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/waste_detection_response.dart';
-import 'stat_card_widget.dart';
 import 'container_card_widget.dart';
+import 'stat_card_widget.dart';
 
 class DetectionDialogWidget extends StatelessWidget {
   final WasteDetectionResponse result;
   final Uint8List? imageBytes;
   final Function(String) getLocalizedName;
 
-  const DetectionDialogWidget({
-    required this.result,
-    required this.imageBytes,
-    required this.getLocalizedName,
+  const DetectionDialogWidget({required this.result, required this.imageBytes, required this.getLocalizedName, super.key,
   });
 
   @override

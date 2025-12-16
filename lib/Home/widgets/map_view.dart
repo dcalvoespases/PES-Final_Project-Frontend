@@ -9,11 +9,7 @@ class MapView extends StatelessWidget {
   final dynamic currentPosition;
 
   const MapView({
-    super.key,
-    required this.markers,
-    required this.onMapCreated,
-    required this.currentPosition,
-    required this.controller,
+    required this.markers, required this.onMapCreated, required this.currentPosition, required this.controller, super.key,
     this.onMapTap,
   });
 

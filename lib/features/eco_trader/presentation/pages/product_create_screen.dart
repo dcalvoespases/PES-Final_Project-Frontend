@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../session_manager.dart';
+
 import '../../../../l10n/app_localizations.dart';
+import '../../../../session_manager.dart';
 import '../../../authentication/presentation/pages/login_page.dart';
 import '../../data/posts_service.dart';
 
@@ -118,7 +119,7 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
               TextFormField(
                 controller: _pointsCtrl,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: 'Ecopoints'),
+                decoration: const InputDecoration(labelText: 'Ecopoints'),
               ),
               const SizedBox(height: 12),
               TextFormField(

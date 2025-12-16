@@ -1,6 +1,7 @@
-import 'time_range.dart';
 import 'package:flutter/widgets.dart';
+
 import '../l10n/app_localizations.dart';
+import 'time_range.dart';
 
 class SiteSchedule {
   final List<TimeRange?> dailyHours;

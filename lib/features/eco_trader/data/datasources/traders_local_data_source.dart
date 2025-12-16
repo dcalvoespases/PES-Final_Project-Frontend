@@ -3,6 +3,7 @@
 /// =============================================================================
 /// Obtiene usuarios traders de fuente local (hardcoded por ahora)
 /// =============================================================================
+library;
 
 import '../models/trader_user_model.dart';
 

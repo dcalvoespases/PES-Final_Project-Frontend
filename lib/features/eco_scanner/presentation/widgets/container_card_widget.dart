@@ -8,11 +8,7 @@ class ContainerCardWidget extends StatelessWidget {
   final Map<String, Color> containerColors;
   final Function(String) getLocalizedName;
 
-  const ContainerCardWidget({
-    required this.className,
-    required this.confidence,
-    required this.containerColors,
-    required this.getLocalizedName,
+  const ContainerCardWidget({required this.className, required this.confidence, required this.containerColors, required this.getLocalizedName, super.key,
   });
 
   @override

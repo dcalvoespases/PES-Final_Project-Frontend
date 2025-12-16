@@ -3,6 +3,7 @@
 /// =============================================================================
 /// BLoC para gestión de usuarios traders
 /// =============================================================================
+library;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/usecases/usecase.dart';

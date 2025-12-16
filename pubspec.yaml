@@ -74,6 +74,7 @@ dependencies:
 
   path_provider: ^2.1.0
   smooth_page_indicator: ^2.0.1
+  logger: ^2.6.2
 
 dev_dependencies:
 

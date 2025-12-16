@@ -1,9 +1,11 @@
-import 'package:http/http.dart' as http;
 import 'dart:convert';
+
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/http.dart' as http;
+import 'package:jwt_decode/jwt_decode.dart';
+
 import '../../../../core/error/exceptions.dart';
 import '../models/user_model.dart';
-import 'package:jwt_decode/jwt_decode.dart';
 
 abstract class BackendDataSource {
   /// Sincroniza el usuario con el backend usando el token de Firebase

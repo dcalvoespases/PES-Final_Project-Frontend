@@ -5,6 +5,7 @@
 /// Representan errores de negocio (no técnicos).
 /// Se usan en Either<Failure, Success> para manejar errores funcionalmente.
 /// =============================================================================
+library;
 
 import 'package:equatable/equatable.dart';
 

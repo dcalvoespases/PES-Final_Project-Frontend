@@ -11,7 +11,7 @@ class UpdateLanguage implements UseCase<void, UpdateLanguageParams> {
 
   @override
   Future<Either<Failure, void>> call(UpdateLanguageParams params) async {
-    return await repository.updateLanguage(params.language);
+    return repository.updateLanguage(params.language);
   }
 }
 

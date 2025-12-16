@@ -1,10 +1,11 @@
 import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
+
 import '../../../../features/authentication/data/datasources/auth_local_data_source.dart';
 import '../../domain/entities/waste_detection_response.dart';
-import 'dart:typed_data';
-import 'package:flutter/foundation.dart';
-import 'package:http_parser/http_parser.dart';
 
 abstract class DetectRemoteDataSource {
   Future<WasteDetectionResponse> detect(Uint8List imageBytes, {String? filename});

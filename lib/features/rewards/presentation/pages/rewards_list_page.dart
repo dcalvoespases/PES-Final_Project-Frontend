@@ -104,7 +104,7 @@ class _RewardsListPageState extends State<RewardsListPage> {
                             color: Colors.red[300],
                           ),
                           const SizedBox(height: 16),
-                          Text(
+                          const Text(
                             'Error loading rewards',
                             style: TextStyle(
                               color: Colors.black87,
@@ -114,7 +114,7 @@ class _RewardsListPageState extends State<RewardsListPage> {
                           const SizedBox(height: 8),
                           Text(
                             state.message,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.black54,
                               fontSize: 12,
                             ),

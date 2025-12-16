@@ -10,11 +10,8 @@ class PointsListView extends StatelessWidget {
   final TranslateKey translateKey;
 
   const PointsListView({
-    Key? key,
-    required this.points,
-    required this.onPointTap,
-    required this.translateKey,
-  }) : super(key: key);
+    required this.points, required this.onPointTap, required this.translateKey, super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +69,7 @@ class PointsListView extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF4E8138).withOpacity(0.1),
+                      color: const Color(0xFF4E8138).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(

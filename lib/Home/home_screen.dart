@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'home_controller.dart';
-import 'widgets/map_view.dart';
-import 'widgets/eco_site_panel.dart';
-import 'widgets/points_list_view.dart';
-import 'package:peskaos_front/search_bar.dart';
 import 'package:peskaos_front/nav_bar.dart';
+import 'package:peskaos_front/search_bar.dart';
+
+import 'home_controller.dart';
+import 'widgets/eco_site_panel.dart';
+import 'widgets/map_view.dart';
+import 'widgets/points_list_view.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -98,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
           ),
         ],
       ),
-      bottomNavigationBar: NavBar(currentScreen: 'home'),
+      bottomNavigationBar: const NavBar(currentScreen: 'home'),
     );
   }
 
@@ -114,7 +115,7 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
         color: const Color(0xFF4E8138),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),

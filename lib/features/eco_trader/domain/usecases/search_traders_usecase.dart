@@ -15,7 +15,7 @@ class SearchTradersUseCase implements UseCase<List<TraderUser>, SearchTradersPar
     // Validación de negocio
     if (params.query.trim().isEmpty) {
       return Future.value(
-        Left(ValidationFailure('La búsqueda no puede estar vacía')),
+        const Left(ValidationFailure('La búsqueda no puede estar vacía')),
       );
     }
     

@@ -11,6 +11,6 @@ class LoginWithGoogleUseCase implements UseCase<User, NoParams> {
 
   @override
   Future<Either<Failure, User>> call(NoParams params) async {
-    return await repository.loginWithGoogle();
+    return repository.loginWithGoogle();
   }
 }

@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:peskaos_front/features/authentication/presentation/pages/welcome_page.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_bloc.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_event.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_state.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/login_page.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/register_page.dart';
+import 'package:peskaos_front/features/authentication/presentation/pages/welcome_page.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_event.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_state.dart';
-import 'package:peskaos_front/l10n/app_localizations.dart';
-import 'package:peskaos_front/Home/home_screen.dart';
 import 'package:peskaos_front/features/profile/presentation/pages/edit_profile_screen.dart';
-import 'package:peskaos_front/l10n/app_localizations_ca.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
+
 import '../../../../nav_bar.dart';
 import '../../../../session_manager.dart';
 
@@ -268,7 +267,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           colors: [darkGreen, lightGreen],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -276,7 +275,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: darkGreen.withOpacity(0.3),
+            color: darkGreen.withValues(alpha: 0.3),
             blurRadius: 8,
             offset: const Offset(0, 5),
           ),
@@ -575,8 +574,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildPhoneTile(IconData icon, String label, String phone) {
-    final displayValue = (phone != null && phone.isNotEmpty) ? phone : AppLocalizations.of(context)!.notSpecified;
-    final isEmpty = phone == null || phone.isEmpty;
+    final displayValue = (phone.isNotEmpty) ? phone : AppLocalizations.of(context)!.notSpecified;
+    final isEmpty = phone.isEmpty;
 
     return Container(
       padding: const EdgeInsets.all(10),

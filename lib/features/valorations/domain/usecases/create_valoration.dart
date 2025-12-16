@@ -5,6 +5,6 @@ class CreateValoration {
   CreateValoration(this.repository);
 
   Future call(String reservationId, double score, String comment, String backendJwt) async {
-    return await repository.create(reservationId, score, comment, backendJwt);
+    return repository.create(reservationId, score, comment, backendJwt);
   }
 }
