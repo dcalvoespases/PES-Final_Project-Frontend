@@ -4,6 +4,7 @@
 /// Entidad "TraderUser" del dominio.
 /// Representa un usuario en el marketplace de EcoTrader.
 /// =============================================================================
+library;
 
 import 'package:equatable/equatable.dart';
 

@@ -1,6 +1,5 @@
 import '../../domain/entities/valoration.dart';
 import '../../domain/repositories/valoration_repository.dart';
-import '../models/valoration_model.dart';
 import '../datasources/valoration_remote_data_source.dart';
 
 class ValorationRepositoryImpl implements ValorationRepository {
@@ -28,6 +27,6 @@ class ValorationRepositoryImpl implements ValorationRepository {
 
   @override
   Future<double> getScore(String userId) async {
-    return await remoteDataSource.getScore(userId);
+    return remoteDataSource.getScore(userId);
   }
 }

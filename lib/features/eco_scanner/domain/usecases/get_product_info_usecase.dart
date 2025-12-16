@@ -13,7 +13,7 @@ class GetProductInfoUseCase implements UseCase<ProductInfo, GetProductInfoParams
 
   @override
   Future<Either<Failure, ProductInfo>> call(GetProductInfoParams params) async {
-    return await repository.getProductInfo(params.barcode);
+    return repository.getProductInfo(params.barcode);
   }
 }
 

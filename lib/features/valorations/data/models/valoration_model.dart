@@ -2,22 +2,14 @@ import '../../domain/entities/valoration.dart';
 
 class ValorationModel extends Valoration {
   ValorationModel({
-    required String id,
-    required double score,
-    required String comment,
-    required String reservationId,
-    required String valorationOwner,
-    required String valorationTarget,
-    DateTime? createdAt,
-  }) : super(
-          id: id,
-          score: score,
-          comment: comment,
-          reservationId: reservationId,
-          valorationOwner: valorationOwner,
-          valorationTarget: valorationTarget,
-          createdAt: createdAt,
-        );
+    required super.id,
+    required super.score,
+    required super.comment,
+    required super.reservationId,
+    required super.valorationOwner,
+    required super.valorationTarget,
+    super.createdAt,
+  });
 
   factory ValorationModel.fromJson(Map<String, dynamic> json) {
     return ValorationModel(

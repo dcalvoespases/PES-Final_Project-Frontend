@@ -1,13 +1,14 @@
 // chats_screen.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../nav_bar.dart';
-import '../l10n/app_localizations.dart';
-import 'chats_controller.dart';
-import 'chat_controller.dart';
-import 'chat.dart';
-import 'chat_screen.dart';
 import 'package:provider/provider.dart';
+
+import '../l10n/app_localizations.dart';
+import '../nav_bar.dart';
+import 'chat.dart';
+import 'chat_controller.dart';
+import 'chat_screen.dart';
+import 'chats_controller.dart';
 
 class ChatsScreen extends StatefulWidget {
   const ChatsScreen({super.key});

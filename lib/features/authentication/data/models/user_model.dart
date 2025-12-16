@@ -5,12 +5,8 @@ class UserModel extends User {
     required super.uid,
     required super.email,
     required super.name,
-    super.surname,
+    required super.username, required super.role, required super.points, required super.streak, super.surname,
     super.profilePicture,
-    required super.username,
-    required super.role,
-    required super.points,
-    required super.streak,
     super.language,
   });
 

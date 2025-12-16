@@ -4,10 +4,7 @@ class ProfileModel extends Profile {
   const ProfileModel({
     required super.id,
     required super.name,
-    super.surname,
-    required super.username,
-    required super.email,
-    required super.points,
+    required super.username, required super.email, required super.points, super.surname,
     super.phone,
     super.address,
     super.birthDate,

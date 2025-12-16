@@ -1,6 +1,6 @@
 // chat.dart
-import 'user.dart';
 import 'message.dart';
+import 'user.dart';
 
 class Chat {
   final String id;
@@ -63,7 +63,7 @@ class Chat {
   /// Marcar todos los mensajes como leídos
   void markAsRead() {
     unreadCount = 0;
-    for (var msg in messages) {
+    for (final msg in messages) {
       if (msg.status.index < MessageStatus.read.index) {
         msg.status = MessageStatus.read;
       }

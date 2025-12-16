@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:peskaos_front/locations.dart' as locations;
 import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'package:peskaos_front/locations.dart' as locations;
 
 typedef TranslateKey = String Function(BuildContext, String);
 
@@ -11,11 +11,7 @@ class EcoSitePanel extends StatelessWidget {
   final TranslateKey translateKey;
 
   const EcoSitePanel({
-    super.key,
-    required this.selectedSite,
-    required this.onClose,
-    required this.openGoogleMapsDirections,
-    required this.translateKey,
+    required this.selectedSite, required this.onClose, required this.openGoogleMapsDirections, required this.translateKey, super.key,
   });
 
   @override

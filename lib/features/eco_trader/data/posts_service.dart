@@ -1,11 +1,12 @@
 import 'dart:convert';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
-import '../../../../session_manager.dart';
-import '../domain/entities/product.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../../core/di/injection_container.dart' as di;
+import '../../../../session_manager.dart';
 import '../../authentication/data/datasources/auth_local_data_source.dart';
+import '../domain/entities/product.dart';
 
 class PostsService {
   PostsService();
@@ -23,7 +24,7 @@ class PostsService {
     var token = await SessionManager.getToken();
     if (token == null) {
       try {
-        final storage = const FlutterSecureStorage();
+        const storage = FlutterSecureStorage();
         final t = await storage.read(key: 'jwt_token');
         if (t != null) {
           token = t;
@@ -36,7 +37,7 @@ class PostsService {
 
     if (token != null) {
       try {
-        print('PostsService.fetchPosts - token preview: ${token.length>10 ? token.substring(0,10) + '...' : token}');
+        print('PostsService.fetchPosts - token preview: ${token.length>10 ? '${token.substring(0,10)}...' : token}');
       } catch (_) {}
 
       final authResponse = await http.get(
@@ -60,8 +61,9 @@ class PostsService {
         } else if (body is Map) {
           if (body['data'] != null) {
             final d = body['data'];
-            if (d is List) items = List.from(d);
-            else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
+            if (d is List) {
+              items = List.from(d);
+            } else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
           } else if (body['posts'] != null) {
             items = List.from(body['posts']);
           } else if (body['docs'] != null) {
@@ -150,8 +152,9 @@ class PostsService {
               } else if (body is Map) {
                 if (body['data'] != null) {
                   final d = body['data'];
-                  if (d is List) items = List.from(d);
-                  else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
+                  if (d is List) {
+                    items = List.from(d);
+                  } else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
                 } else if (body['posts'] != null) {
                   items = List.from(body['posts']);
                 } else if (body['docs'] != null) {
@@ -229,8 +232,9 @@ class PostsService {
       } else if (body is Map) {
         if (body['data'] != null) {
           final d = body['data'];
-          if (d is List) items = List.from(d);
-          else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
+          if (d is List) {
+            items = List.from(d);
+          } else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
         } else if (body['posts'] != null) {
           items = List.from(body['posts']);
         } else if (body['docs'] != null) {
@@ -326,7 +330,7 @@ class PostsService {
     }
 
     try {
-      print('PostsService.createPost - token preview: ${token.length>10 ? token.substring(0,10) + '...' : token}');
+      print('PostsService.createPost - token preview: ${token.length>10 ? '${token.substring(0,10)}...' : token}');
     } catch (_) {}
 
     final response = await http.post(
@@ -367,7 +371,7 @@ class PostsService {
   /// luego por `publicationId`.
   Future<bool> deletePost({required String publicationId, String? tradeId}) async {
     // Prioritize the publicationId (swagger defines DELETE /api/publications/{id})
-    List<String> idCandidates = [];
+    final List<String> idCandidates = [];
     if (publicationId.isNotEmpty) idCandidates.add(publicationId);
     if (tradeId != null && tradeId.isNotEmpty) idCandidates.add(tradeId);
 

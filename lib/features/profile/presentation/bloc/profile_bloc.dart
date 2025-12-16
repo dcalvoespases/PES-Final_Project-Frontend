@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/error/failures.dart';
 import '../../../../core/usecases/usecase.dart';
+import '../../../../core/utils/logger.dart';
 import '../../../authentication/data/datasources/auth_local_data_source.dart';
 import '../../domain/entities/profile.dart';
 import '../../domain/usecases/get_profile.dart';
@@ -34,7 +34,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     Emitter<ProfileState> emit,
   ) async {
     try {
-      print('🔵 Cargando perfil desde claims...');
+      logger.d('🔵 Cargando perfil desde claims...');
       emit(const ProfileLoading());
 
       // Verificar si hay token

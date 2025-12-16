@@ -2,22 +2,14 @@ import '../../domain/entities/reward.dart';
 
 class RewardModel extends Reward {
   RewardModel({
-    required String id,
-    required String name,
-    required String description,
-    required int ecoPoints,
-    required List<String> imageUrls,
-    String? category,
-    double? rating,
-  }) : super(
-    id: id,
-    name: name,
-    description: description,
-    ecoPoints: ecoPoints,
-    imageUrls: imageUrls,
-    category: category,
-    rating: rating,
-  );
+    required super.id,
+    required super.name,
+    required super.description,
+    required super.ecoPoints,
+    required super.imageUrls,
+    super.category,
+    super.rating,
+  });
 
   factory RewardModel.fromJson(Map<String, dynamic> json) {
     return RewardModel(

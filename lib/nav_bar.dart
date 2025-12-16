@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:peskaos_front/features/eco_scanner/presentation/pages/eco_scanner_screen.dart';
+import 'package:peskaos_front/features/profile/presentation/pages/no_log_profile_screen.dart';
+import 'package:peskaos_front/features/profile/presentation/pages/profile_screen.dart';
+
+import 'Chats/chats_screen.dart';
 import 'Home/home_screen.dart';
+import 'features/authentication/presentation/bloc/auth_bloc.dart';
 import 'features/authentication/presentation/bloc/auth_state.dart';
 import 'features/eco_trader/presentation/pages/ecotrader_screen.dart';
-import 'package:peskaos_front/features/eco_scanner/presentation/pages/eco_scanner_screen.dart';
-import 'Chats/chats_screen.dart';
-import 'package:peskaos_front/features/profile/presentation/pages/profile_screen.dart';
-import 'package:peskaos_front/features/profile/presentation/pages/no_log_profile_screen.dart';
-import 'features/authentication/presentation/bloc/auth_bloc.dart';
 
 class NavBar extends StatelessWidget {
   final String currentScreen;
 
-  const NavBar({super.key, required this.currentScreen});
+  const NavBar({required this.currentScreen, super.key});
 
   Widget _navItem(BuildContext context, IconData icon, String screen, {double size = 26}) {
-    bool isSelected = currentScreen == screen;
+    final bool isSelected = currentScreen == screen;
 
     return GestureDetector(
       onTap: () {
@@ -69,7 +70,7 @@ class NavBar extends StatelessWidget {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: Colors.white.withOpacity(0.3),
+                    color: Colors.white.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -95,13 +96,13 @@ class NavBar extends StatelessWidget {
         top: 6,
         bottom: bottomPadding > 0 ? bottomPadding + 6 : 6,
       ),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: barColor,
-        borderRadius: const BorderRadius.only(
+        borderRadius: BorderRadius.only(
           topLeft: Radius.circular(18),
           topRight: Radius.circular(18),
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: Colors.black26,
             offset: Offset(0, -2),

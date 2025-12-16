@@ -4,6 +4,7 @@
 /// Excepciones que pueden ocurrir en la capa de datos.
 /// Se lanzan en DataSources y se capturan en Repositories.
 /// =============================================================================
+library;
 
 class ServerException implements Exception {
   final String? message;

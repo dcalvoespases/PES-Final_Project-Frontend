@@ -3,6 +3,7 @@
 /// =============================================================================
 /// Estados para gestión de usuarios traders
 /// =============================================================================
+library;
 
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/trader_user.dart';

@@ -6,7 +6,7 @@ import '../../domain/entities/trader_user.dart';
 class TraderProductsScreen extends StatelessWidget {
   final TraderUser trader;
 
-  const TraderProductsScreen({super.key, required this.trader});
+  const TraderProductsScreen({required this.trader, super.key});
 
   @override
   Widget build(BuildContext context) {

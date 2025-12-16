@@ -1,28 +1,89 @@
-# This file configures the analyzer, which statically analyzes Dart code to
-# check for errors, warnings, and lints.
-#
-# The issues identified by the analyzer are surfaced in the UI of Dart-enabled
-# IDEs (https://dart.dev/tools#ides-and-editors). The analyzer can also be
-# invoked from the command line by running `flutter analyze`.
+# analysis_options.yaml
+# Configuración optimizada para PESkaos Frontend
+# Basada en flutter_lints v6.0.0
 
-# The following line activates a set of recommended lints for Flutter apps,
-# packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
-linter:
-  # The lint rules applied to this project can be customized in the
-  # section below to disable rules from the `package:flutter_lints/flutter.yaml`
-  # included above or to enable additional rules. A list of all available lints
-  # and their documentation is published at https://dart.dev/lints.
-  #
-  # Instead of disabling a lint rule for the entire project in the
-  # section below, it can also be suppressed for a single line of code
-  # or a specific dart file by using the `// ignore: name_of_lint` and
-  # `// ignore_for_file: name_of_lint` syntax on the line or in the file
-  # producing the lint.
-  rules:
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.config.dart"
+    - "build/**"
+    - "lib/generated/**"
+  
+  errors:
+    missing_required_param: error
+    missing_return: error
+    todo: ignore
+    # Cambiamos a 'warning' para que no rompa el build, pero avise
+    avoid_print: warning 
+    deprecated_member_use: warning
 
-# Additional information about this file can be found at
-# https://dart.dev/guides/language/analysis-options
+linter:
+  rules:
+    # ============================================================================
+    # ERROR PREVENTION (Prevención de Errores)
+    # ============================================================================
+    empty_catches: true
+    no_logic_in_create_state: true
+    use_build_context_synchronously: true
+    always_declare_return_types: true
+    cancel_subscriptions: true
+    close_sinks: true
+    control_flow_in_finally: true
+    empty_statements: true
+    hash_and_equals: true
+    iterable_contains_unrelated_type: true
+    list_remove_unrelated_type: true
+    test_types_in_equals: true
+    throw_in_finally: true
+    unrelated_type_equality_checks: true
+    valid_regexps: true
+
+    # ============================================================================
+    # STYLE & FORMATTING (Estilo y Formato)
+    # ============================================================================
+    prefer_single_quotes: true
+    prefer_const_constructors: true
+    prefer_const_constructors_in_immutables: true
+    prefer_const_literals_to_create_immutables: true
+    sort_child_properties_last: true
+    directives_ordering: true
+    unnecessary_new: true
+    unnecessary_this: true
+    lines_longer_than_80_chars: false # Desactivado por flexibilidad
+    curly_braces_in_flow_control_structures: true
+    file_names: true
+    camel_case_types: true
+    camel_case_extensions: true
+    library_names: true
+    library_prefixes: true
+    non_constant_identifier_names: true
+    constant_identifier_names: true
+
+    # ============================================================================
+    # BEST PRACTICES (Mejores Prácticas)
+    # ============================================================================
+    unnecessary_await_in_return: true
+    prefer_is_empty: true
+    prefer_is_not_empty: true
+    prefer_iterable_whereType: true
+    prefer_function_declarations_over_variables: true
+    unnecessary_lambdas: true
+    avoid_init_to_null: true
+    avoid_return_types_on_setters: true
+    prefer_contains: true
+    prefer_equal_for_default_values: true
+    prefer_final_fields: true
+    prefer_final_locals: true
+    recursive_getters: true
+    use_rethrow_when_possible: true
+    
+    # ============================================================================
+    # FLUTTER SPECIFIC (Específico de Flutter)
+    # ============================================================================
+    use_key_in_widget_constructors: true
+    sized_box_for_whitespace: true
+    use_full_hex_values_for_flutter_colors: true
+    prefer_const_declarations: true

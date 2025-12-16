@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../data/posts_service.dart';
-import '../../../../session_manager.dart';
+
 import '../../../../l10n/app_localizations.dart';
+import '../../../../session_manager.dart';
+import '../../data/posts_service.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/trader_user.dart';
 
@@ -11,7 +12,7 @@ class ProductDetailScreen extends StatefulWidget {
   final Product product;
   final TraderUser trader;
 
-  const ProductDetailScreen({super.key, required this.product, required this.trader});
+  const ProductDetailScreen({required this.product, required this.trader, super.key});
 
   @override
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();

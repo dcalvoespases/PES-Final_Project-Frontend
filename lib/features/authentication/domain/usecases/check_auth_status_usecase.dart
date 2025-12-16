@@ -10,6 +10,6 @@ class CheckAuthStatusUseCase implements UseCase<bool, NoParams> {
 
   @override
   Future<Either<Failure, bool>> call(NoParams params) async {
-    return await repository.isAuthenticated();
+    return repository.isAuthenticated();
   }
 }

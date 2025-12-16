@@ -11,15 +11,12 @@ class AuthTextField extends StatelessWidget {
   final Widget? suffixIcon;
 
   const AuthTextField({
-    Key? key,
-    required this.controller,
-    required this.hintText,
-    required this.icon,
+    required this.controller, required this.hintText, required this.icon, super.key,
     this.obscureText = false,
     this.keyboardType,
     this.validator,
     this.suffixIcon,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

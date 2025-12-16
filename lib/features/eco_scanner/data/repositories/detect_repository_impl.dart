@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
+
 import '../../../../core/error/failures.dart';
 import '../../data/datasources/detect_remote_data_source.dart';
 import '../../domain/entities/waste_detection_response.dart';
 import '../../domain/repositories/detect_repository.dart';
-import 'dart:typed_data';
 
 class DetectRepositoryImpl implements DetectRepository {
   final DetectRemoteDataSource remoteDataSource;
@@ -18,8 +18,8 @@ class DetectRepositoryImpl implements DetectRepository {
       return Right(result);
     } catch (e, st) {
       // Normalize message: remove 'Exception:' prefixes and wrapper text
-      String raw = e.toString();
-      String msg = raw.replaceAll('Exception: ', '').trim();
+      final String raw = e.toString();
+      final String msg = raw.replaceAll('Exception: ', '').trim();
       // If message contains common auth keywords, map to AuthenticationFailure
       final lower = msg.toLowerCase();
       if (lower.contains('token') || lower.contains('unauthor') || lower.contains('api key') || lower.contains('invalid') || lower.contains('expired')) {

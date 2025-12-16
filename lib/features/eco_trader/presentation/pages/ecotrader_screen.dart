@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../nav_bar.dart';
-import '../../../../l10n/app_localizations.dart';
+
 import '../../../../core/di/injection_container.dart' as di;
-import '../../../rewards/presentation/pages/rewards_list_page.dart';
 import '../../../../features/rewards/presentation/bloc/rewards_bloc.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../nav_bar.dart';
+import '../../../../session_manager.dart';
+import '../../../authentication/presentation/pages/login_page.dart';
+import '../../../rewards/presentation/pages/rewards_list_page.dart';
+import '../../data/models/trader_user_model.dart';
+import '../../data/posts_service.dart';
+import '../../domain/entities/product.dart';
+import '../../domain/entities/trader_user.dart';
 import '../bloc/traders_bloc.dart';
 import '../bloc/traders_event.dart';
 import '../bloc/traders_state.dart';
-
-import '../../domain/entities/trader_user.dart';
-import '../../data/models/trader_user_model.dart';
-import '../../domain/entities/product.dart';
-import '../../data/posts_service.dart';
-import 'product_detail_screen.dart';
 import 'product_create_screen.dart';
-import '../../../../session_manager.dart';
-import '../../../authentication/presentation/pages/login_page.dart';
+import 'product_detail_screen.dart';
 
 class EcoTraderScreen extends StatefulWidget {
   const EcoTraderScreen({super.key});
@@ -54,15 +54,18 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
       String town = '';
       String avatar = '';
 
-      if (data['name'] != null) name = '${data['name']}';
-      else if (data['displayName'] != null) name = '${data['displayName']}';
+      if (data['name'] != null) {
+        name = '${data['name']}';
+      } else if (data['displayName'] != null) name = '${data['displayName']}';
       else if (data['username'] != null) name = '${data['username']}';
 
-      if (data['town'] != null) town = '${data['town']}';
-      else if (data['city'] != null) town = '${data['city']}';
+      if (data['town'] != null) {
+        town = '${data['town']}';
+      } else if (data['city'] != null) town = '${data['city']}';
 
-      if (data['avatar'] != null) avatar = '${data['avatar']}';
-      else if (data['avatar_url'] != null) avatar = '${data['avatar_url']}';
+      if (data['avatar'] != null) {
+        avatar = '${data['avatar']}';
+      } else if (data['avatar_url'] != null) avatar = '${data['avatar_url']}';
       else if (data['picture'] != null) avatar = '${data['picture']}';
       else if (data['photo'] != null) avatar = '${data['photo']}';
 
@@ -81,7 +84,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
         });
       }
     } catch (e) {
-      print('Error cargando usuario $id: $e');
+      debugPrint('Error cargando usuario $id: $e');
     }
   }
 
@@ -351,7 +354,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
           decoration: InputDecoration(
             hintText: AppLocalizations.of(context)!.nameOrCity,
             border: const OutlineInputBorder(),
-            prefixIcon: Icon(Icons.search),
+            prefixIcon: const Icon(Icons.search),
           ),
           autofocus: true,
           textInputAction: TextInputAction.search,

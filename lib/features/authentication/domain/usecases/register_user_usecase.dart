@@ -12,7 +12,7 @@ class RegisterUserUseCase implements UseCase<User, RegisterUserParams> {
 
   @override
   Future<Either<Failure, User>> call(RegisterUserParams params) async {
-    return await repository.registerWithEmail(
+    return repository.registerWithEmail(
       email: params.email,
       password: params.password,
       name: params.name,
