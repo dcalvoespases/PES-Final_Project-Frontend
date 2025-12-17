@@ -11,6 +11,6 @@ class GetTransactionHistory implements UseCase<List<EcoPointTransaction>, NoPara
 
   @override
   Future<Either<Failure, List<EcoPointTransaction>>> call(NoParams params) async {
-    return await repository.getTransactionHistory();
+    return repository.getTransactionHistory();
   }
 }

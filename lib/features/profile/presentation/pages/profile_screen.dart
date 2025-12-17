@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:peskaos_front/core/di/injection_container.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_bloc.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_event.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_state.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/login_page.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/register_page.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/welcome_page.dart';
+import 'package:peskaos_front/features/ecopoints/presentation/bloc/ecopoints_bloc.dart';
+import 'package:peskaos_front/features/ecopoints/presentation/bloc/ecopoints_event.dart';
+import 'package:peskaos_front/features/ecopoints/presentation/pages/ecopoints_main_screen.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_event.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_state.dart';
 import 'package:peskaos_front/features/profile/presentation/pages/edit_profile_screen.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
-import 'package:peskaos_front/features/ecopoints/presentation/bloc/ecopoints_bloc.dart';
-import 'package:peskaos_front/features/ecopoints/presentation/bloc/ecopoints_event.dart';
-import 'package:peskaos_front/features/ecopoints/presentation/pages/ecopoints_main_screen.dart';
-import 'package:peskaos_front/core/di/injection_container.dart';
+
 import '../../../../nav_bar.dart';
 import '../../../../session_manager.dart';
 
@@ -343,7 +344,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.touch_app,
                       color: Colors.white,
                       size: 16,

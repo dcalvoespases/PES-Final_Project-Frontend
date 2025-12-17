@@ -35,14 +35,6 @@ import '../../features/eco_scanner/domain/usecases/get_product_info_usecase.dart
 import '../../features/eco_scanner/domain/usecases/scan_barcode_usecase.dart';
 import '../../features/eco_scanner/presentation/bloc/detect_bloc.dart';
 import '../../features/eco_scanner/presentation/bloc/scanner_bloc.dart';
-// EcoPoints Feature
-import '../../features/ecopoints/data/datasources/ecopoints_remote_data_source.dart';
-import '../../features/ecopoints/data/repositories/ecopoints_repository_impl.dart';
-import '../../features/ecopoints/domain/repositories/ecopoints_repository.dart';
-import '../../features/ecopoints/domain/usecases/get_current_points.dart';
-import '../../features/ecopoints/domain/usecases/get_transaction_history.dart';
-import '../../features/ecopoints/presentation/bloc/ecopoints_bloc.dart';
-
 // EcoTrader imports
 import '../../features/eco_trader/data/datasources/traders_local_data_source.dart';
 import '../../features/eco_trader/data/repositories/traders_repository_impl.dart';
@@ -50,6 +42,13 @@ import '../../features/eco_trader/domain/repositories/traders_repository.dart';
 import '../../features/eco_trader/domain/usecases/get_traders_usecase.dart';
 import '../../features/eco_trader/domain/usecases/search_traders_usecase.dart';
 import '../../features/eco_trader/presentation/bloc/traders_bloc.dart';
+// EcoPoints Feature
+import '../../features/ecopoints/data/datasources/ecopoints_remote_data_source.dart';
+import '../../features/ecopoints/data/repositories/ecopoints_repository_impl.dart';
+import '../../features/ecopoints/domain/repositories/ecopoints_repository.dart';
+import '../../features/ecopoints/domain/usecases/get_current_points.dart';
+import '../../features/ecopoints/domain/usecases/get_transaction_history.dart';
+import '../../features/ecopoints/presentation/bloc/ecopoints_bloc.dart';
 // Profile Feature
 import '../../features/profile/data/datasources/profile_local_data_source.dart';
 import '../../features/profile/data/datasources/profile_remote_data_source.dart';
@@ -375,7 +374,7 @@ Future<void> init() async {
   
   // Data Sources
   sl.registerLazySingleton<EcoPointsRemoteDataSource>(
-    () => EcoPointsRemoteDataSourceImpl(),
+    EcoPointsRemoteDataSourceImpl.new,
   );
 
   // Repository

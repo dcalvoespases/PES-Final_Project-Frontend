@@ -10,6 +10,6 @@ class GetCurrentPoints implements UseCase<int, NoParams> {
 
   @override
   Future<Either<Failure, int>> call(NoParams params) async {
-    return await repository.getCurrentPoints();
+    return repository.getCurrentPoints();
   }
 }

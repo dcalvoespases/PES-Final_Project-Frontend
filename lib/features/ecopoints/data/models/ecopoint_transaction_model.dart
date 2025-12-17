@@ -2,18 +2,12 @@ import '../../domain/entities/ecopoint_transaction.dart';
 
 class EcoPointTransactionModel extends EcoPointTransaction {
   const EcoPointTransactionModel({
-    required String id,
-    required int points,
-    required String type,
-    required String description,
-    required DateTime date,
-  }) : super(
-          id: id,
-          points: points,
-          type: type,
-          description: description,
-          date: date,
-        );
+    required super.id,
+    required super.points,
+    required super.type,
+    required super.description,
+    required super.date,
+  });
 
   factory EcoPointTransactionModel.fromJson(Map<String, dynamic> json) {
     return EcoPointTransactionModel(
