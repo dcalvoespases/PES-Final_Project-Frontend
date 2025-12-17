@@ -611,9 +611,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ecoPointsAbbrev => 'pts';
-
-  @override
   String get availablePoints => 'Available points';
 
   @override
@@ -639,4 +636,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tapToViewMore => 'Tap to view more';
+
+  @override
+  String get ecoPointsAbbrev => 'pts';
 }
