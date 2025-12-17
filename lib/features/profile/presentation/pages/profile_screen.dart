@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:peskaos_front/core/di/injection_container.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_bloc.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_event.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_state.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/login_page.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/register_page.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/welcome_page.dart';
+import 'package:peskaos_front/features/ecopoints/presentation/bloc/ecopoints_bloc.dart';
+import 'package:peskaos_front/features/ecopoints/presentation/bloc/ecopoints_event.dart';
+import 'package:peskaos_front/features/ecopoints/presentation/pages/ecopoints_main_screen.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_event.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_state.dart';
@@ -264,67 +268,101 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildPointsCard(int points) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [darkGreen, lightGreen],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: darkGreen.withValues(alpha: 0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 5),
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => BlocProvider(
+              create: (context) => sl<EcoPointsBloc>()..add(LoadCurrentPoints()),
+              child: const EcoPointsMainScreen(),
+            ),
           ),
-        ],
-      ),
-      child: Row(
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient:const LinearGradient(
+            colors: [darkGreen, lightGreen],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: darkGreen.withValues(alpha: 0.3),
+              blurRadius: 8,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.yourPoints,
-                style: GoogleFonts.montserrat(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    points.toString(),
-                    style: GoogleFonts.montserrat(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                    ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  AppLocalizations.of(context)!.yourPoints,
+                  style: GoogleFonts.montserrat(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(width: 6),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4.0),
-                    child: Text(
-                      'ecopoints',
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      points.toString(),
+                      style: GoogleFonts.montserrat(
+                        color: Colors.white,
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4.0),
+                      child: Text(
+                        'ecopoints',
+                        style: GoogleFonts.montserrat(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.touch_app,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      AppLocalizations.of(context)!.tapToViewMore,
                       style: GoogleFonts.montserrat(
                         color: Colors.white,
                         fontSize: 12,
-                        fontWeight: FontWeight.w600
+                        fontWeight: FontWeight.w600,
+                        fontStyle: FontStyle.italic,
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: 16),
           Container(
@@ -342,6 +380,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

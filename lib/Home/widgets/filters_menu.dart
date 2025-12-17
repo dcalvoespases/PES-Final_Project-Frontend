@@ -100,7 +100,6 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
   static const Color backgroundColor = Color(0xFFF5F5F5);
   static const Color buttonColor = Color(0xFF1B5E20);
   static const Color logoColor = Color(0xFF4E8138);
-  static const Color boxColor = Color(0xFF639D4A);
   static const Color darkColor = Color(0xFF14240F);
 
   late bool openNow;

@@ -1276,6 +1276,60 @@ abstract class AppLocalizations {
   /// **'No recycling points found with the name \'{query}\''**
   String noPointsFoundWithName(String query);
 
+  /// No description provided for @availablePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Available points'**
+  String get availablePoints;
+
+  /// No description provided for @howToEarnPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'How to earn points?'**
+  String get howToEarnPoints;
+
+  /// No description provided for @recycleAtCleanPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Recycle at clean points'**
+  String get recycleAtCleanPoints;
+
+  /// No description provided for @useEcoScanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the EcoScanner'**
+  String get useEcoScanner;
+
+  /// No description provided for @participateInEcoTrader.
+  ///
+  /// In en, this message translates to:
+  /// **'Participate in EcoTrader'**
+  String get participateInEcoTrader;
+
+  /// No description provided for @actionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Action History'**
+  String get actionHistory;
+
+  /// No description provided for @noTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions'**
+  String get noTransactions;
+
+  /// No description provided for @startRecyclingToEarnPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recycling to earn points!'**
+  String get startRecyclingToEarnPoints;
+
+  /// No description provided for @tapToViewMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to view more'**
+  String get tapToViewMore;
+
   /// No description provided for @ecoPointsAbbrev.
   ///
   /// In en, this message translates to:

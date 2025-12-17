@@ -615,5 +615,33 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get availablePoints => 'Puntos disponibles';
+
+  @override
+  String get howToEarnPoints => '¿Cómo ganar puntos?';
+
+  @override
+  String get recycleAtCleanPoints => 'Recicla en puntos limpios';
+
+  @override
+  String get useEcoScanner => 'Usa el EcoScanner';
+
+  @override
+  String get participateInEcoTrader => 'Participa en EcoTrader';
+
+  @override
+  String get actionHistory => 'Historial de acciones';
+
+  @override
+  String get noTransactions => 'No hay transacciones';
+
+  @override
+  String get startRecyclingToEarnPoints =>
+      '¡Empieza a reciclar para ganar puntos!';
+
+  @override
+  String get tapToViewMore => 'Toca para ver más';
+
+  @override
   String get ecoPointsAbbrev => 'pts';
 }

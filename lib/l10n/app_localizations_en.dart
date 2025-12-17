@@ -611,5 +611,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get availablePoints => 'Available points';
+
+  @override
+  String get howToEarnPoints => 'How to earn points?';
+
+  @override
+  String get recycleAtCleanPoints => 'Recycle at clean points';
+
+  @override
+  String get useEcoScanner => 'Use the EcoScanner';
+
+  @override
+  String get participateInEcoTrader => 'Participate in EcoTrader';
+
+  @override
+  String get actionHistory => 'Action History';
+
+  @override
+  String get noTransactions => 'No transactions';
+
+  @override
+  String get startRecyclingToEarnPoints => 'Start recycling to earn points!';
+
+  @override
+  String get tapToViewMore => 'Tap to view more';
+
+  @override
   String get ecoPointsAbbrev => 'pts';
 }
