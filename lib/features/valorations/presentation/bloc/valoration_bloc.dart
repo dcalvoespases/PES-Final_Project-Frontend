@@ -1,6 +1,5 @@
 import 'package:bloc/bloc.dart';
 
-import '../../domain/entities/valoration.dart';
 import '../../domain/repositories/valoration_repository.dart';
 import 'valoration_event.dart';
 import 'valoration_state.dart';

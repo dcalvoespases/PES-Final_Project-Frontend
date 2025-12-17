@@ -1,12 +1,10 @@
 import 'package:dartz/dartz.dart';
-import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/product_info.dart';
 import '../../domain/entities/scan_result.dart';
 import '../../domain/repositories/scanner_repository.dart';
 import '../datasources/scanner_local_data_source.dart';
 import '../datasources/scanner_remote_data_source.dart';
-import '../models/scan_result_model.dart';
 
 /// Implementación del repositorio de escaneo
 class ScannerRepositoryImpl implements ScannerRepository {

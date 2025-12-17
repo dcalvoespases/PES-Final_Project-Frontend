@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:peskaos_front/Home/services/location_service.dart';
-import 'package:peskaos_front/locations.dart' as locations;
-import 'widgets/filters_menu.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:peskaos_front/locale_controller.dart';
+import 'package:peskaos_front/core/utils/logger.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'package:peskaos_front/locale_controller.dart';
+import 'package:peskaos_front/locations.dart' as locations;
+import 'package:url_launcher/url_launcher.dart';
+
+import 'widgets/filters_menu.dart';
 
 mixin HomeController<T extends StatefulWidget> on State<T> {
   GoogleMapController? mapController;
@@ -42,31 +44,31 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
 
   // Tipos de sitio y producto
   List<String> siteTypes = [
-    "Recycling_center",
-    "Batteries",
-    "Medicines_and_packaging",
-    "Garden_waste",
-    "Clothing_and_footwear",
-    "Bulky_waste",
-    "Glass_containers",
-    "Coffee_capsules",
-    "Used_cooking_oil",
-    "Household_construction_waste",
-    "Community_composting"
+    'Recycling_center',
+    'Batteries',
+    'Medicines_and_packaging',
+    'Garden_waste',
+    'Clothing_and_footwear',
+    'Bulky_waste',
+    'Glass_containers',
+    'Coffee_capsules',
+    'Used_cooking_oil',
+    'Household_construction_waste',
+    'Community_composting'
   ];
   List<String> productTypes = [
-    "Glass",
-    "Paper",
-    "Plastic",
-    "Organic",
-    "General_waste",
-    "Textile",
-    "Electronics",
-    "Batteries",
-    "Oil",
-    "Hazardous"
+    'Glass',
+    'Paper',
+    'Plastic',
+    'Organic',
+    'General_waste',
+    'Textile',
+    'Electronics',
+    'Batteries',
+    'Oil',
+    'Hazardous'
   ];
-  List<String> regions = ["barcelona", "navarra"];
+  List<String> regions = ['barcelona', 'navarra'];
 
   // Función de traducción
   TranslateKey translateKey = (BuildContext context, String key) {
@@ -74,54 +76,54 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
     
     switch (key) {
       // Tipos de sitio (equipment_type)
-      case "Recycling_center":
+      case 'Recycling_center':
         return localizations.siteRecyclingCenter;
-      case "Batteries":
+      case 'Batteries':
         return localizations.siteBatteries;
-      case "Medicines_and_packaging":
+      case 'Medicines_and_packaging':
         return localizations.siteMedicinesAndPackaging;
-      case "Garden_waste":
+      case 'Garden_waste':
         return localizations.siteGardenWaste;
-      case "Clothing_and_footwear":
+      case 'Clothing_and_footwear':
         return localizations.siteClothingAndFootwear;
-      case "Bulky_waste":
+      case 'Bulky_waste':
         return localizations.siteBulkyWaste;
-      case "Glass_containers":
+      case 'Glass_containers':
         return localizations.siteGlassContainers;
-      case "Coffee_capsules":
+      case 'Coffee_capsules':
         return localizations.siteCoffeeCapsules;
-      case "Used_cooking_oil":
+      case 'Used_cooking_oil':
         return localizations.siteUsedCookingOil;
-      case "Household_construction_waste":
+      case 'Household_construction_waste':
         return localizations.siteHouseholdConstructionWaste;
-      case "Community_composting":
+      case 'Community_composting':
         return localizations.siteCommunityComposting;
       
       // Tipos de producto (wasteType)
-      case "Glass":
+      case 'Glass':
         return localizations.productGlass;
-      case "Paper":
+      case 'Paper':
         return localizations.productPaper;
-      case "Plastic":
+      case 'Plastic':
         return localizations.productPlastic;
-      case "Organic":
+      case 'Organic':
         return localizations.productOrganic;
-      case "General_waste":
+      case 'General_waste':
         return localizations.productGeneralWaste;
-      case "Textile":
+      case 'Textile':
         return localizations.productTextile;
-      case "Electronics":
+      case 'Electronics':
         return localizations.productElectronics;
-      case "Oil":
+      case 'Oil':
         return localizations.productOil;
-      case "Hazardous":
+      case 'Hazardous':
         return localizations.productHazardous;
       
       // Regiones
-      case "barcelona":
-        return "Barcelona";
-      case "navarra":
-        return "Navarra";
+      case 'barcelona':
+        return 'Barcelona';
+      case 'navarra':
+        return 'Navarra';
       default:
         return key;
     }
@@ -137,7 +139,7 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
     setState(() {});
   }
 
-  void onMapCreated(GoogleMapController controller) async {
+  Future<void> onMapCreated(GoogleMapController controller) async {
     mapController = controller;
 
     // Aplicar estilo al mapa
@@ -150,10 +152,10 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
   // Función interna que hace la carga con o sin búsqueda
   Future<void> _loadPoints({String? searchQuery, bool centerOnResult = false, bool showMessage = false}) async {
     try {
-      List<locations.RecyclingPoint> points = [];
+      final List<locations.RecyclingPoint> points = [];
       
       // Preparar parámetros de horario
-      bool? isOpenNow = openNow ? true : null;
+      final bool? isOpenNow = openNow ? true : null;
       DateTime? openAt;
       
       // Si hay día y hora seleccionados, crear DateTime
@@ -168,8 +170,9 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
           final loc = AppLocalizations.of(context);
           int targetWeekday = 1; // Por defecto Monday
           
-          if (selectedDay == loc?.monday) targetWeekday = 1;
-          else if (selectedDay == loc?.tuesday) targetWeekday = 2;
+          if (selectedDay == loc?.monday) {
+            targetWeekday = 1;
+          } else if (selectedDay == loc?.tuesday) targetWeekday = 2;
           else if (selectedDay == loc?.wednesday) targetWeekday = 3;
           else if (selectedDay == loc?.thursday) targetWeekday = 4;
           else if (selectedDay == loc?.friday) targetWeekday = 5;
@@ -190,12 +193,12 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
             minute,
           );
         } catch (e) {
-          print('Error parseando fecha/hora: $e');
+          logger.e('Error parseando fecha/hora: $e');
         }
       }
       
       // Cargar puntos de cada región seleccionada
-      for (String region in selectedRegions) {
+      for (final String region in selectedRegions) {
         // Usar la función unificada con todos los filtros
         final regionPoints = await locations.getRecyclingPointsFiltered(
           region,
@@ -377,7 +380,7 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
   Future<void> openGoogleMapsDirections(double destLat, double destLng) async {
     try {
       final pos = await Geolocator.getCurrentPosition();
-      final origin = "${pos.latitude},${pos.longitude}";
+      final origin = '${pos.latitude},${pos.longitude}';
 
       final url = Uri.parse(
         'https://www.google.com/maps/dir/?api=1&origin=$origin&destination=$destLat,$destLng&travelmode=driving'

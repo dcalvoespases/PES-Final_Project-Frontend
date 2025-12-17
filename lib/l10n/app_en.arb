@@ -218,5 +218,6 @@
   "actionHistory": "Action History",
   "noTransactions": "No transactions",
   "startRecyclingToEarnPoints": "Start recycling to earn points!",
-  "tapToViewMore": "Tap to view more"
+  "tapToViewMore": "Tap to view more",
+  "ecoPointsAbbrev": "pts"
 }

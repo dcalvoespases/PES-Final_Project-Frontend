@@ -11,7 +11,7 @@ class SendPasswordResetUseCase implements UseCase<void, SendPasswordResetParams>
 
   @override
   Future<Either<Failure, void>> call(SendPasswordResetParams params) async {
-    return await repository.sendPasswordResetEmail(params.email);
+    return repository.sendPasswordResetEmail(params.email);
   }
 }
 

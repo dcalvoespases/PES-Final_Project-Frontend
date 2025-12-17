@@ -210,6 +210,7 @@
       }
     }
   },
+  "ecoPointsAbbrev": "pts",
   "availablePoints": "Puntos disponibles",
   "howToEarnPoints": "¿Cómo ganar puntos?",
   "recycleAtCleanPoints": "Recicla en puntos limpios",

@@ -22,7 +22,7 @@ class WasteDetectionResponse {
   final int count;
   final List<WasteItem> items;
 
-  WasteDetectionResponse({required this.hasWaste, this.confidence, required this.count, required this.items});
+  WasteDetectionResponse({required this.hasWaste, required this.count, required this.items, this.confidence});
 
   factory WasteDetectionResponse.fromJson(Map<String, dynamic> json) {
     final payload = json['data'] ?? json;

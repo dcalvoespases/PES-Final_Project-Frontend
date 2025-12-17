@@ -1,18 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'firebase_options.dart';
+
 import 'core/di/injection_container.dart' as di;
-
+import 'features/authentication/presentation/bloc/auth_bloc.dart';
 import 'features/authentication/presentation/pages/welcome_page.dart';
-import 'l10n/app_localizations.dart';
-import 'locale_controller.dart';
-
+import 'features/eco_trader/presentation/bloc/traders_bloc.dart';
 //BLoC imports
 import 'features/profile/presentation/bloc/profile_bloc.dart';
-import 'features/authentication/presentation/bloc/auth_bloc.dart';
-import 'features/eco_trader/presentation/bloc/traders_bloc.dart';
+import 'firebase_options.dart';
+import 'l10n/app_localizations.dart';
+import 'locale_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,7 +20,7 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   
-  await dotenv.load(fileName: ".env");
+  await dotenv.load(fileName: '.env');
   await di.init();
 
   // Cargar locale guardado (si existe) antes de arrancar la app
@@ -31,7 +30,7 @@ void main() async {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {

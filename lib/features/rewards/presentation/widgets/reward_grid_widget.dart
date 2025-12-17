@@ -6,9 +6,7 @@ class RewardGridWidget extends StatelessWidget {
   final List<Reward> rewards;
   final Function(Reward) onRewardTap;
 
-  const RewardGridWidget({
-    required this.rewards,
-    required this.onRewardTap,
+  const RewardGridWidget({required this.rewards, required this.onRewardTap, super.key,
   });
 
   @override

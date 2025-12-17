@@ -22,7 +22,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
       await localDataSource.cacheProfile(profile);
       return Right(profile);
     } on AuthenticationException {
-      return Left(AuthenticationFailure('Sesión no autenticada'));
+      return const Left(AuthenticationFailure('Sesión no autenticada'));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message ?? 'Error del servidor'));
     } catch (e) {
@@ -32,10 +32,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
         if (cachedProfile != null) {
           return Right(cachedProfile);
         } else {
-          return Left(ServerFailure('Error al obtener perfil'));
+          return const Left(ServerFailure('Error al obtener perfil'));
         }
       } on CacheException {
-        return Left(CacheFailure('Datos en caché no disponibles'));
+        return const Left(CacheFailure('Datos en caché no disponibles'));
       }
     }
   }
@@ -49,11 +49,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
       await localDataSource.cacheProfile(profile);
       return Right(profile);
     } on AuthenticationException {
-      return Left(AuthenticationFailure('Sesión no autenticada'));
+      return const Left(AuthenticationFailure('Sesión no autenticada'));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message ?? 'Error del servidor'));
     } catch (e) {
-      return Left(ServerFailure('Error al actualizar perfil'));
+      return const Left(ServerFailure('Error al actualizar perfil'));
     }
   }
 
@@ -63,11 +63,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
       await remoteDataSource.updateLanguage(language);
       return const Right(null);
     } on AuthenticationException {
-      return Left(AuthenticationFailure('Sesión no autenticada'));
+      return const Left(AuthenticationFailure('Sesión no autenticada'));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message ?? 'Error del servidor'));
     } catch (e) {
-      return Left(ServerFailure('Error al actualizar idioma'));
+      return const Left(ServerFailure('Error al actualizar idioma'));
     }
   }
 }

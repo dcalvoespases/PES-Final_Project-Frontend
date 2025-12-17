@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
 import 'package:mockito/annotations.dart';
-
+import 'package:mockito/mockito.dart';
+import 'package:peskaos_front/core/error/failures.dart';
 import 'package:peskaos_front/features/authentication/domain/entities/user.dart';
 import 'package:peskaos_front/features/authentication/domain/repositories/auth_repository.dart';
 import 'package:peskaos_front/features/authentication/domain/usecases/login_with_email_usecase.dart';
@@ -40,10 +40,10 @@ void main() {
     )).thenAnswer((_) async => const Right(tUser));
 
     // act
-    final result = await usecase(
+    final result = await usecase(const LoginWithEmailParams(
       email: tEmail,
       password: tPassword,
-    );
+    ));
 
     // assert
     expect(result, const Right(tUser));
@@ -65,10 +65,10 @@ void main() {
     ));
 
     // act
-    final result = await usecase(
+    final result = await usecase(const LoginWithEmailParams(
       email: tEmail,
       password: tPassword,
-    );
+    ));
 
     // assert
     expect(result, const Left(AuthenticationFailure(tFailure)));

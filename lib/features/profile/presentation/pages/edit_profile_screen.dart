@@ -11,7 +11,7 @@ import 'package:peskaos_front/l10n/app_localizations.dart';
 class EditProfileScreen extends StatefulWidget {
   final Map<String, dynamic> currentData;
 
-  const EditProfileScreen({super.key, required this.currentData});
+  const EditProfileScreen({required this.currentData, super.key});
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -79,10 +79,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (state is ProfileUpdated) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)!.updatedProfile, style: TextStyle(fontWeight: FontWeight.w600)),
+            content: Text(AppLocalizations.of(context)!.updatedProfile, style: const TextStyle(fontWeight: FontWeight.w600)),
             backgroundColor: logoColor,
             behavior: SnackBarBehavior.floating,
-            margin: EdgeInsets.only(
+            margin: const EdgeInsets.only(
               bottom: 5,
               left: 10,
               right: 10,
@@ -95,10 +95,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (state is ProfileError) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(state.message, style: TextStyle(fontWeight: FontWeight.w600)),
+            content: Text(state.message, style: const TextStyle(fontWeight: FontWeight.w600)),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
-            margin: EdgeInsets.only(
+            margin: const EdgeInsets.only(
               bottom: 10,
               left: 10,
               right: 10,
@@ -154,7 +154,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     if (updatedFields.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('No hay cambios para guardar', style: TextStyle(fontWeight: FontWeight.w600)),
           behavior: SnackBarBehavior.floating,
           margin: EdgeInsets.only(
@@ -236,7 +236,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         labelStyle: const TextStyle(color: darkColor, fontWeight: FontWeight.w600),
         prefixIcon: Icon(icon, color: darkColor),
         filled: true,
-        fillColor: logoColor.withOpacity(0.1),
+        fillColor: logoColor.withValues(alpha: 0.1),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: boxColor)),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: boxColor)),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: logoColor, width: 2)),

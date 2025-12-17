@@ -1,12 +1,13 @@
 import 'dart:async';
-import 'dart:typed_data';
-import 'package:flutter/foundation.dart';
+
 import 'package:bloc/bloc.dart';
-import 'package:equatable/equatable.dart';
 import 'package:dartz/dartz.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../../../core/error/failures.dart';
 import '../../domain/entities/waste_detection_response.dart';
 import '../../domain/usecases/detect_waste.dart';
-import '../../../../core/error/failures.dart';
 
 part 'detect_event.dart';
 part 'detect_state.dart';

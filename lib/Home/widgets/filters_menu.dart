@@ -146,7 +146,7 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                     widget.onChanged();
                   },
                   child: Text(AppLocalizations.of(context)!.resetFilters,
-                      style: TextStyle(color: darkColor, fontWeight: FontWeight.w600, fontSize: 16)),
+                      style: const TextStyle(color: darkColor, fontWeight: FontWeight.w600, fontSize: 16)),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close, color: logoColor,),
@@ -161,7 +161,7 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
           // Contador de puntos
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: logoColor,
             ),
             child: Row(
@@ -196,7 +196,7 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                   // ---------- REGIONES ----------
                   Text(
                     AppLocalizations.of(context)!.areas,
-                    style: TextStyle(
+                    style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         color: buttonColor,
                         fontSize: 17,),
@@ -338,7 +338,7 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                           widget.onOpenNowChanged(val);
                           widget.onChanged();
                         },
-                        activeColor: buttonColor,
+                        activeThumbColor: buttonColor,
                       ),
                     ],
                   ),

@@ -6,9 +6,7 @@ class RewardCardWidget extends StatelessWidget {
   final Reward reward;
   final VoidCallback onTap;
 
-  const RewardCardWidget({
-    required this.reward,
-    required this.onTap,
+  const RewardCardWidget({required this.reward, required this.onTap, super.key,
   });
 
   @override
@@ -20,12 +18,12 @@ class RewardCardWidget extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: const Color(0xFF1B5E20).withOpacity(0.18),
+            color: const Color(0xFF1B5E20).withValues(alpha: 0.18),
             width: 1.4,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withValues(alpha: 0.06),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -45,17 +43,26 @@ class RewardCardWidget extends StatelessWidget {
                 height: 72,
                 color: Colors.grey[200],
                 child: reward.imageUrls.isNotEmpty
-                    ? Image.network(
-                        reward.imageUrls.first,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Center(
-                          child: Icon(
-                            Icons.image_not_supported,
-                            color: Colors.grey[400],
-                            size: 36,
+                    ? (() {
+                        final url = reward.imageUrls.first;
+                        if (url.startsWith('assets/') || url.contains('via.placeholder.com')) {
+                          return Image.asset(
+                            'assets/images/ecomap_logo.png',
+                            fit: BoxFit.cover,
+                          );
+                        }
+                        return Image.network(
+                          url,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Center(
+                            child: Icon(
+                              Icons.image_not_supported,
+                              color: Colors.grey[400],
+                              size: 36,
+                            ),
                           ),
-                        ),
-                      )
+                        );
+                      })()
                     : Center(
                         child: Icon(
                           Icons.image_not_supported,

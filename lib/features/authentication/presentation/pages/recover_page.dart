@@ -7,7 +7,7 @@ import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
 
 class RecoverPasswordScreen extends StatefulWidget {
-  const RecoverPasswordScreen({Key? key}) : super(key: key);
+  const RecoverPasswordScreen({super.key});
 
   @override
   State<RecoverPasswordScreen> createState() => _RecoverPasswordScreenState();
@@ -80,7 +80,7 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
                     // Icono
                     Container(
                       padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         color: logoColor,
                         shape: BoxShape.circle,
                       ),

@@ -5,6 +5,6 @@ class GetValorationsForReservation {
   GetValorationsForReservation(this.repository);
 
   Future call(String reservationId) async {
-    return await repository.getByReservation(reservationId);
+    return repository.getByReservation(reservationId);
   }
 }

@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
 
-import '../l10n/app_localizations.dart';
 
 class ChatScreenMock extends StatefulWidget {
   const ChatScreenMock({super.key});
@@ -18,20 +17,20 @@ class _ChatScreenMockState extends State<ChatScreenMock> {
   final ScrollController scrollController = ScrollController();
 
   final List<Map<String, dynamic>> messages = [
-    {'sender': 'other', 'text': 'Hola! ¿Qué tal?', 'timestamp': DateTime.now().subtract(Duration(minutes: 60))},
-    {'sender': 'me', 'text': '¡Hola Marta! Todo bien, ¿y tú?', 'timestamp': DateTime.now().subtract(Duration(minutes: 58)), 'read': true},
-    {'sender': 'other', 'text': 'Bien también! ¿Quieres quedar mañana?', 'timestamp': DateTime.now().subtract(Duration(minutes: 55))},
-    {'sender': 'me', 'text': 'Sí, perfecto. ¿A qué hora?', 'timestamp': DateTime.now().subtract(Duration(minutes: 53)), 'read': false},
-    {'sender': 'other', 'text': '¿Sobre las 18:00?', 'timestamp': DateTime.now().subtract(Duration(minutes: 50))},
-    {'sender': 'me', 'text': 'Genial, nos vemos allí.', 'timestamp': DateTime.now().subtract(Duration(minutes: 48)), 'read': true},
-    {'sender': 'other', 'text': 'Perfecto! Hasta mañana 😊', 'timestamp': DateTime.now().subtract(Duration(minutes: 45))},
-    {'sender': 'other', 'text': 'Recuerda traer los documentos importantes.', 'timestamp': DateTime.now().subtract(Duration(minutes: 43))},
-    {'sender': 'me', 'text': 'Claro, no lo olvidaré.', 'timestamp': DateTime.now().subtract(Duration(minutes: 40)), 'read': false},
-    {'sender': 'other', 'text': 'También recuerda la reunión del jueves.', 'timestamp': DateTime.now().subtract(Duration(minutes: 38))},
-    {'sender': 'me', 'text': 'Perfecto, lo apunto en la agenda.', 'timestamp': DateTime.now().subtract(Duration(minutes: 35)), 'read': true},
-    {'sender': 'other', 'text': 'Gracias! Nos vemos entonces.', 'timestamp': DateTime.now().subtract(Duration(minutes: 33))},
-    {'sender': 'me', 'text': 'Hasta mañana!', 'timestamp': DateTime.now().subtract(Duration(minutes: 30)), 'read': true},
-    {'sender': 'other', 'text': 'Bye! 😄', 'timestamp': DateTime.now().subtract(Duration(minutes: 28))},
+    {'sender': 'other', 'text': 'Hola! ¿Qué tal?', 'timestamp': DateTime.now().subtract(const Duration(minutes: 60))},
+    {'sender': 'me', 'text': '¡Hola Marta! Todo bien, ¿y tú?', 'timestamp': DateTime.now().subtract(const Duration(minutes: 58)), 'read': true},
+    {'sender': 'other', 'text': 'Bien también! ¿Quieres quedar mañana?', 'timestamp': DateTime.now().subtract(const Duration(minutes: 55))},
+    {'sender': 'me', 'text': 'Sí, perfecto. ¿A qué hora?', 'timestamp': DateTime.now().subtract(const Duration(minutes: 53)), 'read': false},
+    {'sender': 'other', 'text': '¿Sobre las 18:00?', 'timestamp': DateTime.now().subtract(const Duration(minutes: 50))},
+    {'sender': 'me', 'text': 'Genial, nos vemos allí.', 'timestamp': DateTime.now().subtract(const Duration(minutes: 48)), 'read': true},
+    {'sender': 'other', 'text': 'Perfecto! Hasta mañana 😊', 'timestamp': DateTime.now().subtract(const Duration(minutes: 45))},
+    {'sender': 'other', 'text': 'Recuerda traer los documentos importantes.', 'timestamp': DateTime.now().subtract(const Duration(minutes: 43))},
+    {'sender': 'me', 'text': 'Claro, no lo olvidaré.', 'timestamp': DateTime.now().subtract(const Duration(minutes: 40)), 'read': false},
+    {'sender': 'other', 'text': 'También recuerda la reunión del jueves.', 'timestamp': DateTime.now().subtract(const Duration(minutes: 38))},
+    {'sender': 'me', 'text': 'Perfecto, lo apunto en la agenda.', 'timestamp': DateTime.now().subtract(const Duration(minutes: 35)), 'read': true},
+    {'sender': 'other', 'text': 'Gracias! Nos vemos entonces.', 'timestamp': DateTime.now().subtract(const Duration(minutes: 33))},
+    {'sender': 'me', 'text': 'Hasta mañana!', 'timestamp': DateTime.now().subtract(const Duration(minutes: 30)), 'read': true},
+    {'sender': 'other', 'text': 'Bye! 😄', 'timestamp': DateTime.now().subtract(const Duration(minutes: 28))},
   ];
 
   void _send() {
@@ -72,7 +71,7 @@ class _ChatScreenMockState extends State<ChatScreenMock> {
         titleSpacing: 0,
         title: Row(
           children: [
-            CircleAvatar(
+            const CircleAvatar(
               radius: 20,
               backgroundImage: NetworkImage(
                   'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBBL0wZkKc0BaJDo3kDOlmjU5BFLMpCh4D9A&s'),

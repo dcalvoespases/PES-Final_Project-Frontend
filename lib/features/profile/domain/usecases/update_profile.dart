@@ -12,7 +12,7 @@ class UpdateProfile implements UseCase<Profile, UpdateProfileParams> {
 
   @override
   Future<Either<Failure, Profile>> call(UpdateProfileParams params) async {
-    return await repository.updateProfile(params.fields);
+    return repository.updateProfile(params.fields);
   }
 }
 

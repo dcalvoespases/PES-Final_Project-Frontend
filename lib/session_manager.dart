@@ -1,9 +1,11 @@
-import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:http/http.dart' as http;
 
 /// Helper class para funciones legacy
 /// NOTA: Esta clase está siendo migrada progresivamente a arquitectura BLoC
@@ -14,7 +16,7 @@ class SessionManager {
   static final String? apiIP = dotenv.env['apiIP'];
   static final String apiURI = 'http://$apiIP:3001/api/users';
 
-  static final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
 
   static const String _tokenKey = 'jwt_token';
 
@@ -33,7 +35,7 @@ class SessionManager {
     try {
       return await _secureStorage.read(key: _tokenKey);
     } catch (e) {
-      print('Error al leer token: $e');
+      debugPrint('Error al leer token: $e');
       return null;
     }
   }

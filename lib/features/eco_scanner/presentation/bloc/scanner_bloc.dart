@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/usecases/usecase.dart';
 import '../../domain/usecases/get_product_info_usecase.dart';
 import '../../domain/usecases/scan_barcode_usecase.dart';
 import 'scanner_event.dart';

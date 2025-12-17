@@ -1,11 +1,12 @@
 import 'dart:convert';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
-import '../../../../session_manager.dart';
-import '../domain/entities/product.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../../core/di/injection_container.dart' as di;
+import '../../../../session_manager.dart';
 import '../../authentication/data/datasources/auth_local_data_source.dart';
+import '../domain/entities/product.dart';
 
 class PostsService {
   PostsService();
@@ -23,7 +24,7 @@ class PostsService {
     var token = await SessionManager.getToken();
     if (token == null) {
       try {
-        final storage = const FlutterSecureStorage();
+        const storage = FlutterSecureStorage();
         final t = await storage.read(key: 'jwt_token');
         if (t != null) {
           token = t;
@@ -36,7 +37,7 @@ class PostsService {
 
     if (token != null) {
       try {
-        print('PostsService.fetchPosts - token preview: ${token.length>10 ? token.substring(0,10) + '...' : token}');
+        print('PostsService.fetchPosts - token preview: ${token.length>10 ? '${token.substring(0,10)}...' : token}');
       } catch (_) {}
 
       final authResponse = await http.get(
@@ -60,8 +61,9 @@ class PostsService {
         } else if (body is Map) {
           if (body['data'] != null) {
             final d = body['data'];
-            if (d is List) items = List.from(d);
-            else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
+            if (d is List) {
+              items = List.from(d);
+            } else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
           } else if (body['posts'] != null) {
             items = List.from(body['posts']);
           } else if (body['docs'] != null) {
@@ -102,15 +104,15 @@ class PostsService {
             }
           } catch (_) {}
 
-          return Product(
-            id: id.toString(),
-            title: title.toString(),
-            description: description.toString(),
-            imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'https://via.placeholder.com/400',
-            ecoPoints: ecoPoints,
-            traderId: traderId.toString(),
-            tradeId: tradeId,
-          );
+            return Product(
+              id: id.toString(),
+              title: title.toString(),
+              description: description.toString(),
+              imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'assets/images/ecomap_logo.png',
+              ecoPoints: ecoPoints,
+              traderId: traderId.toString(),
+              tradeId: tradeId,
+            );
         }).toList();
       }
       // if authResponse not 200 continue to try unauthenticated
@@ -150,8 +152,9 @@ class PostsService {
               } else if (body is Map) {
                 if (body['data'] != null) {
                   final d = body['data'];
-                  if (d is List) items = List.from(d);
-                  else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
+                  if (d is List) {
+                    items = List.from(d);
+                  } else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
                 } else if (body['posts'] != null) {
                   items = List.from(body['posts']);
                 } else if (body['docs'] != null) {
@@ -173,7 +176,7 @@ class PostsService {
                 final id = item is Map ? (item['_id'] ?? item['publication_id'] ?? item['id'] ?? item['uuid'] ?? '') : '';
                 final title = item is Map ? (item['title'] ?? item['name'] ?? '') : '';
                 final description = item is Map ? (item['description'] ?? item['desc'] ?? '') : '';
-                String imageUrl = '';
+                String imageUrl = ''; 
                 try {
                   if (item is Map && item['publication_media'] is List && item['publication_media'].isNotEmpty) {
                     imageUrl = item['publication_media'][0]['media_url'] ?? '';
@@ -192,15 +195,15 @@ class PostsService {
                   }
                 } catch (_) {}
 
-                return Product(
-                  id: id.toString(),
-                  title: title.toString(),
-                  description: description.toString(),
-                  imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'https://via.placeholder.com/400',
-                  ecoPoints: ecoPoints,
-                  traderId: traderId.toString(),
-                  tradeId: tradeId,
-                );
+                  return Product(
+                    id: id.toString(),
+                    title: title.toString(),
+                    description: description.toString(),
+                    imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'assets/images/ecomap_logo.png',
+                    ecoPoints: ecoPoints,
+                    traderId: traderId.toString(),
+                    tradeId: tradeId,
+                  );
               }).toList();
             }
           } catch (e) {
@@ -229,8 +232,9 @@ class PostsService {
       } else if (body is Map) {
         if (body['data'] != null) {
           final d = body['data'];
-          if (d is List) items = List.from(d);
-          else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
+          if (d is List) {
+            items = List.from(d);
+          } else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
         } else if (body['posts'] != null) {
           items = List.from(body['posts']);
         } else if (body['docs'] != null) {
@@ -271,15 +275,15 @@ class PostsService {
           }
         } catch (_) {}
 
-        return Product(
-          id: id.toString(),
-          title: title.toString(),
-          description: description.toString(),
-          imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'https://via.placeholder.com/400',
-          ecoPoints: ecoPoints,
-          traderId: traderId.toString(),
-          tradeId: tradeId,
-        );
+                return Product(
+                  id: id.toString(),
+                  title: title.toString(),
+                  description: description.toString(),
+                  imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'assets/images/ecomap_logo.png',
+                  ecoPoints: ecoPoints,
+                  traderId: traderId.toString(),
+                  tradeId: tradeId,
+                );
       }).toList();
     } else {
       if (response.statusCode == 401 || response.statusCode == 403) {
@@ -326,7 +330,7 @@ class PostsService {
     }
 
     try {
-      print('PostsService.createPost - token preview: ${token.length>10 ? token.substring(0,10) + '...' : token}');
+      print('PostsService.createPost - token preview: ${token.length>10 ? '${token.substring(0,10)}...' : token}');
     } catch (_) {}
 
     final response = await http.post(
@@ -353,7 +357,7 @@ class PostsService {
         id: id.toString(),
         title: titleR.toString(),
         description: descriptionR.toString(),
-        imageUrl: imageUrlR.toString().isNotEmpty ? imageUrlR.toString() : 'https://via.placeholder.com/400',
+        imageUrl: imageUrlR.toString().isNotEmpty ? imageUrlR.toString() : 'assets/images/ecomap_logo.png',
         ecoPoints: ecoPointsR,
         traderId: traderId.toString(),
       );
@@ -367,7 +371,7 @@ class PostsService {
   /// luego por `publicationId`.
   Future<bool> deletePost({required String publicationId, String? tradeId}) async {
     // Prioritize the publicationId (swagger defines DELETE /api/publications/{id})
-    List<String> idCandidates = [];
+    final List<String> idCandidates = [];
     if (publicationId.isNotEmpty) idCandidates.add(publicationId);
     if (tradeId != null && tradeId.isNotEmpty) idCandidates.add(tradeId);
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'l10n/app_localizations.dart';
 
 class SearchBarWidget extends StatefulWidget {
   final Function(String) onSearch;
@@ -8,11 +9,9 @@ class SearchBarWidget extends StatefulWidget {
   final VoidCallback onClose;
 
   const SearchBarWidget({
-    Key? key, 
-    required this.onSearch,
+    required this.onSearch, required this.onClose, super.key,
     this.onSubmit,
-    required this.onClose,
-  }) : super(key: key);
+  });
 
   @override
   State<SearchBarWidget> createState() => _SearchBarWidgetState();
@@ -151,7 +150,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withValues(alpha: 0.1),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),

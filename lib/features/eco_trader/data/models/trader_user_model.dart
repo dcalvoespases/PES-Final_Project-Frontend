@@ -3,27 +3,20 @@
 /// =============================================================================
 /// Modelo para serialización JSON ↔ Dart de usuarios traders
 /// =============================================================================
+library;
 
 import '../../domain/entities/trader_user.dart';
 
 class TraderUserModel extends TraderUser {
   const TraderUserModel({
-    required String id,
-    required String name,
-    required String town,
-    required String avatarUrl,
-    String? description,
-    int? ecoPoints,
-    int? productsCount,
-  }) : super(
-          id: id,
-          name: name,
-          town: town,
-          avatarUrl: avatarUrl,
-          description: description,
-          ecoPoints: ecoPoints,
-          productsCount: productsCount,
-        );
+    required super.id,
+    required super.name,
+    required super.town,
+    required super.avatarUrl,
+    super.description,
+    super.ecoPoints,
+    super.productsCount,
+  });
 
   /// Desde JSON (cuando tengas API backend)
   factory TraderUserModel.fromJson(Map<String, dynamic> json) {
