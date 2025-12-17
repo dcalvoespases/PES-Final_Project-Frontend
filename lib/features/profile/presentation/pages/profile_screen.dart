@@ -336,7 +336,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: GoogleFonts.montserrat(
                           color: Colors.white,
                           fontSize: 12,
-                          fontWeight: FontWeight.w600
+                          fontWeight: FontWeight.w700
                         ),
                       ),
                     ),
@@ -356,7 +356,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: GoogleFonts.montserrat(
                         color: Colors.white,
                         fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                         fontStyle: FontStyle.italic,
                       ),
                     ),

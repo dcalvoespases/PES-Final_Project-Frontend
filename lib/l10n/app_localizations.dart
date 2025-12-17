@@ -1279,7 +1279,7 @@ abstract class AppLocalizations {
   /// No description provided for @availablePoints.
   ///
   /// In en, this message translates to:
-  /// **'Available Points'**
+  /// **'Available points'**
   String get availablePoints;
 
   /// No description provided for @howToEarnPoints.

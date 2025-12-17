@@ -611,7 +611,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get availablePoints => 'Available Points';
+  String get availablePoints => 'Available points';
 
   @override
   String get howToEarnPoints => 'How to earn points?';

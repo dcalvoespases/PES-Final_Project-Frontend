@@ -19,13 +19,12 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
   @override
   void initState() {
     super.initState();
-    // Cargar historial al entrar a la pantalla
     context.read<EcoPointsBloc>().add(LoadTransactionHistory());
   }
 
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
+    const Color backgroundColor = Color(0xFF4E8138);
     const Color darkGreen = Color(0xFF1B5E20);
 
     return Scaffold(
@@ -34,7 +33,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
         backgroundColor: backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: Colors.white, size: 30),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -196,6 +195,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                   style: GoogleFonts.montserrat(
                     color: Colors.grey[600],
                     fontSize: 13,
+                    fontWeight: FontWeight.w600
                   ),
                 ),
               ],
