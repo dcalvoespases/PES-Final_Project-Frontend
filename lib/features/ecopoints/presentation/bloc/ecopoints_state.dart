@@ -38,3 +38,14 @@ class EcoPointsError extends EcoPointsState {
   @override
   List<Object> get props => [message];
 }
+
+class ActionSubmitting extends EcoPointsState {}
+
+class ActionSubmitted extends EcoPointsState {
+  final String message;
+
+  const ActionSubmitted(this.message);
+
+  @override
+  List<Object> get props => [message];
+}

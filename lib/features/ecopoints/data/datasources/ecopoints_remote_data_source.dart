@@ -1,9 +1,11 @@
 import '../../../../core/error/exceptions.dart';
 import '../models/ecopoint_transaction_model.dart';
+import '../models/ecopoint_action_model.dart';
 
 abstract class EcoPointsRemoteDataSource {
   Future<List<EcoPointTransactionModel>> getTransactionHistory();
   Future<int> getCurrentPoints();
+  Future<void> submitAction(EcoPointActionModel action);
 }
 
 class EcoPointsRemoteDataSourceImpl implements EcoPointsRemoteDataSource {
@@ -65,6 +67,26 @@ class EcoPointsRemoteDataSourceImpl implements EcoPointsRemoteDataSource {
       // Simulated data for now
       await Future.delayed(const Duration(milliseconds: 300));
       return 160; // Sum of example transactions: 50 + 30 - 20 + 100
+    } catch (e) {
+      throw ServerException();
+    }
+  }
+
+  @override
+  Future<void> submitAction(EcoPointActionModel action) async {
+    try {
+      // TODO: Replace with actual API call
+      // final response = await client.post(
+      //   Uri.parse('$baseUrl/ecopoints/actions'),
+      //   body: json.encode(action.toJson()),
+      //   headers: {'Content-Type': 'application/json'},
+      // );
+      
+      // Simulated delay for now
+      await Future.delayed(const Duration(milliseconds: 500));
+      
+      // Simulate successful submission
+      print('Action submitted: ${action.toJson()}');
     } catch (e) {
       throw ServerException();
     }

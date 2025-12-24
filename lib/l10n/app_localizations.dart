@@ -1276,6 +1276,12 @@ abstract class AppLocalizations {
   /// **'No recycling points found with the name \'{query}\''**
   String noPointsFoundWithName(String query);
 
+  /// No description provided for @ecoPointsAbbrev.
+  ///
+  /// In en, this message translates to:
+  /// **'pts'**
+  String get ecoPointsAbbrev;
+
   /// No description provided for @availablePoints.
   ///
   /// In en, this message translates to:
@@ -1330,11 +1336,71 @@ abstract class AppLocalizations {
   /// **'Tap to view more'**
   String get tapToViewMore;
 
-  /// No description provided for @ecoPointsAbbrev.
+  /// No description provided for @publishAction.
   ///
   /// In en, this message translates to:
-  /// **'pts'**
-  String get ecoPointsAbbrev;
+  /// **'Publish Action'**
+  String get publishAction;
+
+  /// No description provided for @actionType.
+  ///
+  /// In en, this message translates to:
+  /// **'Action Type'**
+  String get actionType;
+
+  /// No description provided for @actionDeixalleria.
+  ///
+  /// In en, this message translates to:
+  /// **'Recycling Center'**
+  String get actionDeixalleria;
+
+  /// No description provided for @actionBrossa.
+  ///
+  /// In en, this message translates to:
+  /// **'Garbage'**
+  String get actionBrossa;
+
+  /// No description provided for @actionEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event Attendance'**
+  String get actionEvent;
+
+  /// No description provided for @descriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain what you did...'**
+  String get descriptionHint;
+
+  /// No description provided for @descriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Description is required'**
+  String get descriptionRequired;
+
+  /// No description provided for @location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get location;
+
+  /// No description provided for @locationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where did the action take place?'**
+  String get locationHint;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
 }
 
 class _AppLocalizationsDelegate

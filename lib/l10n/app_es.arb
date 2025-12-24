@@ -219,5 +219,17 @@
   "actionHistory": "Historial de acciones",
   "noTransactions": "No hay transacciones",
   "startRecyclingToEarnPoints": "¡Empieza a reciclar para ganar puntos!",
-  "tapToViewMore": "Toca para ver más"
+  "tapToViewMore": "Toca para ver más",
+  "publishAction": "Publicar acción",
+  "actionType": "Tipo de acción",
+  "actionDeixalleria": "Punto limpio",
+  "actionBrossa": "Basura",
+  "actionEvent": "Asistencia a evento",
+  "description": "Descripción",
+  "descriptionHint": "Explica qué has hecho...",
+  "descriptionRequired": "La descripción es obligatoria",
+  "location": "Ubicación",
+  "locationHint": "¿Dónde se realizó la acción?",
+  "date": "Fecha",
+  "submit": "Enviar"
 }

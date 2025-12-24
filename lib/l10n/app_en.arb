@@ -210,6 +210,7 @@
       }
     }
   },
+  "ecoPointsAbbrev": "pts",
   "availablePoints": "Available points",
   "howToEarnPoints": "How to earn points?",
   "recycleAtCleanPoints": "Recycle at clean points",
@@ -219,5 +220,16 @@
   "noTransactions": "No transactions",
   "startRecyclingToEarnPoints": "Start recycling to earn points!",
   "tapToViewMore": "Tap to view more",
-  "ecoPointsAbbrev": "pts"
+  "publishAction": "Publish Action",
+  "actionType": "Action Type",
+  "actionDeixalleria": "Recycling Center",
+  "actionBrossa": "Garbage",
+  "actionEvent": "Event Attendance",
+  "description": "Description",
+  "descriptionHint": "Explain what you did...",
+  "descriptionRequired": "Description is required",
+  "location": "Location",
+  "locationHint": "Where did the action take place?",
+  "date": "Date",
+  "submit": "Submit"
 }

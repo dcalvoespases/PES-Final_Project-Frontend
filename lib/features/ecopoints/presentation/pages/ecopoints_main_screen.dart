@@ -6,6 +6,7 @@ import '../bloc/ecopoints_bloc.dart';
 import '../bloc/ecopoints_event.dart';
 import '../bloc/ecopoints_state.dart';
 import 'transaction_history_screen.dart';
+import 'submit_action_screen.dart';
 
 class EcoPointsMainScreen extends StatelessWidget {
   const EcoPointsMainScreen({super.key});
@@ -167,6 +168,45 @@ class EcoPointsMainScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  
+                  // Botón para publicar acción
+                  ElevatedButton(
+                    onPressed: () {
+                      final ecoPointsBloc = BlocProvider.of<EcoPointsBloc>(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => BlocProvider.value(
+                            value: ecoPointsBloc,
+                            child: const SubmitActionScreen(),
+                          ),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: darkGreen,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.add_circle_outline, size: 30),
+                        const SizedBox(width: 8),
+                        Text(
+                          AppLocalizations.of(context)!.publishAction,
+                          style: GoogleFonts.montserrat(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   
                   // Botón para ver historial
                   ElevatedButton(

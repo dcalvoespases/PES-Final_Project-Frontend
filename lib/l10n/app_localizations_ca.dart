@@ -616,6 +616,9 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get ecoPointsAbbrev => 'pts';
+
+  @override
   String get availablePoints => 'Punts disponibles';
 
   @override
@@ -644,5 +647,35 @@ class AppLocalizationsCa extends AppLocalizations {
   String get tapToViewMore => 'Toca per veure més';
 
   @override
-  String get ecoPointsAbbrev => 'pts';
+  String get publishAction => 'Publicar acció';
+
+  @override
+  String get actionType => 'Tipus d\'acció';
+
+  @override
+  String get actionDeixalleria => 'Deixalleria';
+
+  @override
+  String get actionBrossa => 'Brossa';
+
+  @override
+  String get actionEvent => 'Assistència a event';
+
+  @override
+  String get descriptionHint => 'Explica què has fet...';
+
+  @override
+  String get descriptionRequired => 'La descripció és obligatòria';
+
+  @override
+  String get location => 'Ubicació';
+
+  @override
+  String get locationHint => 'On s\'ha realitzat l\'acció?';
+
+  @override
+  String get date => 'Data';
+
+  @override
+  String get submit => 'Enviar';
 }

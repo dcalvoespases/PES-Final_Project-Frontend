@@ -48,6 +48,7 @@ import '../../features/ecopoints/data/repositories/ecopoints_repository_impl.dar
 import '../../features/ecopoints/domain/repositories/ecopoints_repository.dart';
 import '../../features/ecopoints/domain/usecases/get_current_points.dart';
 import '../../features/ecopoints/domain/usecases/get_transaction_history.dart';
+import '../../features/ecopoints/domain/usecases/submit_action.dart';
 import '../../features/ecopoints/presentation/bloc/ecopoints_bloc.dart';
 // Profile Feature
 import '../../features/profile/data/datasources/profile_local_data_source.dart';
@@ -391,12 +392,16 @@ Future<void> init() async {
   sl.registerLazySingleton<GetTransactionHistory>(
     () => GetTransactionHistory(sl()),
   );
+  sl.registerLazySingleton<SubmitActionUseCase>(
+    () => SubmitActionUseCase(sl()),
+  );
 
   // BLoC
   sl.registerFactory<EcoPointsBloc>(
     () => EcoPointsBloc(
       getCurrentPoints: sl(),
       getTransactionHistory: sl(),
+      submitAction: sl(),
     ),
   );
 }

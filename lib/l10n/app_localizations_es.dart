@@ -615,6 +615,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get ecoPointsAbbrev => 'pts';
+
+  @override
   String get availablePoints => 'Puntos disponibles';
 
   @override
@@ -643,5 +646,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tapToViewMore => 'Toca para ver más';
 
   @override
-  String get ecoPointsAbbrev => 'pts';
+  String get publishAction => 'Publicar acción';
+
+  @override
+  String get actionType => 'Tipo de acción';
+
+  @override
+  String get actionDeixalleria => 'Punto limpio';
+
+  @override
+  String get actionBrossa => 'Basura';
+
+  @override
+  String get actionEvent => 'Asistencia a evento';
+
+  @override
+  String get descriptionHint => 'Explica qué has hecho...';
+
+  @override
+  String get descriptionRequired => 'La descripción es obligatoria';
+
+  @override
+  String get location => 'Ubicación';
+
+  @override
+  String get locationHint => '¿Dónde se realizó la acción?';
+
+  @override
+  String get date => 'Fecha';
+
+  @override
+  String get submit => 'Enviar';
 }

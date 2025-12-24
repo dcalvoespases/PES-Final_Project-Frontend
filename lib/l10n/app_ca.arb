@@ -219,5 +219,17 @@
   "actionHistory": "Historial d'accions",
   "noTransactions": "No hi ha transaccions",
   "startRecyclingToEarnPoints": "Comença a reciclar per guanyar punts!",
-  "tapToViewMore": "Toca per veure més"
+  "tapToViewMore": "Toca per veure més",
+  "publishAction": "Publicar acció",
+  "actionType": "Tipus d'acció",
+  "actionDeixalleria": "Deixalleria",
+  "actionBrossa": "Brossa",
+  "actionEvent": "Assistència a event",
+  "description": "Descripció",
+  "descriptionHint": "Explica què has fet...",
+  "descriptionRequired": "La descripció és obligatòria",
+  "location": "Ubicació",
+  "locationHint": "On s'ha realitzat l'acció?",
+  "date": "Data",
+  "submit": "Enviar"
 }
