@@ -1,4 +1,5 @@
 import '../../../../core/error/exceptions.dart';
+import '../../../authentication/data/datasources/auth_local_data_source.dart';
 import '../models/ecopoint_transaction_model.dart';
 
 abstract class EcoPointsRemoteDataSource {
@@ -7,10 +8,9 @@ abstract class EcoPointsRemoteDataSource {
 }
 
 class EcoPointsRemoteDataSourceImpl implements EcoPointsRemoteDataSource {
-  // TODO: Inject HTTP client when backend is ready
-  // final http.Client client;
-  
-  EcoPointsRemoteDataSourceImpl();
+  final AuthLocalDataSource authLocalDataSource;
+
+  EcoPointsRemoteDataSourceImpl({required this.authLocalDataSource});
 
   @override
   Future<List<EcoPointTransactionModel>> getTransactionHistory() async {
@@ -59,12 +59,17 @@ class EcoPointsRemoteDataSourceImpl implements EcoPointsRemoteDataSource {
   @override
   Future<int> getCurrentPoints() async {
     try {
-      // TODO: Replace with actual API call
-      // final response = await client.get(Uri.parse('$baseUrl/ecopoints/current'));
-      
-      // Simulated data for now
-      await Future.delayed(const Duration(milliseconds: 300));
-      return 160; // Sum of example transactions: 50 + 30 - 20 + 100
+      final claims = await authLocalDataSource.getBackendTokenClaims();
+      if (claims == null) {
+        throw AuthenticationException('No se pudieron decodificar las claims del token');
+      }
+
+      final points = claims['points'];
+      if (points == null) {
+        return 0;
+      }
+
+      return points is int ? points : int.tryParse(points.toString()) ?? 0;
     } catch (e) {
       throw ServerException();
     }
