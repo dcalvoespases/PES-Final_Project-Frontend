@@ -1,5 +1,7 @@
 // chat_controller.dart
 import 'package:flutter/material.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import '../core/services/offline_sync_service.dart';
 
 import 'chat.dart';
 import 'chat_service.dart';
@@ -16,11 +18,21 @@ class ChatController extends ChangeNotifier {
     markMessagesAsRead();
   }
 
+  @override
+  void dispose() {
+    ChatService.removeListener(_onNewMessage);
+    super.dispose();
+  }
+
   /// Cargar historial de mensajes desde backend
   Future<void> loadMessages({int limit = 50}) async {
-    final messages = await ChatService.fetchMessages(chat.id, currentUser.id, limit: limit);
-    chat.messages = messages;
-    notifyListeners();
+    try {
+      final messages = await ChatService.fetchMessages(chat.id, currentUser.id, limit: limit);
+      chat.messages = messages;
+      notifyListeners();
+    } catch (e) {
+      // Error silenciado
+    }
   }
 
   /// Enviar mensaje
@@ -38,6 +50,20 @@ class ChatController extends ChangeNotifier {
     chat.addMessage(message);
     notifyListeners();
 
+    // Verificar conectividad
+    final connectivityResult = await Connectivity().checkConnectivity();
+    if (connectivityResult.contains(ConnectivityResult.none)) {
+      // Guardar en cola local si no hay conexión
+      await OfflineSyncService.queueMessage(
+        chatId: chat.id,
+        content: text,
+        senderId: currentUser.id,
+        receiverId: chat.other.id,
+        media: mediaUrls,
+      );
+      return;
+    }
+
     try {
       final sentMessage = await ChatService.sendMessage(
         chat.id,
@@ -53,9 +79,14 @@ class ChatController extends ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      // Opcional: marcar mensaje como fallido
-      message.status = MessageStatus.sending;
-      notifyListeners();
+      // Si falla el envío por red, guardar en cola local
+      await OfflineSyncService.queueMessage(
+        chatId: chat.id,
+        content: text,
+        senderId: currentUser.id,
+        receiverId: chat.other.id,
+        media: mediaUrls,
+      );
     }
   }
 
@@ -68,19 +99,29 @@ class ChatController extends ChangeNotifier {
 
   /// Escuchar mensajes entrantes en tiempo real
   void setupSocketListener() {
-    ChatService.onNewMessage((payload) {
-      // Determinar sender y receiver usando chat.me y chat.other
-      final sender = payload['sender_id'] == currentUser.id ? currentUser : chat.other;
-      final receiver = sender.id == currentUser.id ? chat.other : currentUser;
+    ChatService.onNewMessage(_onNewMessage);
+  }
 
-      final msg = Message.fromJson(
-        json: payload,
-        sender: sender,
-        receiver: receiver,
-      );
+  void _onNewMessage(Map<String, dynamic> payload) {
+    // Solo procesar si el mensaje pertenece a este chat
+    if (payload['chat_id'] != chat.id) return;
 
-      chat.addMessage(msg);
-      notifyListeners();
-    });
+    final msgJson = payload['message'] ?? payload; // Depende de la estructura del backend
+
+    // Determinar sender y receiver usando chat.me y chat.other
+    final sender = msgJson['sender_id'] == currentUser.id ? currentUser : chat.other;
+    final receiver = sender.id == currentUser.id ? chat.other : currentUser;
+
+    final msg = Message.fromJson(
+      json: msgJson,
+      sender: sender,
+      receiver: receiver,
+    );
+
+    // Evitar duplicados si ya lo añadimos localmente al enviar
+    if (chat.messages.any((m) => m.id == msg.id)) return;
+
+    chat.addMessage(msg);
+    notifyListeners();
   }
 }

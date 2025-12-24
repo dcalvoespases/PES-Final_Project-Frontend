@@ -22,12 +22,36 @@ class Chat {
   });
 
   factory Chat.fromJson(Map<String, dynamic> json, User currentUser) {
-    final user1 = User.fromJson(json['user1']);
-    final user2 = User.fromJson(json['user2']);
-    final otherUser = (user1.id == currentUser.id) ? user2 : user1;
+    // Soporte para Swagger: chat_id, other_user, last_message, unread_count, updated_at
+    final String id = (json['chat_id'] ?? json['id'] ?? json['_id'] ?? '').toString();
+    
+    final otherUserData = json['other_user'] ?? json['user1'] ?? json['user_1'] ?? json['user2'] ?? json['user_2'];
+    
+    User otherUser;
+    if (json['other_user'] != null) {
+      final ou = json['other_user'];
+      otherUser = User(
+        id: (ou['uid'] ?? ou['id'] ?? '').toString(),
+        username: (ou['username'] ?? '').toString(),
+        name: (ou['name'] ?? '').toString(),
+      );
+    } else {
+      final user1Data = json['user1'] ?? json['user_1'];
+      final user2Data = json['user2'] ?? json['user_2'];
+      final user1 = user1Data != null ? User.fromJson(user1Data) : User(id: '', username: 'Unknown');
+      final user2 = user2Data != null ? User.fromJson(user2Data) : User(id: '', username: 'Unknown');
+      otherUser = (user1.id == currentUser.id) ? user2 : user1;
+    }
+
+    String? lastMsg;
+    if (json['last_message'] != null) {
+      lastMsg = json['last_message']['content']?.toString();
+    } else {
+      lastMsg = (json['lastMessage'] ?? json['last_message_text'])?.toString();
+    }
 
     return Chat(
-      id: json['id'] ?? '',
+      id: id,
       me: currentUser,
       other: otherUser,
       messages: (json['messages'] as List<dynamic>? ?? [])
@@ -37,9 +61,11 @@ class Chat {
               receiver: (m['sender_id'] == currentUser.id) ? otherUser : currentUser,
             ))
         .toList(),
-      lastMessage: json['lastMessage'],
-      updatedAt: json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : null,
-      unreadCount: json['unread_count'] ?? 0,
+      lastMessage: lastMsg,
+      updatedAt: json['updated_at'] != null 
+          ? DateTime.tryParse(json['updated_at'].toString()) 
+          : (json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'].toString()) : null),
+      unreadCount: int.tryParse((json['unread_count'] ?? json['unreadCount'] ?? 0).toString()) ?? 0,
     );
   }
 

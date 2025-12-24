@@ -28,13 +28,15 @@ class Message {
     required User receiver,
   }) {
     return Message(
-      id: json['message_id'] ?? '',
+      id: (json['message_id'] ?? json['id'] ?? json['_id'] ?? '').toString(),
       sender: sender,
       receiver: receiver,
-      text: json['content'] ?? '',
+      text: (json['content'] ?? json['text'] ?? '').toString(),
       mediaUrls: (json['media'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
-      timestamp: DateTime.parse(json['created_at']),
-      status: MessageStatus.sent,
+      timestamp: json['created_at'] != null 
+          ? DateTime.tryParse(json['created_at'].toString()) ?? DateTime.now()
+          : (json['timestamp'] != null ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now() : DateTime.now()),
+      status: (json['is_read'] == true) ? MessageStatus.read : (json['delivered'] == true ? MessageStatus.delivered : MessageStatus.sent),
     );
   }
 

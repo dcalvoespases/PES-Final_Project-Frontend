@@ -6,8 +6,16 @@ import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
 
+import 'Chats/chat_service.dart';
+import 'Chats/chats_controller.dart';
+import 'Chats/user.dart' as chat_user;
 import 'core/di/injection_container.dart' as di;
+import 'core/services/notification_service.dart';
+import 'core/services/offline_sync_service.dart';
+import 'core/utils/snackbar_service.dart';
+import 'features/authentication/data/datasources/auth_local_data_source.dart';
 import 'features/authentication/presentation/bloc/auth_bloc.dart';
+import 'features/authentication/presentation/bloc/auth_state.dart';
 import 'features/authentication/presentation/pages/welcome_page.dart';
 import 'features/eco_trader/presentation/bloc/traders_bloc.dart';
 //BLoC imports
@@ -31,6 +39,17 @@ void main() async {
 
   // Cargar locale guardado (si existe) antes de arrancar la app
   await LocaleController.loadLocale();
+
+  // Inicializar servicios de notificaciones y sincronización offline
+  await NotificationService.initialize(navigatorKey);
+  await OfflineSyncService.initialize();
+
+  // Inicializar ChatService si hay token guardado
+  final localDataSource = di.sl<AuthLocalDataSource>();
+  final tokenModel = await localDataSource.getCachedToken();
+  if (tokenModel != null) {
+    ChatService.setToken(tokenModel.token);
+  }
 
   runApp(const MyApp());
 }

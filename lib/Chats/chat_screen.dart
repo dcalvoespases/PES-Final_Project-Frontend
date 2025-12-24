@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import 'chat.dart';
 import 'chat_controller.dart';
+import 'chat_service.dart';
 
 class ChatScreen extends StatefulWidget {
   final Chat chat;

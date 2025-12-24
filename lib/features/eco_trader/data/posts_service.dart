@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../../core/di/injection_container.dart' as di;
+import '../../../../core/network/api_config.dart';
 import '../../../../session_manager.dart';
 import '../../authentication/data/datasources/auth_local_data_source.dart';
 import '../domain/entities/product.dart';
@@ -12,8 +13,7 @@ class PostsService {
   PostsService();
 
   String _baseUrl() {
-    final ip = SessionManager.apiIP ?? '127.0.0.1';
-    return 'http://$ip:3001/api';
+    return '${ApiConfig.baseUrl}/api';
   }
 
   Future<List<Product>> fetchPosts() async {

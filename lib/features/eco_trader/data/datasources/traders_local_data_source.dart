@@ -21,6 +21,7 @@ class TradersLocalDataSourceImpl implements TradersLocalDataSource {
     final localData = [
       {
         'name': 'María García',
+        'username': 'mgarcia',
         'town': 'Girona',
         'avatar': 'https://i.pravatar.cc/150?img=1',
         'ecoPoints': 450,
@@ -28,6 +29,7 @@ class TradersLocalDataSourceImpl implements TradersLocalDataSource {
       },
       {
         'name': 'Juan López',
+        'username': 'jlopez',
         'town': 'Lleida',
         'avatar': 'https://i.pravatar.cc/150?img=2',
         'ecoPoints': 320,
@@ -35,6 +37,7 @@ class TradersLocalDataSourceImpl implements TradersLocalDataSource {
       },
       {
         'name': 'Ana Martínez',
+        'username': 'amartinez',
         'town': 'Barcelona',
         'avatar': 'https://i.pravatar.cc/150?img=3',
         'ecoPoints': 780,
@@ -42,6 +45,7 @@ class TradersLocalDataSourceImpl implements TradersLocalDataSource {
       },
       {
         'name': 'Carlos Ruiz',
+        'username': 'cruiz',
         'town': 'Tarragona',
         'avatar': 'https://i.pravatar.cc/150?img=4',
         'ecoPoints': 210,
@@ -49,6 +53,7 @@ class TradersLocalDataSourceImpl implements TradersLocalDataSource {
       },
       {
         'name': 'Laura Sánchez',
+        'username': 'lsanchez',
         'town': 'Girona',
         'avatar': 'https://i.pravatar.cc/150?img=5',
         'ecoPoints': 590,
@@ -56,6 +61,7 @@ class TradersLocalDataSourceImpl implements TradersLocalDataSource {
       },
       {
         'name': 'Pedro Fernández',
+        'username': 'pfernandez',
         'town': 'Lleida',
         'avatar': 'https://i.pravatar.cc/150?img=6',
         'ecoPoints': 410,
@@ -63,6 +69,7 @@ class TradersLocalDataSourceImpl implements TradersLocalDataSource {
       },
       {
         'name': 'Isabel Torres',
+        'username': 'itorres',
         'town': 'Barcelona',
         'avatar': 'https://i.pravatar.cc/150?img=7',
         'ecoPoints': 880,
@@ -70,6 +77,7 @@ class TradersLocalDataSourceImpl implements TradersLocalDataSource {
       },
       {
         'name': 'Miguel Ramírez',
+        'username': 'mramirez',
         'town': 'Tarragona',
         'avatar': 'https://i.pravatar.cc/150?img=8',
         'ecoPoints': 340,

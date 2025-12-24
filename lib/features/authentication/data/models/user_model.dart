@@ -6,7 +6,6 @@ class UserModel extends User {
     required super.email,
     required super.name,
     required super.username, required super.role, required super.points, required super.streak, super.surname,
-    super.profilePicture,
     super.language,
   });
 
@@ -16,7 +15,6 @@ class UserModel extends User {
       email: json['email'] as String,
       name: json['name'] as String,
       surname: json['surname'] as String?,
-      profilePicture: json['profilePicture'] as String?,
       username: json['username'] as String,
       role: json['role'] as String? ?? 'user',
       points: json['points'] as int? ?? 0,
@@ -31,7 +29,6 @@ class UserModel extends User {
       'email': email,
       'name': name,
       'surname': surname,
-      'profilePicture': profilePicture,
       'username': username,
       'role': role,
       'points': points,

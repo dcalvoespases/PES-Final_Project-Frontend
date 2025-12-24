@@ -7,14 +7,17 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
+import 'core/network/api_config.dart';
+
 /// Helper class para funciones legacy
 /// NOTA: Esta clase está siendo migrada progresivamente a arquitectura BLoC
 class SessionManager {
   static bool _isLoggedIn = false;
   static bool get isLoggedIn => _isLoggedIn;
 
-  static final String? apiIP = dotenv.env['apiIP'];
-  static final String apiURI = 'http://$apiIP:3001/api/users';
+  static String get apiIP => dotenv.env['apiIP'] ?? '10.0.2.2';
+  static String get apiIPPort => dotenv.env['apiIPPort'] ?? '3001';
+  static String get apiURI => ApiConfig.apiUsers;
 
   static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
 

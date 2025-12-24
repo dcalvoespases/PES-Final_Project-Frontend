@@ -52,7 +52,6 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
       String name = '';
       String town = '';
-      String avatar = '';
 
       if (data['name'] != null) {
         name = '${data['name']}';
@@ -63,19 +62,11 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
         town = '${data['town']}';
       } else if (data['city'] != null) town = '${data['city']}';
 
-      if (data['avatar'] != null) {
-        avatar = '${data['avatar']}';
-      } else if (data['avatar_url'] != null) avatar = '${data['avatar_url']}';
-      else if (data['picture'] != null) avatar = '${data['picture']}';
-      else if (data['photo'] != null) avatar = '${data['photo']}';
-
-      if (avatar.isEmpty && data['image'] != null) avatar = '${data['image']}';
-
       final trader = TraderUserModel(
         id: id,
         name: name.isNotEmpty ? name : 'Usuario',
+        username: data['username']?.toString() ?? data['user_name']?.toString() ?? '',
         town: town,
-        avatarUrl: avatar.isNotEmpty ? avatar : '',
       );
 
       if (mounted) {
@@ -276,8 +267,8 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                                 final TraderUser trader = traderFromState ?? cached ?? TraderUserModel(
                                   id: product.traderId,
                                   name: 'Usuario',
+                                  username: '',
                                   town: '',
-                                  avatarUrl: product.imageUrl,
                                 );
 
                                 return _ProductCard(trader: trader, product: product);
@@ -467,14 +458,11 @@ class _ProductCard extends StatelessWidget {
                         CircleAvatar(
                           radius: 10,
                           backgroundColor: Colors.grey[400],
-                          backgroundImage: (trader.avatarUrl.isNotEmpty && !trader.avatarUrl.contains('via.placeholder.com')) ? NetworkImage(trader.avatarUrl) : null,
-                          child: (trader.avatarUrl.isEmpty || trader.avatarUrl.contains('via.placeholder.com'))
-                              ? const Icon(
-                                  Icons.person,
-                                  size: 12,
-                                  color: Colors.white,
-                                )
-                              : null,
+                          child: const Icon(
+                            Icons.person,
+                            size: 12,
+                            color: Colors.white,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(

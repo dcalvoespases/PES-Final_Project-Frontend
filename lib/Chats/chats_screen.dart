@@ -15,6 +15,7 @@ import '../nav_bar.dart';
 import 'chat.dart';
 import 'chat_controller.dart';
 import 'chat_screen.dart';
+import 'chat_service.dart';
 import 'chats_controller.dart';
 
 class ChatsScreen extends StatefulWidget {
@@ -116,6 +117,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
                         backgroundImage:
                             NetworkImage(chat.other.avatarUrl ?? ''),
                         radius: 26,
+                        child: Icon(Icons.person),
                       ),
                       title: Text(
                         chat.other.name ?? chat.other.username,

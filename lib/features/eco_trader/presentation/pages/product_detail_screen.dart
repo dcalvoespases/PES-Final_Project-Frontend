@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
+import '../../../../Chats/chat_controller.dart';
+import '../../../../Chats/chat_screen.dart';
+import '../../../../Chats/chat_service.dart';
+import '../../../../Chats/chats_controller.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../session_manager.dart';
 import '../../data/posts_service.dart';
@@ -91,6 +96,76 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       if (mounted) {
         setState(() => _deleting = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${AppLocalizations.of(context)!.serverProblemTryAgain}: $e')));
+      }
+    }
+  }
+
+  Future<void> _contactTrader() async {
+    final chatsController = Provider.of<ChatsController>(context, listen: false);
+    
+    if (chatsController.currentUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Debes iniciar sesión para contactar')),
+      );
+      return;
+    }
+
+    // Intentar obtener el username real si el actual es un ID o está vacío
+    String targetUsername = widget.trader.username;
+    if (targetUsername.isEmpty || targetUsername.contains('-') || targetUsername.length > 20) {
+      // Si el username parece un UUID o está vacío, intentamos usar el name sin espacios
+      targetUsername = widget.trader.name.replaceAll(' ', '').toLowerCase();
+    }
+
+    if (chatsController.currentUser!.id == widget.trader.id || 
+        chatsController.currentUser!.username == targetUsername) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No puedes contactar contigo mismo')),
+      );
+      return;
+    }
+
+    try {
+      // Mostrar cargando
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(child: CircularProgressIndicator()),
+      );
+
+      print('DEBUG: Intentando crear chat con username: $targetUsername (original: ${widget.trader.username})');
+      final chat = await ChatService.createChat(
+        targetUsername, 
+        widget.trader.id, 
+        chatsController.currentUser!,
+        productId: widget.product.id,
+      );
+      
+      if (mounted) {
+        Navigator.pop(context); // Quitar cargando
+        
+        // Añadir a la lista si no existe
+        if (chatsController.getChatById(chat.id) == null) {
+          chatsController.addChat(chat);
+        }
+
+        // Abrir el chat
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ChangeNotifierProvider(
+              create: (_) => ChatController(chat: chat, currentUser: chatsController.currentUser!),
+              child: ChatScreen(chat: chat),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        Navigator.pop(context); // Quitar cargando
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al crear chat: $e')),
+        );
       }
     }
   }
@@ -203,8 +278,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         CircleAvatar(
                           radius: 28,
                           backgroundColor: Colors.grey[200],
-                          backgroundImage: (trader.avatarUrl.isNotEmpty && !trader.avatarUrl.contains('via.placeholder.com')) ? NetworkImage(trader.avatarUrl) : null,
-                          child: (trader.avatarUrl.isEmpty || trader.avatarUrl.contains('via.placeholder.com')) ? Icon(Icons.person, size: 28, color: Colors.grey[600]) : null,
+                          child: Icon(Icons.person, size: 28, color: Colors.grey[600]),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -289,11 +363,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
                   // Botón de contacto
                   ElevatedButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(AppLocalizations.of(context)!.contactTraderPlaceholder)),
-                      );
-                    },
+                    onPressed: _contactTrader,
                     icon: const Icon(Icons.chat_outlined),
                     label: Text(
                       AppLocalizations.of(context)!.contactTraderButton,

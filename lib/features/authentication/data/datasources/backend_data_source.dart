@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:jwt_decode/jwt_decode.dart';
 
+import '../../../../core/network/api_config.dart';
 import '../../../../core/error/exceptions.dart';
 import '../models/user_model.dart';
 
@@ -24,12 +25,10 @@ abstract class BackendDataSource {
 
 class BackendDataSourceImpl implements BackendDataSource {
   final http.Client client;
-  final String? apiIP = dotenv.env['apiIP'];
-  final String? apiIPPort = dotenv.env['apiIPPort'];
 
   BackendDataSourceImpl({required this.client});
 
-  String get _baseUrl => 'http://$apiIP:$apiIPPort/api/users';
+  String get _baseUrl => ApiConfig.apiUsers;
   @override
   Future<Map<String, dynamic>> syncUser(
     String firebaseToken, {
