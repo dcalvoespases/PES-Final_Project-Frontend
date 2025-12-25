@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'core/utils/logger.dart';
 
 class LocaleController {
   static const String _prefsKey = 'preferred_locale';
@@ -12,13 +13,13 @@ class LocaleController {
   static Future<void> changeLocale(Locale locale) async {
     // Debug log
     try {
-      print('LocaleController: changing locale to ${locale.languageCode}');
+      logger.d('LocaleController: changing locale to ${locale.languageCode}');
     } catch (_) {}
     localeNotifier.value = locale;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_prefsKey, locale.languageCode);
     try {
-      print('LocaleController: persisted locale ${locale.languageCode}');
+      logger.d('LocaleController: persisted locale ${locale.languageCode}');
     } catch (_) {}
   }
 

@@ -1,9 +1,14 @@
 // chats_screen.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../nav_bar.dart';
+import 'package:provider/provider.dart';
+
 import '../l10n/app_localizations.dart';
-import 'sample_chat.dart'; // <-- importamos la pantalla de ejemplo
+import '../nav_bar.dart';
+import 'chat.dart';
+import 'chat_controller.dart';
+import 'chat_screen.dart';
+import 'chats_controller.dart';
 
 class ChatsScreen extends StatefulWidget {
   const ChatsScreen({super.key});
@@ -15,58 +20,34 @@ class ChatsScreen extends StatefulWidget {
 class _ChatsScreenState extends State<ChatsScreen> {
   final Color backgroundColor = const Color(0xFF38A83F);
 
-  // 💬 Lista de chats (antes fakeChats)
-  List<Map<String, dynamic>> chats = [];
-
   @override
   void initState() {
     super.initState();
-    _loadChats(); // Cargar chats al iniciar (placeholder)
+    final controller = Provider.of<ChatsController>(context, listen: false);
+    controller.loadChats();
   }
 
-  // 🔹 Placeholder para cargar chats desde backend
-  Future<void> _loadChats() async {
-    // Temporal: datos de prueba
-    setState(() {
-      chats = [
-        {
-          'id': 'chat1',
-          'name': 'Marta',
-          'lastMessage': 'De acuerdo!!',
-          'image':
-              'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBBL0wZkKc0BaJDo3kDOlmjU5BFLMpCh4D9A&s',
-        },
-        {
-          'id': 'chat2',
-          'name': 'Carlos',
-          'lastMessage': 'Perfee',
-          'image':
-              'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJM1dUaoL8kqjZ5zfUhacQHIMF41uP1psAKQ&s',
-        },
-      ];
-    });
-  }
-
-  // 🔹 Abrir chat individual
-  void _openChat(Map<String, dynamic> chat) {
-    if (chat['name'] == 'Marta') {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const ChatScreenMock()),
-      );
-    } else {
-      print('Abrir chat con: ${chat['name']} (no implementado)');
-    }
+  void _openChat(Chat chat) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider(
+          create: (_) => ChatController(chat: chat, currentUser: chat.me),
+          child: ChatScreen(chat: chat),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final controller = Provider.of<ChatsController>(context);
+
     return Scaffold(
       backgroundColor: backgroundColor,
       body: SafeArea(
         child: Stack(
           children: [
-            // 🔝 Cabecera superior
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Row(
@@ -82,22 +63,23 @@ class _ChatsScreenState extends State<ChatsScreen> {
                     ),
                   ),
                   IconButton(
-                    onPressed: () {
-                      // (Futuro) búsqueda de chats
-                    },
+                    onPressed: () {},
                     icon: const Icon(Icons.search, color: Colors.white, size: 28),
                   ),
                 ],
               ),
             ),
-
-            // 💬 Lista de chats
             Padding(
               padding: const EdgeInsets.only(top: 70, bottom: 70),
               child: ListView.builder(
-                itemCount: chats.length,
+                itemCount: controller.chats.length,
                 itemBuilder: (context, index) {
-                  final chat = chats[index];
+                  final chat = controller.chats[index];
+                  final lastMessage = chat.messages.isNotEmpty
+                      ? chat.messages.last.text
+                      : '';
+                  final unreadCount = chat.unreadCount;
+
                   return Container(
                     margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
@@ -106,11 +88,11 @@ class _ChatsScreenState extends State<ChatsScreen> {
                     ),
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundImage: NetworkImage(chat['image'] ?? ''),
+                        backgroundImage: NetworkImage(chat.other.avatarUrl ?? ''),
                         radius: 26,
                       ),
                       title: Text(
-                        chat['name'] ?? '',
+                        chat.other.name ?? chat.other.username,
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -118,20 +100,31 @@ class _ChatsScreenState extends State<ChatsScreen> {
                         ),
                       ),
                       subtitle: Text(
-                        chat['lastMessage'] ?? '',
+                        lastMessage,
                         style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 14,
                         ),
                       ),
+                      trailing: unreadCount > 0
+                          ? Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: const BoxDecoration(
+                                color: Colors.blue,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                unreadCount.toString(),
+                                style: const TextStyle(color: Colors.white, fontSize: 12),
+                              ),
+                            )
+                          : null,
                       onTap: () => _openChat(chat),
                     ),
                   );
                 },
               ),
             ),
-
-            // 🔽 Barra inferior (reutilizable)
             const Align(
               alignment: Alignment.bottomCenter,
               child: NavBar(currentScreen: 'chats'),

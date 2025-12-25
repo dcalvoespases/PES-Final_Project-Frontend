@@ -164,9 +164,60 @@
   "errorCapturingImage": "Error capturing image",
   "close": "Close",
   "error": "Error",
-    "containerPlastic": "Plastic",
+  "containerPlastic": "Plastic",
   "containerGlass": "Glass",
   "containerPaper": "Paper",
   "containerOrganic": "Organic",
-  "containerMetal": "Metal"
+  "containerMetal": "Metal",
+  "foundPoint": "site found",
+  "foundPoints": "sites found",
+  "areas": "Regions",
+  "siteRecyclingCenter": "Recycling center",
+  "siteBatteries": "Batteries",
+  "siteMedicinesAndPackaging": "Medicines and packaging",
+  "siteGardenWaste": "Garden waste",
+  "siteClothingAndFootwear": "Clothing and footwear",
+  "siteBulkyWaste": "Bulky waste",
+  "siteGlassContainers": "Glass containers",
+  "siteCoffeeCapsules": "Coffee capsules",
+  "siteUsedCookingOil": "Used cooking oil",
+  "siteHouseholdConstructionWaste": "Household construction waste",
+  "siteCommunityComposting": "Community composting",
+  "productGlass": "Glass",
+  "productPaper": "Paper",
+  "productPlastic": "Plastic",
+  "productOrganic": "Organic",
+  "productGeneralWaste": "General waste",
+  "productTextile": "Textile",
+  "productElectronics": "Electronics",
+  "productOil": "Oil",
+  "productHazardous": "Hazardous",
+  "seeMoreInfo": "See more information",
+  "rewards": "Rewards",
+  "noPointsFoundWithFilters": "No points found with the name '{query}' matching the filters",
+  "@noPointsFoundWithFilters": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noPointsFoundWithName": "No recycling points found with the name '{query}'",
+  "@noPointsFoundWithName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "availablePoints": "Available points",
+  "howToEarnPoints": "How to earn points?",
+  "recycleAtCleanPoints": "Recycle at clean points",
+  "useEcoScanner": "Use the EcoScanner",
+  "participateInEcoTrader": "Participate in EcoTrader",
+  "actionHistory": "Action History",
+  "noTransactions": "No transactions",
+  "startRecyclingToEarnPoints": "Start recycling to earn points!",
+  "tapToViewMore": "Tap to view more",
+  "ecoPointsAbbrev": "pts"
 }

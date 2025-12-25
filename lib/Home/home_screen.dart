@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'home_controller.dart';
-import 'widgets/map_view.dart';
-import 'widgets/eco_site_panel.dart';
-import 'widgets/points_list_view.dart';
-import 'package:peskaos_front/search_bar.dart';
 import 'package:peskaos_front/nav_bar.dart';
+import 'package:peskaos_front/search_bar.dart';
+
+import 'home_controller.dart';
+import 'widgets/eco_site_panel.dart';
+import 'widgets/map_view.dart';
+import 'widgets/points_list_view.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -50,18 +51,25 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
                     points: getCurrentPoints(),
                     translateKey: translateKey,
                     onPointTap: (point) {
+                      // Primero cambiar a vista de mapa y seleccionar el punto
                       setState(() {
                         selectedPoint = point;
-                        if (isMapView && mapController != null) {
-                          mapController!.animateCamera(
-                            CameraUpdate.newCameraPosition(
-                              CameraPosition(
-                                target: LatLng(point.latitude, point.longitude),
-                                zoom: 16,
+                        isMapView = true;
+                      });
+                      // Animar la cámara después de que el mapa se haya renderizado
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        Future.delayed(const Duration(milliseconds: 300), () {
+                          if (mapController != null && mounted) {
+                            mapController!.animateCamera(
+                              CameraUpdate.newCameraPosition(
+                                CameraPosition(
+                                  target: LatLng(point.latitude, point.longitude),
+                                  zoom: 16,
+                                ),
                               ),
-                            ),
-                          );
-                        }
+                            );
+                          }
+                        });
                       });
                     },
                   ),
@@ -91,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
           ),
         ],
       ),
-      bottomNavigationBar: NavBar(currentScreen: 'home'),
+      bottomNavigationBar: const NavBar(currentScreen: 'home'),
     );
   }
 
@@ -107,7 +115,7 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
         color: const Color(0xFF4E8138),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -132,7 +140,7 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
           // Toggle entre mapa y lista (centrado)
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Colors.grey[200],
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
@@ -206,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF4E8138) : Colors.transparent,
+          color: isSelected ? const Color(0xFF1B5E20) : Colors.grey[200],
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(

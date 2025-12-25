@@ -9,6 +9,7 @@
 /// - Right(T): éxito con datos
 /// - Permite manejar errores funcionalmente sin try-catch
 /// =============================================================================
+library;
 
 import 'package:dartz/dartz.dart';
 import '../../../../core/error/failures.dart';

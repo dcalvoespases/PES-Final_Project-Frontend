@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../session_manager.dart';
+
 import '../../../../l10n/app_localizations.dart';
+import '../../../../session_manager.dart';
 import '../../../authentication/presentation/pages/login_page.dart';
 import '../../data/posts_service.dart';
 
@@ -63,7 +64,7 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
 
     final title = _titleCtrl.text.trim();
     final desc = _descCtrl.text.trim();
-    final image = _imageCtrl.text.trim().isNotEmpty ? _imageCtrl.text.trim() : 'https://via.placeholder.com/400';
+    final image = _imageCtrl.text.trim().isNotEmpty ? _imageCtrl.text.trim() : 'assets/images/ecomap_logo.png';
     final points = int.tryParse(_pointsCtrl.text.trim()) ?? 0;
 
     PostsService().createPost(
@@ -118,7 +119,7 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
               TextFormField(
                 controller: _pointsCtrl,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: 'Ecopoints'),
+                decoration: const InputDecoration(labelText: 'Ecopoints'),
               ),
               const SizedBox(height: 12),
               TextFormField(

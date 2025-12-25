@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../../../../core/error/exceptions.dart';
+import '../../../../core/utils/logger.dart';
 import '../../../authentication/data/datasources/auth_local_data_source.dart';
 import '../models/profile_model.dart';
 
@@ -25,11 +26,11 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   Future<Map<String, String>> _getHeaders() async {
     final tokenModel = await authLocalDataSource.getCachedToken();
     if (tokenModel == null) {
-      print('❌ Token no disponible');
+      logger.e('❌ Token no disponible');
       throw AuthenticationException('Token no disponible');
     }
 
-    print('✅ Token obtenido: ${tokenModel.token.substring(0, 30)}...');
+    logger.d('✅ Token obtenido: ${tokenModel.token.substring(0, 30)}...');
 
     return {
       'Content-Type': 'application/json',

@@ -12,6 +12,6 @@ class ScanBarcodeUseCase implements UseCase<ScanResult, NoParams> {
 
   @override
   Future<Either<Failure, ScanResult>> call(NoParams params) async {
-    return await repository.scanBarcode();
+    return repository.scanBarcode();
   }
 }

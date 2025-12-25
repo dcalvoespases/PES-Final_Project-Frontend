@@ -16,10 +16,7 @@ class Profile extends Equatable {
   const Profile({
     required this.id,
     required this.name,
-    this.surname,
-    required this.username,
-    required this.email,
-    required this.points,
+    required this.username, required this.email, required this.points, this.surname,
     this.phone,
     this.address,
     this.birthDate,

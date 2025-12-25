@@ -1,10 +1,9 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:json_annotation/json_annotation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'core/utils/logger.dart';
 
 part 'locations.g.dart';
 
@@ -80,7 +79,7 @@ Future<List<RecyclingPoint>> getRecyclingPoints(String region) async {
       throw Exception('Servicio temporalmente no disponible');
     }
   } catch (e) {
-    print('❌ Error en GET: $e');
+    logger.e('❌ Error en GET: $e');
     rethrow;
   }
 
@@ -101,7 +100,7 @@ Future<List<RecyclingPoint>> getRecyclingPointsFiltered(
     
     // Caso 1: Si hay wasteTypes, hacer una llamada por cada uno
     if (wasteTypes != null && wasteTypes.isNotEmpty) {
-      for (String wasteType in wasteTypes) {
+      for (final String wasteType in wasteTypes) {
         final points = await _getSingleQuery(
           region,
           wasteType: wasteType,
@@ -114,7 +113,7 @@ Future<List<RecyclingPoint>> getRecyclingPointsFiltered(
     }
     // Caso 2: Si hay equipmentTypes (y no wasteTypes), hacer una llamada por cada uno
     else if (equipmentTypes != null && equipmentTypes.isNotEmpty) {
-      for (String equipmentType in equipmentTypes) {
+      for (final String equipmentType in equipmentTypes) {
         final points = await _getSingleQuery(
           region,
           equipmentType: equipmentType,
@@ -137,7 +136,7 @@ Future<List<RecyclingPoint>> getRecyclingPointsFiltered(
     
     // Eliminar duplicados basándose en el ID
     final uniquePoints = <String, RecyclingPoint>{};
-    for (var point in allPoints) {
+    for (final point in allPoints) {
       uniquePoints[point.recycling_point_id] = point;
     }
     

@@ -527,4 +527,121 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get containerMetal => 'Metal';
+
+  @override
+  String get foundPoint => 'punto encontrado';
+
+  @override
+  String get foundPoints => 'puntos encontrados';
+
+  @override
+  String get areas => 'Regiones';
+
+  @override
+  String get siteRecyclingCenter => 'Centro de reciclaje';
+
+  @override
+  String get siteBatteries => 'Pilas';
+
+  @override
+  String get siteMedicinesAndPackaging => 'Medicamentos y envases';
+
+  @override
+  String get siteGardenWaste => 'Residuos de jardín';
+
+  @override
+  String get siteClothingAndFootwear => 'Ropa y calzado';
+
+  @override
+  String get siteBulkyWaste => 'Residuos voluminosos';
+
+  @override
+  String get siteGlassContainers => 'Contenedores de vidrio';
+
+  @override
+  String get siteCoffeeCapsules => 'Cápsulas de café';
+
+  @override
+  String get siteUsedCookingOil => 'Aceite de cocina usado';
+
+  @override
+  String get siteHouseholdConstructionWaste =>
+      'Residuos de construcción doméstica';
+
+  @override
+  String get siteCommunityComposting => 'Compostaje comunitario';
+
+  @override
+  String get productGlass => 'Vidrio';
+
+  @override
+  String get productPaper => 'Papel';
+
+  @override
+  String get productPlastic => 'Plástico';
+
+  @override
+  String get productOrganic => 'Orgánico';
+
+  @override
+  String get productGeneralWaste => 'Residuos generales';
+
+  @override
+  String get productTextile => 'Textil';
+
+  @override
+  String get productElectronics => 'Electrónica';
+
+  @override
+  String get productOil => 'Aceite';
+
+  @override
+  String get productHazardous => 'Peligroso';
+
+  @override
+  String get seeMoreInfo => 'Ver más información';
+
+  @override
+  String get rewards => 'Recompensas';
+
+  @override
+  String noPointsFoundWithFilters(String query) {
+    return 'No se han encontrado puntos con el nombre \'$query\' que cumplan los filtros';
+  }
+
+  @override
+  String noPointsFoundWithName(String query) {
+    return 'No se han encontrado puntos de reciclaje con el nombre \'$query\'';
+  }
+
+  @override
+  String get availablePoints => 'Puntos disponibles';
+
+  @override
+  String get howToEarnPoints => '¿Cómo ganar puntos?';
+
+  @override
+  String get recycleAtCleanPoints => 'Recicla en puntos limpios';
+
+  @override
+  String get useEcoScanner => 'Usa el EcoScanner';
+
+  @override
+  String get participateInEcoTrader => 'Participa en EcoTrader';
+
+  @override
+  String get actionHistory => 'Historial de acciones';
+
+  @override
+  String get noTransactions => 'No hay transacciones';
+
+  @override
+  String get startRecyclingToEarnPoints =>
+      '¡Empieza a reciclar para ganar puntos!';
+
+  @override
+  String get tapToViewMore => 'Toca para ver más';
+
+  @override
+  String get ecoPointsAbbrev => 'pts';
 }

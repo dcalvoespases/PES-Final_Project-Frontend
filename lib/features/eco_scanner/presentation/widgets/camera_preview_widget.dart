@@ -6,10 +6,7 @@ class CameraPreviewWidget extends StatelessWidget {
   final VoidCallback onTakePicture;
   final bool isTaking;
 
-  const CameraPreviewWidget({
-    required this.controller,
-    required this.onTakePicture,
-    required this.isTaking,
+  const CameraPreviewWidget({required this.controller, required this.onTakePicture, required this.isTaking, super.key,
   });
 
   @override

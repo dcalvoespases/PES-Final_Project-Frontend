@@ -152,7 +152,7 @@
   "deleteProductTitle": "Eliminar producte",
   "deleteProductConfirm": "Estàs segur que vols eliminar aquest producte? Aquesta acció és permanent i irreversible.",
   "deleteProductSuccess": "El producte ha estat eliminat correctament.",
-  "deleteProfileButton": "Eliminar producte",
+  "deleteProductButton": "Eliminar producte",
   "editProfile": "Editar perfil",
   "updatedProfile": "Perfil actualitzat",
   "tooShort": "Valor massa curt",
@@ -168,5 +168,56 @@
   "containerGlass": "Vidre",
   "containerPaper": "Paper",
   "containerOrganic": "Orgànic",
-  "containerMetal": "Metal"
+  "containerMetal": "Metal",
+  "foundPoint": "punt trobat",
+  "foundPoints": "punts trobats",
+  "areas": "Regions",
+  "siteRecyclingCenter": "Centre de reciclatge",
+  "siteBatteries": "Piles",
+  "siteMedicinesAndPackaging": "Medicaments i envasos",
+  "siteGardenWaste": "Residus de jardí",
+  "siteClothingAndFootwear": "Roba i calçat",
+  "siteBulkyWaste": "Residus voluminosos",
+  "siteGlassContainers": "Contenidors de vidre",
+  "siteCoffeeCapsules": "Càpsules de cafè",
+  "siteUsedCookingOil": "Oli de cuina usat",
+  "siteHouseholdConstructionWaste": "Residus de construcció domèstica",
+  "siteCommunityComposting": "Compostatge comunitari",
+  "productGlass": "Vidre",
+  "productPaper": "Paper",
+  "productPlastic": "Plàstic",
+  "productOrganic": "Orgànic",
+  "productGeneralWaste": "Residus generals",
+  "productTextile": "Tèxtil",
+  "productElectronics": "Electrònica",
+  "productOil": "Oli",
+  "productHazardous": "Perillós",
+  "seeMoreInfo": "Veure més informació",
+  "rewards": "Recompenses",
+  "noPointsFoundWithFilters": "No s'han trobat punts amb el nom '{query}' que compleixin els filtres",
+  "@noPointsFoundWithFilters": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noPointsFoundWithName": "No s'han trobat punts de reciclatge amb el nom '{query}'",
+  "@noPointsFoundWithName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "ecoPointsAbbrev": "pts",
+  "availablePoints": "Punts disponibles",
+  "howToEarnPoints": "Com guanyar punts?",
+  "recycleAtCleanPoints": "Recicla en punts nets",
+  "useEcoScanner": "Usa l'EcoScanner",
+  "participateInEcoTrader": "Participa en EcoTrader",
+  "actionHistory": "Historial d'accions",
+  "noTransactions": "No hi ha transaccions",
+  "startRecyclingToEarnPoints": "Comença a reciclar per guanyar punts!",
+  "tapToViewMore": "Toca per veure més"
 }

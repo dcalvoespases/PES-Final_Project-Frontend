@@ -164,9 +164,60 @@
   "errorCapturingImage": "Error al capturar la imagen",
   "close": "Cerrar",
   "error": "Error",
-    "containerPlastic": "Plástico",
+  "containerPlastic": "Plástico",
   "containerGlass": "Vidrio",
   "containerPaper": "Papel",
   "containerOrganic": "Orgánico",
-  "containerMetal": "Metal"
+  "containerMetal": "Metal",
+  "foundPoint": "punto encontrado",
+  "foundPoints": "puntos encontrados",
+  "areas": "Regiones",
+  "siteRecyclingCenter": "Centro de reciclaje",
+  "siteBatteries": "Pilas",
+  "siteMedicinesAndPackaging": "Medicamentos y envases",
+  "siteGardenWaste": "Residuos de jardín",
+  "siteClothingAndFootwear": "Ropa y calzado",
+  "siteBulkyWaste": "Residuos voluminosos",
+  "siteGlassContainers": "Contenedores de vidrio",
+  "siteCoffeeCapsules": "Cápsulas de café",
+  "siteUsedCookingOil": "Aceite de cocina usado",
+  "siteHouseholdConstructionWaste": "Residuos de construcción doméstica",
+  "siteCommunityComposting": "Compostaje comunitario",
+  "productGlass": "Vidrio",
+  "productPaper": "Papel",
+  "productPlastic": "Plástico",
+  "productOrganic": "Orgánico",
+  "productGeneralWaste": "Residuos generales",
+  "productTextile": "Textil",
+  "productElectronics": "Electrónica",
+  "productOil": "Aceite",
+  "productHazardous": "Peligroso",
+  "seeMoreInfo": "Ver más información",
+  "rewards": "Recompensas",
+  "noPointsFoundWithFilters": "No se han encontrado puntos con el nombre '{query}' que cumplan los filtros",
+  "@noPointsFoundWithFilters": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noPointsFoundWithName": "No se han encontrado puntos de reciclaje con el nombre '{query}'",
+  "@noPointsFoundWithName": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "ecoPointsAbbrev": "pts",
+  "availablePoints": "Puntos disponibles",
+  "howToEarnPoints": "¿Cómo ganar puntos?",
+  "recycleAtCleanPoints": "Recicla en puntos limpios",
+  "useEcoScanner": "Usa el EcoScanner",
+  "participateInEcoTrader": "Participa en EcoTrader",
+  "actionHistory": "Historial de acciones",
+  "noTransactions": "No hay transacciones",
+  "startRecyclingToEarnPoints": "¡Empieza a reciclar para ganar puntos!",
+  "tapToViewMore": "Toca para ver más"
 }

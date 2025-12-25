@@ -1,14 +1,16 @@
-import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'dart:io';
 import 'dart:typed_data';
+
+import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../l10n/app_localizations.dart';
-import '../bloc/detect_bloc.dart';
-import '../../domain/entities/waste_detection_response.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../../../../core/di/injection_container.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../nav_bar.dart';
+import '../../domain/entities/waste_detection_response.dart';
+import '../bloc/detect_bloc.dart';
 import '../widgets/camera_preview_widget.dart';
 import '../widgets/detection_dialog_widget.dart';
 
@@ -102,7 +104,9 @@ class _EcoScannerScreenState extends State<EcoScannerScreen>
   Future<void> _takePicture() async {
     if (_controller == null ||
         !_controller!.value.isInitialized ||
-        _isTaking) return;
+        _isTaking) {
+      return;
+    }
 
     try {
       setState(() => _isTaking = true);

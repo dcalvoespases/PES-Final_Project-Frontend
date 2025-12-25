@@ -1,20 +1,19 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'dart:typed_data';
+
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/waste_detection_response.dart';
-import 'stat_card_widget.dart';
 import 'container_card_widget.dart';
+import 'stat_card_widget.dart';
 
 class DetectionDialogWidget extends StatelessWidget {
   final WasteDetectionResponse result;
   final Uint8List? imageBytes;
   final Function(String) getLocalizedName;
 
-  const DetectionDialogWidget({
-    required this.result,
-    required this.imageBytes,
-    required this.getLocalizedName,
+  const DetectionDialogWidget({required this.result, required this.imageBytes, required this.getLocalizedName, super.key,
   });
 
   @override
@@ -29,9 +28,12 @@ class DetectionDialogWidget extends StatelessWidget {
     const containerColors = {
       'PlasticContainer': Color(0xFFFFD700),
       'GlassContainer': Color(0xFF90EE90),
-      'PaperContainer': Color(0xFFA0522D),
-      'OrganicContainer': Color(0xFF008000),
+      'PaperContainer': Color.fromARGB(255, 17, 0, 205),
+      'OrganicContainer': Color.fromARGB(255, 143, 86, 1),
       'MetalContainer': Color(0xFFC0C0C0),
+      'ElectricContainer': Color.fromARGB(255, 245, 21, 21),
+      'TextileContainer'  : Color.fromARGB(255, 255, 106, 0),
+      'Unrecyclable' : Color(0xFF808080),
     };
 
     return Dialog(

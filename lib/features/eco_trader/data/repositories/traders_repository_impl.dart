@@ -3,6 +3,7 @@
 /// =============================================================================
 /// Implementa el contrato TradersRepository
 /// =============================================================================
+library;
 
 import 'package:dartz/dartz.dart';
 import '../../../../core/error/exceptions.dart';

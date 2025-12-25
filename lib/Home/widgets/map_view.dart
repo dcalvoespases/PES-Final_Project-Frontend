@@ -9,11 +9,7 @@ class MapView extends StatelessWidget {
   final dynamic currentPosition;
 
   const MapView({
-    super.key,
-    required this.markers,
-    required this.onMapCreated,
-    required this.currentPosition,
-    required this.controller,
+    required this.markers, required this.onMapCreated, required this.currentPosition, required this.controller, super.key,
     this.onMapTap,
   });
 
@@ -28,7 +24,7 @@ class MapView extends StatelessWidget {
               target: LatLng(currentPosition.latitude, currentPosition.longitude),
               zoom: 14,
             )
-          : const CameraPosition(target: LatLng(0, 0), zoom: 2),
+          : const CameraPosition(target: LatLng(41.3891111, 2.11369445), zoom: 10),
       markers: markers,
       onMapCreated: onMapCreated,
       myLocationEnabled: true,

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/login_page.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/register_page.dart';
-import 'package:peskaos_front/nav_bar.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'package:peskaos_front/nav_bar.dart';
 
 class NoLogProfileScreen extends StatefulWidget {
   const NoLogProfileScreen({super.key});
@@ -15,7 +15,7 @@ class NoLogProfileScreen extends StatefulWidget {
 class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFFE0E0E0);
+    const Color backgroundColor = Color(0xFFF5F5F5);
     const Color logoColor = Color(0xFF4E8138);
     const Color buttonColor = Color(0xFF1B5E20);
 
@@ -33,7 +33,7 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
               Container(
                 width: 100,
                 height: 100,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: logoColor,
                   shape: BoxShape.circle,
                 ),

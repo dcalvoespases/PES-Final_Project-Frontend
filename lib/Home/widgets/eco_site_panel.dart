@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 import 'package:peskaos_front/locations.dart' as locations;
 
 typedef TranslateKey = String Function(BuildContext, String);
@@ -10,11 +11,7 @@ class EcoSitePanel extends StatelessWidget {
   final TranslateKey translateKey;
 
   const EcoSitePanel({
-    super.key,
-    required this.selectedSite,
-    required this.onClose,
-    required this.openGoogleMapsDirections,
-    required this.translateKey,
+    required this.selectedSite, required this.onClose, required this.openGoogleMapsDirections, required this.translateKey, super.key,
   });
 
   @override
@@ -99,7 +96,7 @@ class EcoSitePanel extends StatelessWidget {
                     //Añadir pantalla de más información
                   },
                   icon: const Icon(Icons.info_outline),
-                  label: const Text('Ver más información'),
+                  label: Text(AppLocalizations.of(context)!.seeMoreInfo),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF38A83F),
                     foregroundColor: Colors.white,
