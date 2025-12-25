@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -82,16 +83,33 @@ class PostsService {
         }
 
         return items.map<Product>((item) {
+          // 🔍 DEBUG: Imprimir item completo para inspección
+          print('📦 PostsService.fetchPosts - Item recibido: $item');
+          
           final id = item is Map ? (item['_id'] ?? item['publication_id'] ?? item['id'] ?? item['uuid'] ?? '') : '';
           final title = item is Map ? (item['title'] ?? item['name'] ?? '') : '';
           final description = item is Map ? (item['description'] ?? item['desc'] ?? '') : '';
           String imageUrl = '';
           try {
-            if (item is Map && item['publication_media'] is List && item['publication_media'].isNotEmpty) {
-              imageUrl = item['publication_media'][0]['media_url'] ?? '';
+            if (item is Map && item['publication_media'] != null) {
+              // Verificar si publication_media es un objeto (Map) o una lista
+              if (item['publication_media'] is Map) {
+                imageUrl = item['publication_media']['media_url'] ?? '';
+                print('🖼️ Imagen desde publication_media (Map): $imageUrl');
+              } else if (item['publication_media'] is List && item['publication_media'].isNotEmpty) {
+                imageUrl = item['publication_media'][0]['media_url'] ?? '';
+                print('🖼️ Imagen desde publication_media (List): $imageUrl');
+              }
             }
-          } catch (_) {}
-          if (imageUrl.isEmpty) imageUrl = item is Map ? (item['imageUrl'] ?? item['image'] ?? item['picture'] ?? '') : '';
+          } catch (e) {
+            print('⚠️ Error al obtener publication_media: $e');
+          }
+          if (imageUrl.isEmpty) {
+            imageUrl = item is Map ? (item['imageUrl'] ?? item['image'] ?? item['picture'] ?? item['media_url'] ?? '') : '';
+            if (imageUrl.isNotEmpty) {
+              print('🖼️ Imagen desde campos alternativos: $imageUrl');
+            }
+          }
           final ecoPoints = (item is Map && item['trade'] != null)
               ? (item['trade']['points_price'] is int ? item['trade']['points_price'] : (int.tryParse('${item['trade']['points_price']}') ?? 0))
               : ((item is Map && item['ecoPoints'] != null) ? (item['ecoPoints'] is int ? item['ecoPoints'] : (int.tryParse('${item['ecoPoints']}') ?? 0)) : 0);
@@ -104,11 +122,14 @@ class PostsService {
             }
           } catch (_) {}
 
+          final finalImageUrl = imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'assets/images/ecomap_logo.png';
+          print('✅ Producto: $title | ImageURL final: $finalImageUrl');
+
             return Product(
               id: id.toString(),
               title: title.toString(),
               description: description.toString(),
-              imageUrl: imageUrl.toString().isNotEmpty ? imageUrl.toString() : 'assets/images/ecomap_logo.png',
+              imageUrl: finalImageUrl,
               ecoPoints: ecoPoints,
               traderId: traderId.toString(),
               tradeId: tradeId,
@@ -296,18 +317,53 @@ class PostsService {
   Future<Product> createPost({
     required String title,
     required String description,
-    required String imageUrl,
+    File? imageFile,
+    String? imageUrl,
     required int ecoPoints,
   }) async {
     final url = '${_baseUrl()}/publications/trades';
+
+    // Si hay un archivo de imagen, convertirlo a base64
+    String? mediaUrl = imageUrl;
+    if (imageFile != null) {
+      try {
+        print('📸 Procesando imagen del archivo: ${imageFile.path}');
+        final bytes = await imageFile.readAsBytes();
+        print('📊 Tamaño de la imagen: ${bytes.length} bytes');
+        final base64Image = base64Encode(bytes);
+        print('📊 Tamaño en base64: ${base64Image.length} caracteres');
+        
+        // Determinar el tipo MIME basado en la extensión
+        String mimeType = 'image/jpeg';
+        final ext = imageFile.path.split('.').last.toLowerCase();
+        if (ext == 'png') mimeType = 'image/png';
+        else if (ext == 'jpg' || ext == 'jpeg') mimeType = 'image/jpeg';
+        else if (ext == 'gif') mimeType = 'image/gif';
+        else if (ext == 'webp') mimeType = 'image/webp';
+        
+        mediaUrl = 'data:$mimeType;base64,$base64Image';
+        print('✅ Imagen convertida a base64 con MIME: $mimeType');
+        print('📝 Preview de mediaUrl (primeros 100 chars): ${mediaUrl.substring(0, mediaUrl.length > 100 ? 100 : mediaUrl.length)}...');
+      } catch (e) {
+        print('❌ Error encoding image to base64: $e');
+        // Si falla, usar la URL por defecto
+      }
+    }
 
     final payload = jsonEncode({
       'title': title,
       'description': description,
       'itemState': 'New',
       'pointsPrice': ecoPoints,
-      'mediaUrl': imageUrl,
+      if (mediaUrl != null && mediaUrl.isNotEmpty) 'mediaUrl': mediaUrl,
     });
+    
+    print('📤 Payload a enviar (sin mediaUrl para evitar spam):');
+    print('   title: $title');
+    print('   description: $description');
+    print('   ecoPoints: $ecoPoints');
+    print('   mediaUrl presente: ${mediaUrl != null && mediaUrl.isNotEmpty}');
+    print('   Tamaño total del payload: ${payload.length} bytes');
 
     // Ensure token is available for SessionManager.postWithAuth
     var token = await SessionManager.getToken();
@@ -342,16 +398,39 @@ class PostsService {
       body: payload,
     );
 
+    print('📥 Respuesta del backend: ${response.statusCode}');
+    print('📥 Headers de respuesta: ${response.headers}');
+    
     if (response.statusCode == 201 || response.statusCode == 200) {
+      print('✅ PostsService.createPost - Respuesta exitosa: ${response.body}');
       final data = jsonDecode(response.body);
+      print('📦 PostsService.createPost - Data parseada: $data');
       final item = data is Map && data['data'] != null ? data['data'] : data;
+      print('📦 PostsService.createPost - Item extraído: $item');
 
       final id = item['_id'] ?? item['id'] ?? '';
       final titleR = item['title'] ?? '';
       final descriptionR = item['description'] ?? '';
-      final imageUrlR = item['imageUrl'] ?? imageUrl ?? '';
+      
+      // Buscar la URL de imagen en múltiples lugares posibles
+      String imageUrlR = '';
+      if (item is Map) {
+        if (item['publication_media'] != null) {
+          // Verificar si es Map o List
+          if (item['publication_media'] is Map) {
+            imageUrlR = item['publication_media']['media_url'] ?? '';
+          } else if (item['publication_media'] is List && item['publication_media'].isNotEmpty) {
+            imageUrlR = item['publication_media'][0]['media_url'] ?? '';
+          }
+        }
+        if (imageUrlR.isEmpty) {
+          imageUrlR = item['imageUrl'] ?? item['image'] ?? item['media_url'] ?? item['picture'] ?? '';
+        }
+      }
+      print('🖼️ PostsService.createPost - ImageURL recibida del backend: $imageUrlR');
+      
       final ecoPointsR = item['ecoPoints'] is int ? item['ecoPoints'] : (int.tryParse('${item['ecoPoints']}') ?? 0);
-      final traderId = item['userId'] ?? item['traderId'] ?? '';
+      final traderId = item['userId'] ?? item['traderId'] ?? item['client_id'] ?? '';
 
       return Product(
         id: id.toString(),

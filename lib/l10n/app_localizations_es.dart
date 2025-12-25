@@ -467,6 +467,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get imageOptional => 'Imagen (opcional)';
 
   @override
+  String get selectImage => 'Seleccionar imagen';
+
+  @override
+  String get selectImageSource => 'Seleccionar origen';
+
+  @override
+  String get camera => 'Cámara';
+
+  @override
+  String get gallery => 'Galería';
+
+  @override
+  String get errorSelectingImage => 'Error al seleccionar la imagen';
+
+  @override
   String get deleteProductTitle => 'Eliminar producto';
 
   @override

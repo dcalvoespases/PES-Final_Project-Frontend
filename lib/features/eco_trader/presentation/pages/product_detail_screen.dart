@@ -149,27 +149,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   bottomLeft: Radius.circular(16),
                   bottomRight: Radius.circular(16),
                 ),
-                child: (product.imageUrl.startsWith('assets/') || product.imageUrl.contains('via.placeholder.com'))
-                    ? Image.asset(
-                        'assets/images/ecomap_logo.png',
-                        width: double.infinity,
-                        height: 250,
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.center,
-                      )
-                    : Image.network(
-                        product.imageUrl,
-                        width: double.infinity,
-                        height: 250,
-                        fit: BoxFit.cover,
-                        errorBuilder: (c, e, s) => Container(
-                          color: Colors.grey[300],
-                          height: 250,
-                          child: Center(
-                            child: Icon(Icons.image_not_supported, size: 64, color: Colors.grey[600]),
-                          ),
-                        ),
-                      ),
+                child: _buildProductImage(),
               ),
             ),
             // 📝 Contenido
@@ -310,6 +290,39 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProductImage() {
+    const double imageHeight = 250.0;
+    final product = widget.product;
+
+    // Si es un asset o placeholder local
+    if (product.imageUrl.startsWith('assets/') ||
+        product.imageUrl.isEmpty ||
+        product.imageUrl.contains('via.placeholder.com')) {
+      return Image.asset(
+        'assets/images/ecomap_logo.png',
+        width: double.infinity,
+        height: imageHeight,
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.center,
+      );
+    }
+    
+    // Las imágenes del backend vienen como URLs de S3
+    return Image.network(
+      product.imageUrl,
+      width: double.infinity,
+      height: imageHeight,
+      fit: BoxFit.cover,
+      errorBuilder: (c, e, s) => Container(
+        color: Colors.grey[300],
+        height: imageHeight,
+        child: Center(
+          child: Icon(Icons.image_not_supported, size: 64, color: Colors.grey[600]),
         ),
       ),
     );

@@ -99,17 +99,15 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
         backgroundColor: pageBackground,
         appBar: AppBar(
           centerTitle: true,
-          backgroundColor: backgroundColor,
+          backgroundColor: pageBackground,
           elevation: 0,
           automaticallyImplyLeading: false,
-          title: Center(
-            child: Text(
-              AppLocalizations.of(context)!.ecotraderTitle,
-                style: GoogleFonts.montserrat(
-                color: Colors.black,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
+          title: Text(
+            AppLocalizations.of(context)!.ecotraderTitle,
+            style: GoogleFonts.montserrat(
+              color: Colors.black,
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
             ),
           ),
           actions: [
@@ -278,7 +276,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                                   id: product.traderId,
                                   name: 'Usuario',
                                   town: '',
-                                  avatarUrl: product.imageUrl,
+                                  avatarUrl: '', // No usar product.imageUrl como avatar
                                 );
 
                                 return _ProductCard(trader: trader, product: product);
@@ -428,24 +426,9 @@ class _ProductCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                  child: ClipRRect(
+                child: ClipRRect(
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                  child: (product.imageUrl.startsWith('assets/') || product.imageUrl.contains('via.placeholder.com'))
-                      ? Image.asset(
-                          'assets/images/ecomap_logo.png',
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        )
-                      : Image.network(
-                          product.imageUrl,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Image.asset(
-                            'assets/images/ecomap_logo.png',
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
+                  child: _buildProductImage(),
                 ),
               ),
               Padding(
@@ -468,8 +451,15 @@ class _ProductCard extends StatelessWidget {
                         CircleAvatar(
                           radius: 10,
                           backgroundColor: Colors.grey[400],
-                          backgroundImage: (trader.avatarUrl.isNotEmpty && !trader.avatarUrl.contains('via.placeholder.com')) ? NetworkImage(trader.avatarUrl) : null,
-                          child: (trader.avatarUrl.isEmpty || trader.avatarUrl.contains('via.placeholder.com'))
+                          backgroundImage: (trader.avatarUrl.isNotEmpty && 
+                                           !trader.avatarUrl.contains('via.placeholder.com') &&
+                                           !trader.avatarUrl.startsWith('assets/') &&
+                                           trader.avatarUrl.startsWith('http')) 
+                              ? NetworkImage(trader.avatarUrl) 
+                              : null,
+                          child: (trader.avatarUrl.isEmpty || 
+                                  trader.avatarUrl.contains('via.placeholder.com') ||
+                                  trader.avatarUrl.startsWith('assets/'))
                               ? const Icon(
                                   Icons.person,
                                   size: 12,
@@ -495,6 +485,56 @@ class _ProductCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildProductImage() {
+    debugPrint('🖼️ _ProductCard - Cargando imagen: ${product.imageUrl}');
+    
+    // Si es un asset local
+    if (product.imageUrl.startsWith('assets/')) {
+      debugPrint('📁 Usando asset local para: ${product.title}');
+      return Image.asset(
+        'assets/images/ecomap_logo.png',
+        width: double.infinity,
+        fit: BoxFit.cover,
+      );
+    }
+    
+    // Si está vacío
+    if (product.imageUrl.isEmpty) {
+      debugPrint('📁 URL vacía, usando asset local para: ${product.title}');
+      return Image.asset(
+        'assets/images/ecomap_logo.png',
+        width: double.infinity,
+        fit: BoxFit.cover,
+      );
+    }
+    
+    // Las imágenes del backend vienen como URLs de S3 o URLs externas
+    debugPrint('🌐 Cargando desde red: ${product.imageUrl}');
+    return Image.network(
+      product.imageUrl,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        return Center(
+          child: CircularProgressIndicator(
+            value: loadingProgress.expectedTotalBytes != null
+                ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                : null,
+          ),
+        );
+      },
+      errorBuilder: (context, error, stackTrace) {
+        debugPrint('❌ Error cargando imagen ${product.imageUrl}: $error');
+        return Image.asset(
+          'assets/images/ecomap_logo.png',
+          width: double.infinity,
+          fit: BoxFit.cover,
+        );
+      },
     );
   }
 }
