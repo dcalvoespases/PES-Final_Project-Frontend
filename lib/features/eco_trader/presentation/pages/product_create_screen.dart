@@ -138,7 +138,9 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
     print('   Título: $title');
     print('   Descripción: $desc');
     print('   Puntos: $points');
-    print('   🖼️ _selectedImage: ${_selectedImage != null ? _selectedImage!.path : "null"}');
+    print(
+      '   🖼️ _selectedImage: ${_selectedImage != null ? _selectedImage!.path : "null"}',
+    );
     print('   🖼️ _imageCtrl.text: ${_imageCtrl.text}');
 
     PostsService()
