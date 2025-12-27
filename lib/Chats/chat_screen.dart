@@ -1,6 +1,7 @@
 // chat_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'chat.dart';
 import 'chat_controller.dart';
 import '../l10n/app_localizations.dart';
@@ -18,6 +19,9 @@ class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
+  late ChatController _controller;
+  bool _initialized = false;
+
   void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
@@ -31,21 +35,26 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   @override
-  void initState() {
-    super.initState();
-    final controller = Provider.of<ChatController>(context, listen: false);
-    controller.loadMessages();
-    controller.markMessagesAsRead();
-    controller.setupSocketListener();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (_initialized) return;
+
+    _controller = context.read<ChatController>();
+
+    _controller.loadMessages();
+    _controller.markMessagesAsRead();
+    _controller.setupSocketListener();
 
     // Escuchar cambios y hacer scroll automático
-    controller.addListener(_scrollToEnd);
+    _controller.addListener(_scrollToEnd);
+
+    _initialized = true;
   }
 
   @override
   void dispose() {
-    final controller = Provider.of<ChatController>(context, listen: false);
-    controller.removeListener(_scrollToEnd);
+    _controller.removeListener(_scrollToEnd);
     _textController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -54,14 +63,14 @@ class _ChatScreenState extends State<ChatScreen> {
   void _sendMessage() {
     final text = _textController.text.trim();
     if (text.isEmpty) return;
-    final controller = Provider.of<ChatController>(context, listen: false);
-    controller.sendMessage(text);
+
+    _controller.sendMessage(text);
     _textController.clear();
   }
 
   @override
   Widget build(BuildContext context) {
-    final controller = Provider.of<ChatController>(context);
+    final controller = context.watch<ChatController>();
 
     return Scaffold(
       appBar: AppBar(
@@ -69,7 +78,8 @@ class _ChatScreenState extends State<ChatScreen> {
         title: Row(
           children: [
             CircleAvatar(
-              backgroundImage: NetworkImage(widget.chat.other.avatarUrl ?? ''),
+              backgroundImage:
+                  NetworkImage(widget.chat.other.avatarUrl ?? ''),
             ),
             const SizedBox(width: 10),
             Text(widget.chat.other.name ?? widget.chat.other.username),
@@ -85,20 +95,29 @@ class _ChatScreenState extends State<ChatScreen> {
               itemCount: controller.chat.messages.length,
               itemBuilder: (context, index) {
                 final msg = controller.chat.messages[index];
-                final isMe = msg.sender.id == controller.currentUser.id;
+                final isMe =
+                    msg.sender.id == controller.currentUser.id;
 
                 return Align(
-                  alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+                  alignment:
+                      isMe ? Alignment.centerRight : Alignment.centerLeft,
                   child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    margin:
+                        const EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
-                      color: isMe ? Colors.green[400] : Colors.white12,
+                      color: isMe
+                          ? Colors.green[400]
+                          : Colors.white12,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       msg.text,
-                      style: const TextStyle(color: Colors.white),
+                      style:
+                          const TextStyle(color: Colors.white),
                     ),
                   ),
                 );
@@ -106,7 +125,10 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 6,
+            ),
             color: Colors.black12,
             child: Row(
               children: [
@@ -114,13 +136,17 @@ class _ChatScreenState extends State<ChatScreen> {
                   child: TextField(
                     controller: _textController,
                     decoration: InputDecoration(
-                      hintText: AppLocalizations.of(context)!.typeMessage,
+                      hintText:
+                          AppLocalizations.of(context)!.typeMessage,
                       border: InputBorder.none,
                     ),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.send, color: Colors.white),
+                  icon: const Icon(
+                    Icons.send,
+                    color: Colors.white,
+                  ),
                   onPressed: _sendMessage,
                 ),
               ],

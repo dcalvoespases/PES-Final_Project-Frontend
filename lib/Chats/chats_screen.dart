@@ -1,13 +1,14 @@
 // chats_screen.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+
 import '../nav_bar.dart';
 import '../l10n/app_localizations.dart';
 import 'chats_controller.dart';
 import 'chat_controller.dart';
 import 'chat.dart';
 import 'chat_screen.dart';
-import 'package:provider/provider.dart';
 
 class ChatsScreen extends StatefulWidget {
   const ChatsScreen({super.key});
@@ -19,11 +20,19 @@ class ChatsScreen extends StatefulWidget {
 class _ChatsScreenState extends State<ChatsScreen> {
   final Color backgroundColor = const Color(0xFF38A83F);
 
+  late ChatsController _controller;
+  bool _initialized = false;
+
   @override
-  void initState() {
-    super.initState();
-    final controller = Provider.of<ChatsController>(context, listen: false);
-    controller.loadChats();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (_initialized) return;
+
+    _controller = context.read<ChatsController>();
+    _controller.loadChats();
+
+    _initialized = true;
   }
 
   void _openChat(Chat chat) {
@@ -31,7 +40,10 @@ class _ChatsScreenState extends State<ChatsScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => ChangeNotifierProvider(
-          create: (_) => ChatController(chat: chat, currentUser: chat.me),
+          create: (_) => ChatController(
+            chat: chat,
+            currentUser: chat.me,
+          ),
           child: ChatScreen(chat: chat),
         ),
       ),
@@ -40,7 +52,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Provider.of<ChatsController>(context);
+    final controller = context.watch<ChatsController>();
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -63,7 +75,11 @@ class _ChatsScreenState extends State<ChatsScreen> {
                   ),
                   IconButton(
                     onPressed: () {},
-                    icon: const Icon(Icons.search, color: Colors.white, size: 28),
+                    icon: const Icon(
+                      Icons.search,
+                      color: Colors.white,
+                      size: 28,
+                    ),
                   ),
                 ],
               ),
@@ -80,14 +96,18 @@ class _ChatsScreenState extends State<ChatsScreen> {
                   final unreadCount = chat.unreadCount;
 
                   return Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundImage: NetworkImage(chat.other.avatarUrl ?? ''),
+                        backgroundImage:
+                            NetworkImage(chat.other.avatarUrl ?? ''),
                         radius: 26,
                       ),
                       title: Text(
@@ -114,7 +134,10 @@ class _ChatsScreenState extends State<ChatsScreen> {
                               ),
                               child: Text(
                                 unreadCount.toString(),
-                                style: const TextStyle(color: Colors.white, fontSize: 12),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                ),
                               ),
                             )
                           : null,

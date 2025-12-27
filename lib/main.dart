@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:provider/provider.dart';
+
 import 'firebase_options.dart';
 import 'core/di/injection_container.dart' as di;
 
@@ -13,6 +15,9 @@ import 'locale_controller.dart';
 import 'features/profile/presentation/bloc/profile_bloc.dart';
 import 'features/authentication/presentation/bloc/auth_bloc.dart';
 import 'features/eco_trader/presentation/bloc/traders_bloc.dart';
+
+import 'Chats/chats_controller.dart';
+import 'Chats/user.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,23 +46,30 @@ class MyApp extends StatelessWidget {
         BlocProvider<ProfileBloc>(create: (context) => di.sl<ProfileBloc>()),
         BlocProvider<TradersBloc>(create: (context) => di.sl<TradersBloc>()),
       ],
-      child: ValueListenableBuilder<Locale>(
-        valueListenable: LocaleController.localeNotifier,
-        builder: (context, locale, __) {
-          return MaterialApp(
-            title: 'EcoMap',
-            debugShowCheckedModeBanner: false,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: locale, // Locale dinámico desde LocaleController
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider<ChatsController>(
+            create: (_) => ChatsController(currentUser: User(id: '1', username: 'me')), // pon tu user actual
+          ),
+        ],
+        child: ValueListenableBuilder<Locale>(
+          valueListenable: LocaleController.localeNotifier,
+          builder: (context, locale, __) {
+            return MaterialApp(
+              title: 'EcoMap',
+              debugShowCheckedModeBanner: false,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: locale, // Locale dinámico desde LocaleController
 
-            theme: ThemeData(
-              primarySwatch: Colors.green,
-              useMaterial3: true,
-            ),
-            home: const WelcomeScreen(),
-          );
-        },
+              theme: ThemeData(
+                primarySwatch: Colors.green,
+                useMaterial3: true,
+              ),
+              home: const WelcomeScreen(),
+            );
+          },
+        ),
       ),
     );
   }
