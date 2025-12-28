@@ -44,6 +44,7 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
                     onMapCreated: onMapCreated,
                     currentPosition: currentPosition,
                     controller: mapController,
+                    selectedPoint: selectedPoint,
                     onMapTap: () => setState(() => selectedPoint = null),
                   )
                 else
@@ -51,25 +52,9 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
                     points: getCurrentPoints(),
                     translateKey: translateKey,
                     onPointTap: (point) {
-                      // Primero cambiar a vista de mapa y seleccionar el punto
                       setState(() {
                         selectedPoint = point;
                         isMapView = true;
-                      });
-                      // Animar la cámara después de que el mapa se haya renderizado
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        Future.delayed(const Duration(milliseconds: 300), () {
-                          if (mapController != null && mounted) {
-                            mapController!.animateCamera(
-                              CameraUpdate.newCameraPosition(
-                                CameraPosition(
-                                  target: LatLng(point.latitude, point.longitude),
-                                  zoom: 16,
-                                ),
-                              ),
-                            );
-                          }
-                        });
                       });
                     },
                   ),

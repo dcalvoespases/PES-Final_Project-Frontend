@@ -219,5 +219,9 @@
   "noTransactions": "No transactions",
   "startRecyclingToEarnPoints": "Start recycling to earn points!",
   "tapToViewMore": "Tap to view more",
+  "type": "Type",
+  "distance": "Distance",
+  "coordinates": "Coordinates",
+  "getDirections": "Get directions",
   "ecoPointsAbbrev": "pts"
 }

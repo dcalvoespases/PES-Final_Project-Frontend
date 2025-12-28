@@ -219,5 +219,9 @@
   "actionHistory": "Historial d'accions",
   "noTransactions": "No hi ha transaccions",
   "startRecyclingToEarnPoints": "Comença a reciclar per guanyar punts!",
-  "tapToViewMore": "Toca per veure més"
+  "tapToViewMore": "Toca per veure més",
+  "type": "Tipus",
+  "distance": "Distància",
+  "coordinates": "Coordenades",
+  "getDirections": "Obtenir direccions"
 }
