@@ -6,6 +6,7 @@ import '../../../../session_manager.dart';
 import '../../data/posts_service.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/trader_user.dart';
+import 'product_create_screen.dart';
 
 /// Pantalla de detalle de producto (placeholder)
 class ProductDetailScreen extends StatefulWidget {
@@ -95,6 +96,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
   }
 
+  Future<void> _editProduct() async {
+    final result = await Navigator.of(context).push<Product>(
+      MaterialPageRoute(
+        builder: (_) => ProductCreateScreen(productToEdit: widget.product),
+      ),
+    );
+
+    if (result is Product && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${AppLocalizations.of(context)!.postUpdated}!')),
+      );
+      Navigator.of(context).pop(result);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     const Color pageBackground = Color(0xFFF5F5F5);
@@ -117,6 +133,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
+          if (_isOwner)
+            IconButton(
+              onPressed: _deleting ? null : _editProduct,
+              icon: const Icon(Icons.edit, color: Color(0xFF4E8138)),
+              tooltip: AppLocalizations.of(context)!.editProfile,
+            ),
           if (_isOwner)
             IconButton(
               onPressed: _deleting ? null : _deleteProduct,

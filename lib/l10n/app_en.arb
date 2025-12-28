@@ -160,6 +160,7 @@
   "deleteProductButton": "Delete product",
   "editProfile": "Edit profile",
   "updatedProfile": "Profile updated",
+  "postUpdated": "Post updated",
   "tooShort": "Too short value",
   "detectionTitle": "Waste Detected!",
   "noWasteDetected": "No waste detected",
@@ -224,5 +225,9 @@
   "noTransactions": "No transactions",
   "startRecyclingToEarnPoints": "Start recycling to earn points!",
   "tapToViewMore": "Tap to view more",
-  "ecoPointsAbbrev": "pts"
+  "ecoPointsAbbrev": "pts",
+  "discardChanges": "Discard changes without saving?",
+  "discardProduct": "Discard the product without creating?",
+  "editProduct": "Edit product",
+  "discardBtn": "Discard"
 }

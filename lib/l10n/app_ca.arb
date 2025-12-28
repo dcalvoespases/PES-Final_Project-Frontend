@@ -160,6 +160,7 @@
   "deleteProductButton": "Eliminar producte",
   "editProfile": "Editar perfil",
   "updatedProfile": "Perfil actualitzat",
+  "postUpdated": "Producte actualitzat",
   "tooShort": "Valor massa curt",
   "detectionTitle": "Residu detectat!",
   "noWasteDetected": "Residu no detectat",
@@ -224,5 +225,9 @@
   "actionHistory": "Historial d'accions",
   "noTransactions": "No hi ha transaccions",
   "startRecyclingToEarnPoints": "Comença a reciclar per guanyar punts!",
-  "tapToViewMore": "Toca per veure més"
+  "tapToViewMore": "Toca per veure més",
+  "discardChanges": "¿Descartar els canvis sense guardar?",
+  "discardProduct": "¿Descartar el producte sense crear?",
+  "editProduct": "Editar producte",
+  "discardBtn": "Descartar"
 }

@@ -1060,6 +1060,12 @@ abstract class AppLocalizations {
   /// **'Profile updated'**
   String get updatedProfile;
 
+  /// No description provided for @postUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Post updated'**
+  String get postUpdated;
+
   /// No description provided for @tooShort.
   ///
   /// In en, this message translates to:
@@ -1365,6 +1371,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'pts'**
   String get ecoPointsAbbrev;
+
+  /// No description provided for @discardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes without saving?'**
+  String get discardChanges;
+
+  /// No description provided for @discardProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the product without creating?'**
+  String get discardProduct;
+
+  /// No description provided for @editProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit product'**
+  String get editProduct;
+
+  /// No description provided for @discardBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardBtn;
 }
 
 class _AppLocalizationsDelegate

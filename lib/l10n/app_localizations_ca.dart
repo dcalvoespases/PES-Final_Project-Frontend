@@ -503,6 +503,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get updatedProfile => 'Perfil actualitzat';
 
   @override
+  String get postUpdated => 'Producte actualitzat';
+
+  @override
   String get tooShort => 'Valor massa curt';
 
   @override
@@ -660,4 +663,16 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get ecoPointsAbbrev => 'pts';
+
+  @override
+  String get discardChanges => '¿Descartar els canvis sense guardar?';
+
+  @override
+  String get discardProduct => '¿Descartar el producte sense crear?';
+
+  @override
+  String get editProduct => 'Editar producte';
+
+  @override
+  String get discardBtn => 'Descartar';
 }

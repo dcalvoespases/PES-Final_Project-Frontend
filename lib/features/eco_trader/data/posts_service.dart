@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../../../../core/di/injection_container.dart' as di;
 import '../../../../session_manager.dart';
@@ -605,6 +606,189 @@ class PostsService {
       }
     } catch (e) {
       print('❌ Exception durante envío de MultipartRequest: $e');
+      rethrow;
+    }
+  }
+
+  /// Actualizar una publicación existente. Requiere autenticación.
+  /// Similar a createPost pero actualiza un producto existente.
+  /// Endpoint: PATCH /api/publications/trades/{id}/body
+  Future<Product> updatePost({
+    required String publicationId,
+    required String title,
+    required String description,
+    File? imageFile,
+    String? imageUrl,
+    required int ecoPoints,
+    String? tradeId,
+  }) async {
+    // El endpoint correcto según el backend es: PATCH /api/publications/trades/:id/body
+    final url = '${_baseUrl()}/publications/trades/$publicationId/body';
+
+    // Asegurar que el token esté disponible
+    var token = await SessionManager.getToken();
+    if (token == null) {
+      try {
+        const storage = FlutterSecureStorage();
+        final t = await storage.read(key: 'jwt_token');
+        if (t != null) {
+          await SessionManager.saveToken(t);
+          token = t;
+        }
+      } catch (e) {
+        // ignore fallback errors
+      }
+    }
+
+    if (token == null) {
+      throw Exception('No hay token de autenticación');
+    }
+
+    try {
+      print('PostsService.updatePost - token preview: ${token.length>10 ? '${token.substring(0,10)}...' : token}');
+    } catch (_) {}
+
+    try {
+      print('PostsService.updatePost - trying PATCH $url');
+      
+      // Crear MultipartRequest para actualización
+      final request = http.MultipartRequest('PATCH', Uri.parse(url));
+
+      // Añadir headers de autenticación
+      request.headers['Authorization'] = 'Bearer $token';
+
+      // Añadir campos de actualización (solo los que corresponden al swagger)
+      request.fields['title'] = title;
+      request.fields['description'] = description;
+      request.fields['pointsPrice'] = ecoPoints.toString();
+
+      // Añadir archivo de imagen si existe
+      if (imageFile != null) {
+        try {
+          print('📸 Procesando imagen del archivo: ${imageFile.path}');
+
+          if (!imageFile.existsSync()) {
+            print('⚠️ El archivo no existe: ${imageFile.path}');
+          } else {
+            final fileName = imageFile.path
+                .split(Platform.isWindows ? '\\' : '/')
+                .last;
+
+            final bytes = await imageFile.readAsBytes();
+            print('📦 Tamaño del archivo: ${bytes.length} bytes');
+
+            if (bytes.length < 4) {
+              throw Exception('Archivo demasiado pequeño');
+            }
+
+            bool isJpeg =
+                (bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF);
+            bool isPng =
+                (bytes[0] == 0x89 &&
+                bytes[1] == 0x50 &&
+                bytes[2] == 0x4E &&
+                bytes[3] == 0x47);
+
+            if (!isJpeg && !isPng) {
+              throw Exception(
+                'Formato no válido. Magic bytes: ${bytes.take(4).map((b) => b.toRadixString(16)).join(' ')}',
+              );
+            }
+
+            MediaType contentType;
+            if (isJpeg) {
+              contentType = MediaType('image', 'jpeg');
+              print('✅ Validación: JPEG válido');
+            } else {
+              contentType = MediaType('image', 'png');
+              print('✅ Validación: PNG válido');
+            }
+
+            final multipartFile = http.MultipartFile.fromBytes(
+              'image',
+              bytes,
+              filename: fileName,
+              contentType: contentType,
+            );
+
+            request.files.add(multipartFile);
+            print(
+              '✅ Imagen agregada con fromBytes. Content-Type: ${contentType.mimeType}',
+            );
+          }
+        } catch (e) {
+          print('❌ Error procesando imagen para multipart: $e');
+          // No lanzar error, continuar sin imagen
+        }
+      } else {
+        print('⚠️ No se proporcionó archivo de imagen para actualización');
+      }
+
+      print('📤 MultipartRequest PATCH a enviar:');
+      print('   URL: $url');
+      print('   Campos: ${request.fields}');
+      print('   Archivos: ${request.files.length}');
+
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+
+      print('📥 Respuesta del backend (PATCH): ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        print('✅ PostsService.updatePost - Respuesta exitosa: ${response.body}');
+        final data = jsonDecode(response.body);
+        final item = data is Map && data['data'] != null ? data['data'] : data;
+
+        final id = item['_id'] ?? item['id'] ?? publicationId;
+        final titleR = item['title'] ?? title;
+        final descriptionR = item['description'] ?? description;
+
+        String imageUrlR = '';
+        if (item is Map) {
+          if (item['publication_media'] != null) {
+            if (item['publication_media'] is Map) {
+              imageUrlR = item['publication_media']['media_url'] ?? '';
+            } else if (item['publication_media'] is List &&
+                item['publication_media'].isNotEmpty) {
+              imageUrlR = item['publication_media'][0]['media_url'] ?? '';
+            }
+          }
+          if (imageUrlR.isEmpty) {
+            imageUrlR =
+                item['imageUrl'] ??
+                item['image'] ??
+                item['media_url'] ??
+                item['picture'] ??
+                '';
+          }
+        }
+
+        final ecoPointsR = item['ecoPoints'] is int
+            ? item['ecoPoints']
+            : (int.tryParse('${item['ecoPoints']}') ?? ecoPoints);
+        final traderId =
+            item['userId'] ?? item['traderId'] ?? item['client_id'] ?? '';
+
+        return Product(
+          id: id.toString(),
+          title: titleR.toString(),
+          description: descriptionR.toString(),
+          imageUrl: imageUrlR.toString().isNotEmpty
+              ? imageUrlR.toString()
+              : 'assets/images/ecomap_logo.png',
+          ecoPoints: ecoPointsR,
+          traderId: traderId.toString(),
+          tradeId: tradeId,
+        );
+      } else {
+        print('❌ Error en respuesta del backend (PATCH): ${response.statusCode}');
+        print('❌ Body: ${response.body}');
+        throw Exception(
+          'Error updating post: ${response.statusCode} ${response.body}',
+        );
+      }
+    } catch (e) {
+      print('❌ Exception durante envío de MultipartRequest (PATCH): $e');
       rethrow;
     }
   }

@@ -404,7 +404,8 @@ class _ProductCard extends StatelessWidget {
           Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => ProductDetailScreen(product: product, trader: trader),
           )).then((res) {
-            if (res == true) {
+            // res puede ser true (producto eliminado) o un Product (producto editado)
+            if (res == true || res is Product) {
               final parent = context.findAncestorStateOfType<_EcoTraderScreenState>();
               parent?._reloadPosts();
             }

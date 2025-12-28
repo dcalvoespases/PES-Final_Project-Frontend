@@ -160,6 +160,7 @@
   "deleteProductButton": "Eliminar producto",
   "editProfile": "Editar perfil",
   "updatedProfile": "Perfil actualizado",
+  "postUpdated": "Producto actualizado",
   "tooShort": "Valor demasiado corto",
   "detectionTitle": "Residuo detectado!",
   "noWasteDetected": "Residuo no detectado",
@@ -224,5 +225,9 @@
   "actionHistory": "Historial de acciones",
   "noTransactions": "No hay transacciones",
   "startRecyclingToEarnPoints": "¡Empieza a reciclar para ganar puntos!",
-  "tapToViewMore": "Toca para ver más"
+  "tapToViewMore": "Toca para ver más",
+  "discardChanges": "¿Descartar los cambios sin guardar?",
+  "discardProduct": "¿Descartar el producto sin crear?",
+  "editProduct": "Editar producto",
+  "discardBtn": "Descartar"
 }
