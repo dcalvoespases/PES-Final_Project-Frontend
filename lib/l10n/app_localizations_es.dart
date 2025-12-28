@@ -643,5 +643,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tapToViewMore => 'Toca para ver más';
 
   @override
+  String get type => 'Tipo';
+
+  @override
+  String get distance => 'Distancia';
+
+  @override
+  String get coordinates => 'Coordenadas';
+
+  @override
+  String get getDirections => 'Obtener direcciones';
+
+  @override
   String get ecoPointsAbbrev => 'pts';
 }

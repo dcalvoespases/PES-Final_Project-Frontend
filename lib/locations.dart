@@ -34,6 +34,9 @@ class RecyclingPoint {
     required this.longitude,
     required this.equipment_type,
     required this.schedule,
+    this.api_location,
+    this.distance_km,
+    this.timetable,
   });
 
   factory RecyclingPoint.fromJson(Map<String, dynamic> json) => _$RecyclingPointFromJson(json);
@@ -52,8 +55,28 @@ class RecyclingPoint {
   final String? equipment_type;
 
   final String? schedule;
+  
+  final String? api_location;
+  
+  final double? distance_km;
+  
+  final List<Timetable>? timetable;
 
   static double _toDouble(dynamic value) => double.parse(value.toString());
+}
+
+@JsonSerializable()
+class Timetable {
+  Timetable({
+    this.open_time,
+    this.end_time,
+  });
+
+  factory Timetable.fromJson(Map<String, dynamic> json) => _$TimetableFromJson(json);
+  Map<String, dynamic> toJson() => _$TimetableToJson(this);
+
+  final String? open_time;
+  final String? end_time;
 }
 
 
