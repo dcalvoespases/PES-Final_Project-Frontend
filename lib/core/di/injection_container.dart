@@ -376,6 +376,8 @@ Future<void> init() async {
   sl.registerLazySingleton<EcoPointsRemoteDataSource>(
     () => EcoPointsRemoteDataSourceImpl(
       authLocalDataSource: sl(),
+      client: sl(),
+      baseUrl: sl<String>(instanceName: 'baseUrl'),
     ),
   );
 
