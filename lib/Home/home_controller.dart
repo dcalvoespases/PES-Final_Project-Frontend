@@ -140,13 +140,16 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
   }
 
   Future<void> onMapCreated(GoogleMapController controller) async {
+    final bool wasAlreadyCreated = mapController != null;
     mapController = controller;
 
     // Aplicar estilo al mapa
     mapController?.setMapStyle(_mapStyle);
     
-    // Cargar markers de puntos de reciclaje
-    await loadRecyclingPoints();
+    // Cargar markers de puntos de reciclaje solo si es la primera vez
+    if (!wasAlreadyCreated) {
+      await loadRecyclingPoints();
+    }
   }
 
   // Función interna que hace la carga con o sin búsqueda
