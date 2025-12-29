@@ -3,6 +3,7 @@
 /// =============================================================================
 /// Entidad "Product" para representar un producto en EcoTrader.
 /// =============================================================================
+library;
 
 import 'package:equatable/equatable.dart';
 
@@ -20,8 +21,7 @@ class Product extends Equatable {
     required this.title,
     required this.description,
     required this.imageUrl,
-    this.ecoPoints,
-    required this.traderId,
+    required this.traderId, this.ecoPoints,
     this.tradeId,
   });
 

@@ -1,10 +1,12 @@
 // chat_service.dart
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+import 'package:socket_io_client/socket_io_client.dart' as IO;
+
 import 'chat.dart';
 import 'message.dart';
 import 'user.dart';
-import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 class ChatService {
   static const String baseUrl = 'https://tu-api.com';

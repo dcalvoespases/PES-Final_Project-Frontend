@@ -10,14 +10,12 @@ class AuthButton extends StatelessWidget {
   final IconData? icon;
 
   const AuthButton({
-    Key? key,
-    required this.text,
-    required this.onPressed,
+    required this.text, required this.onPressed, super.key,
     this.isLoading = false,
     this.backgroundColor,
     this.textColor,
     this.icon,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

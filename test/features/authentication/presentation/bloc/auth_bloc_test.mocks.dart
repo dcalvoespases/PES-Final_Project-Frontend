@@ -8,24 +8,25 @@ import 'dart:async' as _i5;
 import 'package:dartz/dartz.dart' as _i3;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:peskaos_front/core/error/failures.dart' as _i6;
+import 'package:peskaos_front/core/usecases/usecase.dart' as _i9;
 import 'package:peskaos_front/features/authentication/domain/entities/user.dart'
     as _i7;
 import 'package:peskaos_front/features/authentication/domain/repositories/auth_repository.dart'
     as _i2;
 import 'package:peskaos_front/features/authentication/domain/usecases/check_auth_status_usecase.dart'
-    as _i13;
+    as _i14;
 import 'package:peskaos_front/features/authentication/domain/usecases/get_current_user_usecase.dart'
-    as _i12;
+    as _i13;
 import 'package:peskaos_front/features/authentication/domain/usecases/login_with_email_usecase.dart'
     as _i4;
 import 'package:peskaos_front/features/authentication/domain/usecases/login_with_google_usecase.dart'
     as _i8;
 import 'package:peskaos_front/features/authentication/domain/usecases/logout_usecase.dart'
-    as _i10;
-import 'package:peskaos_front/features/authentication/domain/usecases/register_user_usecase.dart'
-    as _i9;
-import 'package:peskaos_front/features/authentication/domain/usecases/send_password_reset_usecase.dart'
     as _i11;
+import 'package:peskaos_front/features/authentication/domain/usecases/register_user_usecase.dart'
+    as _i10;
+import 'package:peskaos_front/features/authentication/domain/usecases/send_password_reset_usecase.dart'
+    as _i12;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -73,19 +74,15 @@ class MockLoginWithEmailUseCase extends _i1.Mock
           as _i2.AuthRepository);
 
   @override
-  _i5.Future<_i3.Either<_i6.Failure, _i7.User>> call({
-    required String? email,
-    required String? password,
-  }) =>
+  _i5.Future<_i3.Either<_i6.Failure, _i7.User>> call(
+    _i4.LoginWithEmailParams? params,
+  ) =>
       (super.noSuchMethod(
-            Invocation.method(#call, [], {#email: email, #password: password}),
+            Invocation.method(#call, [params]),
             returnValue: _i5.Future<_i3.Either<_i6.Failure, _i7.User>>.value(
               _FakeEither_1<_i6.Failure, _i7.User>(
                 this,
-                Invocation.method(#call, [], {
-                  #email: email,
-                  #password: password,
-                }),
+                Invocation.method(#call, [params]),
               ),
             ),
           )
@@ -113,13 +110,13 @@ class MockLoginWithGoogleUseCase extends _i1.Mock
           as _i2.AuthRepository);
 
   @override
-  _i5.Future<_i3.Either<_i6.Failure, _i7.User>> call() =>
+  _i5.Future<_i3.Either<_i6.Failure, _i7.User>> call(_i9.NoParams? params) =>
       (super.noSuchMethod(
-            Invocation.method(#call, []),
+            Invocation.method(#call, [params]),
             returnValue: _i5.Future<_i3.Either<_i6.Failure, _i7.User>>.value(
               _FakeEither_1<_i6.Failure, _i7.User>(
                 this,
-                Invocation.method(#call, []),
+                Invocation.method(#call, [params]),
               ),
             ),
           )
@@ -130,7 +127,7 @@ class MockLoginWithGoogleUseCase extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockRegisterUserUseCase extends _i1.Mock
-    implements _i9.RegisterUserUseCase {
+    implements _i10.RegisterUserUseCase {
   MockRegisterUserUseCase() {
     _i1.throwOnMissingStub(this);
   }
@@ -147,28 +144,15 @@ class MockRegisterUserUseCase extends _i1.Mock
           as _i2.AuthRepository);
 
   @override
-  _i5.Future<_i3.Either<_i6.Failure, _i7.User>> call({
-    required String? email,
-    required String? password,
-    required String? name,
-    required String? username,
-  }) =>
+  _i5.Future<_i3.Either<_i6.Failure, _i7.User>> call(
+    _i10.RegisterUserParams? params,
+  ) =>
       (super.noSuchMethod(
-            Invocation.method(#call, [], {
-              #email: email,
-              #password: password,
-              #name: name,
-              #username: username,
-            }),
+            Invocation.method(#call, [params]),
             returnValue: _i5.Future<_i3.Either<_i6.Failure, _i7.User>>.value(
               _FakeEither_1<_i6.Failure, _i7.User>(
                 this,
-                Invocation.method(#call, [], {
-                  #email: email,
-                  #password: password,
-                  #name: name,
-                  #username: username,
-                }),
+                Invocation.method(#call, [params]),
               ),
             ),
           )
@@ -178,7 +162,7 @@ class MockRegisterUserUseCase extends _i1.Mock
 /// A class which mocks [LogoutUseCase].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockLogoutUseCase extends _i1.Mock implements _i10.LogoutUseCase {
+class MockLogoutUseCase extends _i1.Mock implements _i11.LogoutUseCase {
   MockLogoutUseCase() {
     _i1.throwOnMissingStub(this);
   }
@@ -195,13 +179,13 @@ class MockLogoutUseCase extends _i1.Mock implements _i10.LogoutUseCase {
           as _i2.AuthRepository);
 
   @override
-  _i5.Future<_i3.Either<_i6.Failure, void>> call() =>
+  _i5.Future<_i3.Either<_i6.Failure, void>> call(_i9.NoParams? params) =>
       (super.noSuchMethod(
-            Invocation.method(#call, []),
+            Invocation.method(#call, [params]),
             returnValue: _i5.Future<_i3.Either<_i6.Failure, void>>.value(
               _FakeEither_1<_i6.Failure, void>(
                 this,
-                Invocation.method(#call, []),
+                Invocation.method(#call, [params]),
               ),
             ),
           )
@@ -212,7 +196,7 @@ class MockLogoutUseCase extends _i1.Mock implements _i10.LogoutUseCase {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockSendPasswordResetUseCase extends _i1.Mock
-    implements _i11.SendPasswordResetUseCase {
+    implements _i12.SendPasswordResetUseCase {
   MockSendPasswordResetUseCase() {
     _i1.throwOnMissingStub(this);
   }
@@ -229,13 +213,15 @@ class MockSendPasswordResetUseCase extends _i1.Mock
           as _i2.AuthRepository);
 
   @override
-  _i5.Future<_i3.Either<_i6.Failure, void>> call(String? email) =>
+  _i5.Future<_i3.Either<_i6.Failure, void>> call(
+    _i12.SendPasswordResetParams? params,
+  ) =>
       (super.noSuchMethod(
-            Invocation.method(#call, [email]),
+            Invocation.method(#call, [params]),
             returnValue: _i5.Future<_i3.Either<_i6.Failure, void>>.value(
               _FakeEither_1<_i6.Failure, void>(
                 this,
-                Invocation.method(#call, [email]),
+                Invocation.method(#call, [params]),
               ),
             ),
           )
@@ -246,7 +232,7 @@ class MockSendPasswordResetUseCase extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockGetCurrentUserUseCase extends _i1.Mock
-    implements _i12.GetCurrentUserUseCase {
+    implements _i13.GetCurrentUserUseCase {
   MockGetCurrentUserUseCase() {
     _i1.throwOnMissingStub(this);
   }
@@ -263,13 +249,13 @@ class MockGetCurrentUserUseCase extends _i1.Mock
           as _i2.AuthRepository);
 
   @override
-  _i5.Future<_i3.Either<_i6.Failure, _i7.User?>> call() =>
+  _i5.Future<_i3.Either<_i6.Failure, _i7.User?>> call(_i9.NoParams? params) =>
       (super.noSuchMethod(
-            Invocation.method(#call, []),
+            Invocation.method(#call, [params]),
             returnValue: _i5.Future<_i3.Either<_i6.Failure, _i7.User?>>.value(
               _FakeEither_1<_i6.Failure, _i7.User?>(
                 this,
-                Invocation.method(#call, []),
+                Invocation.method(#call, [params]),
               ),
             ),
           )
@@ -280,7 +266,7 @@ class MockGetCurrentUserUseCase extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockCheckAuthStatusUseCase extends _i1.Mock
-    implements _i13.CheckAuthStatusUseCase {
+    implements _i14.CheckAuthStatusUseCase {
   MockCheckAuthStatusUseCase() {
     _i1.throwOnMissingStub(this);
   }
@@ -297,13 +283,13 @@ class MockCheckAuthStatusUseCase extends _i1.Mock
           as _i2.AuthRepository);
 
   @override
-  _i5.Future<_i3.Either<_i6.Failure, bool>> call() =>
+  _i5.Future<_i3.Either<_i6.Failure, bool>> call(_i9.NoParams? params) =>
       (super.noSuchMethod(
-            Invocation.method(#call, []),
+            Invocation.method(#call, [params]),
             returnValue: _i5.Future<_i3.Either<_i6.Failure, bool>>.value(
               _FakeEither_1<_i6.Failure, bool>(
                 this,
-                Invocation.method(#call, []),
+                Invocation.method(#call, [params]),
               ),
             ),
           )

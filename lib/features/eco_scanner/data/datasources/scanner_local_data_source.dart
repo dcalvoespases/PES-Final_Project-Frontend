@@ -1,6 +1,4 @@
-import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../core/error/exceptions.dart';
 import '../models/scan_result_model.dart';
 
 /// Contrato del data source local

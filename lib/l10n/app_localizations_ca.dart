@@ -656,4 +656,131 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get blockFinalConfirmationMessage =>
       'Segur que vols bloquejar aquest usuari?';
+  String get foundPoint => 'punt trobat';
+
+  @override
+  String get foundPoints => 'punts trobats';
+
+  @override
+  String get areas => 'Regions';
+
+  @override
+  String get siteRecyclingCenter => 'Centre de reciclatge';
+
+  @override
+  String get siteBatteries => 'Piles';
+
+  @override
+  String get siteMedicinesAndPackaging => 'Medicaments i envasos';
+
+  @override
+  String get siteGardenWaste => 'Residus de jardí';
+
+  @override
+  String get siteClothingAndFootwear => 'Roba i calçat';
+
+  @override
+  String get siteBulkyWaste => 'Residus voluminosos';
+
+  @override
+  String get siteGlassContainers => 'Contenidors de vidre';
+
+  @override
+  String get siteCoffeeCapsules => 'Càpsules de cafè';
+
+  @override
+  String get siteUsedCookingOil => 'Oli de cuina usat';
+
+  @override
+  String get siteHouseholdConstructionWaste =>
+      'Residus de construcció domèstica';
+
+  @override
+  String get siteCommunityComposting => 'Compostatge comunitari';
+
+  @override
+  String get productGlass => 'Vidre';
+
+  @override
+  String get productPaper => 'Paper';
+
+  @override
+  String get productPlastic => 'Plàstic';
+
+  @override
+  String get productOrganic => 'Orgànic';
+
+  @override
+  String get productGeneralWaste => 'Residus generals';
+
+  @override
+  String get productTextile => 'Tèxtil';
+
+  @override
+  String get productElectronics => 'Electrònica';
+
+  @override
+  String get productOil => 'Oli';
+
+  @override
+  String get productHazardous => 'Perillós';
+
+  @override
+  String get seeMoreInfo => 'Veure més informació';
+
+  @override
+  String get rewards => 'Recompenses';
+
+  @override
+  String noPointsFoundWithFilters(String query) {
+    return 'No s\'han trobat punts amb el nom \'$query\' que compleixin els filtres';
+  }
+
+  @override
+  String noPointsFoundWithName(String query) {
+    return 'No s\'han trobat punts de reciclatge amb el nom \'$query\'';
+  }
+
+  @override
+  String get availablePoints => 'Punts disponibles';
+
+  @override
+  String get howToEarnPoints => 'Com guanyar punts?';
+
+  @override
+  String get recycleAtCleanPoints => 'Recicla en punts nets';
+
+  @override
+  String get useEcoScanner => 'Usa l\'EcoScanner';
+
+  @override
+  String get participateInEcoTrader => 'Participa en EcoTrader';
+
+  @override
+  String get actionHistory => 'Historial d\'accions';
+
+  @override
+  String get noTransactions => 'No hi ha transaccions';
+
+  @override
+  String get startRecyclingToEarnPoints =>
+      'Comença a reciclar per guanyar punts!';
+
+  @override
+  String get tapToViewMore => 'Toca per veure més';
+
+  @override
+  String get type => 'Tipus';
+
+  @override
+  String get distance => 'Distància';
+
+  @override
+  String get coordinates => 'Coordenades';
+
+  @override
+  String get getDirections => 'Obtenir direccions';
+
+  @override
+  String get ecoPointsAbbrev => 'pts';
 }

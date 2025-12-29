@@ -1,11 +1,12 @@
 // chats_controller.dart
+import 'package:collection/collection.dart'; // Para firstWhereOrNull
 import 'package:flutter/material.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
+
 import 'chat.dart';
-import 'user.dart';
-import 'message.dart';
 import 'chat_service.dart';
-import 'package:collection/collection.dart'; // Para firstWhereOrNull
+import 'message.dart';
+import 'user.dart';
 
 class ChatsController extends ChangeNotifier {
   final User currentUser;

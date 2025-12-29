@@ -1,7 +1,8 @@
 import 'package:dartz/dartz.dart';
+
 import '../../../../core/error/failures.dart';
-import '../entities/scan_result.dart';
 import '../entities/product_info.dart';
+import '../entities/scan_result.dart';
 
 /// Contrato del repositorio de escaneo
 abstract class ScannerRepository {

@@ -17,8 +17,7 @@ class Message {
     required this.sender,
     required this.receiver,
     required this.text,
-    this.mediaUrls = const [],
-    required this.timestamp,
+    required this.timestamp, this.mediaUrls = const [],
     this.status = MessageStatus.sending,
   });
 

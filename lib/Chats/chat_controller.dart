@@ -1,9 +1,10 @@
 // chat_controller.dart
 import 'package:flutter/material.dart';
+
 import 'chat.dart';
-import 'user.dart';
-import 'message.dart';
 import 'chat_service.dart';
+import 'message.dart';
+import 'user.dart';
 
 class ChatController extends ChangeNotifier {
   final Chat chat;

@@ -1,6 +1,7 @@
-import 'site_schedule.dart';
 import 'package:flutter/widgets.dart';
+
 import '../l10n/app_localizations.dart';
+import 'site_schedule.dart';
 
 class EcoSite {
   final String id;

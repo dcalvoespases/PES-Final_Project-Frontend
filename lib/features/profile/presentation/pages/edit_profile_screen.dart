@@ -11,7 +11,7 @@ import 'package:peskaos_front/l10n/app_localizations.dart';
 class EditProfileScreen extends StatefulWidget {
   final Map<String, dynamic> currentData;
 
-  const EditProfileScreen({super.key, required this.currentData});
+  const EditProfileScreen({required this.currentData, super.key});
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -38,6 +38,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   StreamSubscription<ProfileState>? _sub;
 
+  /// Convierte DateTime a formato DD-MM-YYYY
+  String _formatDateDDMMYYYY(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}-${date.year}';
+  }
+
+  /// Parsea string en formato DD-MM-YYYY a DateTime
+  DateTime? _parseDateDDMMYYYY(String dateString) {
+    try {
+      final parts = dateString.split('-');
+      if (parts.length != 3) return null;
+      final day = int.parse(parts[0]);
+      final month = int.parse(parts[1]);
+      final year = int.parse(parts[2]);
+      return DateTime(year, month, day);
+    } catch (e) {
+      return null;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -60,10 +79,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (state is ProfileUpdated) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)!.updatedProfile, style: TextStyle(fontWeight: FontWeight.w600)),
+            content: Text(AppLocalizations.of(context)!.updatedProfile, style: const TextStyle(fontWeight: FontWeight.w600)),
             backgroundColor: logoColor,
             behavior: SnackBarBehavior.floating,
-            margin: EdgeInsets.only(
+            margin: const EdgeInsets.only(
               bottom: 5,
               left: 10,
               right: 10,
@@ -76,10 +95,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (state is ProfileError) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(state.message, style: TextStyle(fontWeight: FontWeight.w600)),
+            content: Text(state.message, style: const TextStyle(fontWeight: FontWeight.w600)),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
-            margin: EdgeInsets.only(
+            margin: const EdgeInsets.only(
               bottom: 10,
               left: 10,
               right: 10,
@@ -103,6 +122,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
+  /// Convierte de formato DD-MM-YYYY a YYYY-MM-DD para enviar al servidor
+  String _convertDateToServerFormat(String dateString) {
+    try {
+      if (dateString.isEmpty) return '';
+      final parts = dateString.split('-');
+      if (parts.length != 3) return dateString;
+      final day = parts[0];
+      final month = parts[1];
+      final year = parts[2];
+      return '$year-$month-$day'; // Convertir a YYYY-MM-DD
+    } catch (e) {
+      return dateString;
+    }
+  }
+
   void _saveProfile() {
     if (!_formKey.currentState!.validate()) return;
 
@@ -111,8 +145,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (_surnameController.text.trim().isNotEmpty) updatedFields['surname'] = _surnameController.text.trim();
     if (_usernameController.text.trim().isNotEmpty) updatedFields['username'] = _usernameController.text.trim();
     if (_addressController.text.trim().isNotEmpty) updatedFields['address'] = _addressController.text.trim();
-    if (_phoneController.text.trim().isNotEmpty) updatedFields['phone'] = int.tryParse(_phoneController.text.trim());
-    if (_birthDateController.text.trim().isNotEmpty) updatedFields['birth_date'] = _birthDateController.text.trim();
+    if (_phoneController.text.trim().isNotEmpty) updatedFields['phone'] = _phoneController.text.trim();
+    if (_birthDateController.text.trim().isNotEmpty) updatedFields['birth_date'] = _convertDateToServerFormat(_birthDateController.text.trim());
     // Allow clearing the description: send an empty string if the user removed it.
     final currentDesc = (widget.currentData['description'] ?? '').toString().trim();
     final newDesc = _descriptionController.text.trim();
@@ -120,7 +154,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     if (updatedFields.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('No hay cambios para guardar', style: TextStyle(fontWeight: FontWeight.w600)),
           behavior: SnackBarBehavior.floating,
           margin: EdgeInsets.only(
@@ -202,7 +236,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         labelStyle: const TextStyle(color: darkColor, fontWeight: FontWeight.w600),
         prefixIcon: Icon(icon, color: darkColor),
         filled: true,
-        fillColor: logoColor.withOpacity(0.1),
+        fillColor: logoColor.withValues(alpha: 0.1),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: boxColor)),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: boxColor)),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: logoColor, width: 2)),
@@ -233,19 +267,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       onTap: () async {
         final DateTime? picked = await showDatePicker(
           context: context,
-          initialDate: _birthDateController.text.isNotEmpty ? DateTime.tryParse(_birthDateController.text) ?? DateTime.now() : DateTime.now(),
+          initialDate: _birthDateController.text.isNotEmpty ? _parseDateDDMMYYYY(_birthDateController.text) ?? DateTime.now() : DateTime.now(),
           firstDate: DateTime(1900),
           lastDate: DateTime.now(),
         );
         if (picked != null) {
           setState(() {
-            _birthDateController.text = picked.toIso8601String().split('T')[0];
+            _birthDateController.text = _formatDateDDMMYYYY(picked);
           });
         }
       },
       validator: (value) {
         if (value != null && value.isNotEmpty) {
-          if (DateTime.tryParse(value) == null) return 'Formato inválido (YYYY-MM-DD)';
+          if (_parseDateDDMMYYYY(value) == null) return 'Formato inválido (DD-MM-YYYY)';
         }
         return null;
       },

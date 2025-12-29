@@ -1,12 +1,12 @@
-import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter/foundation.dart';
 
 // Authentication
 import '../../features/authentication/data/datasources/auth_local_data_source.dart';
@@ -14,15 +14,27 @@ import '../../features/authentication/data/datasources/auth_remote_data_source.d
 import '../../features/authentication/data/datasources/backend_data_source.dart';
 import '../../features/authentication/data/repositories/auth_repository_impl.dart';
 import '../../features/authentication/domain/repositories/auth_repository.dart';
+import '../../features/authentication/domain/usecases/check_auth_status_usecase.dart';
+import '../../features/authentication/domain/usecases/get_current_user_usecase.dart';
 import '../../features/authentication/domain/usecases/login_with_email_usecase.dart';
 import '../../features/authentication/domain/usecases/login_with_google_usecase.dart';
-import '../../features/authentication/domain/usecases/register_user_usecase.dart';
 import '../../features/authentication/domain/usecases/logout_usecase.dart';
+import '../../features/authentication/domain/usecases/register_user_usecase.dart';
 import '../../features/authentication/domain/usecases/send_password_reset_usecase.dart';
-import '../../features/authentication/domain/usecases/get_current_user_usecase.dart';
-import '../../features/authentication/domain/usecases/check_auth_status_usecase.dart';
 import '../../features/authentication/presentation/bloc/auth_bloc.dart';
-
+import '../../features/eco_scanner/data/datasources/detect_remote_data_source.dart';
+// EcoScanner Feature
+import '../../features/eco_scanner/data/datasources/scanner_local_data_source.dart';
+import '../../features/eco_scanner/data/datasources/scanner_remote_data_source.dart';
+import '../../features/eco_scanner/data/repositories/detect_repository_impl.dart';
+import '../../features/eco_scanner/data/repositories/scanner_repository_impl.dart';
+import '../../features/eco_scanner/domain/repositories/detect_repository.dart';
+import '../../features/eco_scanner/domain/repositories/scanner_repository.dart';
+import '../../features/eco_scanner/domain/usecases/detect_waste.dart';
+import '../../features/eco_scanner/domain/usecases/get_product_info_usecase.dart';
+import '../../features/eco_scanner/domain/usecases/scan_barcode_usecase.dart';
+import '../../features/eco_scanner/presentation/bloc/detect_bloc.dart';
+import '../../features/eco_scanner/presentation/bloc/scanner_bloc.dart';
 // EcoTrader imports
 import '../../features/eco_trader/data/datasources/traders_local_data_source.dart';
 import '../../features/eco_trader/data/repositories/traders_repository_impl.dart';
@@ -30,7 +42,13 @@ import '../../features/eco_trader/domain/repositories/traders_repository.dart';
 import '../../features/eco_trader/domain/usecases/get_traders_usecase.dart';
 import '../../features/eco_trader/domain/usecases/search_traders_usecase.dart';
 import '../../features/eco_trader/presentation/bloc/traders_bloc.dart';
-
+// EcoPoints Feature
+import '../../features/ecopoints/data/datasources/ecopoints_remote_data_source.dart';
+import '../../features/ecopoints/data/repositories/ecopoints_repository_impl.dart';
+import '../../features/ecopoints/domain/repositories/ecopoints_repository.dart';
+import '../../features/ecopoints/domain/usecases/get_current_points.dart';
+import '../../features/ecopoints/domain/usecases/get_transaction_history.dart';
+import '../../features/ecopoints/presentation/bloc/ecopoints_bloc.dart';
 // Profile Feature
 import '../../features/profile/data/datasources/profile_local_data_source.dart';
 import '../../features/profile/data/datasources/profile_remote_data_source.dart';
@@ -40,20 +58,14 @@ import '../../features/profile/domain/usecases/get_profile.dart';
 import '../../features/profile/domain/usecases/update_language.dart';
 import '../../features/profile/domain/usecases/update_profile.dart';
 import '../../features/profile/presentation/bloc/profile_bloc.dart';
-
-// EcoScanner Feature
-import '../../features/eco_scanner/data/datasources/scanner_local_data_source.dart';
-import '../../features/eco_scanner/data/datasources/scanner_remote_data_source.dart';
-import '../../features/eco_scanner/data/repositories/scanner_repository_impl.dart';
-import '../../features/eco_scanner/domain/repositories/scanner_repository.dart';
-import '../../features/eco_scanner/domain/usecases/get_product_info_usecase.dart';
-import '../../features/eco_scanner/domain/usecases/scan_barcode_usecase.dart';
-import '../../features/eco_scanner/presentation/bloc/scanner_bloc.dart';
-import '../../features/eco_scanner/data/datasources/detect_remote_data_source.dart';
-import '../../features/eco_scanner/data/repositories/detect_repository_impl.dart';
-import '../../features/eco_scanner/domain/repositories/detect_repository.dart';
-import '../../features/eco_scanner/domain/usecases/detect_waste.dart';
-import '../../features/eco_scanner/presentation/bloc/detect_bloc.dart';
+import '../../features/rewards/data/datasources/rewards_local_data_source.dart';
+// Rewards Feature
+import '../../features/rewards/data/datasources/rewards_remote_data_source.dart';
+import '../../features/rewards/data/repositories/rewards_repository_impl.dart';
+import '../../features/rewards/domain/repositories/rewards_repository.dart';
+import '../../features/rewards/domain/usecases/get_reward_detail_usecase.dart';
+import '../../features/rewards/domain/usecases/get_rewards_usecase.dart';
+import '../../features/rewards/presentation/bloc/rewards_bloc.dart';
 
 final sl = GetIt.instance;
 
@@ -84,15 +96,15 @@ Future<void> init() async {
 
   // -------------------- API Key (optional) --------------------
   if (!sl.isRegistered<String>(instanceName: 'apiKey')) {
-    final _apiKeyValue = dotenv.env['apiKey'] ?? dotenv.env['AI_SERVICE_API_KEY'] ?? '';
-    if (_apiKeyValue.isNotEmpty) {
-      final display = _apiKeyValue.length > 6 ? '${_apiKeyValue.substring(0, 4)}...${_apiKeyValue.substring(_apiKeyValue.length-2)}' : '***';
+    final apiKeyValue = dotenv.env['apiKey'] ?? dotenv.env['AI_SERVICE_API_KEY'] ?? '';
+    if (apiKeyValue.isNotEmpty) {
+      final display = apiKeyValue.length > 6 ? '${apiKeyValue.substring(0, 4)}...${apiKeyValue.substring(apiKeyValue.length-2)}' : '***';
       debugPrint('[DI] apiKey loaded (masked): $display');
     } else {
       debugPrint('[DI] apiKey not found in .env');
     }
     sl.registerLazySingleton<String>(
-      () => _apiKeyValue,
+      () => apiKeyValue,
       instanceName: 'apiKey',
     );
   }
@@ -112,7 +124,7 @@ Future<void> init() async {
 
   // -------------------- HTTP Client --------------------
   if (!sl.isRegistered<http.Client>()) {
-    sl.registerLazySingleton(() => http.Client());
+    sl.registerLazySingleton(http.Client.new);
   }
 
   // -------------------- Secure Storage --------------------
@@ -127,7 +139,7 @@ Future<void> init() async {
   }
 
   // -------------------- Dio --------------------
-  sl.registerLazySingleton(() => Dio());
+  sl.registerLazySingleton(Dio.new);
 
   // ============================================================================
   // AUTHENTICATION FEATURE
@@ -207,7 +219,7 @@ Future<void> init() async {
 
   // -------------------- Data Sources --------------------
   sl.registerLazySingleton<TradersLocalDataSource>(
-    () => TradersLocalDataSourceImpl(),
+    TradersLocalDataSourceImpl.new,
   );
 
   // ============================================================================
@@ -322,4 +334,73 @@ Future<void> init() async {
     ),
   );
 
+  // ============================================================================
+  // REWARDS FEATURE
+  // ============================================================================
+  sl.registerSingleton<RewardsRemoteDataSource>(
+    RewardsRemoteDataSourceImpl(),
+  );
+  sl.registerSingleton<RewardsLocalDataSource>(
+    RewardsLocalDataSourceImpl(),
+  );
+
+  // Repositories
+  sl.registerSingleton<RewardsRepository>(
+    RewardsRepositoryImpl(
+      remoteDataSource: sl(),
+      localDataSource: sl(),
+    ),
+  );
+
+  // UseCases
+  sl.registerSingleton<GetRewardsUseCase>(
+    GetRewardsUseCase(sl()),
+  );
+  sl.registerSingleton<GetRewardDetailUseCase>(
+    GetRewardDetailUseCase(sl()),
+  );
+
+  // BLoC
+  sl.registerSingleton<RewardsBloc>(
+    RewardsBloc(
+      getRewardsUseCase: sl(),
+      getRewardDetailUseCase: sl(),
+    ),
+  );
+
+  // ============================================================================
+  // ECOPOINTS FEATURE
+  // ============================================================================
+  
+  // Data Sources
+  sl.registerLazySingleton<EcoPointsRemoteDataSource>(
+    () => EcoPointsRemoteDataSourceImpl(
+      authLocalDataSource: sl(),
+      client: sl(),
+      baseUrl: sl<String>(instanceName: 'baseUrl'),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<EcoPointsRepository>(
+    () => EcoPointsRepositoryImpl(
+      remoteDataSource: sl(),
+    ),
+  );
+
+  // Use Cases
+  sl.registerLazySingleton<GetCurrentPoints>(
+    () => GetCurrentPoints(sl()),
+  );
+  sl.registerLazySingleton<GetTransactionHistory>(
+    () => GetTransactionHistory(sl()),
+  );
+
+  // BLoC
+  sl.registerFactory<EcoPointsBloc>(
+    () => EcoPointsBloc(
+      getCurrentPoints: sl(),
+      getTransactionHistory: sl(),
+    ),
+  );
 }

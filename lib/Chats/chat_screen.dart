@@ -2,14 +2,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_localizations.dart';
 import 'chat.dart';
 import 'chat_controller.dart';
-import '../l10n/app_localizations.dart';
 
 class ChatScreen extends StatefulWidget {
   final Chat chat;
 
-  const ChatScreen({super.key, required this.chat});
+  const ChatScreen({required this.chat, super.key});
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();

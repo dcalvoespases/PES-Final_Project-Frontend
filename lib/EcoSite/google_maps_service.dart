@@ -20,18 +20,18 @@ class GoogleMapsService {
     if (data == null) return null;
 
     // Extraer horario (si existe)
-    List<TimeRange?> schedule = List.filled(7, null);
+    final List<TimeRange?> schedule = List.filled(7, null);
 
     if (data['opening_hours'] != null && data['opening_hours']['periods'] != null) {
-      for (var period in data['opening_hours']['periods']) {
-        int openDay = period['open']['day']; // 0=domingo
-        int openHour = period['open']['hour'];
-        int openMinute = period['open']['minute'] ?? 0;
-        int closeHour = period['close']?['hour'] ?? openHour;
-        int closeMinute = period['close']?['minute'] ?? 0;
+      for (final period in data['opening_hours']['periods']) {
+        final int openDay = period['open']['day']; // 0=domingo
+        final int openHour = period['open']['hour'];
+        final int openMinute = period['open']['minute'] ?? 0;
+        final int closeHour = period['close']?['hour'] ?? openHour;
+        final int closeMinute = period['close']?['minute'] ?? 0;
 
         // Ajuste para que nuestro índice lunes=0 ... domingo=6
-        int index = (openDay + 6) % 7;
+        final int index = (openDay + 6) % 7;
         schedule[index] = TimeRange(
             startHour: openHour,
             startMinute: openMinute,

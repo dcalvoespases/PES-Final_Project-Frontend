@@ -5,13 +5,11 @@ class ProductInfoModel extends ProductInfo {
   const ProductInfoModel({
     required super.id,
     required super.name,
-    super.brand,
+    required super.containerType, required super.isRecyclable, super.brand,
     super.category,
     super.imageUrl,
     super.description,
-    required super.containerType,
     super.recyclingInfo,
-    required super.isRecyclable,
     super.ecoPoints,
   });
 

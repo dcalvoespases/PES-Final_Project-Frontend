@@ -96,6 +96,12 @@ class _FiltersMenuContent extends StatefulWidget {
 }
 
 class _FiltersMenuContentState extends State<_FiltersMenuContent> {
+
+  static const Color backgroundColor = Color(0xFFF5F5F5);
+  static const Color buttonColor = Color(0xFF1B5E20);
+  static const Color logoColor = Color(0xFF4E8138);
+  static const Color darkColor = Color(0xFF14240F);
+
   late bool openNow;
   String? selectedDay;
   String? selectedTime;
@@ -113,7 +119,7 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
     return Container(
       height: MediaQuery.of(context).size.height * 0.6,
       decoration: const BoxDecoration(
-        color: Color(0xFF256D2D),
+        color: backgroundColor,
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
       child: Column(
@@ -139,24 +145,24 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                     widget.onSelectedTimeChanged(null);
                     widget.onChanged();
                   },
-                  child: const Text("Restablecer filtros",
-                      style: TextStyle(color: Colors.white)),
+                  child: Text(AppLocalizations.of(context)!.resetFilters,
+                      style: const TextStyle(color: darkColor, fontWeight: FontWeight.w600, fontSize: 16)),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white),
+                  icon: const Icon(Icons.close, color: logoColor,),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
           ),
 
-          const Divider(color: Colors.white54, height: 1),
+          const Divider(color: buttonColor, height: 1),
 
           // Contador de puntos
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.1),
+            decoration: const BoxDecoration(
+              color: logoColor,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -168,7 +174,7 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${widget.getPointsCount()} ${widget.getPointsCount() == 1 ? 'punt trobat' : 'punts trobats'}',
+                  '${widget.getPointsCount()} ${widget.getPointsCount() == 1 ? AppLocalizations.of(context)!.foundPoint : AppLocalizations.of(context)!.foundPoints}',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -188,12 +194,12 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                   const SizedBox(height: 10),
 
                   // ---------- REGIONES ----------
-                  const Text(
-                    'Regions',
-                    style: TextStyle(
+                  Text(
+                    AppLocalizations.of(context)!.areas,
+                    style: const TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 16),
+                        color: buttonColor,
+                        fontSize: 17,),
                   ),
                   const SizedBox(height: 10),
 
@@ -204,12 +210,13 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                       return ChoiceChip(
                         label: Text(
                           widget.translateKey(context, region),
-                          style: const TextStyle(color: Colors.white),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                         ),
                         selected: isSelected,
                         selectedColor:
-                            const Color.fromARGB(255, 48, 143, 55),
-                        backgroundColor: const Color(0xFF38A83F),
+                             buttonColor,
+                        backgroundColor: logoColor,
+                        checkmarkColor: Colors.white,
                         onSelected: (selected) {
                           setState(() {
                             if (selected) {
@@ -231,8 +238,8 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                     AppLocalizations.of(context)!.typeSite,
                     style: const TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 16),
+                        color: buttonColor,
+                        fontSize: 17),
                   ),
                   const SizedBox(height: 10),
 
@@ -243,12 +250,13 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                       return ChoiceChip(
                         label: Text(
                           widget.translateKey(context, type),
-                          style: const TextStyle(color: Colors.white),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                         ),
                         selected: isSelected,
                         selectedColor:
-                            const Color.fromARGB(255, 48, 143, 55),
-                        backgroundColor: const Color(0xFF38A83F),
+                            buttonColor,
+                        backgroundColor: logoColor,
+                        checkmarkColor: Colors.white,
                         onSelected: (selected) {
                           setState(() {
                             if (selected) {
@@ -270,8 +278,8 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                     AppLocalizations.of(context)!.typeProduct,
                     style: const TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 16),
+                        color: buttonColor,
+                        fontSize: 17),
                   ),
 
                   const SizedBox(height: 10),
@@ -283,12 +291,13 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                       return ChoiceChip(
                         label: Text(
                           widget.translateKey(context, type),
-                          style: const TextStyle(color: Colors.white),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                         ),
                         selected: isSelected,
                         selectedColor:
-                            const Color.fromARGB(255, 48, 143, 55),
-                        backgroundColor: const Color(0xFF38A83F),
+                            buttonColor,
+                        backgroundColor: logoColor,
+                        checkmarkColor: Colors.white,
                         onSelected: (selected) {
                           setState(() {
                             if (selected) {
@@ -310,8 +319,8 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                     AppLocalizations.of(context)!.schedule,
                     style: const TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 16),
+                        color: buttonColor,
+                        fontSize: 17),
                   ),
                   const SizedBox(height: 10),
 
@@ -320,7 +329,7 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                     children: [
                       Text(
                         AppLocalizations.of(context)!.openNow,
-                        style: const TextStyle(color: Colors.white),
+                        style: const TextStyle(color: buttonColor, fontWeight: FontWeight.w700),
                       ),
                       Switch(
                         value: openNow,
@@ -329,12 +338,12 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                           widget.onOpenNowChanged(val);
                           widget.onChanged();
                         },
-                        activeColor: Colors.white,
+                        activeThumbColor: buttonColor,
                       ),
                     ],
                   ),
 
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 5),
 
                   Row(
                     children: [
@@ -343,17 +352,17 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                           children: [
                             Text(
                               AppLocalizations.of(context)!.openOn,
-                              style: const TextStyle(color: Colors.white),
+                              style: const TextStyle(color: buttonColor, fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(width: 12),
 
                             // Día
                             DropdownButton<String>(
-                              dropdownColor: const Color(0xFF2E7D32),
+                              dropdownColor: buttonColor,
                               value: selectedDay,
                               hint: Text(
                                 AppLocalizations.of(context)!.dayHint,
-                                style: const TextStyle(color: Colors.white70),
+                                style: const TextStyle(color: buttonColor, fontWeight: FontWeight.w600),
                               ),
                               items: [
                                 AppLocalizations.of(context)!.monday,
@@ -368,7 +377,7 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                                         value: day,
                                         child: Text(day,
                                             style: const TextStyle(
-                                                color: Colors.white)),
+                                                color: Colors.white, fontWeight: FontWeight.w600)),
                                       ))
                                   .toList(),
                               onChanged: (val) {
@@ -382,11 +391,11 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
 
                             // Hora
                             DropdownButton<String>(
-                              dropdownColor: const Color(0xFF2E7D32),
+                              dropdownColor: buttonColor,
                               value: selectedTime,
                               hint: Text(
                                 AppLocalizations.of(context)!.timeHint,
-                                style: const TextStyle(color: Colors.white70),
+                                style: const TextStyle(color: buttonColor, fontWeight: FontWeight.w600),
                               ),
                               items: List.generate(
                                 24,
@@ -396,7 +405,7 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                                         value: time,
                                         child: Text(time,
                                             style: const TextStyle(
-                                                color: Colors.white)),
+                                                color: Colors.white, fontWeight: FontWeight.w600)),
                                       ))
                                   .toList(),
                               onChanged: (val) {
@@ -412,7 +421,7 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                       // Botón para limpiar "Open On"
                       if (selectedDay != null || selectedTime != null)
                         IconButton(
-                          icon: const Icon(Icons.clear, color: Colors.white),
+                          icon: const Icon(Icons.clear, color: darkColor),
                           onPressed: () {
                             setState(() {
                               selectedDay = null;

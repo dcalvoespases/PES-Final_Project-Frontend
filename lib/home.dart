@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
-import 'nav_bar.dart';
-import 'localization_helper.dart';
-import 'locale_controller.dart';
-import 'search_bar.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 //import 'package:google_fonts/google_fonts.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 //import 'package:url_launcher/url_launcher.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_event.dart';
+
+import 'l10n/app_localizations.dart';
+import 'locale_controller.dart';
+import 'localization_helper.dart';
 // session_manager and ProfileManager replaced by ProfileBloc usage
 import 'locations.dart' as locations; // para getRecyclingPoints
-import 'l10n/app_localizations.dart';
+import 'nav_bar.dart';
+import 'search_bar.dart';
 
 Future<Position> _getUserLocation() async {
   bool serviceEnabled;
@@ -38,7 +39,7 @@ Future<Position> _getUserLocation() async {
   }
 
   // Retorna la ubicación actual
-  return await Geolocator.getCurrentPosition(
+  return Geolocator.getCurrentPosition(
     desiredAccuracy: LocationAccuracy.high,
   );
 }
@@ -72,7 +73,7 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
   ]
   ''';
 
-  void _onMapCreated(GoogleMapController controller) async {
+  Future<void> _onMapCreated(GoogleMapController controller) async {
     mapController = controller;
     
     // Aplicar estilo al mapa
@@ -285,8 +286,8 @@ class _HomeScreenState extends State<HomeScreen> {
   List<String> selectedProductTypes = [];
   List<String> filteredPoints = [];
 
-  List<String> siteTypes = ["site_contenedor", "site_deixalleria", "site_punto_limpio"];
-  List<String> productTypes = ["product_plastico", "product_vidrio", "product_papel"];
+  List<String> siteTypes = ['site_contenedor', 'site_deixalleria', 'site_punto_limpio'];
+  List<String> productTypes = ['product_plastico', 'product_vidrio', 'product_papel'];
 
   double _panelDragDelta = 0.0;
   bool _panelDragHandled = false;
@@ -561,32 +562,34 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _increasePanel() {
     setState(() {
-      if (currentPanel == 'small') currentPanel = 'medium';
-      else if (currentPanel == 'medium') currentPanel = 'large';
+      if (currentPanel == 'small') {
+        currentPanel = 'medium';
+      } else if (currentPanel == 'medium') currentPanel = 'large';
     });
   }
 
   void _decreasePanel() {
     setState(() {
-      if (currentPanel == 'large') currentPanel = 'medium';
-      else if (currentPanel == 'medium') currentPanel = 'small';
+      if (currentPanel == 'large') {
+        currentPanel = 'medium';
+      } else if (currentPanel == 'medium') currentPanel = 'small';
     });
   }
 
   Widget panelWidget(String sizeLabel, ScrollController scrollController) {
-    double fontSizeTitle = sizeLabel == 'small'
+    final double fontSizeTitle = sizeLabel == 'small'
         ? 18
         : sizeLabel == 'medium'
             ? 20
             : 22;
 
-    bool isSmall = sizeLabel == 'small';
-    bool isMedium = sizeLabel == 'medium';
-    bool isLarge = sizeLabel == 'large';
+    final bool isSmall = sizeLabel == 'small';
+    final bool isMedium = sizeLabel == 'medium';
+    final bool isLarge = sizeLabel == 'large';
 
     const double triggerThreshold = 20.0; // píxeles mínimos para activar acción
 
-    Widget content = Column(
+    final Widget content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -611,7 +614,7 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
                 Text(AppLocalizations.of(context)!.recyclingPoint),
-                Text(AppLocalizations.of(context)!.openNow, style: TextStyle(color: Colors.green)),
+                Text(AppLocalizations.of(context)!.openNow, style: const TextStyle(color: Colors.green)),
           ],
         ),
         const SizedBox(height: 12),
@@ -697,7 +700,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               selectedTime = null;
                             });
                           },
-                             child: Text(AppLocalizations.of(context)!.resetFilters, style: TextStyle(color: Colors.green)),
+                             child: Text(AppLocalizations.of(context)!.resetFilters, style: const TextStyle(color: Colors.green)),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close, color: Colors.green),
@@ -723,8 +726,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 20),
 
                   if (isMedium) ...[
-                    Row(
-                      children: const [
+                    const Row(
+                      children: [
                         Text('Horario', style: TextStyle(fontWeight: FontWeight.bold)),
                         SizedBox(width: 8),
                         Text('Lun-Vie: 9-18, Sab: 10:30-15:30'),
@@ -773,7 +776,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               selectedTime = null;
                             });
                           },
-                          child: const Text("Restablecer filtros", style: TextStyle(color: Colors.white)),
+                          child: const Text('Restablecer filtros', style: TextStyle(color: Colors.white)),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close, color: Colors.white),
@@ -847,7 +850,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               Switch(
                                 value: openNow,
                                 onChanged: (val) => setModalState(() => openNow = val),
-                                activeColor: Colors.white,
+                                activeThumbColor: Colors.white,
                               ),
                             ],
                           ),
@@ -917,18 +920,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 leading: const Icon(Icons.language),
                 title: Text(AppLocalizations.of(context)!.spanish),
                 onTap: () async {
-                  print('Language dialog: user tapped Spanish');
+                  debugPrint('Language dialog: user tapped Spanish');
                   // Cambiar locale inmediatamente para no bloquear la UI
                   await LocaleController.changeLocale(const Locale('es'));
                   // Dispatch language update via ProfileBloc (handles auth/token internally)
                   try {
                     context.read<ProfileBloc>().add(const UpdateLanguageRequested(language: 'es'));
-                    print('Language dialog: dispatched UpdateLanguageRequested(es)');
+                    debugPrint('Language dialog: dispatched UpdateLanguageRequested(es)');
                   } catch (e) {
-                    print('Language dialog: error dispatching language update: $e');
+                    debugPrint('Language dialog: error dispatching language update: $e');
                   }
                   if (context.mounted) {
-                    print('Language dialog: closing dialog and navigating to Home (root navigator)');
+                    debugPrint('Language dialog: closing dialog and navigating to Home (root navigator)');
                     Navigator.of(context).pop();
                     // Use root navigator to ensure we clear the app routes
                     Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
@@ -992,9 +995,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> openGoogleMapsDirections(double destLat, double destLng) async {
 //  try {
     // Obtener ubicación actual del usuario
-    Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-    double userLat = position.latitude;
-    double userLng = position.longitude;
+    final Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+    final double userLat = position.latitude;
+    final double userLng = position.longitude;
 
     // Construir URL de Google Maps
     // ignore: unused_local_variable

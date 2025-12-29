@@ -8,12 +8,9 @@ class SocialLoginButton extends StatelessWidget {
   final bool isLoading;
 
   const SocialLoginButton({
-    Key? key,
-    required this.text,
-    required this.assetPath,
-    required this.onPressed,
+    required this.text, required this.assetPath, required this.onPressed, super.key,
     this.isLoading = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -11,6 +11,6 @@ class DetectWaste {
   DetectWaste(this.repository);
 
   Future<Either<Failure, WasteDetectionResponse>> call(Uint8List imageBytes) async {
-    return await repository.detectWaste(imageBytes);
+    return repository.detectWaste(imageBytes);
   }
 }

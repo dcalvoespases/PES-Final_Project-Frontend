@@ -1347,6 +1347,251 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to block this user?'**
   String get blockFinalConfirmationMessage;
+  /// No description provided for @foundPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'site found'**
+  String get foundPoint;
+
+  /// No description provided for @foundPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'sites found'**
+  String get foundPoints;
+
+  /// No description provided for @areas.
+  ///
+  /// In en, this message translates to:
+  /// **'Regions'**
+  String get areas;
+
+  /// No description provided for @siteRecyclingCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Recycling center'**
+  String get siteRecyclingCenter;
+
+  /// No description provided for @siteBatteries.
+  ///
+  /// In en, this message translates to:
+  /// **'Batteries'**
+  String get siteBatteries;
+
+  /// No description provided for @siteMedicinesAndPackaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines and packaging'**
+  String get siteMedicinesAndPackaging;
+
+  /// No description provided for @siteGardenWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden waste'**
+  String get siteGardenWaste;
+
+  /// No description provided for @siteClothingAndFootwear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clothing and footwear'**
+  String get siteClothingAndFootwear;
+
+  /// No description provided for @siteBulkyWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulky waste'**
+  String get siteBulkyWaste;
+
+  /// No description provided for @siteGlassContainers.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass containers'**
+  String get siteGlassContainers;
+
+  /// No description provided for @siteCoffeeCapsules.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee capsules'**
+  String get siteCoffeeCapsules;
+
+  /// No description provided for @siteUsedCookingOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Used cooking oil'**
+  String get siteUsedCookingOil;
+
+  /// No description provided for @siteHouseholdConstructionWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Household construction waste'**
+  String get siteHouseholdConstructionWaste;
+
+  /// No description provided for @siteCommunityComposting.
+  ///
+  /// In en, this message translates to:
+  /// **'Community composting'**
+  String get siteCommunityComposting;
+
+  /// No description provided for @productGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass'**
+  String get productGlass;
+
+  /// No description provided for @productPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get productPaper;
+
+  /// No description provided for @productPlastic.
+  ///
+  /// In en, this message translates to:
+  /// **'Plastic'**
+  String get productPlastic;
+
+  /// No description provided for @productOrganic.
+  ///
+  /// In en, this message translates to:
+  /// **'Organic'**
+  String get productOrganic;
+
+  /// No description provided for @productGeneralWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'General waste'**
+  String get productGeneralWaste;
+
+  /// No description provided for @productTextile.
+  ///
+  /// In en, this message translates to:
+  /// **'Textile'**
+  String get productTextile;
+
+  /// No description provided for @productElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics'**
+  String get productElectronics;
+
+  /// No description provided for @productOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil'**
+  String get productOil;
+
+  /// No description provided for @productHazardous.
+  ///
+  /// In en, this message translates to:
+  /// **'Hazardous'**
+  String get productHazardous;
+
+  /// No description provided for @seeMoreInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'See more information'**
+  String get seeMoreInfo;
+
+  /// No description provided for @rewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get rewards;
+
+  /// No description provided for @noPointsFoundWithFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No points found with the name \'{query}\' matching the filters'**
+  String noPointsFoundWithFilters(String query);
+
+  /// No description provided for @noPointsFoundWithName.
+  ///
+  /// In en, this message translates to:
+  /// **'No recycling points found with the name \'{query}\''**
+  String noPointsFoundWithName(String query);
+
+  /// No description provided for @availablePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Available points'**
+  String get availablePoints;
+
+  /// No description provided for @howToEarnPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'How to earn points?'**
+  String get howToEarnPoints;
+
+  /// No description provided for @recycleAtCleanPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Recycle at clean points'**
+  String get recycleAtCleanPoints;
+
+  /// No description provided for @useEcoScanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the EcoScanner'**
+  String get useEcoScanner;
+
+  /// No description provided for @participateInEcoTrader.
+  ///
+  /// In en, this message translates to:
+  /// **'Participate in EcoTrader'**
+  String get participateInEcoTrader;
+
+  /// No description provided for @actionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Action History'**
+  String get actionHistory;
+
+  /// No description provided for @noTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions'**
+  String get noTransactions;
+
+  /// No description provided for @startRecyclingToEarnPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recycling to earn points!'**
+  String get startRecyclingToEarnPoints;
+
+  /// No description provided for @tapToViewMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to view more'**
+  String get tapToViewMore;
+
+  /// No description provided for @type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get type;
+
+  /// No description provided for @distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get distance;
+
+  /// No description provided for @coordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get coordinates;
+
+  /// No description provided for @getDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Get directions'**
+  String get getDirections;
+
+  /// No description provided for @ecoPointsAbbrev.
+  ///
+  /// In en, this message translates to:
+  /// **'pts'**
+  String get ecoPointsAbbrev;
 }
 
 class _AppLocalizationsDelegate

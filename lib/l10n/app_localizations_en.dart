@@ -649,4 +649,129 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get blockFinalConfirmationMessage =>
       'Are you sure you want to block this user?';
+  String get foundPoint => 'site found';
+
+  @override
+  String get foundPoints => 'sites found';
+
+  @override
+  String get areas => 'Regions';
+
+  @override
+  String get siteRecyclingCenter => 'Recycling center';
+
+  @override
+  String get siteBatteries => 'Batteries';
+
+  @override
+  String get siteMedicinesAndPackaging => 'Medicines and packaging';
+
+  @override
+  String get siteGardenWaste => 'Garden waste';
+
+  @override
+  String get siteClothingAndFootwear => 'Clothing and footwear';
+
+  @override
+  String get siteBulkyWaste => 'Bulky waste';
+
+  @override
+  String get siteGlassContainers => 'Glass containers';
+
+  @override
+  String get siteCoffeeCapsules => 'Coffee capsules';
+
+  @override
+  String get siteUsedCookingOil => 'Used cooking oil';
+
+  @override
+  String get siteHouseholdConstructionWaste => 'Household construction waste';
+
+  @override
+  String get siteCommunityComposting => 'Community composting';
+
+  @override
+  String get productGlass => 'Glass';
+
+  @override
+  String get productPaper => 'Paper';
+
+  @override
+  String get productPlastic => 'Plastic';
+
+  @override
+  String get productOrganic => 'Organic';
+
+  @override
+  String get productGeneralWaste => 'General waste';
+
+  @override
+  String get productTextile => 'Textile';
+
+  @override
+  String get productElectronics => 'Electronics';
+
+  @override
+  String get productOil => 'Oil';
+
+  @override
+  String get productHazardous => 'Hazardous';
+
+  @override
+  String get seeMoreInfo => 'See more information';
+
+  @override
+  String get rewards => 'Rewards';
+
+  @override
+  String noPointsFoundWithFilters(String query) {
+    return 'No points found with the name \'$query\' matching the filters';
+  }
+
+  @override
+  String noPointsFoundWithName(String query) {
+    return 'No recycling points found with the name \'$query\'';
+  }
+
+  @override
+  String get availablePoints => 'Available points';
+
+  @override
+  String get howToEarnPoints => 'How to earn points?';
+
+  @override
+  String get recycleAtCleanPoints => 'Recycle at clean points';
+
+  @override
+  String get useEcoScanner => 'Use the EcoScanner';
+
+  @override
+  String get participateInEcoTrader => 'Participate in EcoTrader';
+
+  @override
+  String get actionHistory => 'Action History';
+
+  @override
+  String get noTransactions => 'No transactions';
+
+  @override
+  String get startRecyclingToEarnPoints => 'Start recycling to earn points!';
+
+  @override
+  String get tapToViewMore => 'Tap to view more';
+
+  @override
+  String get type => 'Type';
+
+  @override
+  String get distance => 'Distance';
+
+  @override
+  String get coordinates => 'Coordinates';
+
+  @override
+  String get getDirections => 'Get directions';
+
+  @override
+  String get ecoPointsAbbrev => 'pts';
 }

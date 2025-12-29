@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:peskaos_front/features/authentication/presentation/pages/welcome_page.dart';
+import 'package:peskaos_front/core/di/injection_container.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_bloc.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_event.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_state.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/login_page.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/register_page.dart';
+import 'package:peskaos_front/features/authentication/presentation/pages/welcome_page.dart';
+import 'package:peskaos_front/features/ecopoints/presentation/bloc/ecopoints_bloc.dart';
+import 'package:peskaos_front/features/ecopoints/presentation/bloc/ecopoints_event.dart';
+import 'package:peskaos_front/features/ecopoints/presentation/pages/ecopoints_main_screen.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_event.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_state.dart';
-import 'package:peskaos_front/l10n/app_localizations.dart';
-import 'package:peskaos_front/Home/home_screen.dart';
 import 'package:peskaos_front/features/profile/presentation/pages/edit_profile_screen.dart';
-import 'package:peskaos_front/l10n/app_localizations_ca.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
+
 import '../../../../nav_bar.dart';
 import '../../../../session_manager.dart';
 
@@ -36,6 +39,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     // Cargar perfil cuando se abra la pantalla
     context.read<ProfileBloc>().add(const LoadProfileFromClaimsRequested());
+  }
+
+  /// Convierte DateTime a formato DD-MM-YYYY
+  String _formatDateDDMMYYYY(DateTime? date) {
+    if (date == null) return '';
+    return '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}-${date.year}';
   }
 
   void _handleLogout() {
@@ -242,7 +251,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     'username': profile.username ?? '',
                     'address': profile.address ?? '',
                     'phone': profile.phone?.toString() ?? '',
-                    'birth_date': profile.birthDate?.toIso8601String().split('T')[0] ?? '',
+                    'birth_date': _formatDateDDMMYYYY(profile.birthDate),
                     'description': profile.description ?? '',
                   },
                 ),
@@ -259,67 +268,101 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildPointsCard(int points) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [darkGreen, lightGreen],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: darkGreen.withOpacity(0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 5),
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => BlocProvider(
+              create: (context) => sl<EcoPointsBloc>()..add(LoadCurrentPoints()),
+              child: const EcoPointsMainScreen(),
+            ),
           ),
-        ],
-      ),
-      child: Row(
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient:const LinearGradient(
+            colors: [darkGreen, lightGreen],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: darkGreen.withValues(alpha: 0.3),
+              blurRadius: 8,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.yourPoints,
-                style: GoogleFonts.montserrat(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    points.toString(),
-                    style: GoogleFonts.montserrat(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                    ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  AppLocalizations.of(context)!.yourPoints,
+                  style: GoogleFonts.montserrat(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(width: 6),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4.0),
-                    child: Text(
-                      'ecopoints',
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      points.toString(),
+                      style: GoogleFonts.montserrat(
+                        color: Colors.white,
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4.0),
+                      child: Text(
+                        'ecopoints',
+                        style: GoogleFonts.montserrat(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.touch_app,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      AppLocalizations.of(context)!.tapToViewMore,
                       style: GoogleFonts.montserrat(
                         color: Colors.white,
                         fontSize: 12,
-                        fontWeight: FontWeight.w600
+                        fontWeight: FontWeight.w600,
+                        fontStyle: FontStyle.italic,
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: 16),
           Container(
@@ -337,6 +380,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -404,10 +448,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Row(
             children: [
               Expanded(
-                child: _buildCompactInfoTile(
+                child: _buildPhoneTile(
                   Icons.phone_outlined,
                   AppLocalizations.of(context)!.labelPhone,
-                  profile.phone?.toString() ?? '',
+                  profile.phone ?? '',
                 ),
               ),
               const SizedBox(width: 12),
@@ -415,10 +459,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: _buildCompactInfoTile(
                   Icons.cake_outlined,
                   AppLocalizations.of(context)!.labelBirthdate,
-                  profile.birthDate?.toIso8601String().split('T')[0] ?? '',
+                  _formatDateDDMMYYYY(profile.birthDate),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          _buildCompactInfoTile(
+            Icons.location_on_outlined,
+            AppLocalizations.of(context)!.labelAddress,
+            profile.address ?? '',
           ),
           const SizedBox(height: 12),
           // Description shown with multiline styling (matches app style)
@@ -549,6 +599,59 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: GoogleFonts.montserrat(
                     color: isEmpty ? Colors.grey : darkGreen,
                     fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPhoneTile(IconData icon, String label, String phone) {
+    final displayValue = (phone.isNotEmpty) ? phone : AppLocalizations.of(context)!.notSpecified;
+    final isEmpty = phone.isEmpty;
+
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: isEmpty ? Colors.grey.shade100 : logoColor.withOpacity(0.07),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isEmpty ? Colors.grey.shade300 : boxColor,
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            color: isEmpty ? Colors.grey : logoColor,
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: GoogleFonts.montserrat(
+                    color: isEmpty ? Colors.grey.shade500 : darkGreen,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  displayValue,
+                  style: GoogleFonts.montserrat(
+                    color: isEmpty ? Colors.grey : darkGreen,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                   maxLines: 1,

@@ -12,7 +12,7 @@ class LoginWithEmailUseCase implements UseCase<User, LoginWithEmailParams> {
 
   @override
   Future<Either<Failure, User>> call(LoginWithEmailParams params) async {
-    return await repository.loginWithEmail(
+    return repository.loginWithEmail(
       email: params.email,
       password: params.password,
     );

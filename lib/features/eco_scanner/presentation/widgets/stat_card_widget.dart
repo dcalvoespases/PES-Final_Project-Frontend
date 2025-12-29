@@ -7,11 +7,7 @@ class StatCardWidget extends StatelessWidget {
   final String value;
   final Color color;
 
-  const StatCardWidget({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.color,
+  const StatCardWidget({required this.icon, required this.label, required this.value, required this.color, super.key,
   });
 
   @override
