@@ -649,6 +649,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get blockFinalConfirmationMessage =>
       'Are you sure you want to block this user?';
+
+  @override
   String get foundPoint => 'site found';
 
   @override

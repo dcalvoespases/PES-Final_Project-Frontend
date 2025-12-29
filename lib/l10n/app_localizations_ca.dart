@@ -656,6 +656,8 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get blockFinalConfirmationMessage =>
       'Segur que vols bloquejar aquest usuari?';
+
+  @override
   String get foundPoint => 'punt trobat';
 
   @override

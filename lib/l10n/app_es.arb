@@ -221,7 +221,7 @@
   "blockReasonOther": "Otro",
   "blockReasonRequired": "Debes seleccionar un motivo para bloquear al usuario.",
   "blockLegalNotice": "Al bloquear a este usuario no podrás ver su contenido ni comunicarte con él. Podrás desbloquearlo más adelante desde la configuración.",
-  "blockFinalConfirmationMessage": "¿Seguro que quieres bloquear a este usuario?"
+  "blockFinalConfirmationMessage": "¿Seguro que quieres bloquear a este usuario?",
   "foundPoint": "punto encontrado",
   "foundPoints": "puntos encontrados",
   "areas": "Regiones",

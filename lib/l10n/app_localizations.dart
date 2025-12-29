@@ -1347,6 +1347,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to block this user?'**
   String get blockFinalConfirmationMessage;
+
   /// No description provided for @foundPoint.
   ///
   /// In en, this message translates to:
