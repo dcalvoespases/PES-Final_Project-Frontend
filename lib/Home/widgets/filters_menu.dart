@@ -6,13 +6,11 @@ typedef TranslateKey = String Function(BuildContext, String);
 void showFiltersMenu(
   BuildContext context, {
   required List<String> selectedSiteTypes,
-  required List<String> selectedProductTypes,
   required List<String> selectedRegions,
   required bool openNow,
   required String? selectedDay,
   required String? selectedTime,
   required List<String> siteTypes,
-  required List<String> productTypes,
   required List<String> regions,
   required TranslateKey translateKey,
   required int Function() getPointsCount,
@@ -20,7 +18,8 @@ void showFiltersMenu(
   required Function(bool) onOpenNowChanged,
   required Function(String?) onSelectedDayChanged,
   required Function(String?) onSelectedTimeChanged,
-}) {
+  }
+) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -30,13 +29,11 @@ void showFiltersMenu(
         builder: (context, setModalState) {
           return _FiltersMenuContent(
             selectedSiteTypes: selectedSiteTypes,
-            selectedProductTypes: selectedProductTypes,
             selectedRegions: selectedRegions,
             initialOpenNow: openNow,
             initialSelectedDay: selectedDay,
             initialSelectedTime: selectedTime,
             siteTypes: siteTypes,
-            productTypes: productTypes,
             regions: regions,
             translateKey: translateKey,
             onChanged: () async {
@@ -56,10 +53,8 @@ void showFiltersMenu(
 
 class _FiltersMenuContent extends StatefulWidget {
   final List<String> selectedSiteTypes;
-  final List<String> selectedProductTypes;
   final List<String> selectedRegions;
   final List<String> siteTypes;
-  final List<String> productTypes;
   final List<String> regions;
   final TranslateKey translateKey;
   final Future<void> Function() onChanged;
@@ -75,10 +70,8 @@ class _FiltersMenuContent extends StatefulWidget {
 
   const _FiltersMenuContent({
     required this.selectedSiteTypes,
-    required this.selectedProductTypes,
     required this.selectedRegions,
     required this.siteTypes,
-    required this.productTypes,
     required this.regions,
     required this.translateKey,
     required this.onChanged,
@@ -133,7 +126,6 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                   onPressed: () {
                     setState(() {
                       widget.selectedSiteTypes.clear();
-                      widget.selectedProductTypes.clear();
                       widget.selectedRegions.clear();
                       widget.selectedRegions.addAll(['barcelona', 'navarra']); // Reactivar por defecto
                       openNow = false;
@@ -263,47 +255,6 @@ class _FiltersMenuContentState extends State<_FiltersMenuContent> {
                               widget.selectedSiteTypes.add(type);
                             } else {
                               widget.selectedSiteTypes.remove(type);
-                            }
-                          });
-                          widget.onChanged();
-                        },
-                      );
-                    }).toList(),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // ---------- TIPO DE PRODUCTO ----------
-                  Text(
-                    AppLocalizations.of(context)!.typeProduct,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: buttonColor,
-                        fontSize: 17),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  Wrap(
-                    spacing: 8,
-                    children: widget.productTypes.map((type) {
-                      final isSelected = widget.selectedProductTypes.contains(type);
-                      return ChoiceChip(
-                        label: Text(
-                          widget.translateKey(context, type),
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-                        ),
-                        selected: isSelected,
-                        selectedColor:
-                            buttonColor,
-                        backgroundColor: logoColor,
-                        checkmarkColor: Colors.white,
-                        onSelected: (selected) {
-                          setState(() {
-                            if (selected) {
-                              widget.selectedProductTypes.add(type);
-                            } else {
-                              widget.selectedProductTypes.remove(type);
                             }
                           });
                           widget.onChanged();

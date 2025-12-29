@@ -21,7 +21,6 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
 
   // Estado de filtros
   List<String> selectedSiteTypes = [];
-  List<String> selectedProductTypes = [];
   List<String> selectedRegions = ['barcelona', 'navarra']; // Activadas por defecto
   bool openNow = false;
   String? selectedDay;
@@ -55,18 +54,6 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
     'Used_cooking_oil',
     'Household_construction_waste',
     'Community_composting'
-  ];
-  List<String> productTypes = [
-    'Glass',
-    'Paper',
-    'Plastic',
-    'Organic',
-    'General_waste',
-    'Textile',
-    'Electronics',
-    'Batteries',
-    'Oil',
-    'Hazardous'
   ];
   List<String> regions = ['barcelona', 'navarra'];
 
@@ -206,7 +193,6 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
         final regionPoints = await locations.getRecyclingPointsFiltered(
           region,
           equipmentTypes: selectedSiteTypes.isNotEmpty ? selectedSiteTypes : null,
-          wasteTypes: selectedProductTypes.isNotEmpty ? selectedProductTypes : null,
           searchName: searchQuery,
           isOpenNow: isOpenNow,
           openAt: openAt,
@@ -242,7 +228,7 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
 
       // Mostrar mensaje si no hay resultados y es una búsqueda
       if (points.isEmpty && searchQuery != null && searchQuery.isNotEmpty && showMessage && mounted) {
-        final hasFilters = selectedSiteTypes.isNotEmpty || selectedProductTypes.isNotEmpty;
+        final hasFilters = selectedSiteTypes.isNotEmpty;
         final localizations = AppLocalizations.of(context)!;
         final message = hasFilters 
           ? localizations.noPointsFoundWithFilters(searchQuery)
@@ -318,13 +304,11 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
     showFiltersMenu(
       context,
       selectedSiteTypes: selectedSiteTypes,
-      selectedProductTypes: selectedProductTypes,
       selectedRegions: selectedRegions,
       openNow: openNow,
       selectedDay: selectedDay,
       selectedTime: selectedTime,
       siteTypes: siteTypes,
-      productTypes: productTypes,
       regions: regions,
       translateKey: translateKey,
       getPointsCount: () => markers.length,
