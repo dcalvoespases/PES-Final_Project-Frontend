@@ -142,6 +142,14 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
   // Función interna que hace la carga con o sin búsqueda
   Future<void> _loadPoints({String? searchQuery, bool centerOnResult = false, bool showMessage = false}) async {
     try {
+      if (currentPosition == null) {
+        try {
+          currentPosition = await LocationService.getCurrentLocation();
+        } catch (e) {
+          logger.w('No se pudo obtener la ubicación del usuario: $e');
+        }
+      }
+      
       final List<locations.RecyclingPoint> points = [];
       
       // Preparar parámetros de horario
@@ -199,6 +207,22 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
         );
         
         points.addAll(regionPoints);
+      }
+      
+      // Calcular distancia para cada punto si tenemos ubicación actual
+      if (currentPosition != null) {
+        for (final point in points) {
+          point.distance_km = Geolocator.distanceBetween(
+            currentPosition!.latitude,
+            currentPosition!.longitude,
+            point.latitude,
+            point.longitude,
+          ) / 1000; // Convertir metros a kilómetros
+        }
+        // Ordenar por distancia (más cercano primero)
+        points.sort((a, b) => 
+          (a.distance_km ?? double.infinity).compareTo(b.distance_km ?? double.infinity)
+        );
       }
       
       // Guardar todos los puntos
@@ -401,13 +425,8 @@ mixin HomeController<T extends StatefulWidget> on State<T> {
 
   // Obtener lista de puntos actualmente mostrados
   List<locations.RecyclingPoint> getCurrentPoints() {
-    // Extraer los puntos de los markers actuales
-    return markers
-        .map((marker) => allPoints.firstWhere(
-              (point) => point.recycling_point_id == marker.markerId.value,
-              orElse: () => allPoints.first,
-            ))
-        .toList();
+    // Devolver allPoints que ya está ordenado por distancia
+    return allPoints;
   }
 
   // Cambiar entre vista de mapa y lista

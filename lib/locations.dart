@@ -58,7 +58,8 @@ class RecyclingPoint {
   
   final String? api_location;
   
-  final double? distance_km;
+  // Mutable para poder calcular distancia después de cargar
+  double? distance_km;
   
   final List<Timetable>? timetable;
 
