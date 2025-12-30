@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../entities/user_reviews_response.dart';
 import '../widgets/user_review_card.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
-import '../screens/user_received_reviews_screen.dart';
+import '../screen/user_received_reviews_screen.dart';
 
 class UserReviewsSection extends StatelessWidget {
   final UserReviewsResponse response;
