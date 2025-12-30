@@ -1,3 +1,4 @@
+// user.dart
 class User {
   final String id;
   final String username;
@@ -15,21 +16,19 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      id: json['uid'] ?? '',
-      username: json['username'] ?? '',
-      name: json['name'],
-      email: json['email'],
-      avatarUrl: json['profile_picture'],
+      id: json['uid']?.toString() ?? '',
+      username: json['username']?.toString() ?? '',
+      name: json['name']?.toString(),
+      email: json['email']?.toString(),
+      avatarUrl: json['profile_picture']?.toString(),
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'username': username,
-      if (name != null) 'name': name,
-      if (email != null) 'email': email,
-      if (avatarUrl != null) 'avatarUrl': avatarUrl,
-    };
-  }
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'username': username,
+        if (name != null) 'name': name,
+        if (email != null) 'email': email,
+        if (avatarUrl != null) 'avatarUrl': avatarUrl,
+      };
 }

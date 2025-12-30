@@ -1,4 +1,3 @@
-// chat_controller.dart
 import 'package:flutter/material.dart';
 import '../entities/chat.dart';
 import '../entities/message.dart';
@@ -20,30 +19,30 @@ class ChatController extends ChangeNotifier {
     loadMessages();
   }
 
-  /// Inicializar socket y escuchar mensajes de este chat
   void _initSocket() async {
     try {
       await _socket.connect(ChatService.baseUrl);
-      _socket.addMessageListener((payload) {
-        if (payload['chat_id'] != chat.id) return;
-
-        final msgJson = payload['message'];
-        final sender = msgJson['sender_id'] == currentUser.id ? currentUser : chat.other;
-        final receiver = sender.id == currentUser.id ? chat.other : currentUser;
-        final message = chat.createMessageFromJson(msgJson, sender, receiver);
-
-        messages.add(message);
-        notifyListeners();
-
-        _socket.emitMessageReceived(message.id);
-      });
+      _socket.addMessageListener(_onNewMessage);
     } catch (e) {
       error = e.toString();
       notifyListeners();
     }
   }
 
-  /// Cargar mensajes de este chat
+  void _onNewMessage(Map<String, dynamic> payload) {
+    if (payload['chat_id'] != chat.id) return;
+
+    final msgJson = payload['message'];
+    final sender = msgJson['sender_id'] == currentUser.id ? currentUser : chat.other;
+    final receiver = sender.id == currentUser.id ? chat.other : currentUser;
+    final message = chat.createMessageFromJson(msgJson, sender, receiver);
+
+    messages.add(message);
+    notifyListeners();
+
+    _socket.emitMessageReceived(message.id);
+  }
+
   Future<void> loadMessages({int limit = 50}) async {
     isLoading = true;
     error = null;
@@ -59,7 +58,6 @@ class ChatController extends ChangeNotifier {
     }
   }
 
-  /// Enviar mensaje
   Future<void> sendMessage(String text, {List<String>? media}) async {
     try {
       final message = await ChatService.sendMessage(chat.id, text, currentUser, chat.other, media: media);
@@ -71,7 +69,6 @@ class ChatController extends ChangeNotifier {
     }
   }
 
-  /// Marcar todos los mensajes como leídos
   Future<void> markAsRead() async {
     try {
       await ChatService.markChatAsRead(chat.id);
@@ -88,8 +85,7 @@ class ChatController extends ChangeNotifier {
     }
   }
 
-  /// Limpiar socket cuando se cierra el chat
   void disposeSocket() {
-    _socket.removeMessageListener((payload) {});
+    _socket.removeMessageListener(_onNewMessage);
   }
 }

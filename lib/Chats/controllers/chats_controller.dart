@@ -1,4 +1,3 @@
-// chats_controller.dart
 import 'package:flutter/material.dart';
 import '../entities/chat.dart';
 import '../entities/user.dart';
@@ -18,7 +17,6 @@ class ChatsController extends ChangeNotifier {
     loadChats();
   }
 
-  /// Inicializar socket y listeners de mensajes globales
   void _initSocket() async {
     try {
       await _socket.connect(ChatService.baseUrl);
@@ -40,11 +38,11 @@ class ChatsController extends ChangeNotifier {
     }
   }
 
-  /// Cargar chats del backend
   Future<void> loadChats() async {
     isLoading = true;
     error = null;
     notifyListeners();
+
     try {
       chats = await ChatService.getChats(currentUser);
     } catch (e) {
@@ -55,8 +53,7 @@ class ChatsController extends ChangeNotifier {
     }
   }
 
-  /// Limpiar socket al cerrar sesión
   void disposeSocket() {
-    _socket.disconnect();
+    _socket.removeMessageListener(_onNewMessage);
   }
 }

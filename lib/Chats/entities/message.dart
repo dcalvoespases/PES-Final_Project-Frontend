@@ -1,3 +1,4 @@
+// message.dart
 import 'user.dart';
 
 enum MessageStatus { sending, sent, delivered, read }
@@ -21,36 +22,36 @@ class Message {
     this.status = MessageStatus.sending,
   });
 
-  /// fromJson usando sender y receiver ya construidos
   factory Message.fromJson({
     required Map<String, dynamic> json,
     required User sender,
     required User receiver,
   }) {
     return Message(
-      id: json['message_id'] ?? '',
+      id: json['message_id']?.toString() ?? '',
       sender: sender,
       receiver: receiver,
-      text: json['content'] ?? '',
+      text: json['content']?.toString() ?? '',
       mediaUrls: (json['media'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],
-      timestamp: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
+      timestamp: DateTime.tryParse(json['created_at']?.toString() ?? '') ??
+          DateTime.now(),
       status: json['is_read'] == true
           ? MessageStatus.read
-          : (json['delivered'] == true ? MessageStatus.delivered : MessageStatus.sent),
+          : (json['delivered'] == true
+              ? MessageStatus.delivered
+              : MessageStatus.sent),
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'message_id': id,
-      'sender_id': sender.id,
-      'receiver_id': receiver.id,
-      'content': text,
-      'media': mediaUrls,
-      'created_at': timestamp.toIso8601String(),
-    };
-  }
+  Map<String, dynamic> toJson() => {
+        'message_id': id,
+        'sender_id': sender.id,
+        'receiver_id': receiver.id,
+        'content': text,
+        'media': mediaUrls,
+        'created_at': timestamp.toIso8601String(),
+      };
 }
