@@ -1347,6 +1347,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to block this user?'**
   String get blockFinalConfirmationMessage;
+
   /// No description provided for @foundPoint.
   ///
   /// In en, this message translates to:
@@ -1592,6 +1593,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'pts'**
   String get ecoPointsAbbrev;
+
+  /// No description provided for @allUserReviewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All reviews'**
+  String get allUserReviewsTitle;
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reviews'**
+  String reviewsCount(Object count);
+
+  /// No description provided for @viewAllReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'View all reviews'**
+  String get viewAllReviews;
 }
 
 class _AppLocalizationsDelegate

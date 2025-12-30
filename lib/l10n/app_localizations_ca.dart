@@ -656,6 +656,8 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get blockFinalConfirmationMessage =>
       'Segur que vols bloquejar aquest usuari?';
+
+  @override
   String get foundPoint => 'punt trobat';
 
   @override
@@ -783,4 +785,15 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get ecoPointsAbbrev => 'pts';
+
+  @override
+  String get allUserReviewsTitle => 'Totes les valoracions';
+
+  @override
+  String reviewsCount(Object count) {
+    return '$count valoracions';
+  }
+
+  @override
+  String get viewAllReviews => 'Veure totes';
 }

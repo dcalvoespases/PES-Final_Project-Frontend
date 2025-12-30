@@ -9,7 +9,7 @@ import '../controllers/user_reviews_controller.dart';
 import '../controllers/user_products_controller.dart';
 
 import '../widgets/user_header_info.dart';
-import '../widgets/user_reviews_list.dart';
+import '../widgets/user_reviews_section.dart';
 import '../widgets/user_products_list.dart';
 
 import 'report_user_screen.dart';
@@ -69,6 +69,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Header usuario
               if (userCtrl.isLoading)
                 const Center(child: CircularProgressIndicator())
               else if (userCtrl.error != null)
@@ -81,6 +82,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
 
               const SizedBox(height: 25),
 
+              // Botones denunciar / bloquear
               if (userCtrl.user != null) ...[
                 Row(
                   children: [
@@ -130,6 +132,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                 const SizedBox(height: 30),
               ],
 
+              // === Sección de reviews ===
               Text(
                 l10n.reviewsSectionTitle,
                 style: GoogleFonts.montserrat(
@@ -147,11 +150,15 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                   '${l10n.errorLabel}: ${reviewsCtrl.error}',
                   style: const TextStyle(color: Colors.red),
                 )
-              else
-                UserReviewsList(reviews: reviewsCtrl.reviews),
+              else if (reviewsCtrl.response != null)
+                UserReviewsSection(
+                  response: reviewsCtrl.response!,
+                  userId: widget.userId, // ✅ Pasamos userId al section
+                ),
 
               const SizedBox(height: 30),
 
+              // === Sección de productos ===
               Text(
                 l10n.activeProductsSectionTitle,
                 style: GoogleFonts.montserrat(
