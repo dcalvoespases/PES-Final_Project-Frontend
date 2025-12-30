@@ -1,36 +1,78 @@
 // socket_io_client.dart
 import 'package:socket_io_client/socket_io_client.dart' as IO;
+import '../../session_manager.dart';
+
+typedef MessageCallback = void Function(Map<String, dynamic> payload);
 
 class SocketIOClient {
-  late IO.Socket socket;
+  static final SocketIOClient _instance = SocketIOClient._internal();
+  factory SocketIOClient() => _instance;
+  SocketIOClient._internal();
 
-  void connect(String baseUrl, String jwtToken, {Function? onNewMessage}) {
-    socket = IO.io(
+  IO.Socket? _socket;
+  final List<MessageCallback> _messageListeners = [];
+
+  bool get isConnected => _socket?.connected ?? false;
+
+  /// Conectar socket con JWT
+  Future<void> connect(String baseUrl) async {
+    final token = await SessionManager.getToken();
+    if (token == null) throw Exception('Token no disponible para Socket.IO');
+
+    // Desconectar si ya existe
+    _socket?.disconnect();
+
+    _socket = IO.io(
       baseUrl,
       IO.OptionBuilder()
           .setTransports(['websocket'])
-          .setAuth({'token': jwtToken})
+          .enableAutoConnect()
+          .enableForceNew()
+          .setExtraHeaders({'Authorization': 'Bearer $token'})
           .build(),
     );
 
-    socket.onConnect((_) {
-      print('🔌 Socket conectado');
-    });
+    // Eventos generales
+    _socket!
+      ..onConnect((_) {})
+      ..onDisconnect((_) {})
+      ..onConnectError((_) {})
+      ..onError((_) {})
+      ..on('new_message', (payload) {
+        if (payload is Map) {
+          final mapPayload = Map<String, dynamic>.from(payload);
+          for (var listener in _messageListeners) {
+            listener(mapPayload);
+          }
+        }
+      });
 
-    socket.onDisconnect((_) => print('🔌 Socket desconectado'));
-    socket.onConnectError((err) => print('⚠️ Error socket: $err'));
+    _socket!.connect();
+  }
 
-    // Evento de mensaje nuevo
-    if (onNewMessage != null) {
-      socket.on('new_message', (payload) => onNewMessage(payload));
+  /// Añadir listener de mensajes
+  void addMessageListener(MessageCallback callback) {
+    if (!_messageListeners.contains(callback)) {
+      _messageListeners.add(callback);
     }
   }
 
-  void emitMessageReceived(String messageId) {
-    socket.emit('message_received', {'message_id': messageId});
+  /// Eliminar listener
+  void removeMessageListener(MessageCallback callback) {
+    _messageListeners.remove(callback);
   }
 
+  /// Emitir evento de mensaje recibido
+  void emitMessageReceived(String messageId) {
+    if (_socket?.connected ?? false) {
+      _socket!.emit('message_received', {'message_id': messageId});
+    }
+  }
+
+  /// Desconectar socket
   void disconnect() {
-    socket.disconnect();
+    _socket?.disconnect();
+    _socket = null;
+    _messageListeners.clear();
   }
 }

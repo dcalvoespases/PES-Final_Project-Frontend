@@ -16,8 +16,8 @@ import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'locale_controller.dart';
 
-import 'Chats/chats_controller.dart';
-import 'Chats/user.dart';
+import 'Chats/controllers/chats_controller.dart';
+import 'Chats/entities/user.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

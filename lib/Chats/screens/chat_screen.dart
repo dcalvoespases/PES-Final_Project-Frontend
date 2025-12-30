@@ -2,9 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../l10n/app_localizations.dart';
-import 'chat.dart';
-import 'chat_controller.dart';
+import '../../l10n/app_localizations.dart';
+import '../entities/chat.dart';
+import '../controllers/chat_controller.dart';
 
 class ChatScreen extends StatefulWidget {
   final Chat chat;
@@ -42,9 +42,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
     _controller = context.read<ChatController>();
 
+    // Cargar mensajes, marcar como leídos y socket ya inicializado en ChatController
     _controller.loadMessages();
-    _controller.markMessagesAsRead();
-    _controller.setupSocketListener();
+    _controller.markAsRead();
 
     // Escuchar cambios y hacer scroll automático
     _controller.addListener(_scrollToEnd);
@@ -92,32 +92,27 @@ class _ChatScreenState extends State<ChatScreen> {
             child: ListView.builder(
               controller: _scrollController,
               padding: const EdgeInsets.all(10),
-              itemCount: controller.chat.messages.length,
+              itemCount: controller.messages.length,
               itemBuilder: (context, index) {
-                final msg = controller.chat.messages[index];
-                final isMe =
-                    msg.sender.id == controller.currentUser.id;
+                final msg = controller.messages[index];
+                final isMe = msg.sender.id == controller.currentUser.id;
 
                 return Align(
                   alignment:
                       isMe ? Alignment.centerRight : Alignment.centerLeft,
                   child: Container(
-                    margin:
-                        const EdgeInsets.symmetric(vertical: 4),
+                    margin: const EdgeInsets.symmetric(vertical: 4),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: isMe
-                          ? Colors.green[400]
-                          : Colors.white12,
+                      color: isMe ? Colors.green[400] : Colors.white12,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       msg.text,
-                      style:
-                          const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                     ),
                   ),
                 );
@@ -125,10 +120,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 6,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             color: Colors.black12,
             child: Row(
               children: [
@@ -136,8 +128,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   child: TextField(
                     controller: _textController,
                     decoration: InputDecoration(
-                      hintText:
-                          AppLocalizations.of(context)!.typeMessage,
+                      hintText: AppLocalizations.of(context)!.typeMessage,
                       border: InputBorder.none,
                     ),
                   ),

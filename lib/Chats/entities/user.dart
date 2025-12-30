@@ -1,4 +1,3 @@
-// chat_user.dart
 class User {
   final String id;
   final String username;
@@ -16,11 +15,11 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      id: json['id'] ?? '',
+      id: json['uid'] ?? '',
       username: json['username'] ?? '',
       name: json['name'],
       email: json['email'],
-      avatarUrl: json['avatarUrl'],
+      avatarUrl: json['profile_picture'],
     );
   }
 

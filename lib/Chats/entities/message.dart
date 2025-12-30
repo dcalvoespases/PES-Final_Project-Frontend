@@ -1,4 +1,3 @@
-// message.dart
 import 'user.dart';
 
 enum MessageStatus { sending, sent, delivered, read }
@@ -17,11 +16,12 @@ class Message {
     required this.sender,
     required this.receiver,
     required this.text,
-    required this.timestamp, this.mediaUrls = const [],
+    required this.timestamp,
+    this.mediaUrls = const [],
     this.status = MessageStatus.sending,
   });
 
-  /// fromJson con parámetros nombrados sender y receiver
+  /// fromJson usando sender y receiver ya construidos
   factory Message.fromJson({
     required Map<String, dynamic> json,
     required User sender,
@@ -32,9 +32,14 @@ class Message {
       sender: sender,
       receiver: receiver,
       text: json['content'] ?? '',
-      mediaUrls: (json['media'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
-      timestamp: DateTime.parse(json['created_at']),
-      status: MessageStatus.sent,
+      mediaUrls: (json['media'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      timestamp: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
+      status: json['is_read'] == true
+          ? MessageStatus.read
+          : (json['delivered'] == true ? MessageStatus.delivered : MessageStatus.sent),
     );
   }
 
