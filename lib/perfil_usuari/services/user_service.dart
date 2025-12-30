@@ -4,31 +4,33 @@ import '../entities/user.dart';
 
 class UserService {
   final String baseUrl;
+
   UserService(this.baseUrl);
 
-  Future<User> getUserById(String userId) async {
-    final url = Uri.parse('$baseUrl/users/$userId');
+  Future<User> getPublicUserById(String userId) async {
+    final url = Uri.parse('$baseUrl/api/users/$userId/public');
 
-    final res = await http.get(url);
+    final response = await http.get(url);
 
-    if (res.statusCode != 200) {
-      throw Exception('Error al obtener datos del usuario');
+    if (response.statusCode != 200) {
+      throw Exception('Error HTTP ${response.statusCode}');
     }
 
-    final jsonBody = jsonDecode(res.body);
+    final Map<String, dynamic> jsonBody = jsonDecode(response.body);
 
-    if (jsonBody["success"] != true) {
-      throw Exception(jsonBody["message"] ?? 'Error en la respuesta del servidor');
+    if (jsonBody['success'] != true) {
+      throw Exception(jsonBody['message'] ?? 'Error en la respuesta del servidor');
     }
 
-    final data = jsonBody["data"];
+    final data = jsonBody['data'];
 
     return User(
-      id: data["id"],
-      name: data["name"],
-      username: data["username"],
-      photoUrl: data["photoUrl"],
-      rating: (data["rating"] ?? 0).toDouble(),
+      uid: data['uid'],
+      name: data['name'],
+      surname: data['surname'],
+      username: data['username'],
+      profilePicture: data['profile_picture'],
+      valorationsScore: (data['valorations_score'] ?? 0).toDouble(),
     );
   }
 }
