@@ -59,7 +59,7 @@ class DetectionDialogWidget extends StatelessWidget {
               // Header
               Container(
                 decoration: BoxDecoration(
-                  color: hasWaste ? Colors.orange[50] : Colors.green[50],
+                  color: hasWaste ? const Color(0xFFFFF3E0) : const Color(0xFFE8F5E9),
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(16),
                     topRight: Radius.circular(16),
@@ -70,7 +70,7 @@ class DetectionDialogWidget extends StatelessWidget {
                   children: [
                     Icon(
                       hasWaste ? Icons.warning_rounded : Icons.check_circle,
-                      color: hasWaste ? Colors.orange : Colors.green,
+                      color: hasWaste ? Colors.orange[800] : const Color(0xFF1B5E20),
                       size: 28,
                     ),
                     const SizedBox(width: 12),
@@ -83,8 +83,8 @@ class DetectionDialogWidget extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                           color: hasWaste
-                              ? Colors.orange[800]
-                              : Colors.green[800],
+                              ? Colors.orange[900]
+                              : const Color(0xFF1B5E20),
                         ),
                       ),
                     ),
@@ -120,7 +120,7 @@ class DetectionDialogWidget extends StatelessWidget {
                             icon: Icons.trending_up,
                             label: AppLocalizations.of(context)!.confidence,
                             value: '$confidence%',
-                            color: const Color(0xFF38A83F),
+                            color: const Color(0xFF1B5E20),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -201,7 +201,7 @@ class DetectionDialogWidget extends StatelessWidget {
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF38A83F),
+                    backgroundColor: const Color(0xFF1B5E20),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
