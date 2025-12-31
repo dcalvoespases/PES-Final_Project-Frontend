@@ -181,7 +181,19 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
 
     if (_isEditing) {
       // Actualizar producto existente
+      debugPrint('\n' + '='*80);
+      debugPrint('✏️ ProductCreateScreen - ACTUALIZANDO PRODUCTO');
+      debugPrint('='*80);
       final product = widget.productToEdit!;
+      debugPrint('📋 Producto original:');
+      debugPrint('   ID: ${product.id}');
+      debugPrint('   Title: ${product.title}');
+      debugPrint('   EcoPoints: ${product.ecoPoints}');
+      debugPrint('📝 Nuevos valores:');
+      debugPrint('   Title: $title');
+      debugPrint('   Description: $desc');
+      debugPrint('   Points: $points');
+      
       PostsService()
           .updatePost(
             publicationId: product.id,
@@ -192,10 +204,21 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
             tradeId: product.tradeId,
           )
           .then((updatedProduct) {
+            debugPrint('\n✅ Producto actualizado recibido de PostsService:');
+            debugPrint('   ID: ${updatedProduct.id}');
+            debugPrint('   Title: ${updatedProduct.title}');
+            debugPrint('   Description: ${updatedProduct.description}');
+            debugPrint('   EcoPoints: ${updatedProduct.ecoPoints}');
+            debugPrint('   ImageURL: ${updatedProduct.imageUrl}');
+            debugPrint('🔙 Cerrando diálogo de progreso y retornando producto...');
+            debugPrint('='*80 + '\n');
+            
             Navigator.of(context).pop(); // close progress
             Navigator.of(context).pop(updatedProduct);
           })
           .catchError((e) {
+            debugPrint('\n❌ Error al actualizar producto: $e');
+            debugPrint('='*80 + '\n');
             Navigator.of(context).pop(); // close progress
             showDialog(
               context: context,

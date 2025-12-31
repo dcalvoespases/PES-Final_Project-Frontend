@@ -37,9 +37,11 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
   }
 
   void _reloadPosts() {
+    debugPrint('🔄 EcoTraderScreen._reloadPosts - Recargando publicaciones...');
     setState(() {
       _postsFuture = PostsService().fetchPosts();
     });
+    debugPrint('✅ EcoTraderScreen._reloadPosts - setState llamado, _postsFuture actualizado');
   }
 
   Future<void> _ensureTraderLoaded(String id) async {
@@ -228,17 +230,22 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                         child: FutureBuilder<List<Product>>(
                           future: _postsFuture,
                           builder: (context, snapshot) {
+                            debugPrint('📊 EcoTraderScreen FutureBuilder - ConnectionState: ${snapshot.connectionState}');
+                            
                             if (snapshot.connectionState == ConnectionState.waiting) {
+                              debugPrint('⏳ EcoTraderScreen - Cargando publicaciones...');
                               return const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(accentColor)));
                             }
 
                             if (snapshot.hasError) {
+                              debugPrint('❌ EcoTraderScreen - Error al cargar posts: ${snapshot.error}');
                               return Center(
                                 child: Text(AppLocalizations.of(context)!.loginRequiredMessage, style: GoogleFonts.montserrat(color: Colors.black)),
                               );
                             }
 
                             final posts = snapshot.data ?? [];
+                            debugPrint('📦 EcoTraderScreen - Posts cargados: ${posts.length} publicaciones');
 
                             if (posts.isEmpty) {
                               return Center(
@@ -256,11 +263,15 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                               ),
                               itemBuilder: (context, index) {
                                 final product = posts[index];
+                                debugPrint('🏷️ EcoTraderScreen - Renderizando card ${index + 1}/${posts.length}: ${product.title} (ID: ${product.id}, TraderID: ${product.traderId})');
+                                
                                 // Intentar obtener el trader desde el estado cargado
                                 TraderUser? traderFromState;
                                 try {
                                   traderFromState = state.traders.firstWhere((t) => t.id == product.traderId);
+                                  debugPrint('   👤 Trader encontrado en estado: ${traderFromState.name}');
                                 } catch (_) {
+                                  debugPrint('   ⚠️ Trader no encontrado en estado para ID: ${product.traderId}');
                                   traderFromState = null;
                                 }
 
@@ -279,7 +290,11 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                                   avatarUrl: '', // No usar product.imageUrl como avatar
                                 );
 
-                                return _ProductCard(trader: trader, product: product);
+                                return _ProductCard(
+                                  trader: trader, 
+                                  product: product,
+                                  onNeedsReload: _reloadPosts,
+                                );
                               },
                             );
                           },
@@ -322,15 +337,18 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
               return;
             }
 
+            debugPrint('➕ EcoTraderScreen - Navegando a crear nueva publicación');
             final result = await Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => const ProductCreateScreen(),
             ));
 
+            debugPrint('🔙 EcoTraderScreen - Volviendo de ProductCreateScreen con resultado: $result');
             // Siempre recargar al volver para mostrar el nuevo post
             if (!mounted) return;
             _reloadPosts();
 
             if (result is Product) {
+              debugPrint('✅ EcoTraderScreen - Producto creado exitosamente: ${result.title}');
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text('${AppLocalizations.of(context)!.productCreated}: ${result.title}'),
               ));
@@ -393,8 +411,13 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 class _ProductCard extends StatelessWidget {
   final TraderUser trader;
   final Product product;
+  final VoidCallback onNeedsReload;
 
-  const _ProductCard({required this.trader, required this.product});
+  const _ProductCard({
+    required this.trader, 
+    required this.product,
+    required this.onNeedsReload,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -403,13 +426,17 @@ class _ProductCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () {
+          debugPrint('🔵 EcoTraderScreen - Navegando a detalle del producto: ${product.title} (ID: ${product.id})');
           Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => ProductDetailScreen(product: product, trader: trader),
           )).then((res) {
+            debugPrint('🔄 EcoTraderScreen - Volviendo de ProductDetailScreen con resultado: $res');
             // res puede ser true (producto eliminado) o un Product (producto editado)
             if (res == true || res is Product) {
-              final parent = context.findAncestorStateOfType<_EcoTraderScreenState>();
-              parent?._reloadPosts();
+              debugPrint('✅ EcoTraderScreen - Producto modificado/eliminado, recargando lista...');
+              onNeedsReload();
+            } else {
+              debugPrint('ℹ️ EcoTraderScreen - Sin cambios, no se recarga');
             }
           });
         },
@@ -483,7 +510,7 @@ class _ProductCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (product.ecoPoints != null) ...[
+                        if (product.ecoPoints != null && product.ecoPoints! > 0) ...[
                           const SizedBox(width: 4),
                           const Icon(
                             Icons.eco,

@@ -31,40 +31,91 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   Future<void> _checkOwnership() async {
+    debugPrint('\n' + '='*80);
+    debugPrint('🔐 ProductDetailScreen._checkOwnership - Verificando permisos');
+    debugPrint('='*80);
+    debugPrint('📦 Producto: ${widget.product.title} (ID: ${widget.product.id})');
+    debugPrint('👤 Product.traderId: ${widget.product.traderId}');
+    
     try {
       var profile = await SessionManager.getUserProfile();
+      debugPrint('\n📥 Perfil recibido de SessionManager:');
+      debugPrint('   Raw profile keys: ${profile.keys.toList()}');
 
       // Algunos endpoints devuelven { success, message, data: { ... } }
       if (profile.containsKey('data') && profile['data'] is Map) {
+        debugPrint('   ℹ️ Profile tiene campo "data", extrayendo...');
         profile = Map<String, dynamic>.from(profile['data'] as Map);
+        debugPrint('   Nuevas keys después de extraer data: ${profile.keys.toList()}');
       }
 
       // Intentar extraer id desde varios campos posibles dentro del profile (posiblemente anidado)
       dynamic rawId;
+      String currentUsername = '';
+      
+      // Buscar ID
       for (final key in ['_id', 'id', 'uid', 'userId', 'user_id', 'uuid', 'client_id', 'sub']) {
         if (profile.containsKey(key) && profile[key] != null) {
           rawId = profile[key];
+          debugPrint('   ✅ ID encontrado en campo "$key": $rawId');
+          break;
+        }
+      }
+      
+      // Buscar username/email (el backend usa 'author' que puede ser username)
+      for (final key in ['username', 'userName', 'user_name', 'email', 'name', 'displayName']) {
+        if (profile.containsKey(key) && profile[key] != null) {
+          currentUsername = profile[key].toString();
+          debugPrint('   ✅ Username encontrado en campo "$key": $currentUsername');
           break;
         }
       }
 
+      if (rawId == null) {
+        debugPrint('   ⚠️ No se encontró ID en ningún campo conocido');
+      }
+      if (currentUsername.isEmpty) {
+        debugPrint('   ⚠️ No se encontró username en ningún campo conocido');
+      }
+
       final String currentId = rawId != null ? rawId.toString() : '';
+      debugPrint('\n🔍 Comparación de IDs y Usernames:');
+      debugPrint('   Usuario actual ID: "$currentId"');
+      debugPrint('   Usuario actual Username: "$currentUsername"');
+      debugPrint('   Product traderId: "${widget.product.traderId}"');
 
       if (mounted) {
         setState(() {
           _currentUserId = currentId;
-          final left = currentId.trim().toLowerCase();
+          final leftId = currentId.trim().toLowerCase();
+          final leftUsername = currentUsername.trim().toLowerCase();
           final right = widget.product.traderId.trim().toLowerCase();
-          _isOwner = left.isNotEmpty && right.isNotEmpty && left == right;
+          
+          // Es owner si coincide el ID O el username con traderId
+          _isOwner = (leftId.isNotEmpty && right.isNotEmpty && leftId == right) ||
+                     (leftUsername.isNotEmpty && right.isNotEmpty && leftUsername == right);
+          
+          debugPrint('\n🎯 Resultado de ownership:');
+          debugPrint('   Left ID normalizado: "$leftId"');
+          debugPrint('   Left Username normalizado: "$leftUsername"');
+          debugPrint('   Right (traderId normalizado): "$right"');
+          debugPrint('   ¿Coincide por ID?: ${leftId.isNotEmpty && right.isNotEmpty && leftId == right}');
+          debugPrint('   ¿Coincide por Username?: ${leftUsername.isNotEmpty && right.isNotEmpty && leftUsername == right}');
+          debugPrint('   ¿Es propietario?: $_isOwner');
+          debugPrint('='*80 + '\n');
         });
       }
     } catch (e) {
+      debugPrint('\n❌ Error al verificar ownership: $e');
+      debugPrint('='*80 + '\n');
       // Si no se puede obtener perfil, no es owner
       if (mounted) setState(() => _isOwner = false);
     }
   }
 
   Future<void> _deleteProduct() async {
+    debugPrint('🗑️ ProductDetailScreen._deleteProduct - Solicitando confirmación para eliminar: ${widget.product.title}');
+    
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -77,18 +128,29 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       ),
     );
 
-    if (confirm != true) return;
+    if (confirm != true) {
+      debugPrint('❌ Usuario canceló la eliminación');
+      return;
+    }
 
+    debugPrint('✅ Confirmación recibida, eliminando publicación ID: ${widget.product.id}, TradeID: ${widget.product.tradeId}');
     setState(() => _deleting = true);
     try {
       final ok = await PostsService().deletePost(publicationId: widget.product.id, tradeId: widget.product.tradeId);
+      debugPrint('📡 Respuesta de deletePost: $ok');
+      
       if (ok) {
+        debugPrint('✅ Publicación eliminada exitosamente');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.deleteProductSuccess)));
+          debugPrint('🔙 Retornando true para indicar eliminación exitosa');
           Navigator.of(context).pop(true);
         }
+      } else {
+        debugPrint('⚠️ deletePost retornó false');
       }
     } catch (e) {
+      debugPrint('❌ Error al eliminar publicación: $e');
       if (mounted) {
         setState(() => _deleting = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${AppLocalizations.of(context)!.serverProblemTryAgain}: $e')));
@@ -97,16 +159,24 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   Future<void> _editProduct() async {
+    debugPrint('✏️ ProductDetailScreen._editProduct - Navegando a pantalla de edición');
+    debugPrint('   Producto a editar: ${widget.product.title} (ID: ${widget.product.id})');
+    
     final result = await Navigator.of(context).push<Product>(
       MaterialPageRoute(
         builder: (_) => ProductCreateScreen(productToEdit: widget.product),
       ),
     );
 
+    debugPrint('🔙 Volviendo de ProductCreateScreen (edición)');
+    debugPrint('   Resultado: ${result is Product ? "Product actualizado" : result}');
+
     if (result is Product && mounted) {
+      debugPrint('✅ Producto editado exitosamente: ${result.title}');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('${AppLocalizations.of(context)!.postUpdated}!')),
       );
+      debugPrint('🔙 Retornando producto editado a EcoTraderScreen');
       Navigator.of(context).pop(result);
     }
   }
