@@ -1,5 +1,6 @@
 // chat_screen.dart
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
@@ -17,6 +18,9 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
+  static const Color pageBackground = Color(0xFFF5F5F5);
+  static const Color accentColor = Color(0xFF1B5E20);
+
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
@@ -89,9 +93,11 @@ class _ChatScreenState extends State<ChatScreen> {
     final controller = context.watch<ChatController>();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
+      backgroundColor: pageBackground,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF38A83F),
+        backgroundColor: pageBackground,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.black),
         title: Row(
           children: [
             Builder(
@@ -99,13 +105,25 @@ class _ChatScreenState extends State<ChatScreen> {
                 final url = widget.chat.other.avatarUrl;
                 final hasUrl = url != null && url.isNotEmpty && url.startsWith('http');
                 return CircleAvatar(
+                  backgroundColor: Colors.grey[300],
                   backgroundImage: hasUrl ? NetworkImage(url) : null,
-                  child: !hasUrl ? const Icon(Icons.person) : null,
+                  radius: 20,
+                  child: !hasUrl ? const Icon(Icons.person, color: Colors.white) : null,
                 );
               },
             ),
-            const SizedBox(width: 10),
-            Text(widget.chat.other.name ?? widget.chat.other.username),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                widget.chat.other.name ?? widget.chat.other.username,
+                style: GoogleFonts.montserrat(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
       ),
@@ -114,14 +132,14 @@ class _ChatScreenState extends State<ChatScreen> {
           Expanded(
             child: ListView.builder(
               controller: _scrollController,
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               itemCount: controller.chat.messages.length + (controller.isLoadingMore ? 1 : 0),
               itemBuilder: (context, index) {
                 if (controller.isLoadingMore && index == 0) {
                   return const Center(
                     child: Padding(
                       padding: EdgeInsets.all(8.0),
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(accentColor)),
                     ),
                   );
                 }
@@ -141,27 +159,48 @@ class _ChatScreenState extends State<ChatScreen> {
                         margin:
                             const EdgeInsets.symmetric(vertical: 4),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.of(context).size.width * 0.75,
                         ),
                         decoration: BoxDecoration(
                           color: isMe
-                              ? Colors.green[600]
-                              : Colors.grey[800],
-                          borderRadius: BorderRadius.circular(12),
+                              ? accentColor
+                              : Colors.white,
+                          borderRadius: BorderRadius.only(
+                            topLeft: const Radius.circular(16),
+                            topRight: const Radius.circular(16),
+                            bottomLeft: Radius.circular(isMe ? 16 : 0),
+                            bottomRight: Radius.circular(isMe ? 0 : 16),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
                         child: Text(
                           msg.text,
-                          style:
-                              const TextStyle(color: Colors.white, fontSize: 16),
+                          style: GoogleFonts.montserrat(
+                            color: isMe ? Colors.white : Colors.black87,
+                            fontSize: 15,
+                          ),
                         ),
                       ),
                       if (isMe)
                         Padding(
-                          padding: const EdgeInsets.only(right: 4, bottom: 4),
+                          padding: const EdgeInsets.only(right: 4, bottom: 8),
                           child: Text(
                             msg.status.name.toUpperCase(),
-                            style: TextStyle(fontSize: 10, color: Colors.grey[600]),
+                            style: GoogleFonts.montserrat(
+                              fontSize: 9, 
+                              color: Colors.grey[600],
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                     ],
@@ -172,41 +211,58 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 6,
+              horizontal: 16,
+              vertical: 10,
             ),
             decoration: BoxDecoration(
               color: Colors.white,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 4,
-                  offset: const Offset(0, -2),
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, -5),
                 ),
               ],
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _textController,
-                    style: const TextStyle(color: Colors.black87),
-                    decoration: InputDecoration(
-                      hintText:
-                          AppLocalizations.of(context)!.typeMessage,
-                      hintStyle: const TextStyle(color: Colors.black54),
-                      border: InputBorder.none,
+            child: SafeArea(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: TextField(
+                        controller: _textController,
+                        style: GoogleFonts.montserrat(color: Colors.black87),
+                        decoration: InputDecoration(
+                          hintText:
+                              AppLocalizations.of(context)!.typeMessage,
+                          hintStyle: GoogleFonts.montserrat(color: Colors.black54),
+                          border: InputBorder.none,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(
-                    Icons.send,
-                    color: Color(0xFF38A83F),
+                  const SizedBox(width: 8),
+                  Container(
+                    decoration: const BoxDecoration(
+                      color: accentColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.send,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      onPressed: _sendMessage,
+                    ),
                   ),
-                  onPressed: _sendMessage,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -214,3 +270,4 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 }
+
