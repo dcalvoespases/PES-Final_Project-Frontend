@@ -274,7 +274,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
                                 final TraderUser trader = traderFromState ?? cached ?? TraderUserModel(
                                   id: product.traderId,
-                                  name: 'Usuario',
+                                  name: product.traderId.isNotEmpty ? product.traderId : 'Usuario',
                                   town: '',
                                   avatarUrl: '', // No usar product.imageUrl como avatar
                                 );
@@ -326,12 +326,14 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
               builder: (_) => const ProductCreateScreen(),
             ));
 
+            // Siempre recargar al volver para mostrar el nuevo post
+            if (!mounted) return;
+            _reloadPosts();
+
             if (result is Product) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text('${AppLocalizations.of(context)!.productCreated}: ${result.title}'),
               ));
-              // Recargar publicaciones al volver de crear
-              _reloadPosts();
             }
           },
           tooltip: AppLocalizations.of(context)!.createProd,
@@ -442,11 +444,12 @@ class _ProductCard extends StatelessWidget {
                       style: GoogleFonts.montserrat(
                         color: Colors.black,
                         fontWeight: FontWeight.bold,
+                        fontSize: 14,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Row(
                       children: [
                         CircleAvatar(
@@ -472,11 +475,31 @@ class _ProductCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             trader.name,
-                            style: GoogleFonts.montserrat(color: Colors.black, fontSize: 12),
+                            style: GoogleFonts.montserrat(
+                              color: Colors.black,
+                              fontSize: 12,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        if (product.ecoPoints != null) ...[
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.eco,
+                            size: 14,
+                            color: Color(0xFF1B5E20),
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            '${product.ecoPoints}',
+                            style: GoogleFonts.montserrat(
+                              color: const Color(0xFF1B5E20),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ],
