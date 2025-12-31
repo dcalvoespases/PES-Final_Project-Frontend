@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 import '../core/network/api_config.dart';
+import '../core/services/offline_sync_service.dart';
 import 'chat.dart';
 import 'message.dart';
 import 'user.dart';
@@ -19,6 +20,9 @@ class ChatService {
   static String? activeChatId;
 
   static void setToken(String token) {
+    if (jwtToken == token && _socket != null && _socket!.connected) {
+      return;
+    }
     jwtToken = token;
     _initSocket();
   }
@@ -31,6 +35,12 @@ class ChatService {
 
   /// Inicializar socket con JWT
   static void _initSocket() {
+    if (jwtToken.isEmpty) {
+      print('⚠️ ChatService: No se puede inicializar socket sin token');
+      return;
+    }
+
+    print('🔌 ChatService: Inicializando socket en $baseUrl');
     _socket?.disconnect();
     _socket = IO.io(
       baseUrl,
@@ -41,10 +51,25 @@ class ChatService {
           .build(),
     );
 
-    _socket!.onConnect((_) {});
-    _socket!.onDisconnect((_) {});
+    _socket!.onConnect((_) {
+      print('✅ ChatService: Socket conectado');
+    });
+
+    _socket!.onConnectError((data) {
+      print('❌ ChatService: Error de conexión socket: $data');
+    });
+
+    _socket!.onDisconnect((_) {
+      print('🔌 ChatService: Socket desconectado');
+    });
+
+    // Listener genérico para depuración
+    _socket!.onAny((event, data) {
+      print('🔍 ChatService: Evento recibido [$event]: $data');
+    });
 
     _socket!.on('new_message', (data) {
+      print('📩 ChatService: Nuevo mensaje recibido vía socket: $data');
       // Confirmar recepción al servidor
       final messageId = data['message']?['message_id'] ?? data['message_id'];
       if (messageId != null) {
@@ -82,15 +107,40 @@ class ChatService {
 
   /// GET /api/chats
   static Future<List<Chat>> getChats(User currentUser) async {
+    if (jwtToken.isEmpty) {
+      print('DEBUG: ChatService.getChats - ERROR: jwtToken está vacío');
+      return [];
+    }
+    print('DEBUG: ChatService.getChats - Solicitando chats a $baseUrl/api/chats');
     final response = await http.get(
       Uri.parse('$baseUrl/api/chats'),
       headers: {'Authorization': 'Bearer $jwtToken'},
     );
 
+    print('DEBUG: ChatService.getChats - Status: ${response.statusCode}');
     if (response.statusCode == 200) {
-      final List<dynamic> data = json.decode(response.body);
+      print('DEBUG: ChatService.getChats - Body: ${response.body}');
+      final dynamic decoded = json.decode(response.body);
+      List<dynamic> data = [];
+      if (decoded is Map<String, dynamic>) {
+        data = decoded['data'] ?? [];
+      } else if (decoded is List) {
+        data = decoded;
+      }
+      
+      print('DEBUG: ChatService.getChats - Datos recibidos: ${data.length} items');
+      
+      // Guardar en caché offline para persistencia
+      try {
+        final List<Map<String, dynamic>> chatsJson = data.map((e) => e as Map<String, dynamic>).toList();
+        await OfflineSyncService.saveChatsToCache(chatsJson);
+      } catch (e) {
+        print('⚠️ Error al guardar chats en caché: $e');
+      }
+
       return data.map((json) => Chat.fromJson(json, currentUser)).toList();
     } else {
+      print('DEBUG: ChatService.getChats - Error body: ${response.body}');
       throw Exception('Error al cargar chats: ${response.statusCode}');
     }
   }
@@ -98,21 +148,26 @@ class ChatService {
   /// POST /api/chats
   /// Inicia un chat con otro usuario enviando su username o id
   static Future<Chat> createChat(String username, String userId, User currentUser, {String? productId}) async {
+    final payload = {
+      'username': username,
+    };
+    
+    print('DEBUG: POST /api/chats payload: $payload');
+
     final response = await http.post(
       Uri.parse('$baseUrl/api/chats'),
       headers: {
         'Authorization': 'Bearer $jwtToken',
         'Content-Type': 'application/json',
       },
-      body: json.encode({
-        'username': username,
-      }),
+      body: json.encode(payload),
     );
 
     if (response.statusCode == 201 || response.statusCode == 200) {
       final Map<String, dynamic> data = json.decode(response.body);
-      // El backend suele devolver el objeto chat creado o existente
-      return Chat.fromJson(data['data'] ?? data, currentUser);
+      // El backend suele devolver {"success": true, "chat": {...}} o {"data": {...}}
+      final chatData = data['chat'] ?? data['data'] ?? data;
+      return Chat.fromJson(chatData, currentUser);
     } else {
       print('❌ Error al crear chat: ${response.statusCode}');
       print('❌ Response body: ${response.body}');
@@ -143,14 +198,28 @@ class ChatService {
   }
 
   /// GET /api/chats/:chatId/messages
-  static Future<List<Message>> fetchMessages(String chatId, String currentUserId, {int limit = 50}) async {
+  static Future<List<Message>> fetchMessages(String chatId, String currentUserId, {int limit = 50, String? before}) async {
+    String url = '$baseUrl/api/chats/$chatId/messages?limit=$limit';
+    if (before != null) {
+      url += '&before=$before';
+    }
+    
     final response = await http.get(
-      Uri.parse('$baseUrl/api/chats/$chatId/messages?limit=$limit'),
+      Uri.parse(url),
       headers: {'Authorization': 'Bearer $jwtToken'},
     );
 
+    print('DEBUG: fetchMessages status: ${response.statusCode}');
     if (response.statusCode == 200) {
-      final List<dynamic> data = json.decode(response.body);
+      print('DEBUG: fetchMessages body: ${response.body}');
+      final dynamic decoded = json.decode(response.body);
+      List<dynamic> data = [];
+      if (decoded is Map<String, dynamic>) {
+        data = decoded['data'] ?? decoded['messages'] ?? [];
+      } else if (decoded is List) {
+        data = decoded;
+      }
+      
       return data.map((m) {
         final senderData = m['sender'];
         final receiverData = m['receiver'];
@@ -179,24 +248,30 @@ class ChatService {
       body: body,
     );
 
-    if (response.statusCode == 201) {
+    if (response.statusCode == 201 || response.statusCode == 200) {
       final jsonResp = json.decode(response.body);
+      // Manejar posibles wrappers {"success": true, "data": {...}} o {"message": {...}}
+      final msgData = jsonResp['message'] ?? jsonResp['data'] ?? jsonResp;
+      
       final sender = User(id: senderId, username: '');
       final receiver = User(id: receiverId, username: '');
-      return Message.fromJson(json: jsonResp, sender: sender, receiver: receiver);
+      return Message.fromJson(json: msgData, sender: sender, receiver: receiver);
     } else {
       throw Exception('Error al enviar mensaje: ${response.statusCode}');
     }
   }
 
-  /// PUT /api/chats/:chatId/read
+  /// PATCH /api/chats/:chatId/read
   static Future<void> markChatAsRead(String chatId) async {
-    final response = await http.put(
+    final response = await http.patch(
       Uri.parse('$baseUrl/api/chats/$chatId/read'),
       headers: {'Authorization': 'Bearer $jwtToken'},
     );
 
-    if (response.statusCode != 200) {
+    if (response.statusCode == 200 || response.statusCode == 204) {
+      // Notificar al socket que hemos leído los mensajes
+      _socket?.emit('mark_as_read', {'chat_id': chatId});
+    } else {
       throw Exception('Error al marcar mensajes como leídos: ${response.statusCode}');
     }
   }

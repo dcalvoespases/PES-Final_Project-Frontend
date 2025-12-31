@@ -1,7 +1,7 @@
 // message.dart
 import 'user.dart';
 
-enum MessageStatus { sending, sent, delivered, read }
+enum MessageStatus { pending, sent, delivered, read, failed }
 
 class Message {
   final String id;
@@ -18,7 +18,7 @@ class Message {
     required this.receiver,
     required this.text,
     required this.timestamp, this.mediaUrls = const [],
-    this.status = MessageStatus.sending,
+    this.status = MessageStatus.pending,
   });
 
   /// fromJson con parámetros nombrados sender y receiver
@@ -27,6 +27,25 @@ class Message {
     required User sender,
     required User receiver,
   }) {
+    final statusStr = (json['status'] ?? '').toString().toLowerCase();
+    MessageStatus status;
+    switch (statusStr) {
+      case 'sent':
+        status = MessageStatus.sent;
+        break;
+      case 'delivered':
+        status = MessageStatus.delivered;
+        break;
+      case 'read':
+        status = MessageStatus.read;
+        break;
+      case 'failed':
+        status = MessageStatus.failed;
+        break;
+      default:
+        status = (json['is_read'] == true) ? MessageStatus.read : MessageStatus.pending;
+    }
+
     return Message(
       id: (json['message_id'] ?? json['id'] ?? json['_id'] ?? '').toString(),
       sender: sender,
@@ -36,7 +55,7 @@ class Message {
       timestamp: json['created_at'] != null 
           ? DateTime.tryParse(json['created_at'].toString()) ?? DateTime.now()
           : (json['timestamp'] != null ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now() : DateTime.now()),
-      status: (json['is_read'] == true) ? MessageStatus.read : (json['delivered'] == true ? MessageStatus.delivered : MessageStatus.sent),
+      status: status,
     );
   }
 

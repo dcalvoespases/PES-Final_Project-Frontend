@@ -36,10 +36,15 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
     _postsFuture = PostsService().fetchPosts();
   }
 
-  void _reloadPosts() {
+  Future<void> _reloadPosts() async {
     setState(() {
       _postsFuture = PostsService().fetchPosts();
     });
+    try {
+      await _postsFuture;
+    } catch (e) {
+      debugPrint('Error reloading posts: $e');
+    }
   }
 
   Future<void> _ensureTraderLoaded(String id) async {
@@ -213,7 +218,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                     child: RefreshIndicator(
                       onRefresh: () async {
                         context.read<TradersBloc>().add(const LoadTraders());
-                        _reloadPosts();
+                        await _reloadPosts();
                       },
                       child: Padding(
                         padding: const EdgeInsets.all(12.0),
@@ -319,11 +324,16 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             ));
 
             if (result is Product) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text('${AppLocalizations.of(context)!.productCreated}: ${result.title}'),
-              ));
-              // Recargar publicaciones al volver de crear
-              _reloadPosts();
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text('${AppLocalizations.of(context)!.productCreated}: ${result.title}'),
+                ));
+                
+                // Esperar un momento para que el backend procese la nueva publicación
+                // y luego recargar la lista automáticamente
+                await Future.delayed(const Duration(milliseconds: 1000));
+                await _reloadPosts();
+              }
             }
           },
           tooltip: AppLocalizations.of(context)!.createProd,
@@ -420,7 +430,7 @@ class _ProductCard extends StatelessWidget {
               Expanded(
                   child: ClipRRect(
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                  child: (product.imageUrl.startsWith('assets/') || product.imageUrl.contains('via.placeholder.com'))
+                  child: (product.imageUrl.isEmpty || product.imageUrl.startsWith('assets/') || product.imageUrl.contains('via.placeholder.com'))
                       ? Image.asset(
                           'assets/images/ecomap_logo.png',
                           width: double.infinity,

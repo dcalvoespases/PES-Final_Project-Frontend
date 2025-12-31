@@ -112,9 +112,32 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     // Intentar obtener el username real si el actual es un ID o está vacío
     String targetUsername = widget.trader.username;
+    
+    // Si el username está vacío o parece un ID (UUID), intentamos recargar el usuario desde el backend
     if (targetUsername.isEmpty || targetUsername.contains('-') || targetUsername.length > 20) {
-      // Si el username parece un UUID o está vacío, intentamos usar el name sin espacios
-      targetUsername = widget.trader.name.replaceAll(' ', '').toLowerCase();
+      try {
+        print('DEBUG: El username parece un ID o está vacío. Consultando backend para ID: ${widget.trader.id}');
+        final fullUser = await SessionManager.getUserById(widget.trader.id);
+        print('DEBUG: Respuesta de getUserById: $fullUser');
+        
+        if (fullUser != null) {
+          // Intentar varios campos posibles para el username
+          final foundUsername = fullUser['username'] ?? fullUser['user_name'] ?? fullUser['name'] ?? fullUser['displayName'];
+          if (foundUsername != null) {
+            targetUsername = foundUsername.toString();
+            print('DEBUG: Username recuperado del backend: $targetUsername');
+          }
+        }
+      } catch (e) {
+        print('Error al intentar recuperar username real: $e');
+      }
+    }
+
+    // Fallback final: si sigue siendo un ID o está vacío, usamos el ID como username 
+    // (algunos backends aceptan el ID en el campo username si no hay otro)
+    if (targetUsername.isEmpty || targetUsername.contains('-')) {
+      targetUsername = widget.trader.id;
+      print('DEBUG: Usando ID como fallback para username: $targetUsername');
     }
 
     if (chatsController.currentUser!.id == widget.trader.id || 
@@ -224,7 +247,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   bottomLeft: Radius.circular(16),
                   bottomRight: Radius.circular(16),
                 ),
-                child: (product.imageUrl.startsWith('assets/') || product.imageUrl.contains('via.placeholder.com'))
+                child: (product.imageUrl.isEmpty || product.imageUrl.startsWith('assets/') || product.imageUrl.contains('via.placeholder.com'))
                     ? Image.asset(
                         'assets/images/ecomap_logo.png',
                         width: double.infinity,
