@@ -5,7 +5,6 @@ class User extends Equatable {
   final String email;
   final String name;
   final String? surname;
-  final String? profilePicture;
   final String username;
   final String role;
   final int points;
@@ -17,7 +16,6 @@ class User extends Equatable {
     required this.email,
     required this.name,
     required this.username, required this.role, required this.points, required this.streak, this.surname,
-    this.profilePicture,
     this.language,
   });
 
@@ -27,7 +25,6 @@ class User extends Equatable {
         email,
         name,
         surname,
-        profilePicture,
         username,
         role,
         points,

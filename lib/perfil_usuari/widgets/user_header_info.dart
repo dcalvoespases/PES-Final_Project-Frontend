@@ -26,10 +26,10 @@ class UserHeaderInfo extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 40,
-            backgroundImage: user.photoUrl != null
+            backgroundImage: (user.photoUrl != null && user.photoUrl!.isNotEmpty && user.photoUrl!.startsWith('http'))
                 ? NetworkImage(user.photoUrl!)
                 : null,
-            child: user.photoUrl == null
+            child: (user.photoUrl == null || user.photoUrl!.isEmpty || !user.photoUrl!.startsWith('http'))
                 ? const Icon(Icons.person, size: 40)
                 : null,
           ),

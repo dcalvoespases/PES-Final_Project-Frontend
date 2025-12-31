@@ -15,6 +15,7 @@ import '../nav_bar.dart';
 import 'chat.dart';
 import 'chat_controller.dart';
 import 'chat_screen.dart';
+import 'chat_service.dart';
 import 'chats_controller.dart';
 
 class ChatsScreen extends StatefulWidget {
@@ -60,6 +61,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<ChatsController>();
+    print('DEBUG: ChatsScreen build - Cantidad de chats: ${controller.chats.length}');
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -93,11 +95,33 @@ class _ChatsScreenState extends State<ChatsScreen> {
             ),
             Padding(
               padding: const EdgeInsets.only(top: 70, bottom: 70),
-              child: ListView.builder(
-                itemCount: controller.chats.length,
-                itemBuilder: (context, index) {
-                  final chat = controller.chats[index];
-                  final lastMessage = chat.messages.isNotEmpty
+              child: controller.chats.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.chat_bubble_outline,
+                              size: 80, color: Colors.white54),
+                          const SizedBox(height: 20),
+                          Text(
+                            'No tienes chats todavía',
+                            style: GoogleFonts.montserrat(
+                              color: Colors.white70,
+                              fontSize: 18,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          ElevatedButton(
+                            onPressed: () => controller.loadChats(),
+                            child: const Text('Actualizar'),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: controller.chats.length,
+                      itemBuilder: (context, index) {
+                  final chat = controller.chats[index];                        print('DEBUG: Renderizando chat item $index: ${chat.id} con ${chat.other.username}');                  final lastMessage = chat.messages.isNotEmpty
                       ? chat.messages.last.text
                       : '';
                   final unreadCount = chat.unreadCount;
@@ -112,10 +136,16 @@ class _ChatsScreenState extends State<ChatsScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundImage:
-                            NetworkImage(chat.other.avatarUrl ?? ''),
-                        radius: 26,
+                      leading: Builder(
+                        builder: (context) {
+                          final url = chat.other.avatarUrl;
+                          final hasUrl = url != null && url.isNotEmpty && url.startsWith('http');
+                          return CircleAvatar(
+                            backgroundImage: hasUrl ? NetworkImage(url) : null,
+                            radius: 26,
+                            child: !hasUrl ? const Icon(Icons.person) : null,
+                          );
+                        },
                       ),
                       title: Text(
                         chat.other.name ?? chat.other.username,

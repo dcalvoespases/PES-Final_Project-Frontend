@@ -8,6 +8,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../network/api_config.dart';
+
 // Authentication
 import '../../features/authentication/data/datasources/auth_local_data_source.dart';
 import '../../features/authentication/data/datasources/auth_remote_data_source.dart';
@@ -85,11 +87,7 @@ Future<void> init() async {
   // 🆕 AÑADIDO: Necesario para Profile y EcoScanner
   if (!sl.isRegistered<String>(instanceName: 'baseUrl')) {
     sl.registerLazySingleton<String>(
-      () {
-        final apiIp = dotenv.env['apiIP'] ?? '10.0.2.2';
-        final apiIpPort = dotenv.env['apiIPPort'] ?? '3001';
-        return 'http://$apiIp:$apiIpPort';
-      },
+      () => ApiConfig.baseUrl,
       instanceName: 'baseUrl',
     );
   }
@@ -338,7 +336,11 @@ Future<void> init() async {
   // REWARDS FEATURE
   // ============================================================================
   sl.registerSingleton<RewardsRemoteDataSource>(
-    RewardsRemoteDataSourceImpl(),
+    RewardsRemoteDataSourceImpl(
+      client: sl(),
+      baseUrl: sl(instanceName: 'baseUrl'),
+      authLocalDataSource: sl(),
+    ),
   );
   sl.registerSingleton<RewardsLocalDataSource>(
     RewardsLocalDataSourceImpl(),

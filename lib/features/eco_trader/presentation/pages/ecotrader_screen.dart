@@ -36,10 +36,15 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
     _postsFuture = PostsService().fetchPosts();
   }
 
-  void _reloadPosts() {
+  Future<void> _reloadPosts() async {
     setState(() {
       _postsFuture = PostsService().fetchPosts();
     });
+    try {
+      await _postsFuture;
+    } catch (e) {
+      debugPrint('Error reloading posts: $e');
+    }
   }
 
   Future<void> _ensureTraderLoaded(String id) async {
@@ -52,7 +57,6 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
       String name = '';
       String town = '';
-      String avatar = '';
 
       if (data['name'] != null) {
         name = '${data['name']}';
@@ -63,19 +67,11 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
         town = '${data['town']}';
       } else if (data['city'] != null) town = '${data['city']}';
 
-      if (data['avatar'] != null) {
-        avatar = '${data['avatar']}';
-      } else if (data['avatar_url'] != null) avatar = '${data['avatar_url']}';
-      else if (data['picture'] != null) avatar = '${data['picture']}';
-      else if (data['photo'] != null) avatar = '${data['photo']}';
-
-      if (avatar.isEmpty && data['image'] != null) avatar = '${data['image']}';
-
       final trader = TraderUserModel(
         id: id,
         name: name.isNotEmpty ? name : 'Usuario',
+        username: data['username']?.toString() ?? data['user_name']?.toString() ?? '',
         town: town,
-        avatarUrl: avatar.isNotEmpty ? avatar : '',
       );
 
       if (mounted) {
@@ -222,7 +218,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                     child: RefreshIndicator(
                       onRefresh: () async {
                         context.read<TradersBloc>().add(const LoadTraders());
-                        _reloadPosts();
+                        await _reloadPosts();
                       },
                       child: Padding(
                         padding: const EdgeInsets.all(12.0),
@@ -276,8 +272,8 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                                 final TraderUser trader = traderFromState ?? cached ?? TraderUserModel(
                                   id: product.traderId,
                                   name: 'Usuario',
+                                  username: '',
                                   town: '',
-                                  avatarUrl: product.imageUrl,
                                 );
 
                                 return _ProductCard(trader: trader, product: product);
@@ -328,11 +324,16 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             ));
 
             if (result is Product) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text('${AppLocalizations.of(context)!.productCreated}: ${result.title}'),
-              ));
-              // Recargar publicaciones al volver de crear
-              _reloadPosts();
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text('${AppLocalizations.of(context)!.productCreated}: ${result.title}'),
+                ));
+                
+                // Esperar un momento para que el backend procese la nueva publicación
+                // y luego recargar la lista automáticamente
+                await Future.delayed(const Duration(milliseconds: 1000));
+                await _reloadPosts();
+              }
             }
           },
           tooltip: AppLocalizations.of(context)!.createProd,
@@ -429,7 +430,7 @@ class _ProductCard extends StatelessWidget {
               Expanded(
                   child: ClipRRect(
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                  child: (product.imageUrl.startsWith('assets/') || product.imageUrl.contains('via.placeholder.com'))
+                  child: (product.imageUrl.isEmpty || product.imageUrl.startsWith('assets/') || product.imageUrl.contains('via.placeholder.com'))
                       ? Image.asset(
                           'assets/images/ecomap_logo.png',
                           width: double.infinity,
@@ -467,14 +468,11 @@ class _ProductCard extends StatelessWidget {
                         CircleAvatar(
                           radius: 10,
                           backgroundColor: Colors.grey[400],
-                          backgroundImage: (trader.avatarUrl.isNotEmpty && !trader.avatarUrl.contains('via.placeholder.com')) ? NetworkImage(trader.avatarUrl) : null,
-                          child: (trader.avatarUrl.isEmpty || trader.avatarUrl.contains('via.placeholder.com'))
-                              ? const Icon(
-                                  Icons.person,
-                                  size: 12,
-                                  color: Colors.white,
-                                )
-                              : null,
+                          child: const Icon(
+                            Icons.person,
+                            size: 12,
+                            color: Colors.white,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(

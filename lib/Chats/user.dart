@@ -16,11 +16,11 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      id: json['id'] ?? '',
-      username: json['username'] ?? '',
-      name: json['name'],
-      email: json['email'],
-      avatarUrl: json['avatarUrl'],
+      id: (json['id'] ?? json['_id'] ?? json['uid'] ?? '').toString(),
+      username: (json['username'] ?? '').toString(),
+      name: json['name']?.toString(),
+      email: json['email']?.toString(),
+      avatarUrl: json['profile_picture']?.toString() ?? json['avatarUrl']?.toString(),
     );
   }
 
