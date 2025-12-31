@@ -10,14 +10,6 @@ import 'chat_controller.dart';
 import 'chat.dart';
 import 'chat_screen.dart';
 
-import '../l10n/app_localizations.dart';
-import '../nav_bar.dart';
-import 'chat.dart';
-import 'chat_controller.dart';
-import 'chat_screen.dart';
-import 'chat_service.dart';
-import 'chats_controller.dart';
-
 class ChatsScreen extends StatefulWidget {
   const ChatsScreen({super.key});
 
@@ -26,7 +18,8 @@ class ChatsScreen extends StatefulWidget {
 }
 
 class _ChatsScreenState extends State<ChatsScreen> {
-  final Color backgroundColor = const Color(0xFF38A83F);
+  static const Color pageBackground = Color(0xFFF5F5F5);
+  static const Color accentColor = Color(0xFF1B5E20);
 
   late ChatsController _controller;
   bool _initialized = false;
@@ -64,109 +57,135 @@ class _ChatsScreenState extends State<ChatsScreen> {
     print('DEBUG: ChatsScreen build - Cantidad de chats: ${controller.chats.length}');
 
     return Scaffold(
-      backgroundColor: backgroundColor,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      backgroundColor: pageBackground,
+      appBar: AppBar(
+        backgroundColor: pageBackground,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        title: Center(
+          child: Text(
+            AppLocalizations.of(context)!.chatsTitle,
+            style: GoogleFonts.montserrat(
+              color: Colors.black,
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(
+              Icons.search,
+              color: Colors.black,
+              size: 28,
+            ),
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () => controller.loadChats(),
+        child: controller.chats.isEmpty
+            ? ListView(
                 children: [
-                  const SizedBox(width: 24),
-                  Text(
-                    AppLocalizations.of(context)!.chatsTitle,
-                    style: GoogleFonts.montserrat(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () {},
-                    icon: const Icon(
-                      Icons.search,
-                      color: Colors.white,
-                      size: 28,
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.2),
+                  Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.chat_bubble_outline,
+                            size: 80, color: Colors.grey[400]),
+                        const SizedBox(height: 20),
+                        Text(
+                          'No tienes chats todavía',
+                          style: GoogleFonts.montserrat(
+                            color: Colors.grey[600],
+                            fontSize: 18,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        ElevatedButton.icon(
+                          onPressed: () => controller.loadChats(),
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Actualizar'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: accentColor,
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 70, bottom: 70),
-              child: controller.chats.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.chat_bubble_outline,
-                              size: 80, color: Colors.white54),
-                          const SizedBox(height: 20),
-                          Text(
-                            'No tienes chats todavía',
-                            style: GoogleFonts.montserrat(
-                              color: Colors.white70,
-                              fontSize: 18,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          ElevatedButton(
-                            onPressed: () => controller.loadChats(),
-                            child: const Text('Actualizar'),
-                          ),
-                        ],
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: controller.chats.length,
-                      itemBuilder: (context, index) {
-                  final chat = controller.chats[index];                        print('DEBUG: Renderizando chat item $index: ${chat.id} con ${chat.other.username}');                  final lastMessage = chat.messages.isNotEmpty
+              )
+            : ListView.builder(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                itemCount: controller.chats.length,
+                itemBuilder: (context, index) {
+                  final chat = controller.chats[index];
+                  final lastMessage = chat.messages.isNotEmpty
                       ? chat.messages.last.text
-                      : '';
+                      : (chat.lastMessage ?? '');
                   final unreadCount = chat.unreadCount;
 
                   return Container(
                     margin: const EdgeInsets.symmetric(
-                      horizontal: 12,
+                      horizontal: 16,
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 5,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
                     child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       leading: Builder(
                         builder: (context) {
                           final url = chat.other.avatarUrl;
                           final hasUrl = url != null && url.isNotEmpty && url.startsWith('http');
                           return CircleAvatar(
+                            backgroundColor: Colors.grey[200],
                             backgroundImage: hasUrl ? NetworkImage(url) : null,
-                            radius: 26,
-                            child: !hasUrl ? const Icon(Icons.person) : null,
+                            radius: 28,
+                            child: !hasUrl ? Icon(Icons.person, color: Colors.grey[400], size: 30) : null,
                           );
                         },
                       ),
                       title: Text(
                         chat.other.name ?? chat.other.username,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: GoogleFonts.montserrat(
+                          color: Colors.black,
                           fontWeight: FontWeight.bold,
-                          fontSize: 18,
+                          fontSize: 16,
                         ),
                       ),
-                      subtitle: Text(
-                        lastMessage,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 14,
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          lastMessage,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.montserrat(
+                            color: Colors.black54,
+                            fontSize: 14,
+                          ),
                         ),
                       ),
-                      trailing: unreadCount > 0
-                          ? Container(
-                              padding: const EdgeInsets.all(6),
+                      trailing: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (unreadCount > 0)
+                            Container(
+                              padding: const EdgeInsets.all(8),
                               decoration: const BoxDecoration(
-                                color: Colors.blue,
+                                color: accentColor,
                                 shape: BoxShape.circle,
                               ),
                               child: Text(
@@ -174,23 +193,20 @@ class _ChatsScreenState extends State<ChatsScreen> {
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                            )
-                          : null,
+                            ),
+                        ],
+                      ),
                       onTap: () => _openChat(chat),
                     ),
                   );
                 },
               ),
-            ),
-            const Align(
-              alignment: Alignment.bottomCenter,
-              child: NavBar(currentScreen: 'chats'),
-            ),
-          ],
-        ),
       ),
+      bottomNavigationBar: const NavBar(currentScreen: 'chats'),
     );
   }
 }
+
