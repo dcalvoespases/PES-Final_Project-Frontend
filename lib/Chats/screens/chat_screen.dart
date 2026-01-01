@@ -1,11 +1,10 @@
 // chat_screen.dart
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../controllers/chat_controller.dart';
 import '../entities/chat.dart';
+import '../controllers/chat_controller.dart';
 
 class ChatScreen extends StatefulWidget {
   final Chat chat;
@@ -17,9 +16,6 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  static const Color pageBackground = Color(0xFFF5F5F5);
-  static const Color accentColor = Color(0xFF1B5E20);
-
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
@@ -38,17 +34,6 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
-  void _onScroll() {
-    // Solo cargar más si estamos cerca del tope superior (scroll < 100)
-    // y si no estamos ya cargando, y si hay mensajes para usar como referencia
-    if (_scrollController.position.pixels <= 100 && 
-        !_controller.isLoadingMore && 
-        _controller.hasMore &&
-        _controller.chat.messages.isNotEmpty) {
-      _controller.loadMoreMessages();
-    }
-  }
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -56,7 +41,6 @@ class _ChatScreenState extends State<ChatScreen> {
     if (_initialized) return;
 
     _controller = context.read<ChatController>();
-    ChatService.activeChatId = widget.chat.id;
 
     // Cargar mensajes, marcar como leídos y socket ya inicializado en ChatController
     _controller.loadMessages();
@@ -64,16 +48,13 @@ class _ChatScreenState extends State<ChatScreen> {
 
     // Escuchar cambios y hacer scroll automático
     _controller.addListener(_scrollToEnd);
-    _scrollController.addListener(_onScroll);
 
     _initialized = true;
   }
 
   @override
   void dispose() {
-    ChatService.activeChatId = null;
     _controller.removeListener(_scrollToEnd);
-    _scrollController.removeListener(_onScroll);
     _textController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -92,37 +73,16 @@ class _ChatScreenState extends State<ChatScreen> {
     final controller = context.watch<ChatController>();
 
     return Scaffold(
-      backgroundColor: pageBackground,
       appBar: AppBar(
-        backgroundColor: pageBackground,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
+        backgroundColor: const Color(0xFF38A83F),
         title: Row(
           children: [
-            Builder(
-              builder: (context) {
-                final url = widget.chat.other.avatarUrl;
-                final hasUrl = url != null && url.isNotEmpty && url.startsWith('http');
-                return CircleAvatar(
-                  backgroundColor: Colors.grey[300],
-                  backgroundImage: hasUrl ? NetworkImage(url) : null,
-                  radius: 20,
-                  child: !hasUrl ? const Icon(Icons.person, color: Colors.white) : null,
-                );
-              },
+            CircleAvatar(
+              backgroundImage:
+                  NetworkImage(widget.chat.other.avatarUrl ?? ''),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                widget.chat.other.name ?? widget.chat.other.username,
-                style: GoogleFonts.montserrat(
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            const SizedBox(width: 10),
+            Text(widget.chat.other.name ?? widget.chat.other.username),
           ],
         ),
       ),
@@ -182,50 +142,9 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ],
             ),
-            child: SafeArea(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[100],
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: TextField(
-                        controller: _textController,
-                        style: GoogleFonts.montserrat(color: Colors.black87),
-                        decoration: InputDecoration(
-                          hintText:
-                              AppLocalizations.of(context)!.typeMessage,
-                          hintStyle: GoogleFonts.montserrat(color: Colors.black54),
-                          border: InputBorder.none,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    decoration: const BoxDecoration(
-                      color: accentColor,
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.send,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                      onPressed: _sendMessage,
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ),
         ],
       ),
     );
   }
 }
-

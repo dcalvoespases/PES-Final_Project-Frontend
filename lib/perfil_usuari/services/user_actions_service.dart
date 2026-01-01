@@ -1,35 +1,80 @@
 import 'dart:convert';
+import 'dart:io';
+
 import 'package:http/http.dart' as http;
 
 class UserActionsService {
-  final String baseUrl;
+  static const String _baseUrl = 'https://tu-api.com/api';
+  static const Duration _timeout = Duration(seconds: 15);
 
-  UserActionsService({required this.baseUrl});
+  final http.Client _client;
 
-  /// Reportar a un usuario
-  Future<void> reportUser(String userId, String reason) async {
-    final url = Uri.parse('$baseUrl/users/$userId/report');
-    final response = await http.post(
-      url,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'reason': reason}),
-    );
+  UserActionsService({http.Client? client})
+      : _client = client ?? http.Client();
 
-    if (response.statusCode != 200) {
-      throw Exception('Error reportando usuario: ${response.body}');
+  Future<void> reportUser({
+    required String userId,
+    required String reason,
+    String? description,
+  }) async {
+    final uri = Uri.parse('$_baseUrl/users/report/$userId');
+
+    final payload = <String, dynamic>{
+      'reason': reason,
+      if (description != null && description.isNotEmpty)
+        'description': description,
+    };
+
+    try {
+      final response = await _client
+          .post(
+            uri,
+            headers: await _headers(),
+            body: jsonEncode(payload),
+          )
+          .timeout(_timeout);
+
+      if (response.statusCode == 201) {
+        return;
+      }
+
+      _throwForStatus(response);
+    } on SocketException {
+      throw Exception('Sin conexión a internet');
+    } on HttpException {
+      throw Exception('Error HTTP');
+    } on FormatException {
+      throw Exception('Respuesta inválida del servidor');
     }
   }
 
-  /// Bloquear a un usuario
-  Future<void> blockUser(String userId) async {
-    final url = Uri.parse('$baseUrl/users/$userId/block');
-    final response = await http.post(
-      url,
-      headers: {'Content-Type': 'application/json'},
-    );
+  Future<Map<String, String>> _headers() async {
+    // Aquí entra auth real si existe
+    return {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      // 'Authorization': 'Bearer $token',
+    };
+  }
 
-    if (response.statusCode != 200) {
-      throw Exception('Error bloqueando usuario: ${response.body}');
+  Never _throwForStatus(http.Response response) {
+    switch (response.statusCode) {
+      case 400:
+        throw Exception('400 Bad Request');
+      case 401:
+        throw Exception('401 Unauthorized');
+      case 404:
+        throw Exception('404 Not Found');
+      case 500:
+        throw Exception('500 Internal Server Error');
+      default:
+        throw Exception(
+          'Unexpected error (${response.statusCode})',
+        );
     }
+  }
+
+  void dispose() {
+    _client.close();
   }
 }

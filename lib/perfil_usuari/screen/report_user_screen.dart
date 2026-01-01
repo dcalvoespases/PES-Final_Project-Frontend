@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
-import '../services/report_user_service.dart';
+
+import '../controllers/user_actions_controller.dart';
 
 enum ReportReason {
   inappropriateContent,
@@ -39,9 +41,7 @@ class ReportUserScreen extends StatefulWidget {
 class _ReportUserScreenState extends State<ReportUserScreen> {
   ReportReason? _selectedReason;
   final TextEditingController _descriptionController = TextEditingController();
-  final ReportUserService _reportService = ReportUserService();
 
-  bool _isSubmitting = false;
   static const int _maxDescriptionLength = 500;
 
   @override
@@ -52,6 +52,7 @@ class _ReportUserScreenState extends State<ReportUserScreen> {
 
   Future<void> _submitReport() async {
     final l10n = AppLocalizations.of(context)!;
+    final controller = context.read<UserActionsController>();
 
     if (_selectedReason == null) {
       _showError(l10n.reportReasonRequired);
@@ -69,30 +70,27 @@ class _ReportUserScreenState extends State<ReportUserScreen> {
       return;
     }
 
-    setState(() => _isSubmitting = true);
+    await controller.reportUser(
+      userId: widget.userId,
+      reason: _selectedReason!.apiValue,
+      description: _descriptionController.text.trim(),
+    );
 
-    try {
-      await _reportService.reportUser(
-        userId: widget.userId,
-        reason: _selectedReason!.apiValue,
-        description: _descriptionController.text.trim(),
-      );
+    if (!mounted) return;
 
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.userReportedMessage),
-          backgroundColor: Colors.orange,
-        ),
-      );
-
-      Navigator.pop(context);
-    } catch (_) {
-      _showError(l10n.genericErrorMessage);
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
+    if (controller.error != null) {
+      _showError(controller.error!);
+      return;
     }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.userReportedMessage),
+        backgroundColor: Colors.orange,
+      ),
+    );
+
+    Navigator.pop(context);
   }
 
   void _showError(String message) {
@@ -107,6 +105,7 @@ class _ReportUserScreenState extends State<ReportUserScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final controller = context.watch<UserActionsController>();
 
     return Scaffold(
       appBar: AppBar(
@@ -123,25 +122,16 @@ class _ReportUserScreenState extends State<ReportUserScreen> {
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
-              _buildRadioTile(
-                reason: ReportReason.inappropriateContent,
-                label: l10n.reportReasonInappropriateContent,
-              ),
-              _buildRadioTile(
-                reason: ReportReason.harassment,
-                label: l10n.reportReasonHarassment,
-              ),
-              _buildRadioTile(
-                reason: ReportReason.fakeProfile,
-                label: l10n.reportReasonFakeProfile,
-              ),
-              _buildRadioTile(
-                reason: ReportReason.spam,
-                label: l10n.reportReasonSpam,
-              ),
-              _buildRadioTile(
-                reason: ReportReason.other,
-                label: l10n.reportReasonOther,
+              ...ReportReason.values.map(
+                (reason) => RadioListTile<ReportReason>(
+                  value: reason,
+                  groupValue: _selectedReason,
+                  onChanged: controller.isLoading
+                      ? null
+                      : (val) => setState(() => _selectedReason = val),
+                  title: Text(_labelForReason(l10n, reason)),
+                  dense: true,
+                ),
               ),
               const SizedBox(height: 24),
               Text(
@@ -153,27 +143,21 @@ class _ReportUserScreenState extends State<ReportUserScreen> {
                 controller: _descriptionController,
                 maxLines: 4,
                 maxLength: _maxDescriptionLength,
-                textInputAction: TextInputAction.done,
                 decoration: InputDecoration(
                   hintText: l10n.reportDescriptionHint,
                   border: const OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.reportLegalNotice,
-                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-              ),
               const Spacer(),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _isSubmitting ? null : _submitReport,
+                  onPressed: controller.isLoading ? null : _submitReport,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.orange,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  child: _isSubmitting
+                  child: controller.isLoading
                       ? const SizedBox(
                           height: 22,
                           width: 22,
@@ -192,13 +176,18 @@ class _ReportUserScreenState extends State<ReportUserScreen> {
     );
   }
 
-  Widget _buildRadioTile({required ReportReason reason, required String label}) {
-    return RadioListTile<ReportReason>(
-      value: reason,
-      groupValue: _selectedReason,
-      onChanged: _isSubmitting ? null : (val) => setState(() => _selectedReason = val),
-      title: Text(label),
-      dense: true,
-    );
+  String _labelForReason(AppLocalizations l10n, ReportReason reason) {
+    switch (reason) {
+      case ReportReason.inappropriateContent:
+        return l10n.reportReasonInappropriateContent;
+      case ReportReason.harassment:
+        return l10n.reportReasonHarassment;
+      case ReportReason.fakeProfile:
+        return l10n.reportReasonFakeProfile;
+      case ReportReason.spam:
+        return l10n.reportReasonSpam;
+      case ReportReason.other:
+        return l10n.reportReasonOther;
+    }
   }
 }
