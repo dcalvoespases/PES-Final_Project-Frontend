@@ -796,4 +796,33 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get viewAllReviews => 'Veure totes';
+
+  @override
+  String get reportInvalidData => 'Dades de la denúncia invàlides.';
+
+  @override
+  String get reportUserNotFound => 'Usuari a denunciar no trobat.';
+
+  @override
+  String get genericReportError =>
+      'S\'ha produït un error en enviar la denúncia.';
+
+  @override
+  String get blockSelfError => 'No et pots bloquejar a tu mateix.';
+
+  @override
+  String get blockUserNotFound => 'L\'usuari a bloquejar no existeix.';
+
+  @override
+  String get blockAlreadyBlocked => 'Aquest usuari ja està bloquejat.';
+
+  @override
+  String get genericBlockError => 'No s\'ha pogut bloquejar l\'usuari.';
+
+  @override
+  String get sessionInvalid => 'Sessió no vàlida.';
+
+  @override
+  String get reportFinalConfirmationMessage =>
+      'Do you want to send this report?';
 }

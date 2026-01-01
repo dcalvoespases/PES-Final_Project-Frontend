@@ -279,5 +279,15 @@
   "ecoPointsAbbrev": "pts",
   "allUserReviewsTitle": "All reviews",
   "reviewsCount": "{count} reviews",
-  "viewAllReviews": "View all reviews"
+  "viewAllReviews": "View all reviews",
+
+  "reportInvalidData": "Invalid report data.",
+  "reportUserNotFound": "User to report not found.",
+  "genericReportError": "Failed to send report.",
+  "blockSelfError": "You cannot block yourself.",
+  "blockUserNotFound": "User to block does not exist.",
+  "blockAlreadyBlocked": "This user is already blocked.",
+  "genericBlockError": "Failed to block user.",
+  "sessionInvalid": "Invalid session.",
+  "reportFinalConfirmationMessage": "Do you want to send this report?"
 }

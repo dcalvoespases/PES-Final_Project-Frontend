@@ -279,5 +279,14 @@
   "getDirections": "Obtenir direccions",
   "allUserReviewsTitle": "Totes les valoracions",
   "reviewsCount": "{count} valoracions",
-  "viewAllReviews": "Veure totes"
+  "viewAllReviews": "Veure totes", 
+  
+  "reportInvalidData": "Dades de la denúncia invàlides.",
+  "reportUserNotFound": "Usuari a denunciar no trobat.",
+  "genericReportError": "S'ha produït un error en enviar la denúncia.",
+  "blockSelfError": "No et pots bloquejar a tu mateix.",
+  "blockUserNotFound": "L'usuari a bloquejar no existeix.",
+  "blockAlreadyBlocked": "Aquest usuari ja està bloquejat.",
+  "genericBlockError": "No s'ha pogut bloquejar l'usuari.",
+  "sessionInvalid": "Sessió no vàlida."
 }
