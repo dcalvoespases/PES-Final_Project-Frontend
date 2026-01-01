@@ -29,6 +29,8 @@ import 'locale_controller.dart';
 import 'session_manager.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+import 'Chats/controllers/chats_controller.dart';
+import 'Chats/entities/user.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

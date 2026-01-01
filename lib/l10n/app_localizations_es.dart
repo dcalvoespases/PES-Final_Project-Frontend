@@ -784,4 +784,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ecoPointsAbbrev => 'pts';
+
+  @override
+  String get allUserReviewsTitle => 'Todas las valoraciones';
+
+  @override
+  String reviewsCount(Object count) {
+    return '$count valoraciones';
+  }
+
+  @override
+  String get viewAllReviews => 'Ver todas';
 }

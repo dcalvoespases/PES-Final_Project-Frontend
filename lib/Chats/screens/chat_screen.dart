@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
-import '../l10n/app_localizations.dart';
-import 'chat.dart';
-import 'chat_controller.dart';
-import 'chat_service.dart';
+import '../../l10n/app_localizations.dart';
+import '../controllers/chat_controller.dart';
+import '../entities/chat.dart';
 
 class ChatScreen extends StatefulWidget {
   final Chat chat;
@@ -59,9 +58,9 @@ class _ChatScreenState extends State<ChatScreen> {
     _controller = context.read<ChatController>();
     ChatService.activeChatId = widget.chat.id;
 
+    // Cargar mensajes, marcar como leídos y socket ya inicializado en ChatController
     _controller.loadMessages();
-    _controller.markMessagesAsRead();
-    _controller.setupSocketListener();
+    _controller.markAsRead();
 
     // Escuchar cambios y hacer scroll automático
     _controller.addListener(_scrollToEnd);
@@ -132,95 +131,54 @@ class _ChatScreenState extends State<ChatScreen> {
           Expanded(
             child: ListView.builder(
               controller: _scrollController,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              itemCount: controller.chat.messages.length + (controller.isLoadingMore ? 1 : 0),
+              padding: const EdgeInsets.all(10),
+              itemCount: controller.messages.length,
               itemBuilder: (context, index) {
-                if (controller.isLoadingMore && index == 0) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(accentColor)),
-                    ),
-                  );
-                }
-                
-                final msgIndex = controller.isLoadingMore ? index - 1 : index;
-                final msg = controller.chat.messages[msgIndex];
-                final isMe =
-                    msg.sender.id == controller.currentUser.id;
+                final msg = controller.messages[index];
+                final isMe = msg.sender.id == controller.currentUser.id;
 
                 return Align(
                   alignment:
                       isMe ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Column(
-                    crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        margin:
-                            const EdgeInsets.symmetric(vertical: 4),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width * 0.75,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isMe
-                              ? accentColor
-                              : Colors.white,
-                          borderRadius: BorderRadius.only(
-                            topLeft: const Radius.circular(16),
-                            topRight: const Radius.circular(16),
-                            bottomLeft: Radius.circular(isMe ? 16 : 0),
-                            bottomRight: Radius.circular(isMe ? 0 : 16),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Text(
-                          msg.text,
-                          style: GoogleFonts.montserrat(
-                            color: isMe ? Colors.white : Colors.black87,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-                      if (isMe)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 4, bottom: 8),
-                          child: Text(
-                            msg.status.name.toUpperCase(),
-                            style: GoogleFonts.montserrat(
-                              fontSize: 9, 
-                              color: Colors.grey[600],
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                    ],
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isMe ? Colors.green[400] : Colors.white12,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      msg.text,
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
                 );
               },
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 10,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -5),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            color: Colors.black12,
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _textController,
+                    decoration: InputDecoration(
+                      hintText: AppLocalizations.of(context)!.typeMessage,
+                      border: InputBorder.none,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(
+                    Icons.send,
+                    color: Colors.white,
+                  ),
+                  onPressed: _sendMessage,
                 ),
               ],
             ),

@@ -1,36 +1,80 @@
-// socket_io_client.dart
-import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'dart:convert';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-class SocketIOClient {
-  late IO.Socket socket;
+class SessionManager {
+  static bool _isLoggedIn = false;
+  static bool get isLoggedIn => _isLoggedIn;
 
-  void connect(String baseUrl, String jwtToken, {Function? onNewMessage}) {
-    socket = IO.io(
-      baseUrl,
-      IO.OptionBuilder()
-          .setTransports(['websocket'])
-          .setAuth({'token': jwtToken})
-          .build(),
-    );
+  static final _secureStorage = const FlutterSecureStorage();
+  static final String apiIP = dotenv.env['apiIP'] ?? 'localhost';
+  static final String apiURI = 'http://$apiIP:3001/api/users';
+  static const String _tokenKey = 'jwt_token';
 
-    socket.onConnect((_) {
-      print('🔌 Socket conectado');
-    });
+  static void login() => _isLoggedIn = true;
+  static void logout() => _isLoggedIn = false;
 
-    socket.onDisconnect((_) => print('🔌 Socket desconectado'));
-    socket.onConnectError((err) => print('⚠️ Error socket: $err'));
-
-    // Evento de mensaje nuevo
-    if (onNewMessage != null) {
-      socket.on('new_message', (payload) => onNewMessage(payload));
+  static Future<String?> getToken() async {
+    try {
+      return await _secureStorage.read(key: _tokenKey);
+    } catch (_) {
+      return null;
     }
   }
 
-  void emitMessageReceived(String messageId) {
-    socket.emit('message_received', {'message_id': messageId});
+  static Future<void> saveToken(String token) async {
+    await _secureStorage.write(key: _tokenKey, value: token);
   }
 
-  void disconnect() {
-    socket.disconnect();
+  static Future<void> deleteToken() async {
+    await _secureStorage.delete(key: _tokenKey);
+  }
+
+  static Future<http.Response> getWithAuth(String url) async {
+    final token = await getToken() ?? '';
+    return http.get(Uri.parse(url), headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $token',
+    });
+  }
+
+  static Future<http.Response> postWithAuth(String url, Map<String, dynamic> body) async {
+    final token = await getToken() ?? '';
+    return http.post(Uri.parse(url), headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $token',
+    }, body: jsonEncode(body));
+  }
+
+  static Future<http.Response> putWithAuth(String url, Map<String, dynamic> body) async {
+    final token = await getToken() ?? '';
+    return http.put(Uri.parse(url), headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $token',
+    }, body: jsonEncode(body));
+  }
+
+  static Future<http.Response> deleteWithAuth(String url) async {
+    final token = await getToken() ?? '';
+    return http.delete(Uri.parse(url), headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $token',
+    });
+  }
+
+  static Future<void> logoutComplete() async {
+    try {
+      final token = await getToken();
+      if (token != null) {
+        await postWithAuth('$apiURI/logout', {});
+      }
+      await FirebaseAuth.instance.signOut();
+      await GoogleSignIn().signOut();
+      await deleteToken();
+      logout();
+    } catch (_) {}
   }
 }

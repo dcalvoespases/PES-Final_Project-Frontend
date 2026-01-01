@@ -1,15 +1,21 @@
 class User {
-  final String id;
+  final String uid;
   final String name;
+  final String surname;
   final String username;
-  final String? photoUrl;
-  final double rating; // puntuación media del usuario
+  final String? profilePicture;
+  final double valorationsScore;
 
   User({
-    required this.id,
+    required this.uid,
     required this.name,
+    required this.surname,
     required this.username,
-    this.photoUrl,
-    required this.rating,
+    this.profilePicture,
+    required this.valorationsScore,
   });
+
+  String get fullName => '$name $surname';
+  String? get photoUrl => profilePicture;
+  double get rating => valorationsScore;
 }

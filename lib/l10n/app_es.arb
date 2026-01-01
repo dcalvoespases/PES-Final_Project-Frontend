@@ -276,5 +276,9 @@
   "type": "Tipo",
   "distance": "Distancia",
   "coordinates": "Coordenadas",
-  "getDirections": "Obtener direcciones"
+  "getDirections": "Obtener direcciones",
+  
+  "allUserReviewsTitle": "Todas las valoraciones",
+  "reviewsCount": "{count} valoraciones",
+  "viewAllReviews": "Ver todas"
 }

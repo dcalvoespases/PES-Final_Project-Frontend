@@ -1,29 +1,27 @@
 import 'package:flutter/material.dart';
-import '../entities/user_review.dart';
 import '../services/user_reviews_service.dart';
+import '../entities/user_reviews_response.dart';
 
 class UserReviewsController extends ChangeNotifier {
-  final UserReviewsService reviewsService;
-
-  UserReviewsController(this.reviewsService);
-
-  List<UserReview> reviews = [];
+  final String baseUrl;
+  UserReviewsResponse? response;
   bool isLoading = false;
   String? error;
 
-  Future<void> loadReviews(String userId) async {
-    isLoading = true;
-    error = null;
-    notifyListeners();
+  UserReviewsController({required this.baseUrl});
 
+  Future<void> loadReviews(String userId) async {
     try {
-      reviews = await reviewsService.getUserReviews(userId);
+      isLoading = true;
+      error = null;
+      notifyListeners();
+
+      response = await UserReviewsService(baseUrl).getUserReviews(userId);
     } catch (e) {
       error = e.toString();
-      reviews = [];
+    } finally {
+      isLoading = false;
+      notifyListeners();
     }
-
-    isLoading = false;
-    notifyListeners();
   }
 }
