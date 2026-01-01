@@ -196,7 +196,7 @@ class EcoSitePanel extends StatelessWidget {
                       if (selectedSite!.distance_km != null) ...[
                         _buildInfoRow(
                           context,
-                          Icons.straighten_outlined,
+                          Icons.route,
                           AppLocalizations.of(context)!.distance,
                           '${selectedSite!.distance_km!.toStringAsFixed(2)} km',
                         ),
@@ -253,9 +253,10 @@ class EcoSitePanel extends StatelessWidget {
                                 const SizedBox(width: 12),
                                 Text(
                                   '${_formatTime(schedule.open_time)} - ${_formatTime(schedule.end_time)}',
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 14,
-                                    color: Colors.grey[700],
+                                    color: Color(0xFF14240F),
+                                    fontWeight: FontWeight.w600
                                   ),
                                 ),
                               ],
@@ -281,9 +282,12 @@ class EcoSitePanel extends StatelessWidget {
                       );
                     },
                     icon: const Icon(Icons.directions),
-                    label: Text(AppLocalizations.of(context)!.getDirections),
+                    label: Text(
+                      AppLocalizations.of(context)!.getDirections,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF38A83F),
+                      backgroundColor: const Color(0xFF4E8138),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
@@ -317,9 +321,9 @@ class EcoSitePanel extends StatelessWidget {
               Text(
                 label,
                 style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color:Color(0xFF14240F),
                 ),
               ),
               const SizedBox(height: 2),
@@ -327,7 +331,7 @@ class EcoSitePanel extends StatelessWidget {
                 value,
                 style: const TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

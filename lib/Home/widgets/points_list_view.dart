@@ -52,9 +52,15 @@ class PointsListView extends StatelessWidget {
   Widget _buildPointCard(BuildContext context, locations.RecyclingPoint point) {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      elevation: 2,
+      elevation: 3,
+      shadowColor: Colors.black.withValues(alpha: 0.15),
+      color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: Colors.grey[200]!,
+          width: 1,
+        ),
       ),
       child: InkWell(
         onTap: () => onPointTap(point),
@@ -69,12 +75,12 @@ class PointsListView extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF4E8138).withValues(alpha: 0.1),
+                      color: const Color(0xFF4E8138).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
                       Icons.location_on,
-                      color: Color(0xFF4E8138),
+                      color: Color(0xFF2D5A1E),
                       size: 24,
                     ),
                   ),
@@ -101,14 +107,14 @@ class PointsListView extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF639D4A),
+                              color: const Color(0xFF2D5A1E),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               translateKey(context, point.equipment_type!),
                               style: GoogleFonts.montserrat(
                                 fontSize: 12,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                                 color: Colors.white,
                               ),
                             ),
@@ -123,29 +129,57 @@ class PointsListView extends StatelessWidget {
                   ),
                 ],
               ),
-              if (point.schedule != null) ...[
+              // Mostrar distancia y horario
+              if (point.distance_km != null || point.schedule != null) ...[
                 const SizedBox(height: 12),
                 const Divider(height: 1),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Row(
                   children: [
-                    const Icon(
-                      Icons.access_time,
-                      size: 16,
-                      color: Colors.grey,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        point.schedule!,
+                    if (point.distance_km != null) ...[
+                      const Icon(
+                        Icons.near_me,
+                        size: 16,
+                        color: Color(0xFF2D5A1E),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${point.distance_km!.toStringAsFixed(2)} km',
                         style: GoogleFonts.montserrat(
                           fontSize: 13,
-                          color: Colors.grey[700],
+                          color: const Color(0xFF2D5A1E),
+                          fontWeight: FontWeight.w600,
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
+                      if (point.schedule != null) ...[
+                        const SizedBox(width: 16),
+                        Container(
+                          width: 1,
+                          height: 16,
+                          color: Colors.grey[300],
+                        ),
+                        const SizedBox(width: 16),
+                      ],
+                    ],
+                    if (point.schedule != null) ...[
+                      const Icon(
+                        Icons.access_time,
+                        size: 16,
+                        color: Color(0xFF424242),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          point.schedule!,
+                          style: GoogleFonts.montserrat(
+                            fontSize: 13,
+                            color: const Color(0xFF424242),
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ],
