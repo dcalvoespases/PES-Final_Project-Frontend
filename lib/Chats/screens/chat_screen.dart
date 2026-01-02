@@ -89,15 +89,108 @@ class _ChatScreenState extends State<ChatScreen> {
     final text = _textController.text.trim();
     if (text.isEmpty) return;
 
-    _controller.sendMessage(text);
+    _controller.sendMessage(text).catchError((e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error al enviar mensaje: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    });
     _textController.clear();
+  }
+
+  void _showRetryOptions(Message msg) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.refresh, color: accentColor),
+              title: const Text('Reintentar envío'),
+              onTap: () {
+                Navigator.pop(context);
+                _controller.resendMessage(msg);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: Colors.red),
+              title: const Text('Cancelar envío'),
+              onTap: () {
+                Navigator.pop(context);
+                _controller.cancelMessage(msg);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showOwnMessageOptions(Message msg) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: Colors.red),
+              title: const Text('Eliminar mensaje'),
+              onTap: () {
+                Navigator.pop(context);
+                _confirmDeleteMessage(msg);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _confirmDeleteMessage(Message msg) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Eliminar mensaje'),
+        content: const Text('¿Estás seguro de que quieres eliminar este mensaje? Esta acción no se puede deshacer.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              _controller.deleteMessage(msg.id).catchError((e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Error al eliminar: $e'), backgroundColor: Colors.red),
+                  );
+                }
+              });
+            },
+            child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildStatusIcon(MessageStatus status) {
     switch (status) {
       case MessageStatus.pending:
-      case MessageStatus.sending:
         return const Icon(Icons.access_time, size: 12, color: Colors.white70);
+      case MessageStatus.sending:
+        return const SizedBox(
+          width: 10,
+          height: 10,
+          child: CircularProgressIndicator(strokeWidth: 1, color: Colors.white70),
+        );
       case MessageStatus.sent:
         return const Icon(Icons.check, size: 12, color: Colors.white70);
       case MessageStatus.delivered:
@@ -105,7 +198,7 @@ class _ChatScreenState extends State<ChatScreen> {
       case MessageStatus.read:
         return const Icon(Icons.done_all, size: 12, color: Colors.cyanAccent);
       case MessageStatus.failed:
-        return const Icon(Icons.error_outline, size: 12, color: Colors.redAccent);
+        return const Icon(Icons.error_outline, size: 14, color: Colors.redAccent);
     }
   }
 
@@ -238,72 +331,104 @@ class _ChatScreenState extends State<ChatScreen> {
                         crossAxisAlignment:
                             isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 10,
-                            ),
-                            constraints: BoxConstraints(
-                              maxWidth: MediaQuery.of(context).size.width * 0.75,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isMe ? accentColor : Colors.white,
-                              borderRadius: BorderRadius.only(
-                                topLeft: const Radius.circular(16),
-                                topRight: const Radius.circular(16),
-                                bottomLeft: Radius.circular(isMe ? 16 : 0),
-                                bottomRight: Radius.circular(isMe ? 0 : 16),
+                          GestureDetector(
+                            onLongPress: isMe && msg.isDeleted != true
+                                ? (msg.status == MessageStatus.failed 
+                                    ? () => _showRetryOptions(msg) 
+                                    : () => _showOwnMessageOptions(msg))
+                                : null,
+                            onTap: isMe && msg.status == MessageStatus.failed 
+                                ? () => _showRetryOptions(msg) 
+                                : null,
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.05),
-                                  blurRadius: 5,
-                                  offset: const Offset(0, 2),
+                              constraints: BoxConstraints(
+                                maxWidth: MediaQuery.of(context).size.width * 0.75,
+                              ),
+                              decoration: BoxDecoration(
+                                color: msg.isDeleted == true
+                                    ? Colors.grey[200]
+                                    : (isMe 
+                                        ? (msg.status == MessageStatus.failed ? Colors.red.shade400 : accentColor)
+                                        : Colors.white),
+                                borderRadius: BorderRadius.only(
+                                  topLeft: const Radius.circular(16),
+                                  topRight: const Radius.circular(16),
+                                  bottomLeft: Radius.circular(isMe ? 16 : 0),
+                                  bottomRight: Radius.circular(isMe ? 0 : 16),
                                 ),
-                              ],
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  msg.text,
-                                  style: GoogleFonts.montserrat(
-                                    color: isMe ? Colors.white : Colors.black87,
-                                    fontSize: 15,
-                                    height: 1.3,
+                                border: msg.isDeleted == true ? Border.all(color: Colors.grey[300]!) : null,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.05),
+                                    blurRadius: 5,
+                                    offset: const Offset(0, 2),
                                   ),
-                                ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      '${msg.timestamp.hour}:${msg.timestamp.minute.toString().padLeft(2, '0')}',
-                                      style: GoogleFonts.montserrat(
-                                        color: isMe
-                                            ? Colors.white.withOpacity(0.7)
-                                            : Colors.black45,
-                                        fontSize: 10,
-                                      ),
+                                ],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    msg.text,
+                                    style: GoogleFonts.montserrat(
+                                      color: msg.isDeleted == true 
+                                          ? Colors.grey[600] 
+                                          : (isMe ? Colors.white : Colors.black87),
+                                      fontSize: 15,
+                                      fontStyle: msg.isDeleted == true ? FontStyle.italic : FontStyle.normal,
+                                      height: 1.3,
                                     ),
-                                    if (isMe) ...[
-                                      const SizedBox(width: 4),
-                                      _buildStatusIcon(msg.status),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        '${msg.timestamp.hour}:${msg.timestamp.minute.toString().padLeft(2, '0')}',
+                                        style: GoogleFonts.montserrat(
+                                          color: msg.isDeleted == true
+                                              ? Colors.grey[400]
+                                              : (isMe ? Colors.white.withOpacity(0.7) : Colors.black45),
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                      if (isMe && msg.isDeleted != true) ...[
+                                        const SizedBox(width: 4),
+                                        _buildStatusIcon(msg.status),
+                                      ],
                                     ],
-                                  ],
-                                ),
-                              ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                          if (isMe && msg.status != MessageStatus.read)
+                          if (isMe && msg.status == MessageStatus.failed)
                             Padding(
                               padding: const EdgeInsets.only(right: 4, bottom: 4),
                               child: Text(
-                                msg.status.name.toUpperCase(),
+                                'Error al enviar. Toca para reintentar.',
+                                style: GoogleFonts.montserrat(
+                                  fontSize: 9,
+                                  color: Colors.red,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          if (isMe && msg.status != MessageStatus.read && msg.status != MessageStatus.failed)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 4, bottom: 4),
+                              child: Text(
+                                msg.status == MessageStatus.pending 
+                                    ? 'PENDENT D\'ENVIAMENT' 
+                                    : msg.status.name.toUpperCase(),
                                 style: GoogleFonts.montserrat(
                                   fontSize: 8,
-                                  color: msg.status == MessageStatus.failed ? Colors.red : Colors.grey,
+                                  color: msg.status == MessageStatus.pending ? Colors.orange : Colors.grey,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
