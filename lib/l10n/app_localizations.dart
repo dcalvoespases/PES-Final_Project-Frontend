@@ -253,7 +253,7 @@ abstract class AppLocalizations {
   /// No description provided for @scannerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Eco-Scanner'**
+  /// **'EcoScanner'**
   String get scannerTitle;
 
   /// No description provided for @scannerPlaceholder.
@@ -1599,6 +1599,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Product catalog'**
   String get productCatalog;
+
+  /// No description provided for @allUserReviewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All reviews'**
+  String get allUserReviewsTitle;
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reviews'**
+  String reviewsCount(Object count);
+
+  /// No description provided for @viewAllReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'View all reviews'**
+  String get viewAllReviews;
 }
 
 class _AppLocalizationsDelegate

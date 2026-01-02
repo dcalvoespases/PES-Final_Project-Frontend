@@ -84,7 +84,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logoutButton => 'Log out';
 
   @override
-  String get scannerTitle => 'Eco-Scanner';
+  String get scannerTitle => 'EcoScanner';
 
   @override
   String get scannerPlaceholder => 'Scanner functionality will go here 📷';
@@ -779,4 +779,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productCatalog => 'Product catalog';
+
+  @override
+  String get allUserReviewsTitle => 'All reviews';
+
+  @override
+  String reviewsCount(Object count) {
+    return '$count reviews';
+  }
+
+  @override
+  String get viewAllReviews => 'View all reviews';
 }

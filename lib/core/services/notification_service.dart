@@ -1,7 +1,14 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/material.dart';
-import '../../../Chats/chat_service.dart';
+import 'package:provider/provider.dart';
+import '../../Chats/services/chat_service.dart';
+import '../../Chats/entities/chat.dart';
+import '../../Chats/entities/user.dart' as chat_user;
+import '../../Chats/controllers/chat_controller.dart';
+import '../../Chats/screens/chat_screen.dart';
+import '../../../session_manager.dart';
+import 'connectivity_controller.dart';
 
 class NotificationService {
   static final FirebaseMessaging _fcm = FirebaseMessaging.instance;
@@ -35,7 +42,10 @@ class NotificationService {
 
     // Escuchar mensajes en primer plano
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      _showLocalNotification(message);
+      // Solo mostrar si no estamos ya en ese chat
+      if (ChatService.activeChatId != message.data['chat_id']) {
+        _showLocalNotification(message);
+      }
     });
 
     // Escuchar clics en notificaciones (cuando la app está en background)
@@ -45,16 +55,35 @@ class NotificationService {
       }
     });
 
+    // Manejar mensaje inicial (cuando la app estaba cerrada)
+    RemoteMessage? initialMessage = await _fcm.getInitialMessage();
+    if (initialMessage != null && initialMessage.data['chat_id'] != null) {
+      // Esperar un poco a que la app cargue
+      Future.delayed(const Duration(seconds: 1), () {
+        _handleNotificationClick(initialMessage.data['chat_id']);
+      });
+    }
+
     // Obtener token y registrarlo
     String? token = await _fcm.getToken();
     if (token != null) {
-      await ChatService.registerFcmToken(token);
+      try {
+        await ChatService.registerFcmToken(token);
+      } catch (e) {
+        debugPrint('NotificationService: No se pudo registrar el token FCM (posiblemente no hay sesión): $e');
+      }
     }
 
     // Refrescar token si cambia
     _fcm.onTokenRefresh.listen((newToken) {
-      ChatService.registerFcmToken(newToken);
+      ChatService.registerFcmToken(newToken).catchError((e) {
+        debugPrint('NotificationService: Error al refrescar token FCM: $e');
+      });
     });
+  }
+
+  static Future<String?> getToken() async {
+    return await _fcm.getToken();
   }
 
   static void _showLocalNotification(RemoteMessage message) {
@@ -63,6 +92,9 @@ class NotificationService {
       'Chat Messages',
       importance: Importance.max,
       priority: Priority.high,
+      showWhen: true,
+      enableVibration: true,
+      playSound: true,
     );
     const NotificationDetails details = NotificationDetails(android: androidDetails);
 
@@ -75,9 +107,33 @@ class NotificationService {
     );
   }
 
-  static void _handleNotificationClick(String chatId) {
-    // Aquí implementaríamos la navegación al chat específico
-    // navigatorKey?.currentState?.pushNamed('/chat', arguments: chatId);
-    print('Navegando al chat: $chatId');
+  static Future<void> _handleNotificationClick(String chatId) async {
+    try {
+      // 1. Obtener perfil del usuario actual
+      final profileData = await SessionManager.getUserProfile();
+      final currentUser = chat_user.User.fromJson(profileData);
+
+      // 2. Obtener el chat completo
+      final chat = await ChatService.getChatById(chatId, currentUser);
+
+      // 3. Navegar al chat
+      final context = navigatorKey?.currentContext;
+      if (context == null) return;
+
+      navigatorKey?.currentState?.push(
+        MaterialPageRoute(
+          builder: (_) => ChangeNotifierProvider(
+            create: (_) => ChatController(
+              chat: chat,
+              currentUser: currentUser,
+              connectivity: context.read<ConnectivityController>(),
+            ),
+            child: ChatScreen(chat: chat),
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Error al manejar clic en notificación: $e');
+    }
   }
 }

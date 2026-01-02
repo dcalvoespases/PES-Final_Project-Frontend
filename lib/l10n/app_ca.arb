@@ -25,7 +25,7 @@
   "cancel": "Cancel·lar",
   "confirmLogoutYes": "Sí, tancar sessió",
   "logoutButton": "Tanca sessió",
-  "scannerTitle": "Eco-Scanner",
+  "scannerTitle": "EcoScanner",
   "scannerPlaceholder": "Aquí anirà la funcionalitat d'escaneig de productes 📷",
   "ecotraderTitle": "EcoTrader",
   "chatsTitle": "EcoChats",
@@ -277,5 +277,8 @@
   "distance": "Distància",
   "coordinates": "Coordenades",
   "getDirections": "Obtenir direccions",
-  "productCatalog": "Catàleg de productes"
+  "productCatalog": "Catàleg de productes",
+  "allUserReviewsTitle": "Totes les valoracions",
+  "reviewsCount": "{count} valoracions",
+  "viewAllReviews": "Veure totes"
 }

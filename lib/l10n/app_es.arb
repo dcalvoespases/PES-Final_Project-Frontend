@@ -25,7 +25,7 @@
   "cancel": "Cancelar",
   "confirmLogoutYes": "Sí, cerrar sesión",
   "logoutButton": "Cerrar sesión",
-  "scannerTitle": "Eco-Scanner",
+  "scannerTitle": "EcoScanner",
   "scannerPlaceholder": "Aquí irá la funcionalidad de escaneo de productos 📷",
   "ecotraderTitle": "EcoTrader",
   "chatsTitle": "EcoChats",
@@ -277,5 +277,8 @@
   "distance": "Distancia",
   "coordinates": "Coordenadas",
   "getDirections": "Obtener direcciones",
-  "productCatalog": "Catálogo de productos"
+  "productCatalog": "Catálogo de productos",
+  "allUserReviewsTitle": "Todas las valoraciones",
+  "reviewsCount": "{count} valoraciones",
+  "viewAllReviews": "Ver todas"
 }

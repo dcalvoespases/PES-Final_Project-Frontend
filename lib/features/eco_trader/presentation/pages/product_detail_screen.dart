@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../Chats/chat_controller.dart';
-import '../../../../Chats/chat_screen.dart';
-import '../../../../Chats/chat_service.dart';
-import '../../../../Chats/chats_controller.dart';
-import '../../../../l10n/app_localizations.dart';
-import '../../../../session_manager.dart';
+import 'package:peskaos_front/Chats/controllers/chat_controller.dart';
+import 'package:peskaos_front/Chats/screens/chat_screen.dart';
+import 'package:peskaos_front/Chats/services/chat_service.dart';
+import 'package:peskaos_front/Chats/entities/chat.dart';
+import 'package:peskaos_front/Chats/controllers/chats_controller.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'package:peskaos_front/session_manager.dart';
+import 'package:peskaos_front/core/services/connectivity_controller.dart';
 import '../../data/posts_service.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/trader_user.dart';
@@ -36,14 +38,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Future<void> _checkOwnership() async {
     try {
-      var profile = await SessionManager.getUserProfile();
+      final profile = await SessionManager.getUserProfile();
 
-      // Algunos endpoints devuelven { success, message, data: { ... } }
-      if (profile.containsKey('data') && profile['data'] is Map) {
-        profile = Map<String, dynamic>.from(profile['data'] as Map);
-      }
-
-      // Intentar extraer id desde varios campos posibles dentro del profile (posiblemente anidado)
+      // Intentar extraer id desde varios campos posibles dentro del profile
       dynamic rawId;
       for (final key in ['_id', 'id', 'uid', 'userId', 'user_id', 'uuid', 'client_id', 'sub']) {
         if (profile.containsKey(key) && profile[key] != null) {
@@ -133,11 +130,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       }
     }
 
-    // Fallback final: si sigue siendo un ID o está vacío, usamos el ID como username 
-    // (algunos backends aceptan el ID en el campo username si no hay otro)
-    if (targetUsername.isEmpty || targetUsername.contains('-')) {
-      targetUsername = widget.trader.id;
-      print('DEBUG: Usando ID como fallback para username: $targetUsername');
+    // Fallback final: si sigue siendo un ID o está vacío, usamos el nombre o el ID
+    if (targetUsername.isEmpty || targetUsername == 'Usuario' || targetUsername.contains('-') || targetUsername.length > 25) {
+      if (widget.trader.username.isNotEmpty) {
+        targetUsername = widget.trader.username;
+      } else if (widget.trader.name.isNotEmpty && widget.trader.name != 'Usuario') {
+        targetUsername = widget.trader.name;
+      } else {
+        targetUsername = widget.trader.id;
+      }
+      print('DEBUG: Usando fallback mejorado para username: $targetUsername');
     }
 
     if (chatsController.currentUser!.id == widget.trader.id || 
@@ -156,13 +158,26 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         builder: (context) => const Center(child: CircularProgressIndicator()),
       );
 
-      print('DEBUG: Intentando crear chat con username: $targetUsername (original: ${widget.trader.username})');
-      final chat = await ChatService.createChat(
-        targetUsername, 
+      // 1. Intentar buscar si ya existe un chat entre estos dos usuarios
+      print('DEBUG: Buscando chat existente entre ${chatsController.currentUser!.id} y ${widget.trader.id}');
+      Chat? chat = await ChatService.getChatBetween(
+        chatsController.currentUser!.id, 
         widget.trader.id, 
-        chatsController.currentUser!,
-        productId: widget.product.id,
+        chatsController.currentUser!
       );
+
+      // 2. Si no existe, crearlo
+      if (chat == null) {
+        print('DEBUG: No se encontró chat previo. Creando uno nuevo con username: $targetUsername');
+        chat = await ChatService.createChat(
+          targetUsername, 
+          widget.trader.id, 
+          chatsController.currentUser!,
+          productId: widget.product.id,
+        );
+      } else {
+        print('DEBUG: Chat existente encontrado con ID: ${chat.id}');
+      }
       
       if (mounted) {
         Navigator.pop(context); // Quitar cargando
@@ -177,8 +192,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           context,
           MaterialPageRoute(
             builder: (_) => ChangeNotifierProvider(
-              create: (_) => ChatController(chat: chat, currentUser: chatsController.currentUser!),
-              child: ChatScreen(chat: chat),
+              create: (_) => ChatController(
+                chat: chat!, 
+                currentUser: chatsController.currentUser!,
+                connectivity: context.read<ConnectivityController>(),
+              ),
+              child: ChatScreen(chat: chat!),
             ),
           ),
         );
@@ -186,8 +205,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     } catch (e) {
       if (mounted) {
         Navigator.pop(context); // Quitar cargando
+        String errorMsg = e.toString();
+        if (errorMsg.contains('Connection refused')) {
+          errorMsg = 'No se pudo conectar con el servidor. Verifica tu conexión o la IP en el .env';
+        }
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al crear chat: $e')),
+          SnackBar(content: Text('Error al crear chat: $errorMsg')),
         );
       }
     }

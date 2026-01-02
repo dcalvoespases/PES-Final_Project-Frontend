@@ -5,7 +5,10 @@ import '../entities/user.dart';
 class UserHeaderInfo extends StatelessWidget {
   final User user;
 
-  const UserHeaderInfo({super.key, required this.user});
+  const UserHeaderInfo({
+    super.key,
+    required this.user,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,45 +27,61 @@ class UserHeaderInfo extends StatelessWidget {
       ),
       child: Row(
         children: [
+          // FOTO DE PERFIL
           CircleAvatar(
             radius: 40,
             backgroundImage: (user.photoUrl != null && user.photoUrl!.isNotEmpty && user.photoUrl!.startsWith('http'))
                 ? NetworkImage(user.photoUrl!)
                 : null,
-            child: (user.photoUrl == null || user.photoUrl!.isEmpty || !user.photoUrl!.startsWith('http'))
-                ? const Icon(Icons.person, size: 40)
+            backgroundColor: const Color(0xFFE8E8E8),
+            child: user.photoUrl == null
+                ? const Icon(Icons.person, size: 40, color: Colors.grey)
                 : null,
           ),
 
           const SizedBox(width: 18),
 
+          // INFO DE USUARIO
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // NOMBRE COMPLETO
                 Text(
-                  user.name,
+                  user.fullName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.montserrat(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: const Color(0xFF4E8138),
                   ),
                 ),
+
                 const SizedBox(height: 4),
 
+                // USERNAME
                 Text(
                   "@${user.username}",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.montserrat(
                     fontSize: 16,
                     color: const Color(0xFF14240F),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
+
                 const SizedBox(height: 8),
 
+                // RATING
                 Row(
                   children: [
-                    const Icon(Icons.star, color: Colors.amber, size: 22),
+                    const Icon(
+                      Icons.star,
+                      color: Colors.amber,
+                      size: 22,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       user.rating.toStringAsFixed(1),
@@ -73,7 +92,7 @@ class UserHeaderInfo extends StatelessWidget {
                       ),
                     ),
                   ],
-                )
+                ),
               ],
             ),
           ),

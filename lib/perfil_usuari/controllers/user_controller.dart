@@ -17,7 +17,7 @@ class UserController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      user = await userService.getUserById(userId);
+      user = await userService.getPublicUserById(userId);
     } catch (e) {
       error = e.toString();
     }
