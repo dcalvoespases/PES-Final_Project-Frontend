@@ -20,7 +20,14 @@ class Chat {
   })  : messages = messages ?? [],
         updatedAt = updatedAt ?? DateTime.now();
 
-  bool get isEmpty => messages.isEmpty;
+  bool get isEmpty => id.isEmpty;
+
+  factory Chat.empty() {
+    return Chat(
+      id: '',
+      other: User(id: '', username: ''),
+    );
+  }
 
   factory Chat.fromJson(Map<String, dynamic> json, User currentUser) {
     final otherJson = json['other_user'] ?? {};
@@ -64,6 +71,4 @@ class Chat {
     }
     unreadCount = 0;
   }
-
-  static Chat empty() => Chat(id: '', other: User(id: '', username: ''));
 }

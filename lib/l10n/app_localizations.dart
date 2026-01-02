@@ -253,7 +253,7 @@ abstract class AppLocalizations {
   /// No description provided for @scannerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Eco-Scanner'**
+  /// **'EcoScanner'**
   String get scannerTitle;
 
   /// No description provided for @scannerPlaceholder.

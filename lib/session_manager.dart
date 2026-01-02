@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
@@ -76,5 +77,29 @@ class SessionManager {
       await deleteToken();
       logout();
     } catch (_) {}
+  }
+
+  static Future<Map<String, dynamic>?> getUserById(String id) async {
+    try {
+      final response = await getWithAuth('$apiURI/$id');
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      }
+    } catch (e) {
+      debugPrint('Error fetching user by id: $e');
+    }
+    return null;
+  }
+
+  static Future<Map<String, dynamic>> getUserProfile() async {
+    try {
+      final response = await getWithAuth('$apiURI/profile');
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      }
+    } catch (e) {
+      debugPrint('Error fetching user profile: $e');
+    }
+    return {};
   }
 }

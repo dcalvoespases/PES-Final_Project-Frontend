@@ -6,10 +6,9 @@ import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
 
-import 'Chats/chat_service.dart';
-import 'Chats/chats_controller.dart';
-import 'Chats/chat_settings.dart';
-import 'Chats/user.dart' as chat_user;
+import 'package:peskaos_front/Chats/services/chat_service.dart';
+import 'package:peskaos_front/Chats/controllers/chats_controller.dart';
+import 'package:peskaos_front/Chats/entities/user.dart' as chat_user;
 import 'core/di/injection_container.dart' as di;
 import 'core/services/notification_service.dart';
 import 'core/services/offline_sync_service.dart';
@@ -23,14 +22,11 @@ import 'features/authentication/presentation/pages/welcome_page.dart';
 import 'features/eco_trader/presentation/bloc/traders_bloc.dart';
 //BLoC imports
 import 'features/profile/presentation/bloc/profile_bloc.dart';
-import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'locale_controller.dart';
 import 'session_manager.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-import 'Chats/controllers/chats_controller.dart';
-import 'Chats/entities/user.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,7 +44,6 @@ void main() async {
   // Inicializar servicios de notificaciones y sincronización offline
   await NotificationService.initialize(navigatorKey);
   await OfflineSyncService.initialize();
-  await ChatSettings.load();
 
   // Inicializar ChatService si hay token guardado
   final localDataSource = di.sl<AuthLocalDataSource>();

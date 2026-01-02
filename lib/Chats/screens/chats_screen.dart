@@ -35,13 +35,15 @@ class _ChatsScreenState extends State<ChatsScreen> {
   }
 
   void _openChat(Chat chat) {
+    if (_controller.currentUser == null) return;
+    
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => ChangeNotifierProvider(
           create: (_) => ChatController(
             chat: chat,
-            currentUser: _controller.currentUser, // ✅ Tomamos currentUser del controlador
+            currentUser: _controller.currentUser!, // ✅ Tomamos currentUser del controlador
           ),
           child: ChatScreen(chat: chat),
         ),

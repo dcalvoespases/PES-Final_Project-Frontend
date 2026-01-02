@@ -9,16 +9,29 @@ import '../entities/user.dart';
 
 class ChatService {
   static const String baseUrl = 'http://localhost:3001/api';
+  static String? _token;
+  static String? activeChatId;
 
   static const Duration _timeout = Duration(seconds: 15);
+
+  static void setToken(String token) {
+    _token = token;
+  }
+
+  static void disconnect() {
+    _token = null;
+    activeChatId = null;
+  }
 
   /// Helpers internos
 
   static Future<String> _requireToken() async {
+    if (_token != null) return _token!;
     final token = await SessionManager.getToken();
     if (token == null || token.isEmpty) {
       throw Exception('JWT no disponible');
     }
+    _token = token;
     return token;
   }
 
@@ -48,9 +61,65 @@ class ChatService {
     return decoded;
   }
 
-
-
   /// API
+
+  static Future<void> registerFcmToken(String fcmToken) async {
+    final token = await _requireToken();
+    final uri = _buildUri('/users/fcm-token');
+    await http.post(uri, headers: _headers(token), body: jsonEncode({'fcmToken': fcmToken}));
+  }
+
+  static Future<Chat> createChat(
+    String targetUsername, 
+    String otherUserId, 
+    User currentUser, {
+    String? productId,
+  }) async {
+    final token = await _requireToken();
+    final uri = _buildUri('/chats');
+    final res = await http.post(uri, headers: _headers(token), body: jsonEncode({
+      'otherUserId': otherUserId,
+      'productId': productId,
+    }));
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw Exception('Error al crear chat');
+    }
+    final data = _decodeMap(res);
+    return Chat.fromJson(data, currentUser);
+  }
+
+  static Future<Chat?> getChatBetween(String myUserId, String otherUserId, User currentUser) async {
+    final token = await _requireToken();
+    final uri = _buildUri('/chats/between/$otherUserId');
+    final res = await http.get(uri, headers: _headers(token));
+    
+    if (res.statusCode == 404) return null;
+    if (res.statusCode != 200) {
+      throw Exception('Error al buscar chat entre usuarios');
+    }
+    
+    final data = _decodeMap(res);
+    return Chat.fromJson(data, currentUser);
+  }
+
+  static Future<Message> sendMessage(String chatId, String content, User sender, User receiver, {List<String>? media}) async {
+    final token = await _requireToken();
+    final uri = _buildUri('/chats/$chatId/messages');
+    final res = await http.post(uri, headers: _headers(token), body: jsonEncode({
+      'content': content,
+      'media': media ?? [],
+    }));
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw Exception('Error al enviar mensaje');
+    }
+    return Message.fromJson(json: _decodeMap(res), sender: sender, receiver: receiver);
+  }
+
+  static Future<void> markChatAsRead(String chatId) async {
+    final token = await _requireToken();
+    final uri = _buildUri('/chats/$chatId/read');
+    await http.post(uri, headers: _headers(token));
+  }
 
   /// Listar chats del usuario
   static Future<List<Chat>> getChats(User currentUser) async {
@@ -111,52 +180,5 @@ class ChatService {
         receiver: receiver,
       );
     }).toList();
-  }
-
-  /// Enviar mensaje
-  static Future<Message> sendMessage(
-    String chatId,
-    String content,
-    User sender,
-    User receiver, {
-    List<String>? media,
-  }) async {
-    final token = await _requireToken();
-    final uri = _buildUri('/chats/$chatId/messages');
-
-    final body = jsonEncode({
-      'content': content,
-      'media': media ?? [],
-    });
-
-    final res = await http
-        .post(uri, headers: _headers(token), body: body)
-        .timeout(_timeout);
-
-    if (res.statusCode != 201) {
-      throw Exception('Error al enviar mensaje (${res.statusCode})');
-    }
-
-    final jsonResp = _decodeMap(res);
-
-    return Message.fromJson(
-      json: jsonResp,
-      sender: sender,
-      receiver: receiver,
-    );
-  }
-
-  /// Marcar chat como leído
-  static Future<void> markChatAsRead(String chatId) async {
-    final token = await _requireToken();
-    final uri = _buildUri('/chats/$chatId/read');
-
-    final res = await http
-        .put(uri, headers: _headers(token))
-        .timeout(_timeout);
-
-    if (res.statusCode != 200) {
-      throw Exception('Error al marcar chat como leído (${res.statusCode})');
-    }
   }
 }
