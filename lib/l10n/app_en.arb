@@ -276,5 +276,6 @@
   "distance": "Distance",
   "coordinates": "Coordinates",
   "getDirections": "Get directions",
-  "ecoPointsAbbrev": "pts"
+  "ecoPointsAbbrev": "pts",
+  "productCatalog": "Product catalog"
 }

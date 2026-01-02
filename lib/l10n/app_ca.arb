@@ -276,5 +276,6 @@
   "type": "Tipus",
   "distance": "Distància",
   "coordinates": "Coordenades",
-  "getDirections": "Obtenir direccions"
+  "getDirections": "Obtenir direccions",
+  "productCatalog": "Catàleg de productes"
 }

@@ -1593,6 +1593,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'pts'**
   String get ecoPointsAbbrev;
+
+  /// No description provided for @productCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Product catalog'**
+  String get productCatalog;
 }
 
 class _AppLocalizationsDelegate

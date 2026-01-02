@@ -785,4 +785,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get ecoPointsAbbrev => 'pts';
+
+  @override
+  String get productCatalog => 'Catàleg de productes';
 }
