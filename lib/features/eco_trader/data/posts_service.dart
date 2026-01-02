@@ -141,29 +141,29 @@ class PostsService {
             }
           }
           // Parsear ecoPoints - el backend devuelve 'price' directamente
-          int? ecoPoints;
+          int? price;
           if (item is Map) {
             // Prioridad 1: campo 'price' directo
             if (item['price'] != null) {
-              ecoPoints = item['price'] is int 
+              price = item['price'] is int 
                   ? item['price'] 
                   : int.tryParse('${item['price']}');
             }
             // Prioridad 2: dentro de 'trade'
             else if (item['trade'] != null && item['trade']['points_price'] != null) {
-              ecoPoints = item['trade']['points_price'] is int
+              price = item['trade']['points_price'] is int
                   ? item['trade']['points_price']
                   : int.tryParse('${item['trade']['points_price']}');
             }
             // Prioridad 3: campo 'ecoPoints'
-            else if (item['ecoPoints'] != null) {
-              ecoPoints = item['ecoPoints'] is int
-                  ? item['ecoPoints']
-                  : int.tryParse('${item['ecoPoints']}');
+            else if (item['price'] != null) {
+              price = item['price'] is int
+                  ? item['price']
+                  : int.tryParse('${item['price']}');
             }
           }
           
-          debugPrint('   💰 EcoPoints: ${ecoPoints ?? "null"} (campo: ${item is Map ? (item['price'] != null ? "price" : item['trade']?['points_price'] != null ? "trade.points_price" : item['ecoPoints'] != null ? "ecoPoints" : "none") : "none"})');
+          debugPrint('   💰 EcoPoints: ${price ?? "null"} (campo: ${item is Map ? (item['price'] != null ? "price" : item['trade']?['points_price'] != null ? "trade.points_price" : item['price'] != null ? "price" : "none") : "none"})');
           
           // Parsear traderId - el backend devuelve 'author' directamente
           final traderId = item is Map
@@ -175,7 +175,7 @@ class PostsService {
                     '')
               : '';
           
-          debugPrint('   💰 EcoPoints: $ecoPoints (campo: ${item is Map ? (item['price'] != null ? "price" : item['trade']?['points_price'] != null ? "trade.points_price" : "ecoPoints") : "none"})');
+          debugPrint('   💰 EcoPoints: $price (campo: ${item is Map ? (item['price'] != null ? "price" : item['trade']?['points_price'] != null ? "trade.points_price" : "price") : "none"})');
           debugPrint('   👤 TraderID: $traderId (campo: ${item is Map ? (item['author'] != null ? "author" : "other") : "none"})');
           String? tradeId;
           try {
@@ -192,7 +192,7 @@ class PostsService {
           debugPrint('      - ID: $id');
           debugPrint('      - TradeID: $tradeId');
           debugPrint('      - ImageURL: $finalImageUrl');
-          debugPrint('      - EcoPoints: $ecoPoints');
+          debugPrint('      - EcoPoints: $price');
           debugPrint('      - TraderID: $traderId');
 
           return Product(
@@ -200,7 +200,7 @@ class PostsService {
             title: title.toString(),
             description: description.toString(),
             imageUrl: finalImageUrl,
-            ecoPoints: ecoPoints,
+            price: price,
             traderId: traderId.toString(),
             tradeId: tradeId,
           );
@@ -300,20 +300,20 @@ class PostsService {
                 }
                 
                 // Parsear ecoPoints - el backend devuelve 'price' directamente (MISMO CÓDIGO)
-                int? ecoPoints;
+                int? price;
                 if (item is Map) {
                   if (item['price'] != null) {
-                    ecoPoints = item['price'] is int 
+                    price = item['price'] is int 
                         ? item['price'] 
                         : int.tryParse('${item['price']}');
                   } else if (item['trade'] != null && item['trade']['points_price'] != null) {
-                    ecoPoints = item['trade']['points_price'] is int
+                    price = item['trade']['points_price'] is int
                         ? item['trade']['points_price']
                         : int.tryParse('${item['trade']['points_price']}');
-                  } else if (item['ecoPoints'] != null) {
-                    ecoPoints = item['ecoPoints'] is int
-                        ? item['ecoPoints']
-                        : int.tryParse('${item['ecoPoints']}');
+                  } else if (item['price'] != null) {
+                    price = item['price'] is int
+                        ? item['price']
+                        : int.tryParse('${item['price']}');
                   }
                 }
                 
@@ -327,7 +327,7 @@ class PostsService {
                           '')
                     : '';
                 
-                debugPrint('   💰 EcoPoints: ${ecoPoints ?? "null"}');
+                debugPrint('   💰 EcoPoints: ${price ?? "null"}');
                 debugPrint('   👤 TraderID: $traderId');
                 
                 String? tradeId;
@@ -345,7 +345,7 @@ class PostsService {
                   title: title.toString(),
                   description: description.toString(),
                   imageUrl: finalImageUrl,
-                  ecoPoints: ecoPoints,
+                  price: price,
                   traderId: traderId.toString(),
                   tradeId: tradeId,
                 );
@@ -425,25 +425,25 @@ class PostsService {
         }
         
         // Parsear ecoPoints - el backend devuelve 'price' directamente (MISMO CÓDIGO QUE BLOQUE AUTENTICADO)
-        int? ecoPoints;
+        int? price;
         if (item is Map) {
           // Prioridad 1: campo 'price' directo
           if (item['price'] != null) {
-            ecoPoints = item['price'] is int 
+            price = item['price'] is int 
                 ? item['price'] 
                 : int.tryParse('${item['price']}');
           }
           // Prioridad 2: dentro de 'trade'
           else if (item['trade'] != null && item['trade']['points_price'] != null) {
-            ecoPoints = item['trade']['points_price'] is int
+            price = item['trade']['points_price'] is int
                 ? item['trade']['points_price']
                 : int.tryParse('${item['trade']['points_price']}');
           }
-          // Prioridad 3: campo 'ecoPoints'
-          else if (item['ecoPoints'] != null) {
-            ecoPoints = item['ecoPoints'] is int
-                ? item['ecoPoints']
-                : int.tryParse('${item['ecoPoints']}');
+          // Prioridad 3: campo 'price'
+          else if (item['price'] != null) {
+            price = item['price'] is int
+                ? item['price']
+                : int.tryParse('${item['price']}');
           }
         }
         
@@ -457,7 +457,7 @@ class PostsService {
                   '')
             : '';
         
-        debugPrint('   💰 EcoPoints: ${ecoPoints ?? "null"} (campo: ${item is Map ? (item['price'] != null ? "price" : item['trade']?['points_price'] != null ? "trade.points_price" : item['ecoPoints'] != null ? "ecoPoints" : "none") : "none"})');
+        debugPrint('   💰 EcoPoints: ${price ?? "null"} (campo: ${item is Map ? (item['price'] != null ? "price" : item['trade']?['points_price'] != null ? "trade.points_price" : item['price'] != null ? "price" : "none") : "none"})');
         debugPrint('   👤 TraderID: $traderId (campo: ${item is Map ? (item['author'] != null ? "author" : "other") : "none"})');
         
         String? tradeId;
@@ -475,7 +475,7 @@ class PostsService {
         debugPrint('      - ID: $id');
         debugPrint('      - TradeID: $tradeId');
         debugPrint('      - ImageURL: $finalImageUrl');
-        debugPrint('      - EcoPoints: $ecoPoints');
+        debugPrint('      - EcoPoints: $price');
         debugPrint('      - TraderID: $traderId');
 
         return Product(
@@ -483,7 +483,7 @@ class PostsService {
           title: title.toString(),
           description: description.toString(),
           imageUrl: finalImageUrl,
-          ecoPoints: ecoPoints,
+          price: price,
           traderId: traderId.toString(),
           tradeId: tradeId,
         );
@@ -501,7 +501,7 @@ class PostsService {
     required String description,
     File? imageFile,
     String? imageUrl,
-    required int ecoPoints,
+    required int price,
   }) async {
     final url = '${_baseUrl()}/publications/trades';
 
@@ -539,7 +539,7 @@ class PostsService {
     request.fields['title'] = title;
     request.fields['description'] = description;
     request.fields['itemState'] = 'New';
-    request.fields['pointsPrice'] = ecoPoints.toString();
+    request.fields['pointsPrice'] = price.toString();
 
     // Añadir archivo de imagen si existe
     if (imageFile != null) {
@@ -624,7 +624,7 @@ class PostsService {
     print('   title: $title');
     print('   description: $description');
     print('   itemState: New');
-    print('   pointsPrice: $ecoPoints');
+    print('   pointsPrice: $price');
     print('   archivos: ${request.files.length}');
     print('   campos: ${request.fields.length}');
     print('   Todos los campos: ${request.fields}');
@@ -661,8 +661,10 @@ class PostsService {
         );
         final data = jsonDecode(response.body);
         print('📦 PostsService.createPost - Data parseada: $data');
+        print('📦 PostsService.createPost - Data type: ${data.runtimeType}');
         final item = data is Map && data['data'] != null ? data['data'] : data;
         print('📦 PostsService.createPost - Item extraído: $item');
+        print('📦 PostsService.createPost - Item type: ${item.runtimeType}');
 
         final id = item['_id'] ?? item['id'] ?? '';
         final titleR = item['title'] ?? '';
@@ -693,20 +695,20 @@ class PostsService {
         );
 
         // Parsear ecoPoints usando los mismos campos que fetchPosts
-        int? ecoPointsR;
+        int? priceR;
         if (item is Map) {
           if (item['price'] != null) {
-            ecoPointsR = item['price'] is int 
+            priceR = item['price'] is int 
                 ? item['price'] 
                 : int.tryParse('${item['price']}');
           } else if (item['trade'] != null && item['trade']['points_price'] != null) {
-            ecoPointsR = item['trade']['points_price'] is int
+            priceR = item['trade']['points_price'] is int
                 ? item['trade']['points_price']
                 : int.tryParse('${item['trade']['points_price']}');
-          } else if (item['ecoPoints'] != null) {
-            ecoPointsR = item['ecoPoints'] is int
-                ? item['ecoPoints']
-                : int.tryParse('${item['ecoPoints']}');
+          } else if (item['price'] != null) {
+            priceR = item['price'] is int
+                ? item['price']
+                : int.tryParse('${item['price']}');
           }
         }
         
@@ -714,19 +716,37 @@ class PostsService {
         final traderId =
             item['author'] ?? item['userId'] ?? item['traderId'] ?? item['client_id'] ?? '';
         
-        debugPrint('💰 createPost - EcoPoints parseados: ${ecoPointsR ?? "null"}');
+        debugPrint('💰 createPost - EcoPoints parseados: ${priceR ?? "null"}');
         debugPrint('👤 createPost - TraderID parseado: $traderId');
+        debugPrint('📋 createPost - RESUMEN COMPLETO del producto creado:');
+        debugPrint('   - ID: $id');
+        debugPrint('   - Title: $titleR');
+        debugPrint('   - Description: $descriptionR');
+        debugPrint('   - ImageURL: $imageUrlR');
+        debugPrint('   - Price: $priceR');
+        debugPrint('   - TraderID: $traderId');
+        debugPrint('   - Campos originales del backend:');
+        if (item is Map) {
+          item.forEach((key, value) {
+            debugPrint('     - $key: $value');
+          });
+        }
 
-        return Product(
+        final productCreated = Product(
           id: id.toString(),
           title: titleR.toString(),
           description: descriptionR.toString(),
           imageUrl: imageUrlR.toString().isNotEmpty
               ? imageUrlR.toString()
               : 'assets/images/ecomap_logo.png',
-          ecoPoints: ecoPointsR,
+          price: priceR,
           traderId: traderId.toString(),
         );
+        
+        debugPrint('✅ Producto creado y parseado exitosamente!');
+        debugPrint('   Para verificar, compara estos datos con los que aparecen en fetchPosts');
+        
+        return productCreated;
       } else {
         print('❌ Error en respuesta del backend: ${response.statusCode}');
         print('❌ Body: ${response.body}');
@@ -743,273 +763,89 @@ class PostsService {
   /// Actualizar una publicación existente. Requiere autenticación.
   /// Similar a createPost pero actualiza un producto existente.
   /// Endpoint: PATCH /api/publications/trades/{id}/body
-  Future<Product> updatePost({
-    required String publicationId,
-    required String title,
-    required String description,
-    File? imageFile,
-    String? imageUrl,
-    required int ecoPoints,
-    String? tradeId,
+  Future<bool> updatePost({
+    required String tradeId, 
+    required String title, 
+    required String description, 
+    File? imageFile
   }) async {
-    // El endpoint correcto según el backend es: PATCH /api/publications/trades/:id/body
-    final url = '${_baseUrl()}/publications/trades/$publicationId/body';
-
-    // Asegurar que el token esté disponible
-    var token = await SessionManager.getToken();
-    if (token == null) {
-      try {
-        const storage = FlutterSecureStorage();
-        final t = await storage.read(key: 'jwt_token');
-        if (t != null) {
-          await SessionManager.saveToken(t);
-          token = t;
-        }
-      } catch (e) {
-        // ignore fallback errors
-      }
-    }
-
-    if (token == null) {
-      throw Exception('No hay token de autenticación');
-    }
-
     try {
-      print('PostsService.updatePost - token preview: ${token.length>10 ? '${token.substring(0,10)}...' : token}');
-    } catch (_) {}
+      // El backend espera: PATCH /api/publications/trades/:id/body
+      final url = Uri.parse('${_baseUrl()}/publications/trades/$tradeId/body');
+      final token = await SessionManager.getToken();
 
-    try {
-      print('PostsService.updatePost - trying PATCH $url');
-      
-      // Crear MultipartRequest para actualización
-      final request = http.MultipartRequest('PATCH', Uri.parse(url));
-
-      // Añadir headers de autenticación
+      var request = http.MultipartRequest('PATCH', url);
       request.headers['Authorization'] = 'Bearer $token';
-
-      // Añadir campos de actualización (solo los que corresponden al swagger)
+      
       request.fields['title'] = title;
       request.fields['description'] = description;
-      request.fields['pointsPrice'] = ecoPoints.toString();
 
-      // Añadir archivo de imagen si existe
       if (imageFile != null) {
-        try {
-          print('📸 Procesando imagen del archivo: ${imageFile.path}');
-
-          if (!imageFile.existsSync()) {
-            print('⚠️ El archivo no existe: ${imageFile.path}');
-          } else {
-            final fileName = imageFile.path
-                .split(Platform.isWindows ? '\\' : '/')
-                .last;
-
-            final bytes = await imageFile.readAsBytes();
-            print('📦 Tamaño del archivo: ${bytes.length} bytes');
-
-            if (bytes.length < 4) {
-              throw Exception('Archivo demasiado pequeño');
-            }
-
-            bool isJpeg =
-                (bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF);
-            bool isPng =
-                (bytes[0] == 0x89 &&
-                bytes[1] == 0x50 &&
-                bytes[2] == 0x4E &&
-                bytes[3] == 0x47);
-
-            if (!isJpeg && !isPng) {
-              throw Exception(
-                'Formato no válido. Magic bytes: ${bytes.take(4).map((b) => b.toRadixString(16)).join(' ')}',
-              );
-            }
-
-            MediaType contentType;
-            if (isJpeg) {
-              contentType = MediaType('image', 'jpeg');
-              print('✅ Validación: JPEG válido');
-            } else {
-              contentType = MediaType('image', 'png');
-              print('✅ Validación: PNG válido');
-            }
-
-            final multipartFile = http.MultipartFile.fromBytes(
-              'image',
-              bytes,
-              filename: fileName,
-              contentType: contentType,
-            );
-
-            request.files.add(multipartFile);
-            print(
-              '✅ Imagen agregada con fromBytes. Content-Type: ${contentType.mimeType}',
-            );
-          }
-        } catch (e) {
-          print('❌ Error procesando imagen para multipart: $e');
-          // No lanzar error, continuar sin imagen
-        }
-      } else {
-        print('⚠️ No se proporcionó archivo de imagen para actualización');
+        request.files.add(await http.MultipartFile.fromPath(
+          'image', // Debe coincidir con el nombre que espera tu middleware
+          imageFile.path,
+          contentType: MediaType('image', 'jpeg'),
+        ));
       }
-
-      print('📤 MultipartRequest PATCH a enviar:');
-      print('   URL: $url');
-      print('   Campos: ${request.fields}');
-      print('   Archivos: ${request.files.length}');
 
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
 
-      print('📥 Respuesta del backend (PATCH): ${response.statusCode}');
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        debugPrint('✅ PostsService.updatePost - Respuesta exitosa: ${response.body}');
-        final data = jsonDecode(response.body);
-        
-        // El backend puede devolver { success, message, data: {...} } o directamente el objeto
-        final item = data is Map && data['data'] != null ? data['data'] : data;
-        debugPrint('📦 Item parseado de respuesta updatePost: $item');
-
-        // Usar los mismos campos que fetchPosts para consistencia
-        final id = item['_id'] ?? item['publication_id'] ?? item['id'] ?? publicationId;
-        final titleR = item['title'] ?? title;
-        final descriptionR = item['description'] ?? description;
-
-        String imageUrlR = '';
-        if (item is Map) {
-          if (item['publication_media'] != null) {
-            if (item['publication_media'] is Map) {
-              imageUrlR = item['publication_media']['media_url'] ?? '';
-            } else if (item['publication_media'] is List &&
-                item['publication_media'].isNotEmpty) {
-              imageUrlR = item['publication_media'][0]['media_url'] ?? '';
-            }
-          }
-          if (imageUrlR.isEmpty) {
-            imageUrlR =
-                item['imageUrl'] ??
-                item['image'] ??
-                item['media_url'] ??
-                item['picture'] ??
-                '';
-          }
-        }
-
-        // Parsear ecoPoints usando los mismos campos que fetchPosts
-        int? ecoPointsR = ecoPoints;
-        if (item is Map) {
-          if (item['price'] != null) {
-            ecoPointsR = item['price'] is int 
-                ? item['price'] 
-                : int.tryParse('${item['price']}');
-          } else if (item['trade'] != null && item['trade']['points_price'] != null) {
-            ecoPointsR = item['trade']['points_price'] is int
-                ? item['trade']['points_price']
-                : int.tryParse('${item['trade']['points_price']}');
-          } else if (item['ecoPoints'] != null) {
-            ecoPointsR = item['ecoPoints'] is int
-                ? item['ecoPoints']
-                : int.tryParse('${item['ecoPoints']}');
-          }
-        }
-        
-        debugPrint('   💰 EcoPoints parseados en updatePost: ${ecoPointsR ?? "null"}');
-        
-        // Parsear traderId usando los mismos campos que fetchPosts
-        final traderIdR = item['author'] ??
-            item['client_id'] ??
-            item['userId'] ??
-            item['traderId'] ??
-            '';
-
-        debugPrint('📤 Producto actualizado construido:');
-        debugPrint('   ID: $id');
-        debugPrint('   Title: $titleR');
-        debugPrint('   Description: $descriptionR');
-        debugPrint('   ImageURL: $imageUrlR');
-        debugPrint('   EcoPoints: $ecoPointsR');
-        debugPrint('   TraderID: $traderIdR');
-
-        return Product(
-          id: id.toString(),
-          title: titleR.toString(),
-          description: descriptionR.toString(),
-          imageUrl: imageUrlR.toString().isNotEmpty
-              ? imageUrlR.toString()
-              : 'assets/images/ecomap_logo.png',
-          ecoPoints: ecoPointsR,
-          traderId: traderIdR.toString(),
-          tradeId: tradeId,
-        );
-      } else {
-        print('❌ Error en respuesta del backend (PATCH): ${response.statusCode}');
-        print('❌ Body: ${response.body}');
-        throw Exception(
-          'Error updating post: ${response.statusCode} ${response.body}',
-        );
-      }
+      return response.statusCode == 200;
     } catch (e) {
-      print('❌ Exception durante envío de MultipartRequest (PATCH): $e');
-      rethrow;
+      print('Error en updatePost: $e');
+      return false;
+    }
+  }
+
+  Future<bool> updateTradeContent({
+    required String tradeId,
+    required String title,
+    required String description,
+    File? imageFile,
+  }) async {
+    try {
+      final url = Uri.parse('${_baseUrl()}/publications/trades/$tradeId/body');
+      final token = await SessionManager.getToken();
+
+      var request = http.MultipartRequest('PATCH', url);
+      request.headers['Authorization'] = 'Bearer $token';
+      request.fields['title'] = title;
+      request.fields['description'] = description;
+
+      if (imageFile != null) {
+        request.files.add(await http.MultipartFile.fromPath('image', imageFile.path));
+      }
+
+      final response = await http.Response.fromStream(await request.send());
+      return response.statusCode == 200;
+    } catch (e) {
+      debugPrint('Error en updateTradeContent: $e');
+      return false;
     }
   }
 
   /// Eliminar una publicación por id. Requiere autenticación.
   /// Eliminar una publicación. Se intenta primero por `tradeId` (si se pasa),
   /// luego por `publicationId`.
-  Future<bool> deletePost({
-    required String publicationId,
-    String? tradeId,
-  }) async {
-    // Prioritize the publicationId (swagger defines DELETE /api/publications/{id})
-    final List<String> idCandidates = [];
-    if (publicationId.isNotEmpty) idCandidates.add(publicationId);
-    if (tradeId != null && tradeId.isNotEmpty) idCandidates.add(tradeId);
-
-    Exception? lastError;
-
-    // For each id candidate try several plausible endpoint patterns.
-    for (final id in idCandidates) {
-      // Order of attempted paths: prefer the swagger-defined publication delete,
-      // then try other plausible variants if backend uses different routing.
-      final urlPaths = <String>[
-        '/publications/$id',
-        '/publications/trades/$id',
-        '/publications/trade/$id',
-        '/trades/$id',
-        '/trades/publications/$id',
-        '/publication/trades/$id',
-        '/publication/$id',
-        // try as query param in case the API expects it
-        '/publications?id=$id',
-        '/publications/trades?id=$id',
-      ];
-
-      for (final path in urlPaths) {
-        final url = '${_baseUrl()}$path';
-        try {
-          print('PostsService.deletePost - trying DELETE $url');
-          final response = await SessionManager.deleteWithAuth(url);
-          print('PostsService.deletePost - response: ${response.statusCode} ${response.body}');
-          if (response.statusCode == 200 || response.statusCode == 204) {
-            return true;
-          }
-          // Save last error and try next candidate
-          lastError = Exception('Error deleting post: ${response.statusCode} ${response.body}');
-          // if 404 continue to try next candidate
-          if (response.statusCode == 404) continue;
-          // for other codes throw immediately
-          throw lastError;
-        } catch (e) {
-          lastError = e is Exception ? e : Exception(e.toString());
-          // try next endpoint pattern
-        }
+  // En posts_service.dart
+  Future<bool> deletePost(String id) async {
+    try {
+      // El backend espera: DELETE /api/publications/:id
+      final url = '${_baseUrl()}/publications/$id';
+      print('Enviando DELETE a: $url');
+      
+      final response = await SessionManager.deleteWithAuth(url);
+      
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return true;
+      } else {
+        print('Error al eliminar: ${response.statusCode} - ${response.body}');
+        return false;
       }
+    } catch (e) {
+      print('Excepción en deletePost: $e');
+      return false;
     }
-
-    if (lastError != null) throw lastError;
-    return false;
   }
 }

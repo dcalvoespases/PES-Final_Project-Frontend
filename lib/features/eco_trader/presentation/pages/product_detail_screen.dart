@@ -13,7 +13,11 @@ class ProductDetailScreen extends StatefulWidget {
   final Product product;
   final TraderUser trader;
 
-  const ProductDetailScreen({required this.product, required this.trader, super.key});
+  const ProductDetailScreen({
+    required this.product,
+    required this.trader,
+    super.key,
+  });
 
   @override
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();
@@ -31,12 +35,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   Future<void> _checkOwnership() async {
-    debugPrint('\n' + '='*80);
+    debugPrint('\n' + '=' * 80);
     debugPrint('🔐 ProductDetailScreen._checkOwnership - Verificando permisos');
-    debugPrint('='*80);
-    debugPrint('📦 Producto: ${widget.product.title} (ID: ${widget.product.id})');
+    debugPrint('=' * 80);
+    debugPrint(
+      '📦 Producto: ${widget.product.title} (ID: ${widget.product.id})',
+    );
     debugPrint('👤 Product.traderId: ${widget.product.traderId}');
-    
+
     try {
       var profile = await SessionManager.getUserProfile();
       debugPrint('\n📥 Perfil recibido de SessionManager:');
@@ -46,27 +52,47 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       if (profile.containsKey('data') && profile['data'] is Map) {
         debugPrint('   ℹ️ Profile tiene campo "data", extrayendo...');
         profile = Map<String, dynamic>.from(profile['data'] as Map);
-        debugPrint('   Nuevas keys después de extraer data: ${profile.keys.toList()}');
+        debugPrint(
+          '   Nuevas keys después de extraer data: ${profile.keys.toList()}',
+        );
       }
 
       // Intentar extraer id desde varios campos posibles dentro del profile (posiblemente anidado)
       dynamic rawId;
       String currentUsername = '';
-      
+
       // Buscar ID
-      for (final key in ['_id', 'id', 'uid', 'userId', 'user_id', 'uuid', 'client_id', 'sub']) {
+      for (final key in [
+        '_id',
+        'id',
+        'uid',
+        'userId',
+        'user_id',
+        'uuid',
+        'client_id',
+        'sub',
+      ]) {
         if (profile.containsKey(key) && profile[key] != null) {
           rawId = profile[key];
           debugPrint('   ✅ ID encontrado en campo "$key": $rawId');
           break;
         }
       }
-      
+
       // Buscar username/email (el backend usa 'author' que puede ser username)
-      for (final key in ['username', 'userName', 'user_name', 'email', 'name', 'displayName']) {
+      for (final key in [
+        'username',
+        'userName',
+        'user_name',
+        'email',
+        'name',
+        'displayName',
+      ]) {
         if (profile.containsKey(key) && profile[key] != null) {
           currentUsername = profile[key].toString();
-          debugPrint('   ✅ Username encontrado en campo "$key": $currentUsername');
+          debugPrint(
+            '   ✅ Username encontrado en campo "$key": $currentUsername',
+          );
           break;
         }
       }
@@ -90,91 +116,117 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           final leftId = currentId.trim().toLowerCase();
           final leftUsername = currentUsername.trim().toLowerCase();
           final right = widget.product.traderId.trim().toLowerCase();
-          
+
           // Es owner si coincide el ID O el username con traderId
-          _isOwner = (leftId.isNotEmpty && right.isNotEmpty && leftId == right) ||
-                     (leftUsername.isNotEmpty && right.isNotEmpty && leftUsername == right);
-          
+          _isOwner =
+              (leftId.isNotEmpty && right.isNotEmpty && leftId == right) ||
+              (leftUsername.isNotEmpty &&
+                  right.isNotEmpty &&
+                  leftUsername == right);
+
           debugPrint('\n🎯 Resultado de ownership:');
           debugPrint('   Left ID normalizado: "$leftId"');
           debugPrint('   Left Username normalizado: "$leftUsername"');
           debugPrint('   Right (traderId normalizado): "$right"');
-          debugPrint('   ¿Coincide por ID?: ${leftId.isNotEmpty && right.isNotEmpty && leftId == right}');
-          debugPrint('   ¿Coincide por Username?: ${leftUsername.isNotEmpty && right.isNotEmpty && leftUsername == right}');
+          debugPrint(
+            '   ¿Coincide por ID?: ${leftId.isNotEmpty && right.isNotEmpty && leftId == right}',
+          );
+          debugPrint(
+            '   ¿Coincide por Username?: ${leftUsername.isNotEmpty && right.isNotEmpty && leftUsername == right}',
+          );
           debugPrint('   ¿Es propietario?: $_isOwner');
-          debugPrint('='*80 + '\n');
+          debugPrint('=' * 80 + '\n');
         });
       }
     } catch (e) {
       debugPrint('\n❌ Error al verificar ownership: $e');
-      debugPrint('='*80 + '\n');
+      debugPrint('=' * 80 + '\n');
       // Si no se puede obtener perfil, no es owner
       if (mounted) setState(() => _isOwner = false);
     }
   }
 
   Future<void> _deleteProduct() async {
-    debugPrint('🗑️ ProductDetailScreen._deleteProduct - Solicitando confirmación para eliminar: ${widget.product.title}');
-    
+    // Mostrar confirmación
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.deleteProductTitle),
-        content: Text(AppLocalizations.of(context)!.deleteProductConfirm),
+      builder: (context) => AlertDialog(
+        title: const Text('¿Estás seguro?'),
+        content: const Text(
+          'Esta acción eliminará permanentemente la publicación.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(AppLocalizations.of(context)!.cancel)),
-          ElevatedButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(AppLocalizations.of(context)!.yesLabel)),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+          ),
         ],
       ),
     );
 
-    if (confirm != true) {
-      debugPrint('❌ Usuario canceló la eliminación');
-      return;
-    }
+    if (confirm != true) return;
 
-    debugPrint('✅ Confirmación recibida, eliminando publicación ID: ${widget.product.id}, TradeID: ${widget.product.tradeId}');
     setState(() => _deleting = true);
+
     try {
-      final ok = await PostsService().deletePost(publicationId: widget.product.id, tradeId: widget.product.tradeId);
-      debugPrint('📡 Respuesta de deletePost: $ok');
-      
-      if (ok) {
-        debugPrint('✅ Publicación eliminada exitosamente');
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.deleteProductSuccess)));
-          debugPrint('🔙 Retornando true para indicar eliminación exitosa');
-          Navigator.of(context).pop(true);
+      // IMPORTANTE: Usamos el ID de la publicación para el DELETE
+      final success = await PostsService().deletePost(widget.product.id);
+
+      if (mounted) {
+        if (success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Publicación eliminada correctamente'),
+            ),
+          );
+          Navigator.pop(
+            context,
+            true,
+          ); // Volver a la lista y avisar que hubo cambios
+        } else {
+          setState(() => _deleting = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Error al eliminar la publicación')),
+          );
         }
-      } else {
-        debugPrint('⚠️ deletePost retornó false');
       }
     } catch (e) {
-      debugPrint('❌ Error al eliminar publicación: $e');
       if (mounted) {
         setState(() => _deleting = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${AppLocalizations.of(context)!.serverProblemTryAgain}: $e')));
+        print('Error en delete: $e');
       }
     }
   }
 
   Future<void> _editProduct() async {
-    debugPrint('✏️ ProductDetailScreen._editProduct - Navegando a pantalla de edición');
-    debugPrint('   Producto a editar: ${widget.product.title} (ID: ${widget.product.id})');
-    
+    debugPrint(
+      '✏️ ProductDetailScreen._editProduct - Navegando a pantalla de edición',
+    );
+    debugPrint(
+      '   Producto a editar: ${widget.product.title} (ID: ${widget.product.id})',
+    );
+
     final result = await Navigator.of(context).push<Product>(
       MaterialPageRoute(
-        builder: (_) => ProductCreateScreen(productToEdit: widget.product),
+        builder: (_) => ProductCreateScreen(product: widget.product),
       ),
     );
 
     debugPrint('🔙 Volviendo de ProductCreateScreen (edición)');
-    debugPrint('   Resultado: ${result is Product ? "Product actualizado" : result}');
+    debugPrint(
+      '   Resultado: ${result is Product ? "Product actualizado" : result}',
+    );
 
     if (result is Product && mounted) {
       debugPrint('✅ Producto editado exitosamente: ${result.title}');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppLocalizations.of(context)!.postUpdated}!')),
+        SnackBar(
+          content: Text('${AppLocalizations.of(context)!.postUpdated}!'),
+        ),
       );
       debugPrint('🔙 Retornando producto editado a EcoTraderScreen');
       Navigator.of(context).pop(result);
@@ -198,23 +250,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
         title: Text(
           product.title,
-          style: GoogleFonts.montserrat(color: Colors.black87, fontWeight: FontWeight.w700),
+          style: GoogleFonts.montserrat(
+            color: Colors.black87,
+            fontWeight: FontWeight.w700,
+          ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        actions: [
-          if (_isOwner)
-            IconButton(
-              onPressed: _deleting ? null : _editProduct,
-              icon: const Icon(Icons.edit, color: Color(0xFF4E8138)),
-              tooltip: AppLocalizations.of(context)!.editProfile,
-            ),
-          if (_isOwner)
-            IconButton(
-              onPressed: _deleting ? null : _deleteProduct,
-              icon: _deleting ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Color(0xFF4E8138), strokeWidth: 2)) : const Icon(Icons.delete, color: Color(0xFF4E8138)),
-            ),
-        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -268,15 +310,37 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
-                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 4, offset: const Offset(0, 2))],
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
                     child: Row(
                       children: [
                         CircleAvatar(
                           radius: 28,
                           backgroundColor: Colors.grey[200],
-                          backgroundImage: (trader.avatarUrl.isNotEmpty && !trader.avatarUrl.contains('via.placeholder.com')) ? NetworkImage(trader.avatarUrl) : null,
-                          child: (trader.avatarUrl.isEmpty || trader.avatarUrl.contains('via.placeholder.com')) ? Icon(Icons.person, size: 28, color: Colors.grey[600]) : null,
+                          backgroundImage:
+                              (trader.avatarUrl.isNotEmpty &&
+                                  !trader.avatarUrl.contains(
+                                    'via.placeholder.com',
+                                  ))
+                              ? NetworkImage(trader.avatarUrl)
+                              : null,
+                          child:
+                              (trader.avatarUrl.isEmpty ||
+                                  trader.avatarUrl.contains(
+                                    'via.placeholder.com',
+                                  ))
+                              ? Icon(
+                                  Icons.person,
+                                  size: 28,
+                                  color: Colors.grey[600],
+                                )
+                              : null,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -306,9 +370,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             ],
                           ),
                         ),
-                        if (product.ecoPoints != null)
+                        if (product.price != null)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFF4E8138).withOpacity(0.1),
                               borderRadius: BorderRadius.circular(8),
@@ -316,7 +383,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             child: Column(
                               children: [
                                 Text(
-                                  '${product.ecoPoints}',
+                                  '${product.price}',
                                   style: GoogleFonts.montserrat(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w800,
@@ -363,21 +430,95 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ElevatedButton.icon(
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(AppLocalizations.of(context)!.contactTraderPlaceholder)),
+                        SnackBar(
+                          content: Text(
+                            AppLocalizations.of(
+                              context,
+                            )!.contactTraderPlaceholder,
+                          ),
+                        ),
                       );
                     },
                     icon: const Icon(Icons.chat_outlined),
                     label: Text(
                       AppLocalizations.of(context)!.contactTraderButton,
-                      style: GoogleFonts.montserrat(fontWeight: FontWeight.w600),
+                      style: GoogleFonts.montserrat(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF4E8138),
                       foregroundColor: Colors.white,
                       minimumSize: const Size.fromHeight(50),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
+
+                  // Botones de editar y eliminar (solo para el propietario)
+                  if (_isOwner) ...[
+                    const SizedBox(height: 12),
+                    ElevatedButton.icon(
+                      onPressed: () async {
+                        final result = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ProductCreateScreen(
+                              isEditing: true,
+                              product: widget.product,
+                            ),
+                          ),
+                        );
+
+                        if (result is Product && mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                '${AppLocalizations.of(context)!.postUpdated}!',
+                              ),
+                            ),
+                          );
+                          Navigator.pop(context, result);
+                        }
+                      },
+                      icon: const Icon(Icons.edit),
+                      label: Text(AppLocalizations.of(context)!.editProduct),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue[700],
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton.icon(
+                      onPressed: _deleting ? null : _deleteProduct,
+                      icon: _deleting
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Icon(Icons.delete_forever),
+                      label: Text(
+                        AppLocalizations.of(context)!.deleteProductButton,
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red[700],
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -403,7 +544,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         alignment: Alignment.center,
       );
     }
-    
+
     // Las imágenes del backend vienen como URLs de S3
     return Image.network(
       product.imageUrl,
@@ -414,7 +555,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         color: Colors.grey[300],
         height: imageHeight,
         child: Center(
-          child: Icon(Icons.image_not_supported, size: 64, color: Colors.grey[600]),
+          child: Icon(
+            Icons.image_not_supported,
+            size: 64,
+            color: Colors.grey[600],
+          ),
         ),
       ),
     );

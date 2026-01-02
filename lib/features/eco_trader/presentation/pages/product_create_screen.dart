@@ -1,23 +1,17 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../../session_manager.dart';
-import '../../../authentication/presentation/pages/login_page.dart';
 import '../../data/posts_service.dart';
 import '../../domain/entities/product.dart';
 
-/// Pantalla para crear o editar un producto
 class ProductCreateScreen extends StatefulWidget {
-  final Product? productToEdit;
+  final bool isEditing;
+  final Product? product;
 
-  const ProductCreateScreen({
-    super.key,
-    this.productToEdit,
-  });
+  const ProductCreateScreen({super.key, this.isEditing = false, this.product});
 
   @override
   State<ProductCreateScreen> createState() => _ProductCreateScreenState();
@@ -25,48 +19,39 @@ class ProductCreateScreen extends StatefulWidget {
 
 class _ProductCreateScreenState extends State<ProductCreateScreen> {
   final _formKey = GlobalKey<FormState>();
+
   late TextEditingController _titleCtrl;
   late TextEditingController _descCtrl;
   late TextEditingController _pointsCtrl;
   final _imageCtrl = TextEditingController();
+
   final ImagePicker _picker = ImagePicker();
   File? _selectedImage;
-  bool _isEditing = false;
-  bool _hasChanges = false;
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _isEditing = widget.productToEdit != null;
-    
-    if (_isEditing) {
-      final product = widget.productToEdit!;
-      _titleCtrl = TextEditingController(text: product.title);
-      _descCtrl = TextEditingController(text: product.description);
-      _pointsCtrl = TextEditingController(text: product.ecoPoints.toString());
+    print(
+      '🛠️ [Log] Inicializando Formulario. Modo edición: ${widget.isEditing}',
+    );
+
+    // Inicializamos controladores con valores del producto si estamos editando
+    if (widget.isEditing && widget.product != null) {
+      _titleCtrl = TextEditingController(text: widget.product!.title);
+      _descCtrl = TextEditingController(text: widget.product!.description);
+      _pointsCtrl = TextEditingController(
+        text: widget.product!.price?.toString() ?? '0',
+      );
     } else {
       _titleCtrl = TextEditingController();
       _descCtrl = TextEditingController();
       _pointsCtrl = TextEditingController();
     }
-
-    // Detectar cambios en los campos
-    _titleCtrl.addListener(_onChanged);
-    _descCtrl.addListener(_onChanged);
-    _pointsCtrl.addListener(_onChanged);
-  }
-
-  void _onChanged() {
-    if (!_hasChanges) {
-      setState(() => _hasChanges = true);
-    }
   }
 
   @override
   void dispose() {
-    _titleCtrl.removeListener(_onChanged);
-    _descCtrl.removeListener(_onChanged);
-    _pointsCtrl.removeListener(_onChanged);
     _titleCtrl.dispose();
     _descCtrl.dispose();
     _pointsCtrl.dispose();
@@ -74,356 +59,371 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
     super.dispose();
   }
 
-  Future<void> _pickImage(ImageSource source) async {
+  Future<void> _pickImage() async {
+    final appLocalizations = AppLocalizations.of(context)!;
+
+    // Mostrar diálogo para elegir entre cámara y galería
+    final ImageSource? source = await showDialog<ImageSource>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(appLocalizations.selectImageSource),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.camera_alt, color: Color(0xFF4E8138)),
+                title: Text(appLocalizations.camera),
+                onTap: () => Navigator.pop(context, ImageSource.camera),
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.photo_library,
+                  color: Color(0xFF4E8138),
+                ),
+                title: Text(appLocalizations.gallery),
+                onTap: () => Navigator.pop(context, ImageSource.gallery),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (source == null) return; // Usuario canceló
+
     try {
-      final XFile? image = await _picker.pickImage(source: source);
+      final XFile? image = await _picker.pickImage(
+        source: source,
+        maxWidth: 1920,
+        maxHeight: 1080,
+        imageQuality: 85,
+      );
+
       if (image != null) {
         setState(() {
           _selectedImage = File(image.path);
-          _imageCtrl.text = image.path;
+          _imageCtrl.text = image.name;
         });
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${AppLocalizations.of(context)!.errorSelectingImage}: $e',
-            ),
-          ),
+        print(
+          '📸 [Log] Imagen cargada desde ${source == ImageSource.camera ? "cámara" : "galería"}: ${image.path}',
         );
       }
+    } catch (e) {
+      print('❌ Error al seleccionar imagen: $e');
+      _showErrorSnackBar('${appLocalizations.errorSelectingImage}: $e');
     }
   }
 
-  void _showImageSourceDialog() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.selectImageSource),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.camera_alt),
-              title: Text(AppLocalizations.of(context)!.camera),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                _pickImage(ImageSource.camera);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library),
-              title: Text(AppLocalizations.of(context)!.gallery),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                _pickImage(ImageSource.gallery);
-              },
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(AppLocalizations.of(context)!.cancel),
-          ),
-        ],
+  void _showErrorSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.redAccent,
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
-
-    // Requerir que el usuario esté loggeado para crear posts
-    if (!SessionManager.isLoggedIn) {
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(AppLocalizations.of(context)!.loginRequired),
-          content: Text(AppLocalizations.of(context)!.loginToCreateProduct),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(AppLocalizations.of(context)!.cancel),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
-              },
-              child: Text(AppLocalizations.of(context)!.login),
-            ),
-          ],
-        ),
-      );
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) {
+      print('⚠️ [Log] Validación fallida en los campos');
       return;
     }
 
-    // Mostrar loading
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator()),
-    );
+    setState(() => _isLoading = true);
+    final postsService = PostsService();
+    dynamic result;
 
-    final title = _titleCtrl.text.trim();
-    final desc = _descCtrl.text.trim();
-    final points = int.tryParse(_pointsCtrl.text.trim()) ?? 0;
+    try {
+      if (widget.isEditing && widget.product != null) {
+        print('🚀 [Log] Editando producto ID: ${widget.product!.id}');
+        print('📝 Datos a enviar:');
+        print(
+          '   - TradeID/PublicationID: ${widget.product!.tradeId ?? widget.product!.id}',
+        );
+        print('   - Title: ${_titleCtrl.text.trim()}');
+        print('   - Description: ${_descCtrl.text.trim()}');
+        print(
+          '   - Image: ${_selectedImage != null ? _selectedImage!.path : "sin cambios"}',
+        );
 
-    print('📦 ProductCreateScreen - ${_isEditing ? 'Actualizando' : 'Creando'} producto:');
-    print('   Título: $title');
-    print('   Descripción: $desc');
-    print('   Puntos: $points');
-    print('   🖼️ _selectedImage: ${_selectedImage != null ? _selectedImage!.path : "null"}');
+        // Usamos tradeId si existe, si no el ID de publicación
+        final targetId = widget.product!.tradeId ?? widget.product!.id;
 
-    if (_isEditing) {
-      // Actualizar producto existente
-      debugPrint('\n' + '='*80);
-      debugPrint('✏️ ProductCreateScreen - ACTUALIZANDO PRODUCTO');
-      debugPrint('='*80);
-      final product = widget.productToEdit!;
-      debugPrint('📋 Producto original:');
-      debugPrint('   ID: ${product.id}');
-      debugPrint('   Title: ${product.title}');
-      debugPrint('   EcoPoints: ${product.ecoPoints}');
-      debugPrint('📝 Nuevos valores:');
-      debugPrint('   Title: $title');
-      debugPrint('   Description: $desc');
-      debugPrint('   Points: $points');
-      
-      PostsService()
-          .updatePost(
-            publicationId: product.id,
-            title: title,
-            description: desc,
-            imageFile: _selectedImage,
-            ecoPoints: points,
-            tradeId: product.tradeId,
-          )
-          .then((updatedProduct) {
-            debugPrint('\n✅ Producto actualizado recibido de PostsService:');
-            debugPrint('   ID: ${updatedProduct.id}');
-            debugPrint('   Title: ${updatedProduct.title}');
-            debugPrint('   Description: ${updatedProduct.description}');
-            debugPrint('   EcoPoints: ${updatedProduct.ecoPoints}');
-            debugPrint('   ImageURL: ${updatedProduct.imageUrl}');
-            debugPrint('🔙 Cerrando diálogo de progreso y retornando producto...');
-            debugPrint('='*80 + '\n');
-            
-            Navigator.of(context).pop(); // close progress
-            Navigator.of(context).pop(updatedProduct);
-          })
-          .catchError((e) {
-            debugPrint('\n❌ Error al actualizar producto: $e');
-            debugPrint('='*80 + '\n');
-            Navigator.of(context).pop(); // close progress
-            showDialog(
-              context: context,
-              builder: (_) => AlertDialog(
-                title: const Text('Error'),
-                content: Text(
-                  '${AppLocalizations.of(context)!.errorCreatingProduct}: $e',
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('OK'),
-                  ),
-                ],
-              ),
-            );
-          });
-    } else {
-      // Crear nuevo producto
-      PostsService()
-          .createPost(
-            title: title,
-            description: desc,
-            imageFile: _selectedImage,
-            imageUrl: _selectedImage == null ? null : _imageCtrl.text.trim(),
-            ecoPoints: points,
-          )
-          .then((product) {
-            Navigator.of(context).pop(); // close progress
-            Navigator.of(context).pop(product);
-          })
-          .catchError((e) {
-            Navigator.of(context).pop(); // close progress
-            showDialog(
-              context: context,
-              builder: (_) => AlertDialog(
-                title: const Text('Error'),
-                content: Text(
-                  '${AppLocalizations.of(context)!.errorCreatingProduct}: $e',
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('OK'),
-                  ),
-                ],
-              ),
-            );
-          });
+        result = await postsService.updateTradeContent(
+          tradeId: targetId,
+          title: _titleCtrl.text.trim(),
+          description: _descCtrl.text.trim(),
+          imageFile: _selectedImage,
+        );
+
+        print('📦 Resultado de updateTradeContent:');
+        print('   - Tipo: ${result.runtimeType}');
+        if (result is Product) {
+          print('   - ID: ${result.id}');
+          print('   - Title: ${result.title}');
+          print('   - TraderID: ${result.traderId}');
+          print('   - Price: ${result.price}');
+          print('   - ImageURL: ${result.imageUrl}');
+        } else if (result == null) {
+          print('   ⚠️ El backend no devolvió el producto actualizado');
+        }
+      } else {
+        print('🚀 [Log] Creando nuevo producto');
+        print('📝 Datos a enviar:');
+        print('   - Title: ${_titleCtrl.text.trim()}');
+        print('   - Description: ${_descCtrl.text.trim()}');
+        print('   - Price: ${int.tryParse(_pointsCtrl.text) ?? 0}');
+        print(
+          '   - Image: ${_selectedImage != null ? _selectedImage!.path : "sin imagen"}',
+        );
+
+        result = await postsService.createPost(
+          title: _titleCtrl.text.trim(),
+          description: _descCtrl.text.trim(),
+          price: int.tryParse(_pointsCtrl.text) ?? 0,
+          imageFile: _selectedImage,
+        );
+
+        print('📦 Resultado de createPost:');
+        print('   - Tipo: ${result.runtimeType}');
+        if (result is Product) {
+          print('   - ID: ${result.id}');
+          print('   - Title: ${result.title}');
+          print('   - TraderID: ${result.traderId}');
+          print('   - Price: ${result.price}');
+          print('   - ImageURL: ${result.imageUrl}');
+        }
+      }
+
+      // El éxito se determina si el resultado no es nulo y no es un booleano falso
+      final bool success = result != null && result != false;
+
+      if (success) {
+        print('✅ [Log] Operación finalizada con éxito');
+        // Retornar el producto creado/editado para que ecotrader_screen pueda procesarlo
+        if (mounted) Navigator.pop(context, result);
+      } else {
+        print('❌ [Log] El servidor rechazó la operación');
+        _showErrorSnackBar(
+          'El servidor no pudo procesar la solicitud. Revisa tu conexión.',
+        );
+      }
+    } catch (e) {
+      print('🚨 [Log] Excepción en submit: $e');
+      _showErrorSnackBar('Error crítico: ${e.toString()}');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   void _onCancel() {
-    if (!_hasChanges) {
-      Navigator.of(context).pop();
-      return;
-    }
-
-    // Mostrar diálogo de confirmación si hay cambios
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.cancel),
-        content: Text(_isEditing
-            ? AppLocalizations.of(context)!.discardChanges
-            : AppLocalizations.of(context)!.discardProduct),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(AppLocalizations.of(context)!.cancel),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              Navigator.of(context).pop();
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: Text(AppLocalizations.of(context)!.discardBtn, style: const TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     final appLocalizations = AppLocalizations.of(context)!;
-    final isEditing = _isEditing;
-    
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          isEditing ? appLocalizations.editProduct : appLocalizations.newProduct,
-          style: GoogleFonts.montserrat(),
+          widget.isEditing
+              ? appLocalizations.editProduct
+              : appLocalizations.newProduct,
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: _onCancel,
-        ),
+        backgroundColor: const Color(0xFF4E8138),
+        foregroundColor: Colors.white,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: _titleCtrl,
-                decoration: InputDecoration(
-                  labelText: appLocalizations.title,
-                ),
-                validator: (v) => v == null || v.trim().isEmpty
-                    ? appLocalizations.enterTitle
-                    : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _descCtrl,
-                decoration: InputDecoration(
-                  labelText: appLocalizations.description,
-                ),
-                minLines: 2,
-                maxLines: 4,
-                validator: (v) => v == null || v.trim().isEmpty
-                    ? appLocalizations.enterDescription
-                    : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _pointsCtrl,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Ecopoints'),
-              ),
-              const SizedBox(height: 12),
-              // Campo de imagen con botón para seleccionar
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _imageCtrl,
-                      decoration: InputDecoration(
-                        labelText: appLocalizations.imageOptional,
-                        hintText: 'URL o ruta de imagen',
+      body: _isLoading
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFF4E8138)),
+            )
+          : SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24.0),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // --- TÍTULO ---
+                      Text(
+                        appLocalizations.title,
+                        style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
                       ),
-                      readOnly: true,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    icon: const Icon(Icons.add_photo_alternate),
-                    onPressed: _showImageSourceDialog,
-                    tooltip: appLocalizations.selectImage,
-                  ),
-                  if (_selectedImage != null || _imageCtrl.text.isNotEmpty)
-                    IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        setState(() {
-                          _selectedImage = null;
-                          _imageCtrl.clear();
-                          _hasChanges = true;
-                        });
-                      },
-                      tooltip: appLocalizations.clear,
-                    ),
-                ],
-              ),
-              if (_selectedImage != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.file(
-                      _selectedImage!,
-                      height: 150,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _titleCtrl,
+                        decoration: InputDecoration(
+                          hintText: appLocalizations.title,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        validator: (v) =>
+                            v!.isEmpty ? appLocalizations.enterTitle : null,
+                      ),
+                      const SizedBox(height: 20),
+
+                      // --- DESCRIPCIÓN ---
+                      Text(
+                        appLocalizations.description,
+                        style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _descCtrl,
+                        maxLines: 4,
+                        decoration: InputDecoration(
+                          hintText: appLocalizations.description,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+
+                      // --- PUNTOS ---
+                      Text(
+                        'EcoPoints',
+                        style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _pointsCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          hintText: '0',
+                          suffixText: 'EP',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        validator: (v) =>
+                            v!.isEmpty ? appLocalizations.requiredField : null,
+                      ),
+                      const SizedBox(height: 20),
+
+                      // --- IMAGEN ---
+                      Text(
+                        appLocalizations.imageOptional,
+                        style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextFormField(
+                              controller: _imageCtrl,
+                              readOnly: true,
+                              decoration: InputDecoration(
+                                hintText: appLocalizations.nofileSelected,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          IconButton(
+                            onPressed: _pickImage,
+                            icon: const Icon(
+                              Icons.add_a_photo,
+                              color: Color(0xFF4E8138),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      if (_selectedImage != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 15),
+                          child: Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.file(
+                                  _selectedImage!,
+                                  height: 180,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              Positioned(
+                                top: 8,
+                                right: 8,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.red,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: IconButton(
+                                    icon: const Icon(
+                                      Icons.close,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        _selectedImage = null;
+                                        _imageCtrl.clear();
+                                      });
+                                      print('🗑️ [Log] Imagen deseleccionada');
+                                    },
+                                    tooltip: 'Eliminar imagen',
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                      const SizedBox(height: 40),
+
+                      // --- BOTONES ---
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: _onCancel,
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 15,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: Text(appLocalizations.cancel),
+                            ),
+                          ),
+                          const SizedBox(width: 15),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: _submit,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF4E8138),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 15,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: Text(appLocalizations.save),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-              const Spacer(),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _onCancel,
-                      child: Text(appLocalizations.cancel),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: _submit,
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                      ),
-                      child: Text(appLocalizations.save),
-                    ),
-                  ),
-                ],
               ),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 }

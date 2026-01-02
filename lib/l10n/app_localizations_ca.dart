@@ -438,6 +438,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get confirmPasswordRequired => 'Confirma la contrasenya';
 
   @override
+  String get requiredField => 'Camp obligatori';
+
+  @override
   String get save => 'Guardar';
 
   @override
@@ -466,6 +469,9 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get imageOptional => 'Imatge (opcional)';
+
+  @override
+  String get nofileSelected => 'No s\'ha seleccionat cap imatge';
 
   @override
   String get selectImage => 'Seleccionar imatge';

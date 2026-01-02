@@ -437,6 +437,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get confirmPasswordRequired => 'Confirma la contraseña';
 
   @override
+  String get requiredField => 'Campo obligatorio';
+
+  @override
   String get save => 'Guardar';
 
   @override
@@ -465,6 +468,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get imageOptional => 'Imagen (opcional)';
+
+  @override
+  String get nofileSelected => 'No se ha seleccionado ninguna imagen';
 
   @override
   String get selectImage => 'Seleccionar imagen';

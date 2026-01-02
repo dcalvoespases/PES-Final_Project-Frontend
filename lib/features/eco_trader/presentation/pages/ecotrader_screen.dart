@@ -348,10 +348,17 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             _reloadPosts();
 
             if (result is Product) {
-              debugPrint('✅ EcoTraderScreen - Producto creado exitosamente: ${result.title}');
+              debugPrint('✅ EcoTraderScreen - Producto creado exitosamente:');
+              debugPrint('   - ID: ${result.id}');
+              debugPrint('   - Title: ${result.title}');
+              debugPrint('   - TraderID: ${result.traderId}');
+              debugPrint('   - Price: ${result.price}');
+              
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text('${AppLocalizations.of(context)!.productCreated}: ${result.title}'),
               ));
+            } else {
+              debugPrint('⚠️ EcoTraderScreen - El resultado NO es un Product, es: ${result.runtimeType}');
             }
           },
           tooltip: AppLocalizations.of(context)!.createProd,
@@ -510,7 +517,7 @@ class _ProductCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (product.ecoPoints != null && product.ecoPoints! > 0) ...[
+                        if (product.price != null && product.price! > 0) ...[
                           const SizedBox(width: 4),
                           const Icon(
                             Icons.eco,
@@ -519,7 +526,7 @@ class _ProductCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 2),
                           Text(
-                            '${product.ecoPoints}',
+                            '${product.price}',
                             style: GoogleFonts.montserrat(
                               color: const Color(0xFF1B5E20),
                               fontSize: 12,

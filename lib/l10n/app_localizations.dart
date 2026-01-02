@@ -934,6 +934,12 @@ abstract class AppLocalizations {
   /// **'Confirm password'**
   String get confirmPasswordRequired;
 
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'Required Field'**
+  String get requiredField;
+
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
@@ -993,6 +999,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Image (optional)'**
   String get imageOptional;
+
+  /// No description provided for @nofileSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No file selected'**
+  String get nofileSelected;
 
   /// No description provided for @selectImage.
   ///

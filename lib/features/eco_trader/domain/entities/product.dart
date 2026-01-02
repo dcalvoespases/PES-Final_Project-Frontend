@@ -12,7 +12,7 @@ class Product extends Equatable {
   final String title;
   final String description;
   final String imageUrl;
-  final int? ecoPoints; // coste en ecopoints o precio
+  final int? price; // coste en ecopoints o precio
   final String traderId;
   final String? tradeId; // id del trade si viene separado del publication id
 
@@ -21,10 +21,11 @@ class Product extends Equatable {
     required this.title,
     required this.description,
     required this.imageUrl,
-    required this.traderId, this.ecoPoints,
+    required this.traderId, 
+    this.price,
     this.tradeId,
   });
 
   @override
-  List<Object?> get props => [id, title, description, imageUrl, ecoPoints, traderId, tradeId];
+  List<Object?> get props => [id, title, description, imageUrl, price, traderId, tradeId];
 }
