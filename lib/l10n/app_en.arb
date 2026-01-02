@@ -277,6 +277,7 @@
   "coordinates": "Coordinates",
   "getDirections": "Get directions",
   "ecoPointsAbbrev": "pts",
+  "productCatalog": "Product catalog",
   "allUserReviewsTitle": "All reviews",
   "reviewsCount": "{count} reviews",
   "viewAllReviews": "View all reviews"

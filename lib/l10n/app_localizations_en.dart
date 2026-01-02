@@ -778,6 +778,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ecoPointsAbbrev => 'pts';
 
   @override
+  String get productCatalog => 'Product catalog';
+
+  @override
   String get allUserReviewsTitle => 'All reviews';
 
   @override

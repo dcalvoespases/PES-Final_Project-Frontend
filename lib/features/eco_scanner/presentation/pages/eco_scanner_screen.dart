@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../nav_bar.dart';
+import '../../../product_catalog/presentation/pages/product_catalog_screen.dart';
 import '../../domain/entities/waste_detection_response.dart';
 import '../bloc/detect_bloc.dart';
 import '../widgets/camera_preview_widget.dart';
@@ -184,16 +185,31 @@ class _EcoScannerScreenState extends State<EcoScannerScreen>
           backgroundColor: pageBackground,
           elevation: 0,
           automaticallyImplyLeading: false,
-          title: Center(
-            child: Text(
-              AppLocalizations.of(context)!.scannerTitle,
-              style: GoogleFonts.montserrat(
-                color: Colors.black,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
+          title: Text(
+            AppLocalizations.of(context)!.scannerTitle,
+            style: GoogleFonts.montserrat(
+              color: Colors.black,
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
             ),
           ),
+          actions: [
+            IconButton(
+              icon: const Icon(
+                Icons.library_books,
+                color: accentColor,
+                size: 28,
+              ),
+              tooltip: AppLocalizations.of(context)!.productCatalog,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ProductCatalogScreen()),
+                );
+              },
+            ),
+            const SizedBox(width: 8),
+          ],
         ),
         body: BlocListener<DetectBloc, DetectState>(
           listener: (context, state) {
