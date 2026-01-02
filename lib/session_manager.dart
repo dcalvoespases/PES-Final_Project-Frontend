@@ -5,14 +5,14 @@ import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'core/network/api_config.dart';
 
 class SessionManager {
   static bool _isLoggedIn = false;
   static bool get isLoggedIn => _isLoggedIn;
 
   static final _secureStorage = const FlutterSecureStorage();
-  static final String apiIP = dotenv.env['apiIP'] ?? 'localhost';
-  static final String apiURI = 'http://$apiIP:3001/api/users';
+  static String get apiURI => ApiConfig.apiUsers;
   static const String _tokenKey = 'jwt_token';
 
   static void login() => _isLoggedIn = true;
@@ -81,9 +81,18 @@ class SessionManager {
 
   static Future<Map<String, dynamic>?> getUserById(String id) async {
     try {
-      final response = await getWithAuth('$apiURI/$id');
+      final url = '$apiURI/$id';
+      print('DEBUG: Fetching user from $url');
+      final response = await getWithAuth(url);
+      print('DEBUG: getUserById response status: ${response.statusCode}');
       if (response.statusCode == 200) {
-        return jsonDecode(response.body);
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map && decoded.containsKey('data') && decoded['data'] is Map) {
+          return Map<String, dynamic>.from(decoded['data']);
+        }
+        return decoded is Map<String, dynamic> ? decoded : null;
+      } else {
+        print('DEBUG: getUserById failed with body: ${response.body}');
       }
     } catch (e) {
       debugPrint('Error fetching user by id: $e');
@@ -93,9 +102,13 @@ class SessionManager {
 
   static Future<Map<String, dynamic>> getUserProfile() async {
     try {
-      final response = await getWithAuth('$apiURI/profile');
+      final response = await getWithAuth('$apiURI/me');
       if (response.statusCode == 200) {
-        return jsonDecode(response.body);
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map && decoded.containsKey('data') && decoded['data'] is Map) {
+          return Map<String, dynamic>.from(decoded['data']);
+        }
+        return decoded is Map<String, dynamic> ? decoded : {};
       }
     } catch (e) {
       debugPrint('Error fetching user profile: $e');

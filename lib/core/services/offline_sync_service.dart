@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import '../../../Chats/services/chat_service.dart';
-import '../../../Chats/entities/user.dart';
+import '../../Chats/services/chat_service.dart';
+import '../../Chats/entities/user.dart';
+import '../../Chats/entities/chat.dart';
+import '../utils/snackbar_service.dart';
 
 class OfflineSyncService {
   static Database? _db;
@@ -86,6 +88,10 @@ class OfflineSyncService {
 
     if (syncedCount > 0) {
       print('DEBUG: $syncedCount mensajes sincronizados con éxito');
+      SnackbarService.showNotification(
+        title: 'Sincronización completada',
+        message: 'Se han enviado $syncedCount mensajes pendientes.',
+      );
     }
   }
 
@@ -95,29 +101,32 @@ class OfflineSyncService {
 
   // ========== CACHÉ DE CHATS ==========
 
-  static Future<void> saveChatsToCache(List<Map<String, dynamic>> chatsJson) async {
+  static Future<void> saveChatsToCache(List<Chat> chats) async {
     if (_db == null) return;
     final batch = _db!.batch();
     
-    // Limpiar caché antigua (opcional, o podrías hacer upsert)
+    // Limpiar caché antigua
     batch.delete('cached_chats');
     
-    for (var chat in chatsJson) {
-      final id = (chat['chat_id'] ?? chat['id'] ?? '').toString();
-      if (id.isNotEmpty) {
-        batch.insert('cached_chats', {
-          'id': id,
-          'data': json.encode(chat),
-          'updatedAt': DateTime.now().toIso8601String(),
-        });
-      }
+    for (var chat in chats) {
+      batch.insert('cached_chats', {
+        'id': chat.id,
+        'data': json.encode(chat.toJson()),
+        'updatedAt': DateTime.now().toIso8601String(),
+      });
     }
     await batch.commit(noResult: true);
   }
 
-  static Future<List<Map<String, dynamic>>> getCachedChats() async {
+  static Future<List<dynamic>> getCachedChatsRaw() async {
     if (_db == null) return [];
     final List<Map<String, dynamic>> maps = await _db!.query('cached_chats', orderBy: 'updatedAt DESC');
-    return maps.map((m) => json.decode(m['data']) as Map<String, dynamic>).toList();
+    return maps.map((m) => json.decode(m['data'])).toList();
+  }
+
+  // Helper para el controlador
+  static Future<List<Chat>> getCachedChats(User currentUser) async {
+    final raw = await getCachedChatsRaw();
+    return raw.map((json) => Chat.fromJson(Map<String, dynamic>.from(json), currentUser)).toList();
   }
 }
