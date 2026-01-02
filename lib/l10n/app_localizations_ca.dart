@@ -85,7 +85,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get logoutButton => 'Tanca sessió';
 
   @override
-  String get scannerTitle => 'Eco-Scanner';
+  String get scannerTitle => 'EcoScanner';
 
   @override
   String get scannerPlaceholder =>

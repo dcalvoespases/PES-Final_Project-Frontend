@@ -10,6 +10,8 @@ class ChatController extends ChangeNotifier {
   final User currentUser;
   List<Message> messages = [];
   bool isLoading = false;
+  bool isLoadingMore = false;
+  bool hasMore = true;
   String? error;
 
   final SocketIOClient _socket = SocketIOClient();
@@ -50,10 +52,36 @@ class ChatController extends ChangeNotifier {
 
     try {
       messages = await ChatService.getMessages(chat.id, currentUser, limit: limit);
+      hasMore = messages.length >= limit;
     } catch (e) {
       error = e.toString();
     } finally {
       isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadMoreMessages({int limit = 50}) async {
+    if (isLoadingMore || !hasMore) return;
+    isLoadingMore = true;
+    notifyListeners();
+
+    try {
+      final moreMessages = await ChatService.getMessages(
+        chat.id,
+        currentUser,
+        limit: limit,
+        // offset: messages.length, // If backend supports offset
+      );
+      if (moreMessages.isEmpty) {
+        hasMore = false;
+      } else {
+        messages.insertAll(0, moreMessages);
+      }
+    } catch (e) {
+      error = e.toString();
+    } finally {
+      isLoadingMore = false;
       notifyListeners();
     }
   }

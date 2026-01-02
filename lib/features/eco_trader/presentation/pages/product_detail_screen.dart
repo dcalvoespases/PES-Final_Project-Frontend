@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../Chats/chat_controller.dart';
-import '../../../../Chats/chat_screen.dart';
-import '../../../../Chats/chat_service.dart';
-import '../../../../Chats/chats_controller.dart';
-import '../../../../l10n/app_localizations.dart';
-import '../../../../session_manager.dart';
+import 'package:peskaos_front/Chats/controllers/chat_controller.dart';
+import 'package:peskaos_front/Chats/screens/chat_screen.dart';
+import 'package:peskaos_front/Chats/services/chat_service.dart';
+import 'package:peskaos_front/Chats/controllers/chats_controller.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'package:peskaos_front/session_manager.dart';
 import '../../data/posts_service.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/trader_user.dart';

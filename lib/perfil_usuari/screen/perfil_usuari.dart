@@ -93,7 +93,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => ReportUserScreen(
-                                userId: userCtrl.user!.id,
+                                userId: userCtrl.user!.uid,
                               ),
                             ),
                           );
@@ -114,7 +114,7 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => BlockUserScreen(
-                                userId: userCtrl.user!.id,
+                                userId: userCtrl.user!.uid,
                               ),
                             ),
                           );

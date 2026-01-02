@@ -85,7 +85,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get logoutButton => 'Cerrar sesión';
 
   @override
-  String get scannerTitle => 'Eco-Scanner';
+  String get scannerTitle => 'EcoScanner';
 
   @override
   String get scannerPlaceholder =>

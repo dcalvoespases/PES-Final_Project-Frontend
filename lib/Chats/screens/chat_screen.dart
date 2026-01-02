@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../controllers/chat_controller.dart';
 import '../entities/chat.dart';
+import '../services/chat_service.dart';
 
 class ChatScreen extends StatefulWidget {
   final Chat chat;
@@ -162,26 +163,6 @@ class _ChatScreenState extends State<ChatScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             color: Colors.black12,
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _textController,
-                    decoration: InputDecoration(
-                      hintText: AppLocalizations.of(context)!.typeMessage,
-                      border: InputBorder.none,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(
-                    Icons.send,
-                    color: Colors.white,
-                  ),
-                  onPressed: _sendMessage,
-                ),
-              ],
-            ),
             child: SafeArea(
               child: Row(
                 children: [

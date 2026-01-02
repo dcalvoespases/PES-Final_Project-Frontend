@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import '../../../Chats/chat_service.dart';
+import '../../../Chats/services/chat_service.dart';
+import '../../../Chats/entities/user.dart';
 
 class OfflineSyncService {
   static Database? _db;
@@ -69,9 +70,9 @@ class OfflineSyncService {
         await ChatService.sendMessage(
           msg['chatId'],
           msg['content'],
-          msg['senderId'],
-          msg['receiverId'],
-          mediaUrls: List<String>.from(json.decode(msg['media'])),
+          User(id: msg['senderId'], username: ''),
+          User(id: msg['receiverId'], username: ''),
+          media: List<String>.from(json.decode(msg['media'])),
         );
         // Si se envía con éxito, eliminar de la cola
         await _db!.delete('pending_messages', where: 'id = ?', whereArgs: [msg['id']]);
