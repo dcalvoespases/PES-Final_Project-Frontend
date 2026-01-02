@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../entities/chat.dart';
 import '../entities/message.dart';
@@ -19,6 +20,7 @@ class ChatController extends ChangeNotifier {
   String? error;
 
   final SocketIOClient _socket = SocketIOClient();
+  StreamSubscription? _syncSubscription;
 
   ChatController({
     required this.chat,
@@ -28,6 +30,13 @@ class ChatController extends ChangeNotifier {
     _initSocket();
     connectivity?.addListener(_onConnectivityChanged);
     
+    _syncSubscription = OfflineSyncService.syncStream.listen((chatId) {
+      if (chatId == chat.id) {
+        print('Mensaje sincronizado offline para este chat, refrescando...');
+        loadMessages(silent: true);
+      }
+    });
+
     // Listener para reconexión del socket
     _socket.on('connect', (_) {
       print('Socket reconectado en ChatController, refrescando mensajes...');
@@ -44,6 +53,7 @@ class ChatController extends ChangeNotifier {
   @override
   void dispose() {
     connectivity?.removeListener(_onConnectivityChanged);
+    _syncSubscription?.cancel();
     _socket.off('connect');
     _socket.removeMessageListener(_onNewMessage);
     super.dispose();
@@ -51,8 +61,55 @@ class ChatController extends ChangeNotifier {
 
   void _onConnectivityChanged() {
     if (connectivity?.isOnline ?? false) {
-      // Al recuperar conexión, refrescar mensajes
+      // Al recuperar conexión, intentar enviar los pendientes locales primero
+      _resendPendingMessages();
+      // Y refrescar el resto
       loadMessages(silent: true);
+    }
+  }
+
+  Future<void> _resendPendingMessages() async {
+    // Buscamos mensajes que estén en estado pending o failed
+    final pending = messages.where((m) => 
+      m.status == MessageStatus.pending || m.status == MessageStatus.failed
+    ).toList();
+    
+    if (pending.isEmpty) return;
+
+    for (var msg in pending) {
+      try {
+        // Cambiar a "sending" para feedback visual
+        final index = messages.indexOf(msg);
+        if (index != -1) {
+          messages[index].status = MessageStatus.sending;
+          notifyListeners();
+        }
+
+        final sentMsg = await ChatService.sendMessage(
+          chat.id, 
+          msg.text, 
+          currentUser, 
+          chat.other, 
+          media: msg.mediaUrls
+        );
+
+        // Reemplazar el mensaje en la lista con el real del servidor
+        if (index != -1) {
+          messages[index] = sentMsg;
+          notifyListeners();
+        }
+
+        // Eliminar de la cola offline para evitar que OfflineSyncService lo envíe otra vez
+        await OfflineSyncService.deleteQueuedMessage(chat.id, msg.text);
+        
+      } catch (e) {
+        print('Error re-enviando mensaje pendiente: $e');
+        final index = messages.indexOf(msg);
+        if (index != -1) {
+          messages[index].status = MessageStatus.failed;
+          notifyListeners();
+        }
+      }
     }
   }
 
@@ -75,6 +132,26 @@ class ChatController extends ChangeNotifier {
             m.status = MessageStatus.read;
           }
         }
+        notifyListeners();
+      }
+      return;
+    }
+
+    if (payload['type'] == 'message_deleted') {
+      final msgId = payload['message_id'] ?? payload['id'];
+      final index = messages.indexWhere((m) => m.id == msgId);
+      if (index != -1) {
+        // Actualizar a mensaje eliminado (Soft Delete)
+        final oldMsg = messages[index];
+        messages[index] = Message(
+          id: oldMsg.id,
+          sender: oldMsg.sender,
+          receiver: oldMsg.receiver,
+          text: 'Mensaje eliminado',
+          timestamp: oldMsg.timestamp,
+          status: oldMsg.status,
+          isDeleted: true,
+        );
         notifyListeners();
       }
       return;
@@ -142,8 +219,24 @@ class ChatController extends ChangeNotifier {
 
     try {
       final fetchedMessages = await ChatService.getMessages(chat.id, currentUser, limit: limit);
-      // El backend devuelve los más nuevos primero, los revertimos para mostrarlos cronológicamente
-      messages = fetchedMessages.reversed.toList();
+      final newMessages = fetchedMessages.reversed.toList();
+      
+      // Preservar mensajes locales que aún no se han enviado (pending, sending, failed)
+      final localPending = messages.where((m) => 
+        m.status == MessageStatus.pending || 
+        m.status == MessageStatus.sending || 
+        m.status == MessageStatus.failed
+      ).toList();
+
+      // Evitar duplicados: si un mensaje local ya está en los nuevos del servidor, quitarlo de localPending
+      localPending.removeWhere((lp) => newMessages.any((nm) => 
+        nm.id == lp.id || (nm.text == lp.text && nm.sender.id == lp.sender.id && (nm.timestamp.difference(lp.timestamp).inSeconds.abs() < 60))
+      ));
+
+      messages = [...newMessages, ...localPending];
+      // Ordenar por timestamp por si acaso
+      messages.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+      
       hasMore = fetchedMessages.length >= limit;
     } catch (e) {
       if (!silent) error = e.toString();
@@ -212,13 +305,68 @@ class ChatController extends ChangeNotifier {
           receiverId: chat.other.id,
           media: media,
         );
-        // El mensaje se queda en estado "sending" visualmente
+        // El mensaje se queda en estado "pending" visualmente
+        final index = messages.indexWhere((m) => m.id == tempId);
+        if (index != -1) {
+          messages[index].status = MessageStatus.pending;
+        }
       }
       notifyListeners();
     } catch (e) {
-      // Si falla el envío pero estamos online, marcar error o dejar en cola
+      // Si falla el envío pero estamos online, marcar error
+      final index = messages.indexWhere((m) => m.id == tempId);
+      if (index != -1) {
+        messages[index].status = MessageStatus.failed;
+      }
       error = e.toString();
       notifyListeners();
+    }
+  }
+
+  Future<void> resendMessage(Message message) async {
+    // Eliminar el mensaje fallido de la lista para re-insertarlo como "sending"
+    messages.removeWhere((m) => m.id == message.id);
+    notifyListeners();
+    
+    // Re-enviar usando la lógica normal
+    await sendMessage(message.text, media: message.mediaUrls);
+  }
+
+  void cancelMessage(Message message) {
+    messages.removeWhere((m) => m.id == message.id);
+    notifyListeners();
+  }
+
+  Future<void> deleteMessage(String messageId) async {
+    final index = messages.indexWhere((m) => m.id == messageId);
+    if (index == -1) return;
+
+    final message = messages[index];
+    
+    // Validar límite de 5 minutos localmente para mejor UX
+    final difference = DateTime.now().difference(message.timestamp);
+    if (difference.inMinutes >= 5) {
+      throw Exception('El tiempo para eliminar este mensaje (5 min) ha expirado.');
+    }
+
+    try {
+      await ChatService.deleteMessage(chat.id, messageId);
+      
+      // Actualizar localmente (Soft Delete)
+      messages[index] = Message(
+        id: message.id,
+        sender: message.sender,
+        receiver: message.receiver,
+        text: 'Mensaje eliminado',
+        timestamp: message.timestamp,
+        status: message.status,
+        isDeleted: true,
+      );
+      notifyListeners();
+    } catch (e) {
+      error = e.toString();
+      notifyListeners();
+      rethrow;
     }
   }
 

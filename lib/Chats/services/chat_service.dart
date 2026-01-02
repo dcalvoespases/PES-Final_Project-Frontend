@@ -342,4 +342,27 @@ class ChatService {
       );
     }).toList();
   }
+
+  static Future<void> deleteMessage(String chatId, String messageId) async {
+    final token = await _requireToken();
+    
+    // Endpoint confirmado por el usuario
+    final uri = _buildUri('/chats/messages/$messageId');
+    
+    print('DEBUG: Intentando eliminar mensaje en: $uri');
+    final res = await http.delete(uri, headers: _headers(token)).timeout(_timeout);
+    
+    if (res.statusCode == 200 || res.statusCode == 204) {
+      print('DEBUG: Mensaje eliminado con éxito');
+      return;
+    }
+    
+    // Manejo de errores específicos del backend
+    final body = res.body;
+    if (body.contains('DELETE_TIME_EXPIRED')) {
+      throw Exception('El tiempo para eliminar este mensaje (5 min) ha expirado.');
+    }
+    
+    throw Exception('Error al eliminar mensaje (${res.statusCode}): $body');
+  }
 }

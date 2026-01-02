@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -154,33 +155,7 @@ class MyApp extends StatelessWidget {
                     return Stack(
                       children: [
                         child!,
-                        Consumer<ConnectivityController>(
-                          builder: (context, connectivity, _) {
-                            if (connectivity.isOnline) return const SizedBox.shrink();
-                            return Positioned(
-                              top: MediaQuery.of(context).padding.top,
-                              left: 0,
-                              right: 0,
-                              child: Material(
-                                color: Colors.red[700],
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                                  child: const Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(Icons.wifi_off, color: Colors.white, size: 16),
-                                      SizedBox(width: 8),
-                                      Text(
-                                        'Sin conexión a Internet',
-                                        style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+                        const ConnectivityBanner(),
                       ],
                     );
                   },
@@ -189,6 +164,90 @@ class MyApp extends StatelessWidget {
               },
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+class ConnectivityBanner extends StatefulWidget {
+  const ConnectivityBanner({super.key});
+
+  @override
+  State<ConnectivityBanner> createState() => _ConnectivityBannerState();
+}
+
+class _ConnectivityBannerState extends State<ConnectivityBanner> {
+  bool _isVisible = false;
+  Timer? _hideTimer;
+  bool _wasOffline = false;
+  bool _isShowingOnline = false;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _hideTimer?.cancel();
+    super.dispose();
+  }
+
+  void _showBanner(bool isOnline) {
+    setState(() {
+      _isVisible = true;
+      _isShowingOnline = isOnline;
+    });
+
+    _hideTimer?.cancel();
+    _hideTimer = Timer(const Duration(seconds: 5), () {
+      if (mounted) {
+        setState(() => _isVisible = false);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isOnline = context.watch<ConnectivityController>().isOnline;
+
+    // Detectar cambio de online -> offline
+    if (!isOnline && !_wasOffline) {
+      _wasOffline = true;
+      _showBanner(false);
+    } 
+    // Detectar cambio de offline -> online
+    else if (isOnline && _wasOffline) {
+      _wasOffline = false;
+      _showBanner(true);
+    }
+
+    if (!_isVisible) return const SizedBox.shrink();
+
+    final Color backgroundColor = _isShowingOnline ? Colors.green[700]! : Colors.red[700]!;
+    final String message = _isShowingOnline ? 'Conexión restablecida' : 'Sin conexión a Internet';
+    final IconData icon = _isShowingOnline ? Icons.wifi : Icons.wifi_off;
+
+    return Positioned(
+      top: MediaQuery.of(context).padding.top,
+      left: 0,
+      right: 0,
+      child: Material(
+        color: backgroundColor,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: Colors.white, size: 16),
+              const SizedBox(width: 8),
+              Text(
+                message,
+                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -11,6 +11,8 @@ import '../utils/snackbar_service.dart';
 class OfflineSyncService {
   static Database? _db;
   static StreamSubscription<List<ConnectivityResult>>? _subscription;
+  static final StreamController<String> _syncController = StreamController<String>.broadcast();
+  static Stream<String> get syncStream => _syncController.stream;
 
   static Future<void> initialize() async {
     _db = await openDatabase(
@@ -41,6 +43,13 @@ class OfflineSyncService {
     });
   }
 
+  static Future<void> deleteQueuedMessage(String chatId, String content) async {
+    await _db?.delete('pending_messages', 
+      where: 'chatId = ? AND content = ?', 
+      whereArgs: [chatId, content]
+    );
+  }
+
   static Future<void> queueMessage({
     required String chatId,
     required String content,
@@ -68,6 +77,12 @@ class OfflineSyncService {
     int syncedCount = 0;
 
     for (var msg in pending) {
+      // Si el chat está abierto actualmente, dejamos que el ChatController lo gestione
+      // para evitar duplicados y asegurar una actualización de UI inmediata.
+      if (ChatService.activeChatId == msg['chatId']) {
+        continue;
+      }
+
       try {
         await ChatService.sendMessage(
           msg['chatId'],
@@ -78,6 +93,7 @@ class OfflineSyncService {
         );
         // Si se envía con éxito, eliminar de la cola
         await _db!.delete('pending_messages', where: 'id = ?', whereArgs: [msg['id']]);
+        _syncController.add(msg['chatId']);
         syncedCount++;
       } catch (e) {
         print('DEBUG: Error sincronizando mensaje: $e');

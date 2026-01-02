@@ -11,6 +11,7 @@ class Message {
   final List<String> mediaUrls;
   final DateTime timestamp;
   MessageStatus status;
+  final bool isDeleted;
 
   Message({
     required this.id,
@@ -20,6 +21,7 @@ class Message {
     required this.timestamp,
     this.mediaUrls = const [],
     this.status = MessageStatus.pending,
+    this.isDeleted = false,
   });
 
   factory Message.fromJson({
@@ -29,6 +31,7 @@ class Message {
   }) {
     final statusStr = (json['status'] ?? '').toString().toUpperCase();
     MessageStatus status = MessageStatus.sent;
+    final bool isDeleted = (json['is_deleted'] == true || json['isDeleted'] == true);
 
     if (statusStr == 'PENDING') status = MessageStatus.pending;
     if (statusStr == 'SENDING') status = MessageStatus.sending;
@@ -40,7 +43,7 @@ class Message {
       id: (json['message_id'] ?? json['id'] ?? json['_id'] ?? '').toString(),
       sender: sender,
       receiver: receiver,
-      text: (json['content'] ?? json['text'] ?? '').toString(),
+      text: isDeleted ? 'Mensaje eliminado' : (json['content'] ?? json['text'] ?? '').toString(),
       mediaUrls: (json['media'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
@@ -48,6 +51,7 @@ class Message {
       timestamp: DateTime.tryParse((json['created_at'] ?? json['createdAt'] ?? json['timestamp'] ?? '').toString()) ??
           DateTime.now(),
       status: status,
+      isDeleted: isDeleted,
     );
   }
 
