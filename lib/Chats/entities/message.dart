@@ -1,7 +1,7 @@
 // message.dart
 import 'user.dart';
 
-enum MessageStatus { sending, sent, delivered, read }
+enum MessageStatus { pending, sending, sent, delivered, read, failed }
 
 class Message {
   final String id;
@@ -19,7 +19,7 @@ class Message {
     required this.text,
     required this.timestamp,
     this.mediaUrls = const [],
-    this.status = MessageStatus.sending,
+    this.status = MessageStatus.pending,
   });
 
   factory Message.fromJson({
@@ -27,22 +27,27 @@ class Message {
     required User sender,
     required User receiver,
   }) {
+    final statusStr = (json['status'] ?? '').toString().toUpperCase();
+    MessageStatus status = MessageStatus.sent;
+
+    if (statusStr == 'PENDING') status = MessageStatus.pending;
+    if (statusStr == 'SENDING') status = MessageStatus.sending;
+    if (statusStr == 'DELIVERED') status = MessageStatus.delivered;
+    if (statusStr == 'READ' || json['is_read'] == true || json['read'] == true) status = MessageStatus.read;
+    if (statusStr == 'FAILED') status = MessageStatus.failed;
+
     return Message(
-      id: json['message_id']?.toString() ?? '',
+      id: (json['message_id'] ?? json['id'] ?? json['_id'] ?? '').toString(),
       sender: sender,
       receiver: receiver,
-      text: json['content']?.toString() ?? '',
+      text: (json['content'] ?? json['text'] ?? '').toString(),
       mediaUrls: (json['media'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],
-      timestamp: DateTime.tryParse(json['created_at']?.toString() ?? '') ??
+      timestamp: DateTime.tryParse((json['created_at'] ?? json['createdAt'] ?? json['timestamp'] ?? '').toString()) ??
           DateTime.now(),
-      status: json['is_read'] == true
-          ? MessageStatus.read
-          : (json['delivered'] == true
-              ? MessageStatus.delivered
-              : MessageStatus.sent),
+      status: status,
     );
   }
 
