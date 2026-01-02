@@ -144,6 +144,7 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
         );
         print('   - Title: ${_titleCtrl.text.trim()}');
         print('   - Description: ${_descCtrl.text.trim()}');
+        print('   - PointsPrice: ${int.tryParse(_pointsCtrl.text)}');
         print(
           '   - Image: ${_selectedImage != null ? _selectedImage!.path : "sin cambios"}',
         );
@@ -151,10 +152,14 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
         // Usamos tradeId si existe, si no el ID de publicación
         final targetId = widget.product!.tradeId ?? widget.product!.id;
 
+        // Parsear el precio - solo enviar si hay un valor válido
+        final newPrice = int.tryParse(_pointsCtrl.text);
+
         result = await postsService.updateTradeContent(
           tradeId: targetId,
           title: _titleCtrl.text.trim(),
           description: _descCtrl.text.trim(),
+          pointsPrice: newPrice,
           imageFile: _selectedImage,
         );
 
