@@ -6,11 +6,18 @@ class RewardCardWidget extends StatelessWidget {
   final Reward reward;
   final VoidCallback onTap;
 
-  const RewardCardWidget({required this.reward, required this.onTap, super.key,
+  const RewardCardWidget({
+    required this.reward,
+    required this.onTap,
+    super.key,
   });
 
   @override
   Widget build(BuildContext context) {
+    final String? heroImage = reward.imageUrls.isNotEmpty
+        ? reward.imageUrls.first
+        : null;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -33,51 +40,92 @@ class RewardCardWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 📷 Imagen
-            ClipRRect(
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(12),
-                topRight: Radius.circular(12),
-              ),
-              child: Container(
-                width: double.infinity,
-                height: 72,
-                color: Colors.grey[200],
-                child: reward.imageUrls.isNotEmpty
-                    ? (() {
-                        final url = reward.imageUrls.first;
-                        if (url.startsWith('assets/') || url.contains('via.placeholder.com')) {
-                          return Image.asset(
-                            'assets/images/ecomap_logo.png',
-                            fit: BoxFit.cover,
-                          );
-                        }
-                        return Image.network(
-                          url,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Center(
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12),
+                  ),
+                  child: Container(
+                    width: double.infinity,
+                    height: 72,
+                    color: Colors.grey[200],
+                    child: heroImage != null
+                        ? (() {
+                            if (heroImage.startsWith('assets/') ||
+                                heroImage.contains('via.placeholder.com')) {
+                              return Image.asset(
+                                'assets/images/ecomap_logo.png',
+                                fit: BoxFit.cover,
+                              );
+                            }
+                            return Image.network(
+                              heroImage,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Center(
+                                child: Icon(
+                                  Icons.image_not_supported,
+                                  color: Colors.grey[400],
+                                  size: 36,
+                                ),
+                              ),
+                            );
+                          })()
+                        : Center(
                             child: Icon(
                               Icons.image_not_supported,
                               color: Colors.grey[400],
                               size: 36,
                             ),
                           ),
-                        );
-                      })()
-                    : Center(
-                        child: Icon(
-                          Icons.image_not_supported,
-                          color: Colors.grey[400],
-                          size: 36,
+                  ),
+                ),
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: (reward.available ? Colors.green : Colors.red)
+                          .withOpacity(0.9),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          reward.available ? Icons.check : Icons.cancel,
+                          size: 12,
+                          color: Colors.white,
                         ),
-                      ),
-              ),
+                        const SizedBox(width: 4),
+                        Text(
+                          reward.available ? 'Disponible' : 'Agotado',
+                          style: GoogleFonts.montserrat(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
 
             // 📝 Contenido (flexible)
             Flexible(
               fit: FlexFit.loose,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

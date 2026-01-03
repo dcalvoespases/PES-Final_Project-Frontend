@@ -6,10 +6,7 @@ import '../../domain/entities/reward.dart';
 class RewardDetailPage extends StatefulWidget {
   final Reward reward;
 
-  const RewardDetailPage({
-    required this.reward,
-    super.key,
-  });
+  const RewardDetailPage({required this.reward, super.key});
 
   @override
   State<RewardDetailPage> createState() => _RewardDetailPageState();
@@ -79,7 +76,8 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                               itemCount: widget.reward.imageUrls.length,
                               itemBuilder: (context, index) {
                                 final url = widget.reward.imageUrls[index];
-                                if (url.startsWith('assets/') || url.contains('via.placeholder.com')) {
+                                if (url.startsWith('assets/') ||
+                                    url.contains('via.placeholder.com')) {
                                   return Image.asset(
                                     'assets/images/ecomap_logo.png',
                                     fit: BoxFit.cover,
@@ -116,6 +114,31 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                               ),
                             ),
                         ],
+                      )
+                    else
+                      Container(
+                        height: 240,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[100],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.image_not_supported,
+                              color: Colors.grey[400],
+                              size: 56,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Sin imagen para este reward',
+                              style: GoogleFonts.montserrat(
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
 
                     // Contenido
@@ -132,6 +155,61 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                               fontWeight: FontWeight.bold,
                               color: Colors.grey[800],
                             ),
+                          ),
+                          const SizedBox(height: 6),
+
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color:
+                                      (widget.reward.available
+                                              ? const Color(0xFF38A83F)
+                                              : Colors.red)
+                                          .withOpacity(0.12),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      widget.reward.available
+                                          ? Icons.check_circle
+                                          : Icons.cancel,
+                                      size: 16,
+                                      color: widget.reward.available
+                                          ? const Color(0xFF38A83F)
+                                          : Colors.red,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      widget.reward.available
+                                          ? 'Available'
+                                          : 'Not available',
+                                      style: GoogleFonts.montserrat(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: widget.reward.available
+                                            ? const Color(0xFF38A83F)
+                                            : Colors.red,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              if (widget.reward.institutionName != null)
+                                Text(
+                                  widget.reward.institutionName!,
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: 13,
+                                    color: Colors.grey[700],
+                                  ),
+                                ),
+                            ],
                           ),
                           const SizedBox(height: 8),
 
@@ -185,7 +263,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
 
                           // Descripción
                           Text(
-                            'Description',
+                            'Reward details',
                             style: GoogleFonts.montserrat(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -194,13 +272,28 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            widget.reward.description,
+                            widget.reward.content ?? widget.reward.description,
                             style: GoogleFonts.montserrat(
                               fontSize: 14,
                               color: Colors.grey[600],
                               height: 1.6,
                             ),
                           ),
+                          if (widget.reward.content != null &&
+                              widget.reward.description.isNotEmpty &&
+                              widget.reward.content !=
+                                  widget.reward.description)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Text(
+                                widget.reward.description,
+                                style: GoogleFonts.montserrat(
+                                  fontSize: 13,
+                                  color: Colors.grey[600],
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
                           const SizedBox(height: 30),
 
                           // Precio en EcoPoints
@@ -211,8 +304,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                               color: const Color(0xFF38A83F).withOpacity(0.1),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: const Color(0xFF38A83F)
-                                    .withOpacity(0.3),
+                                color: const Color(0xFF38A83F).withOpacity(0.3),
                               ),
                             ),
                             child: Column(
@@ -226,8 +318,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                                 ),
                                 const SizedBox(height: 8),
                                 Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.center,
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     const Icon(
                                       Icons.eco,
@@ -261,15 +352,15 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                                       'Redeem feature coming soon!',
                                       style: GoogleFonts.montserrat(),
                                     ),
-                                    backgroundColor:
-                                        const Color(0xFF38A83F),
+                                    backgroundColor: const Color(0xFF38A83F),
                                   ),
                                 );
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF38A83F),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
                                 ),

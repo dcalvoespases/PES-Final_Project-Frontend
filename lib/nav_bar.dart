@@ -15,7 +15,12 @@ class NavBar extends StatelessWidget {
 
   const NavBar({required this.currentScreen, super.key});
 
-  Widget _navItem(BuildContext context, IconData icon, String screen, {double size = 26}) {
+  Widget _navItem(
+    BuildContext context,
+    IconData icon,
+    String screen, {
+    double size = 26,
+  }) {
     final bool isSelected = currentScreen == screen;
 
     return GestureDetector(
@@ -23,7 +28,7 @@ class NavBar extends StatelessWidget {
         if (isSelected) return;
 
         Widget targetScreen;
-        
+
         switch (screen) {
           case 'scanner':
             targetScreen = const EcoScannerScreen();
@@ -49,14 +54,15 @@ class NavBar extends StatelessWidget {
             targetScreen = const HomeScreen();
         }
 
-        
         Navigator.pushReplacement(
           context,
           PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => targetScreen,
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              return child; // Sin animación
-            },
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                targetScreen,
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return child; // Sin animación
+                },
             transitionDuration: Duration.zero,
             reverseTransitionDuration: Duration.zero,
           ),
@@ -91,6 +97,27 @@ class NavBar extends StatelessWidget {
     const Color barColor = Color(0xFF4E8138);
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
+    final authState = context.watch<AuthBloc>().state;
+    final userRole = authState is Authenticated ? authState.user.role : null;
+    final bool isInstitution = userRole == 'institution';
+
+    final destinations = isInstitution
+        ? [
+            {'icon': Icons.storefront, 'screen': 'trader', 'size': 28.0},
+            {'icon': Icons.person_outline, 'screen': 'profile', 'size': 26.0},
+          ]
+        : [
+            {'icon': Icons.qr_code_scanner, 'screen': 'scanner', 'size': 26.0},
+            {'icon': Icons.storefront, 'screen': 'trader', 'size': 26.0},
+            {'icon': Icons.map, 'screen': 'home', 'size': 30.0},
+            {
+              'icon': Icons.chat_bubble_outline,
+              'screen': 'chats',
+              'size': 26.0,
+            },
+            {'icon': Icons.person_outline, 'screen': 'profile', 'size': 26.0},
+          ];
+
     return Container(
       padding: EdgeInsets.only(
         top: 6,
@@ -112,13 +139,16 @@ class NavBar extends StatelessWidget {
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _navItem(context, Icons.qr_code_scanner, 'scanner'),
-          _navItem(context, Icons.storefront, 'trader'),
-          _navItem(context, Icons.map, 'home', size: 30),
-          _navItem(context, Icons.chat_bubble_outline, 'chats'),
-          _navItem(context, Icons.person_outline, 'profile'),
-        ],
+        children: destinations
+            .map(
+              (dest) => _navItem(
+                context,
+                dest['icon'] as IconData,
+                dest['screen'] as String,
+                size: (dest['size'] as double?) ?? 26,
+              ),
+            )
+            .toList(),
       ),
     );
   }
