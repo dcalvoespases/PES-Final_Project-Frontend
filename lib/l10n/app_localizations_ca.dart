@@ -811,10 +811,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get ecoPointsAbbrev => 'pts';
 
   @override
-  String get discardChanges => '¿Descartar els canvis sense guardar?';
+  String get discardChanges => 'Descartar els canvis sense guardar?';
 
   @override
-  String get discardProduct => '¿Descartar el producte sense crear?';
+  String get discardProduct => 'Descartar el producte sense crear?';
 
   @override
   String get editProduct => 'Editar producte';
