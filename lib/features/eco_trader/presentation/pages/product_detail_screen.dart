@@ -159,8 +159,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('¿Estás seguro?'),
-        content: const Text(
-          'Esta acción eliminará permanentemente la publicación.',
+        content: Text(
+          AppLocalizations.of(context)!.deleteProductConfirm,
         ),
         actions: [
           TextButton(
