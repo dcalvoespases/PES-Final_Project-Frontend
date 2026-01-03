@@ -169,7 +169,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+            child: Text(
+              AppLocalizations.of(context)!.deleteProductButton,
+              style: const TextStyle(color: Colors.red),
+            ),
           ),
         ],
       ),
