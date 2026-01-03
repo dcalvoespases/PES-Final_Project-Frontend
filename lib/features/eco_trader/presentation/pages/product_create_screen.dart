@@ -213,7 +213,7 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
         print('❌ [Log] El servidor rechazó la operación');
         final l10n = AppLocalizations.of(context)!;
         _showErrorSnackBar(
-          l10n.serverRequestError,
+          l10n.serverProblemTryAgain,
         );
       }
     } catch (e) {
