@@ -202,7 +202,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         } else {
           setState(() => _deleting = false);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Error al eliminar la publicación')),
+            SnackBar(
+              content: Text(AppLocalizations.of(context)!.deletePostError),
+            ),
           );
         }
       }
