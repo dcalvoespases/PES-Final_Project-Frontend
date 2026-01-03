@@ -593,27 +593,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   if (_isOwner) ...[
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
-                      onPressed: () async {
-                        final result = await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ProductCreateScreen(
-                              isEditing: true,
-                              product: widget.product,
-                            ),
-                          ),
-                        );
-
-                        if (result is Product && mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                '${AppLocalizations.of(context)!.postUpdated}!',
-                              ),
-                            ),
-                          );
-                          Navigator.pop(context, result);
-                        }
+                      onPressed: () {
+                        _editProduct();
                       },
                       icon: const Icon(Icons.edit),
                       label: Text(AppLocalizations.of(context)!.editProduct),
