@@ -9,35 +9,45 @@ class UserActionsController extends ChangeNotifier {
 
   UserActionsController({required this.service});
 
-  /// Reportar a un usuario
-  Future<void> reportUser(String userId, String reason) async {
+  Future<void> reportUser({
+    required String userId,
+    required String reason,
+    String? description,
+  }) async {
     isLoading = true;
     error = null;
     notifyListeners();
 
     try {
-      await service.reportUser(userId, reason);
+      await service.reportUser(
+        userId: userId,
+        reason: reason,
+        description: description,
+      );
     } catch (e) {
-      error = e.toString();
+      error = _mapError(e);
+    } finally {
+      isLoading = false;
+      notifyListeners();
     }
-
-    isLoading = false;
-    notifyListeners();
   }
 
-  /// Bloquear a un usuario
-  Future<void> blockUser(String userId) async {
-    isLoading = true;
-    error = null;
-    notifyListeners();
+  String _mapError(Object error) {
+    final msg = error.toString();
 
-    try {
-      await service.blockUser(userId);
-    } catch (e) {
-      error = e.toString();
+    if (msg.contains('400')) {
+      return 'Motivo inválido o descripción obligatoria.';
+    }
+    if (msg.contains('404')) {
+      return 'Usuario no encontrado.';
+    }
+    if (msg.contains('401')) {
+      return 'Sesión no válida. Vuelve a iniciar sesión.';
+    }
+    if (msg.contains('internet')) {
+      return 'Sin conexión a internet.';
     }
 
-    isLoading = false;
-    notifyListeners();
+    return 'No se pudo enviar el reporte. Inténtalo más tarde.';
   }
 }
