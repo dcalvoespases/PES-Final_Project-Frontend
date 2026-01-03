@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
-
 import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
 
 import '../controllers/user_controller.dart';
-import '../controllers/user_reviews_controller.dart';
 import '../controllers/user_products_controller.dart';
-
+import '../controllers/user_reviews_controller.dart';
 import '../widgets/user_header_info.dart';
-import '../widgets/user_reviews_section.dart';
 import '../widgets/user_products_list.dart';
-
-import 'report_user_screen.dart';
+import '../widgets/user_reviews_section.dart';
 import 'block_user_screen.dart';
+import 'report_user_screen.dart';
 
 class PerfilUsuari extends StatefulWidget {
   final String userId;

@@ -1701,6 +1701,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View all reviews'**
   String get viewAllReviews;
+
+  /// No description provided for @reportInvalidData.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid report data.'**
+  String get reportInvalidData;
+
+  /// No description provided for @reportUserNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'User to report not found.'**
+  String get reportUserNotFound;
+
+  /// No description provided for @genericReportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send report.'**
+  String get genericReportError;
+
+  /// No description provided for @blockSelfError.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot block yourself.'**
+  String get blockSelfError;
+
+  /// No description provided for @blockUserNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'User to block does not exist.'**
+  String get blockUserNotFound;
+
+  /// No description provided for @blockAlreadyBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This user is already blocked.'**
+  String get blockAlreadyBlocked;
+
+  /// No description provided for @genericBlockError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to block user.'**
+  String get genericBlockError;
+
+  /// No description provided for @sessionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid session.'**
+  String get sessionInvalid;
+
+  /// No description provided for @reportFinalConfirmationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to send this report?'**
+  String get reportFinalConfirmationMessage;
 }
 
 class _AppLocalizationsDelegate

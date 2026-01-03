@@ -294,5 +294,15 @@
   "productCatalog": "Catálogo de productos",
   "allUserReviewsTitle": "Todas las valoraciones",
   "reviewsCount": "{count} valoraciones",
-  "viewAllReviews": "Ver todas"
+  "viewAllReviews": "Ver todas",
+
+  "reportInvalidData": "Datos del reporte inválidos.",
+  "reportUserNotFound": "Usuario a reportar no encontrado.",
+  "genericReportError": "Error al enviar el reporte.",
+  "blockSelfError": "No puedes bloquearte a ti mismo.",
+  "blockUserNotFound": "El usuario a bloquear no existe.",
+  "blockAlreadyBlocked": "Este usuario ya está bloqueado.",
+  "genericBlockError": "No se pudo bloquear al usuario.",
+  "sessionInvalid": "Sesión no válida.",
+  "reportFinalConfirmationMessage": "¿Deseas enviar esta denuncia?"
 }
