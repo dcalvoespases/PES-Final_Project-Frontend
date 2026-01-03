@@ -304,5 +304,9 @@
   "blockAlreadyBlocked": "Aquest usuari ja està bloquejat.",
   "genericBlockError": "No s'ha pogut bloquejar l'usuari.",
   "sessionInvalid": "Sessió no vàlida.",
-  "reportFinalConfirmationMessage": "Vols enviar aquesta denúncia?"
+  "reportFinalConfirmationMessage": "Vols enviar aquesta denúncia?",
+
+  "noProductsActive": "No hi ha productes actius",
+  "allProductsTitle": "Tots els productes actius",
+  "showAllProducts": "Veure tots"
 }

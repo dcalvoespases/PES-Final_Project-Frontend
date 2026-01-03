@@ -867,4 +867,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reportFinalConfirmationMessage => '¿Deseas enviar esta denuncia?';
+
+  @override
+  String get noProductsActive => 'No hay productos activos';
+
+  @override
+  String get allProductsTitle => 'Todos los productos activos';
+
+  @override
+  String get showAllProducts => 'Ver todos';
 }

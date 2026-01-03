@@ -869,4 +869,13 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get reportFinalConfirmationMessage => 'Vols enviar aquesta denúncia?';
+
+  @override
+  String get noProductsActive => 'No hi ha productes actius';
+
+  @override
+  String get allProductsTitle => 'Tots els productes actius';
+
+  @override
+  String get showAllProducts => 'Veure tots';
 }

@@ -305,5 +305,9 @@
   "blockAlreadyBlocked": "This user is already blocked.",
   "genericBlockError": "Failed to block user.",
   "sessionInvalid": "Invalid session.",
-  "reportFinalConfirmationMessage": "Do you want to send this report?"
+  "reportFinalConfirmationMessage": "Do you want to send this report?",
+
+  "noProductsActive": "No active products",
+  "allProductsTitle": "All active products",
+  "showAllProducts": "Show all"
 }
