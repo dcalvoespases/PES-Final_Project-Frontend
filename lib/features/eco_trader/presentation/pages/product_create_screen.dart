@@ -211,8 +211,9 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
         if (mounted) Navigator.pop(context, result);
       } else {
         print('❌ [Log] El servidor rechazó la operación');
+        final l10n = AppLocalizations.of(context)!;
         _showErrorSnackBar(
-          'El servidor no pudo procesar la solicitud. Revisa tu conexión.',
+          l10n.serverRequestError,
         );
       }
     } catch (e) {
