@@ -36,15 +36,12 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
     _postsFuture = PostsService().fetchPosts();
   }
 
-  Future<void> _reloadPosts() async {
+  void _reloadPosts() {
+    debugPrint('🔄 EcoTraderScreen._reloadPosts - Recargando publicaciones...');
     setState(() {
       _postsFuture = PostsService().fetchPosts();
     });
-    try {
-      await _postsFuture;
-    } catch (e) {
-      debugPrint('Error reloading posts: $e');
-    }
+    debugPrint('✅ EcoTraderScreen._reloadPosts - setState llamado, _postsFuture actualizado');
   }
 
   Future<void> _ensureTraderLoaded(String id) async {
@@ -94,17 +91,16 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
       child: Scaffold(
         backgroundColor: pageBackground,
         appBar: AppBar(
+          centerTitle: true,
           backgroundColor: pageBackground,
           elevation: 0,
           automaticallyImplyLeading: false,
-          title: Center(
-            child: Text(
-              AppLocalizations.of(context)!.ecotraderTitle,
-                style: GoogleFonts.montserrat(
-                color: Colors.black,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
+          title: Text(
+            AppLocalizations.of(context)!.ecotraderTitle,
+            style: GoogleFonts.montserrat(
+              color: Colors.black,
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
             ),
           ),
           actions: [
@@ -225,17 +221,22 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                         child: FutureBuilder<List<Product>>(
                           future: _postsFuture,
                           builder: (context, snapshot) {
+                            debugPrint('📊 EcoTraderScreen FutureBuilder - ConnectionState: ${snapshot.connectionState}');
+                            
                             if (snapshot.connectionState == ConnectionState.waiting) {
+                              debugPrint('⏳ EcoTraderScreen - Cargando publicaciones...');
                               return const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(accentColor)));
                             }
 
                             if (snapshot.hasError) {
+                              debugPrint('❌ EcoTraderScreen - Error al cargar posts: ${snapshot.error}');
                               return Center(
-                                child: Text('Error cargando publicaciones: ${snapshot.error}', style: GoogleFonts.montserrat(color: Colors.black)),
+                                child: Text(AppLocalizations.of(context)!.loginRequiredMessage, style: GoogleFonts.montserrat(color: Colors.black)),
                               );
                             }
 
                             final posts = snapshot.data ?? [];
+                            debugPrint('📦 EcoTraderScreen - Posts cargados: ${posts.length} publicaciones');
 
                             if (posts.isEmpty) {
                               return Center(
@@ -253,11 +254,15 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                               ),
                               itemBuilder: (context, index) {
                                 final product = posts[index];
+                                debugPrint('🏷️ EcoTraderScreen - Renderizando card ${index + 1}/${posts.length}: ${product.title} (ID: ${product.id}, TraderID: ${product.traderId})');
+                                
                                 // Intentar obtener el trader desde el estado cargado
                                 TraderUser? traderFromState;
                                 try {
                                   traderFromState = state.traders.firstWhere((t) => t.id == product.traderId);
+                                  debugPrint('   👤 Trader encontrado en estado: ${traderFromState.name}');
                                 } catch (_) {
+                                  debugPrint('   ⚠️ Trader no encontrado en estado para ID: ${product.traderId}');
                                   traderFromState = null;
                                 }
 
@@ -271,12 +276,16 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
                                 final TraderUser trader = traderFromState ?? cached ?? TraderUserModel(
                                   id: product.traderId,
-                                  name: 'Usuario',
-                                  username: '',
+                                  name: product.traderId.isNotEmpty ? product.traderId : 'Usuario',
                                   town: '',
+                                  avatarUrl: '', // No usar product.imageUrl como avatar
                                 );
 
-                                return _ProductCard(trader: trader, product: product);
+                                return _ProductCard(
+                                  trader: trader, 
+                                  product: product,
+                                  onNeedsReload: _reloadPosts,
+                                );
                               },
                             );
                           },
@@ -319,21 +328,28 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
               return;
             }
 
+            debugPrint('➕ EcoTraderScreen - Navegando a crear nueva publicación');
             final result = await Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => const ProductCreateScreen(),
             ));
 
+            debugPrint('🔙 EcoTraderScreen - Volviendo de ProductCreateScreen con resultado: $result');
+            // Siempre recargar al volver para mostrar el nuevo post
+            if (!mounted) return;
+            _reloadPosts();
+
             if (result is Product) {
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text('${AppLocalizations.of(context)!.productCreated}: ${result.title}'),
-                ));
-                
-                // Esperar un momento para que el backend procese la nueva publicación
-                // y luego recargar la lista automáticamente
-                await Future.delayed(const Duration(milliseconds: 1000));
-                await _reloadPosts();
-              }
+              debugPrint('✅ EcoTraderScreen - Producto creado exitosamente:');
+              debugPrint('   - ID: ${result.id}');
+              debugPrint('   - Title: ${result.title}');
+              debugPrint('   - TraderID: ${result.traderId}');
+              debugPrint('   - Price: ${result.price}');
+              
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text('${AppLocalizations.of(context)!.productCreated}: ${result.title}'),
+              ));
+            } else {
+              debugPrint('⚠️ EcoTraderScreen - El resultado NO es un Product, es: ${result.runtimeType}');
             }
           },
           tooltip: AppLocalizations.of(context)!.createProd,
@@ -393,8 +409,13 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 class _ProductCard extends StatelessWidget {
   final TraderUser trader;
   final Product product;
+  final VoidCallback onNeedsReload;
 
-  const _ProductCard({required this.trader, required this.product});
+  const _ProductCard({
+    required this.trader, 
+    required this.product,
+    required this.onNeedsReload,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -403,12 +424,17 @@ class _ProductCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () {
+          debugPrint('🔵 EcoTraderScreen - Navegando a detalle del producto: ${product.title} (ID: ${product.id})');
           Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => ProductDetailScreen(product: product, trader: trader),
           )).then((res) {
-            if (res == true) {
-              final parent = context.findAncestorStateOfType<_EcoTraderScreenState>();
-              parent?._reloadPosts();
+            debugPrint('🔄 EcoTraderScreen - Volviendo de ProductDetailScreen con resultado: $res');
+            // res puede ser true (producto eliminado) o un Product (producto editado)
+            if (res == true || res is Product) {
+              debugPrint('✅ EcoTraderScreen - Producto modificado/eliminado, recargando lista...');
+              onNeedsReload();
+            } else {
+              debugPrint('ℹ️ EcoTraderScreen - Sin cambios, no se recarga');
             }
           });
         },
@@ -428,24 +454,9 @@ class _ProductCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                  child: ClipRRect(
+                child: ClipRRect(
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                  child: (product.imageUrl.isEmpty || product.imageUrl.startsWith('assets/') || product.imageUrl.contains('via.placeholder.com'))
-                      ? Image.asset(
-                          'assets/images/ecomap_logo.png',
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        )
-                      : Image.network(
-                          product.imageUrl,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Image.asset(
-                            'assets/images/ecomap_logo.png',
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
+                  child: _buildProductImage(),
                 ),
               ),
               Padding(
@@ -458,31 +469,62 @@ class _ProductCard extends StatelessWidget {
                       style: GoogleFonts.montserrat(
                         color: Colors.black,
                         fontWeight: FontWeight.bold,
+                        fontSize: 14,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Row(
                       children: [
                         CircleAvatar(
                           radius: 10,
                           backgroundColor: Colors.grey[400],
-                          child: const Icon(
-                            Icons.person,
-                            size: 12,
-                            color: Colors.white,
-                          ),
+                          backgroundImage: (trader.avatarUrl.isNotEmpty && 
+                                           !trader.avatarUrl.contains('via.placeholder.com') &&
+                                           !trader.avatarUrl.startsWith('assets/') &&
+                                           trader.avatarUrl.startsWith('http')) 
+                              ? NetworkImage(trader.avatarUrl) 
+                              : null,
+                          child: (trader.avatarUrl.isEmpty || 
+                                  trader.avatarUrl.contains('via.placeholder.com') ||
+                                  trader.avatarUrl.startsWith('assets/'))
+                              ? const Icon(
+                                  Icons.person,
+                                  size: 12,
+                                  color: Colors.white,
+                                )
+                              : null,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             trader.name,
-                            style: GoogleFonts.montserrat(color: Colors.black, fontSize: 12),
+                            style: GoogleFonts.montserrat(
+                              color: Colors.black,
+                              fontSize: 12,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        if (product.price != null && product.price! > 0) ...[
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.eco,
+                            size: 14,
+                            color: Color(0xFF1B5E20),
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            '${product.price}',
+                            style: GoogleFonts.montserrat(
+                              color: const Color(0xFF1B5E20),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ],
@@ -492,6 +534,56 @@ class _ProductCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildProductImage() {
+    debugPrint('🖼️ _ProductCard - Cargando imagen: ${product.imageUrl}');
+    
+    // Si es un asset local
+    if (product.imageUrl.startsWith('assets/')) {
+      debugPrint('📁 Usando asset local para: ${product.title}');
+      return Image.asset(
+        'assets/images/ecomap_logo.png',
+        width: double.infinity,
+        fit: BoxFit.cover,
+      );
+    }
+    
+    // Si está vacío
+    if (product.imageUrl.isEmpty) {
+      debugPrint('📁 URL vacía, usando asset local para: ${product.title}');
+      return Image.asset(
+        'assets/images/ecomap_logo.png',
+        width: double.infinity,
+        fit: BoxFit.cover,
+      );
+    }
+    
+    // Las imágenes del backend vienen como URLs de S3 o URLs externas
+    debugPrint('🌐 Cargando desde red: ${product.imageUrl}');
+    return Image.network(
+      product.imageUrl,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        return Center(
+          child: CircularProgressIndicator(
+            value: loadingProgress.expectedTotalBytes != null
+                ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                : null,
+          ),
+        );
+      },
+      errorBuilder: (context, error, stackTrace) {
+        debugPrint('❌ Error cargando imagen ${product.imageUrl}: $error');
+        return Image.asset(
+          'assets/images/ecomap_logo.png',
+          width: double.infinity,
+          fit: BoxFit.cover,
+        );
+      },
     );
   }
 }

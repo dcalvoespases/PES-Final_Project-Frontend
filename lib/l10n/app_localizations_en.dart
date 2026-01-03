@@ -434,6 +434,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmPasswordRequired => 'Confirm password';
 
   @override
+  String get requiredField => 'Required Field';
+
+  @override
   String get save => 'Save';
 
   @override
@@ -464,6 +467,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageOptional => 'Image (optional)';
 
   @override
+  String get nofileSelected => 'No file selected';
+
+  @override
+  String get selectImage => 'Select image';
+
+  @override
+  String get selectImageSource => 'Select source';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get gallery => 'Gallery';
+
+  @override
+  String get errorSelectingImage => 'Error selecting image';
+
+  @override
   String get deleteProductTitle => 'Delete product';
 
   @override
@@ -482,6 +503,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updatedProfile => 'Profile updated';
+
+  @override
+  String get postUpdated => 'Post updated';
 
   @override
   String get tooShort => 'Too short value';
@@ -777,6 +801,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ecoPointsAbbrev => 'pts';
 
+  @override
+  String get discardChanges => 'Discard changes without saving?';
+
+  @override
+  String get discardProduct => 'Discard the product without creating?';
+
+  @override
+  String get editProduct => 'Edit product';
+
+  @override
+  String get discardBtn => 'Discard';
+  
   @override
   String get productCatalog => 'Product catalog';
 

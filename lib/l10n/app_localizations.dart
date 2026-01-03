@@ -934,6 +934,12 @@ abstract class AppLocalizations {
   /// **'Confirm password'**
   String get confirmPasswordRequired;
 
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'Required Field'**
+  String get requiredField;
+
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
@@ -994,6 +1000,42 @@ abstract class AppLocalizations {
   /// **'Image (optional)'**
   String get imageOptional;
 
+  /// No description provided for @nofileSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No file selected'**
+  String get nofileSelected;
+
+  /// No description provided for @selectImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select image'**
+  String get selectImage;
+
+  /// No description provided for @selectImageSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Select source'**
+  String get selectImageSource;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get gallery;
+
+  /// No description provided for @errorSelectingImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Error selecting image'**
+  String get errorSelectingImage;
+
   /// No description provided for @deleteProductTitle.
   ///
   /// In en, this message translates to:
@@ -1029,6 +1071,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile updated'**
   String get updatedProfile;
+
+  /// No description provided for @postUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Post updated'**
+  String get postUpdated;
 
   /// No description provided for @tooShort.
   ///
@@ -1594,6 +1642,29 @@ abstract class AppLocalizations {
   /// **'pts'**
   String get ecoPointsAbbrev;
 
+  /// No description provided for @discardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes without saving?'**
+  String get discardChanges;
+
+  /// No description provided for @discardProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the product without creating?'**
+  String get discardProduct;
+
+  /// No description provided for @editProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit product'**
+  String get editProduct;
+
+  /// No description provided for @discardBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardBtn;
   /// No description provided for @productCatalog.
   ///
   /// In en, this message translates to:

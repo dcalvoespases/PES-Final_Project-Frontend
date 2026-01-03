@@ -438,6 +438,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get confirmPasswordRequired => 'Confirma la contrasenya';
 
   @override
+  String get requiredField => 'Camp obligatori';
+
+  @override
   String get save => 'Guardar';
 
   @override
@@ -468,6 +471,24 @@ class AppLocalizationsCa extends AppLocalizations {
   String get imageOptional => 'Imatge (opcional)';
 
   @override
+  String get nofileSelected => 'No s\'ha seleccionat cap imatge';
+
+  @override
+  String get selectImage => 'Seleccionar imatge';
+
+  @override
+  String get selectImageSource => 'Seleccionar origen';
+
+  @override
+  String get camera => 'Càmera';
+
+  @override
+  String get gallery => 'Galeria';
+
+  @override
+  String get errorSelectingImage => 'Error en seleccionar la imatge';
+
+  @override
   String get deleteProductTitle => 'Eliminar producte';
 
   @override
@@ -486,6 +507,9 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get updatedProfile => 'Perfil actualitzat';
+
+  @override
+  String get postUpdated => 'Producte actualitzat';
 
   @override
   String get tooShort => 'Valor massa curt';
@@ -786,6 +810,18 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get ecoPointsAbbrev => 'pts';
 
+  @override
+  String get discardChanges => 'Descartar els canvis sense guardar?';
+
+  @override
+  String get discardProduct => 'Descartar el producte sense crear?';
+
+  @override
+  String get editProduct => 'Editar producte';
+
+  @override
+  String get discardBtn => 'Descartar';
+  
   @override
   String get productCatalog => 'Catàleg de productes';
 
