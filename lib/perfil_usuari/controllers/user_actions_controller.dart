@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/user_actions_service.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 
 class UserActionsController extends ChangeNotifier {
   final UserActionsService service;
@@ -9,10 +10,12 @@ class UserActionsController extends ChangeNotifier {
 
   UserActionsController({required this.service});
 
+  // ===== REPORT =====
   Future<void> reportUser({
     required String userId,
     required String reason,
     String? description,
+    required AppLocalizations l10n,
   }) async {
     isLoading = true;
     error = null;
@@ -25,29 +28,47 @@ class UserActionsController extends ChangeNotifier {
         description: description,
       );
     } catch (e) {
-      error = _mapError(e);
+      error = _mapReportError(e, l10n);
     } finally {
       isLoading = false;
       notifyListeners();
     }
   }
 
-  String _mapError(Object error) {
-    final msg = error.toString();
+  // ===== BLOCK =====
+  Future<void> blockUser({
+    required String userId,
+    required AppLocalizations l10n,
+  }) async {
+    isLoading = true;
+    error = null;
+    notifyListeners();
 
-    if (msg.contains('400')) {
-      return 'Motivo inválido o descripción obligatoria.';
+    try {
+      await service.blockUser(userId: userId);
+    } catch (e) {
+      error = _mapBlockError(e, l10n);
+    } finally {
+      isLoading = false;
+      notifyListeners();
     }
-    if (msg.contains('404')) {
-      return 'Usuario no encontrado.';
-    }
-    if (msg.contains('401')) {
-      return 'Sesión no válida. Vuelve a iniciar sesión.';
-    }
-    if (msg.contains('internet')) {
-      return 'Sin conexión a internet.';
-    }
+  }
 
-    return 'No se pudo enviar el reporte. Inténtalo más tarde.';
+  // ===== MAPEO DE ERRORES =====
+  String _mapReportError(Object e, AppLocalizations l10n) {
+    final msg = e.toString();
+    if (msg.contains('400')) return l10n.reportInvalidData;
+    if (msg.contains('404')) return l10n.reportUserNotFound;
+    if (msg.contains('401')) return l10n.sessionInvalid;
+    return l10n.genericReportError;
+  }
+
+  String _mapBlockError(Object e, AppLocalizations l10n) {
+    final msg = e.toString();
+    if (msg.contains('400')) return l10n.blockSelfError;
+    if (msg.contains('404')) return l10n.blockUserNotFound;
+    if (msg.contains('409')) return l10n.blockAlreadyBlocked;
+    if (msg.contains('401')) return l10n.sessionInvalid;
+    return l10n.genericBlockError;
   }
 }

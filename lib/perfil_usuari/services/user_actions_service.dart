@@ -12,6 +12,7 @@ class UserActionsService {
   UserActionsService({http.Client? client})
       : _client = client ?? http.Client();
 
+  // ===== REPORT =====
   Future<void> reportUser({
     required String userId,
     required String reason,
@@ -19,37 +20,45 @@ class UserActionsService {
   }) async {
     final uri = Uri.parse('$_baseUrl/users/report/$userId');
 
-    final payload = <String, dynamic>{
+    final body = {
       'reason': reason,
       if (description != null && description.isNotEmpty)
         'description': description,
     };
 
+    await _post(uri, body: body, successCode: 201);
+  }
+
+  // ===== BLOCK =====
+  Future<void> blockUser({required String userId}) async {
+    final uri = Uri.parse('$_baseUrl/users/block/$userId');
+    await _post(uri, successCode: 200);
+  }
+
+  // ===== CORE HTTP =====
+  Future<void> _post(
+    Uri uri, {
+    Map<String, dynamic>? body,
+    required int successCode,
+  }) async {
     try {
       final response = await _client
           .post(
             uri,
-            headers: await _headers(),
-            body: jsonEncode(payload),
+            headers: _headers(),
+            body: body != null ? jsonEncode(body) : null,
           )
           .timeout(_timeout);
 
-      if (response.statusCode == 201) {
-        return;
-      }
+      if (response.statusCode == successCode) return;
 
-      _throwForStatus(response);
+      _throwForStatus(response.statusCode);
     } on SocketException {
       throw Exception('Sin conexión a internet');
-    } on HttpException {
-      throw Exception('Error HTTP');
-    } on FormatException {
-      throw Exception('Respuesta inválida del servidor');
     }
   }
 
-  Future<Map<String, String>> _headers() async {
-    // Aquí entra auth real si existe
+  Map<String, String> _headers() {
     return {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
@@ -57,20 +66,20 @@ class UserActionsService {
     };
   }
 
-  Never _throwForStatus(http.Response response) {
-    switch (response.statusCode) {
+  Never _throwForStatus(int status) {
+    switch (status) {
       case 400:
-        throw Exception('400 Bad Request');
+        throw Exception('400');
       case 401:
-        throw Exception('401 Unauthorized');
+        throw Exception('401');
       case 404:
-        throw Exception('404 Not Found');
+        throw Exception('404');
+      case 409:
+        throw Exception('409');
       case 500:
-        throw Exception('500 Internal Server Error');
+        throw Exception('500');
       default:
-        throw Exception(
-          'Unexpected error (${response.statusCode})',
-        );
+        throw Exception('Unexpected');
     }
   }
 

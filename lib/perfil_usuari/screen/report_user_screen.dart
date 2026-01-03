@@ -44,16 +44,11 @@ class _ReportUserScreenState extends State<ReportUserScreen> {
 
   static const int _maxDescriptionLength = 500;
 
-  @override
-  void dispose() {
-    _descriptionController.dispose();
-    super.dispose();
-  }
-
   Future<void> _submitReport() async {
     final l10n = AppLocalizations.of(context)!;
     final controller = context.read<UserActionsController>();
 
+    // Validaciones
     if (_selectedReason == null) {
       _showError(l10n.reportReasonRequired);
       return;
@@ -70,10 +65,14 @@ class _ReportUserScreenState extends State<ReportUserScreen> {
       return;
     }
 
+    final confirmed = await _showReportConfirmationDialog(l10n);
+    if (!confirmed) return;
+
     await controller.reportUser(
       userId: widget.userId,
       reason: _selectedReason!.apiValue,
       description: _descriptionController.text.trim(),
+      l10n: l10n,
     );
 
     if (!mounted) return;
@@ -93,6 +92,30 @@ class _ReportUserScreenState extends State<ReportUserScreen> {
     Navigator.pop(context);
   }
 
+  Future<bool> _showReportConfirmationDialog(AppLocalizations l10n) async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        title: Text(l10n.reportUserTitle),
+        content: Text(l10n.reportFinalConfirmationMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.confirm),
+          ),
+        ],
+      ),
+    );
+
+    return result ?? false;
+  }
+
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -100,6 +123,12 @@ class _ReportUserScreenState extends State<ReportUserScreen> {
         backgroundColor: Colors.red,
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _descriptionController.dispose();
+    super.dispose();
   }
 
   @override
@@ -122,17 +151,11 @@ class _ReportUserScreenState extends State<ReportUserScreen> {
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
-              ...ReportReason.values.map(
-                (reason) => RadioListTile<ReportReason>(
-                  value: reason,
-                  groupValue: _selectedReason,
-                  onChanged: controller.isLoading
-                      ? null
-                      : (val) => setState(() => _selectedReason = val),
-                  title: Text(_labelForReason(l10n, reason)),
-                  dense: true,
-                ),
-              ),
+              _buildRadioTile(ReportReason.inappropriateContent, l10n.reportReasonInappropriateContent),
+              _buildRadioTile(ReportReason.harassment, l10n.reportReasonHarassment),
+              _buildRadioTile(ReportReason.fakeProfile, l10n.reportReasonFakeProfile),
+              _buildRadioTile(ReportReason.spam, l10n.reportReasonSpam),
+              _buildRadioTile(ReportReason.other, l10n.reportReasonOther),
               const SizedBox(height: 24),
               Text(
                 l10n.reportDescriptionLabel,
@@ -143,10 +166,16 @@ class _ReportUserScreenState extends State<ReportUserScreen> {
                 controller: _descriptionController,
                 maxLines: 4,
                 maxLength: _maxDescriptionLength,
+                textInputAction: TextInputAction.done,
                 decoration: InputDecoration(
                   hintText: l10n.reportDescriptionHint,
                   border: const OutlineInputBorder(),
                 ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.reportLegalNotice,
+                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
               ),
               const Spacer(),
               SizedBox(
@@ -176,18 +205,13 @@ class _ReportUserScreenState extends State<ReportUserScreen> {
     );
   }
 
-  String _labelForReason(AppLocalizations l10n, ReportReason reason) {
-    switch (reason) {
-      case ReportReason.inappropriateContent:
-        return l10n.reportReasonInappropriateContent;
-      case ReportReason.harassment:
-        return l10n.reportReasonHarassment;
-      case ReportReason.fakeProfile:
-        return l10n.reportReasonFakeProfile;
-      case ReportReason.spam:
-        return l10n.reportReasonSpam;
-      case ReportReason.other:
-        return l10n.reportReasonOther;
-    }
+  Widget _buildRadioTile(ReportReason reason, String label) {
+    return RadioListTile<ReportReason>(
+      value: reason,
+      groupValue: _selectedReason,
+      onChanged: (value) => setState(() => _selectedReason = value),
+      title: Text(label),
+      dense: true,
+    );
   }
 }
