@@ -798,4 +798,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get viewAllReviews => 'Ver todas';
+
+  @override
+  String get reportInvalidData => 'Datos del reporte inválidos.';
+
+  @override
+  String get reportUserNotFound => 'Usuario a reportar no encontrado.';
+
+  @override
+  String get genericReportError => 'Error al enviar el reporte.';
+
+  @override
+  String get blockSelfError => 'No puedes bloquearte a ti mismo.';
+
+  @override
+  String get blockUserNotFound => 'El usuario a bloquear no existe.';
+
+  @override
+  String get blockAlreadyBlocked => 'Este usuario ya está bloqueado.';
+
+  @override
+  String get genericBlockError => 'No se pudo bloquear al usuario.';
+
+  @override
+  String get sessionInvalid => 'Sesión no válida.';
+
+  @override
+  String get reportFinalConfirmationMessage => '¿Deseas enviar esta denuncia?';
 }
