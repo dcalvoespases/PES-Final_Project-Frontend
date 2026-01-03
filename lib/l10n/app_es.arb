@@ -290,5 +290,9 @@
   "blockAlreadyBlocked": "Este usuario ya está bloqueado.",
   "genericBlockError": "No se pudo bloquear al usuario.",
   "sessionInvalid": "Sesión no válida.",
-  "reportFinalConfirmationMessage": "¿Deseas enviar esta denuncia?"
+  "reportFinalConfirmationMessage": "¿Deseas enviar esta denuncia?",
+
+  "noProductsActive": "No hay productos activos",
+  "allProductsTitle": "Todos los productos activos",
+  "showAllProducts": "Ver todos"
 }

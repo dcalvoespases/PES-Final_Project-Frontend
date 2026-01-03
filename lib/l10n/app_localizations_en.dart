@@ -818,4 +818,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportFinalConfirmationMessage =>
       'Do you want to send this report?';
+
+  @override
+  String get noProductsActive => 'No active products';
+
+  @override
+  String get allProductsTitle => 'All active products';
+
+  @override
+  String get showAllProducts => 'Show all';
 }

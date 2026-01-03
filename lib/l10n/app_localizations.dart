@@ -1671,6 +1671,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Do you want to send this report?'**
   String get reportFinalConfirmationMessage;
+
+  /// No description provided for @noProductsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'No active products'**
+  String get noProductsActive;
+
+  /// No description provided for @allProductsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All active products'**
+  String get allProductsTitle;
+
+  /// No description provided for @showAllProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get showAllProducts;
 }
 
 class _AppLocalizationsDelegate
