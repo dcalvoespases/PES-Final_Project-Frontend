@@ -379,7 +379,7 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
                                       });
                                       print('🗑️ [Log] Imagen deseleccionada');
                                     },
-                                    tooltip: 'Eliminar imagen',
+                                    tooltip: appLocalizations.deleteImage,
                                   ),
                                 ),
                               ),
