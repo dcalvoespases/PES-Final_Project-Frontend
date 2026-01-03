@@ -480,6 +480,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get selectImageSource => 'Seleccionar origen';
 
   @override
+  String get deleteImage => 'Eliminar imatge';
+
+  @override
   String get camera => 'Càmera';
 
   @override
@@ -501,6 +504,9 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get deleteProductButton => 'Eliminar producte';
+
+  @override
+  String get deletePostError => 'Error a l\'eliminar la publicació';
 
   @override
   String get editProfile => 'Editar perfil';
@@ -796,6 +802,21 @@ class AppLocalizationsCa extends AppLocalizations {
   String get tapToViewMore => 'Toca per veure més';
 
   @override
+  String get ecoPointsAbbrev => 'pts';
+
+  @override
+  String get discardChanges => '¿Descartar els canvis sense guardar?';
+
+  @override
+  String get discardProduct => 'Descartar el producte sense crear?';
+
+  @override
+  String get editProduct => 'Editar producte';
+
+  @override
+  String get discardBtn => 'Descartar';
+
+  @override
   String get type => 'Tipus';
 
   @override
@@ -807,21 +828,6 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get getDirections => 'Obtenir direccions';
 
-  @override
-  String get ecoPointsAbbrev => 'pts';
-
-  @override
-  String get discardChanges => 'Descartar els canvis sense guardar?';
-
-  @override
-  String get discardProduct => 'Descartar el producte sense crear?';
-
-  @override
-  String get editProduct => 'Editar producte';
-
-  @override
-  String get discardBtn => 'Descartar';
-  
   @override
   String get productCatalog => 'Catàleg de productes';
 

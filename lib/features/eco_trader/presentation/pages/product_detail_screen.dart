@@ -183,8 +183,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     setState(() => _deleting = true);
 
     try {
+      debugPrint('🗑️ Iniciando deletePost en backend para ID: ${widget.product.id}');
       // IMPORTANTE: Usamos el ID de la publicación para el DELETE
       final success = await PostsService().deletePost(widget.product.id);
+      debugPrint('🧾 Resultado deletePost: success=$success para ID: ${widget.product.id}');
 
       if (mounted) {
         if (success) {
@@ -226,7 +228,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     final result = await Navigator.of(context).push<Product>(
       MaterialPageRoute(
-        builder: (_) => ProductCreateScreen(product: widget.product),
+        builder: (_) => ProductCreateScreen(
+          product: widget.product,
+          isEditing: true,
+        ),
       ),
     );
 
@@ -457,15 +462,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           radius: 28,
                           backgroundColor: Colors.grey[200],
                           backgroundImage:
-                              (trader.avatarUrl.isNotEmpty &&
-                                  !trader.avatarUrl.contains(
+                              (trader.avatarUrl != null && trader.avatarUrl!.isNotEmpty &&
+                                  !trader.avatarUrl!.contains(
                                     'via.placeholder.com',
                                   ))
-                              ? NetworkImage(trader.avatarUrl)
+                              ? NetworkImage(trader.avatarUrl!)
                               : null,
                           child:
-                              (trader.avatarUrl.isEmpty ||
-                                  trader.avatarUrl.contains(
+                              (trader.avatarUrl == null || trader.avatarUrl!.isEmpty ||
+                                  trader.avatarUrl!.contains(
                                     'via.placeholder.com',
                                   ))
                               ? Icon(

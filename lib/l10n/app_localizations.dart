@@ -1018,6 +1018,12 @@ abstract class AppLocalizations {
   /// **'Select source'**
   String get selectImageSource;
 
+  /// No description provided for @deleteImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete image'**
+  String get deleteImage;
+
   /// No description provided for @camera.
   ///
   /// In en, this message translates to:
@@ -1059,6 +1065,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete product'**
   String get deleteProductButton;
+
+  /// No description provided for @deletePostError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error deleting post'**
+  String get deletePostError;
 
   /// No description provided for @editProfile.
   ///
@@ -1612,30 +1624,6 @@ abstract class AppLocalizations {
   /// **'Tap to view more'**
   String get tapToViewMore;
 
-  /// No description provided for @type.
-  ///
-  /// In en, this message translates to:
-  /// **'Type'**
-  String get type;
-
-  /// No description provided for @distance.
-  ///
-  /// In en, this message translates to:
-  /// **'Distance'**
-  String get distance;
-
-  /// No description provided for @coordinates.
-  ///
-  /// In en, this message translates to:
-  /// **'Coordinates'**
-  String get coordinates;
-
-  /// No description provided for @getDirections.
-  ///
-  /// In en, this message translates to:
-  /// **'Get directions'**
-  String get getDirections;
-
   /// No description provided for @ecoPointsAbbrev.
   ///
   /// In en, this message translates to:
@@ -1665,6 +1653,31 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get discardBtn;
+
+  /// No description provided for @type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get type;
+
+  /// No description provided for @distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get distance;
+
+  /// No description provided for @coordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get coordinates;
+
+  /// No description provided for @getDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Get directions'**
+  String get getDirections;
+
   /// No description provided for @productCatalog.
   ///
   /// In en, this message translates to:

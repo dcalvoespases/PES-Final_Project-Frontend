@@ -62,13 +62,23 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
       if (data['town'] != null) {
         town = '${data['town']}';
-      } else if (data['city'] != null) town = '${data['city']}';
+      } else if (data['city'] != null)
+        town = '${data['city']}';
+
+      // Extraer avatarUrl de múltiples posibles campos
+      String? avatarUrl =
+          data['avatar_url']?.toString() ??
+          data['avatarUrl']?.toString() ??
+          data['picture']?.toString() ??
+          data['photoURL']?.toString();
 
       final trader = TraderUserModel(
         id: id,
         name: name.isNotEmpty ? name : 'Usuario',
-        username: data['username']?.toString() ?? data['user_name']?.toString() ?? '',
+        username:
+            data['username']?.toString() ?? data['user_name']?.toString() ?? '',
         town: town,
+        avatarUrl: avatarUrl,
       );
 
       if (mounted) {
@@ -112,12 +122,14 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
               icon: const Icon(Icons.card_giftcard, color: Colors.black),
               tooltip: AppLocalizations.of(context)!.rewards,
               onPressed: () {
-                Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => BlocProvider(
-                    create: (_) => di.sl<RewardsBloc>(),
-                    child: const RewardsListPage(),
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => BlocProvider(
+                      create: (_) => di.sl<RewardsBloc>(),
+                      child: const RewardsListPage(),
+                    ),
                   ),
-                ));
+                );
               },
             ),
           ],
@@ -167,9 +179,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                   ),
                 ),
               );
-            } 
-            
-            else if (state is TradersLoaded) {
+            } else if (state is TradersLoaded) {
               // Cargar posts reales desde backend y mostrarlos
               // Nota: aunque no haya traders cargados, mostramos las publicaciones
               // (los traders se usan solo para mostrar info del autor si existe).
@@ -196,7 +206,9 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                           const Spacer(),
                           TextButton(
                             onPressed: () {
-                              context.read<TradersBloc>().add(const ClearSearch());
+                              context.read<TradersBloc>().add(
+                                const ClearSearch(),
+                              );
                             },
                             child: Text(
                               AppLocalizations.of(context)!.clear,
@@ -214,7 +226,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                     child: RefreshIndicator(
                       onRefresh: () async {
                         context.read<TradersBloc>().add(const LoadTraders());
-                        await _reloadPosts();
+                        _reloadPosts();
                       },
                       child: Padding(
                         padding: const EdgeInsets.all(12.0),
@@ -246,12 +258,13 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
                             return GridView.builder(
                               itemCount: posts.length,
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 12,
-                                childAspectRatio: 0.75,
-                              ),
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    mainAxisSpacing: 12,
+                                    crossAxisSpacing: 12,
+                                    childAspectRatio: 0.75,
+                                  ),
                               itemBuilder: (context, index) {
                                 final product = posts[index];
                                 debugPrint('🏷️ EcoTraderScreen - Renderizando card ${index + 1}/${posts.length}: ${product.title} (ID: ${product.id}, TraderID: ${product.traderId})');
@@ -274,15 +287,19 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                                   });
                                 }
 
-                                final TraderUser trader = traderFromState ?? cached ?? TraderUserModel(
-                                  id: product.traderId,
-                                  name: product.traderId.isNotEmpty ? product.traderId : 'Usuario',
-                                  town: '',
-                                  avatarUrl: '', // No usar product.imageUrl como avatar
-                                );
+                                final TraderUser trader =
+                                    traderFromState ??
+                                    cached ??
+                                    TraderUserModel(
+                                      id: product.traderId,
+                                      name: product.traderId.isNotEmpty ? product.traderId : 'Usuario',
+                                      username: '',
+                                      town: '',
+                                      avatarUrl: null,
+                                    );
 
                                 return _ProductCard(
-                                  trader: trader, 
+                                  trader: trader,
                                   product: product,
                                   onNeedsReload: _reloadPosts,
                                 );
@@ -318,7 +335,11 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                     ElevatedButton(
                       onPressed: () {
                         Navigator.of(ctx).pop();
-                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const LoginScreen(),
+                          ),
+                        );
                       },
                       child: Text(AppLocalizations.of(context)!.login),
                     ),
@@ -328,10 +349,12 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
               return;
             }
 
-            debugPrint('➕ EcoTraderScreen - Navegando a crear nueva publicación');
-            final result = await Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => const ProductCreateScreen(),
-            ));
+            debugPrint(
+              '➕ EcoTraderScreen - Navegando a crear nueva publicación',
+            );
+            final result = await Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ProductCreateScreen()),
+            );
 
             debugPrint('🔙 EcoTraderScreen - Volviendo de ProductCreateScreen con resultado: $result');
             // Siempre recargar al volver para mostrar el nuevo post
@@ -344,10 +367,14 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
               debugPrint('   - Title: ${result.title}');
               debugPrint('   - TraderID: ${result.traderId}');
               debugPrint('   - Price: ${result.price}');
-              
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text('${AppLocalizations.of(context)!.productCreated}: ${result.title}'),
-              ));
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    '${AppLocalizations.of(context)!.productCreated}: ${result.title}',
+                  ),
+                ),
+              );
             } else {
               debugPrint('⚠️ EcoTraderScreen - El resultado NO es un Product, es: ${result.runtimeType}');
             }
@@ -391,8 +418,8 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             onPressed: () {
               if (controller.text.trim().isNotEmpty) {
                 context.read<TradersBloc>().add(
-                      SearchTraders(controller.text.trim()),
-                    );
+                  SearchTraders(controller.text.trim()),
+                );
                 Navigator.pop(dialogContext);
               }
             },
@@ -404,15 +431,13 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
   }
 }
 
-
-
 class _ProductCard extends StatelessWidget {
   final TraderUser trader;
   final Product product;
   final VoidCallback onNeedsReload;
 
   const _ProductCard({
-    required this.trader, 
+    required this.trader,
     required this.product,
     required this.onNeedsReload,
   });
@@ -477,25 +502,7 @@ class _ProductCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        CircleAvatar(
-                          radius: 10,
-                          backgroundColor: Colors.grey[400],
-                          backgroundImage: (trader.avatarUrl.isNotEmpty && 
-                                           !trader.avatarUrl.contains('via.placeholder.com') &&
-                                           !trader.avatarUrl.startsWith('assets/') &&
-                                           trader.avatarUrl.startsWith('http')) 
-                              ? NetworkImage(trader.avatarUrl) 
-                              : null,
-                          child: (trader.avatarUrl.isEmpty || 
-                                  trader.avatarUrl.contains('via.placeholder.com') ||
-                                  trader.avatarUrl.startsWith('assets/'))
-                              ? const Icon(
-                                  Icons.person,
-                                  size: 12,
-                                  color: Colors.white,
-                                )
-                              : null,
-                        ),
+                        _buildAvatar(trader),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -539,7 +546,7 @@ class _ProductCard extends StatelessWidget {
 
   Widget _buildProductImage() {
     debugPrint('🖼️ _ProductCard - Cargando imagen: ${product.imageUrl}');
-    
+
     // Si es un asset local
     if (product.imageUrl.startsWith('assets/')) {
       debugPrint('📁 Usando asset local para: ${product.title}');
@@ -549,7 +556,7 @@ class _ProductCard extends StatelessWidget {
         fit: BoxFit.cover,
       );
     }
-    
+
     // Si está vacío
     if (product.imageUrl.isEmpty) {
       debugPrint('📁 URL vacía, usando asset local para: ${product.title}');
@@ -559,7 +566,7 @@ class _ProductCard extends StatelessWidget {
         fit: BoxFit.cover,
       );
     }
-    
+
     // Las imágenes del backend vienen como URLs de S3 o URLs externas
     debugPrint('🌐 Cargando desde red: ${product.imageUrl}');
     return Image.network(
@@ -585,5 +592,44 @@ class _ProductCard extends StatelessWidget {
         );
       },
     );
+  }
+
+  Widget _buildAvatar(TraderUser trader) {
+    final avatarUrl = trader.avatarUrl;
+
+    // Validar si tenemos una URL válida de avatar
+    final hasValidUrl =
+        avatarUrl != null &&
+        avatarUrl.isNotEmpty &&
+        !avatarUrl.contains('via.placeholder.com') &&
+        !avatarUrl.startsWith('assets/') &&
+        (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://'));
+
+    if (hasValidUrl) {
+      debugPrint('👤 Avatar válido para ${trader.name}: $avatarUrl');
+
+      return CircleAvatar(
+        radius: 10,
+        backgroundColor: Colors.grey[400],
+        backgroundImage: NetworkImage(avatarUrl),
+        onBackgroundImageError: (exception, stackTrace) {
+          debugPrint('❌ Error cargando avatar de ${trader.name}: $exception');
+        },
+        child: null, // No mostrar ícono si hay imagen
+      );
+    } else {
+      debugPrint(
+        '👤 Sin avatar válido para ${trader.name}, usando ícono por defecto',
+      );
+      if (avatarUrl != null) {
+        debugPrint('   URL recibida: $avatarUrl');
+      }
+
+      return CircleAvatar(
+        radius: 10,
+        backgroundColor: Colors.grey[400],
+        child: const Icon(Icons.person, size: 12, color: Colors.white),
+      );
+    }
   }
 }

@@ -13,6 +13,7 @@ class TraderUserModel extends TraderUser {
     required super.name,
     required super.username,
     required super.town,
+    super.avatarUrl,
     super.description,
     super.ecoPoints,
     super.productsCount,
@@ -25,6 +26,11 @@ class TraderUserModel extends TraderUser {
       name: (json['name'] ?? json['displayName'] ?? 'Usuario').toString(),
       username: (json['username'] ?? json['user_name'] ?? '').toString(),
       town: (json['town'] ?? json['city'] ?? '').toString(),
+      avatarUrl:
+          json['avatar_url']?.toString() ??
+          json['avatarUrl']?.toString() ??
+          json['picture']?.toString() ??
+          json['photoURL']?.toString(),
       description: json['description']?.toString(),
       ecoPoints: int.tryParse(json['eco_points']?.toString() ?? ''),
       productsCount: int.tryParse(json['products_count']?.toString() ?? ''),
@@ -38,6 +44,7 @@ class TraderUserModel extends TraderUser {
       'name': name,
       'username': username,
       'town': town,
+      'avatar_url': avatarUrl,
       'description': description,
       'eco_points': ecoPoints,
       'products_count': productsCount,
@@ -51,6 +58,7 @@ class TraderUserModel extends TraderUser {
       name: localData['name'] ?? '',
       username: localData['username'] ?? 'user$index',
       town: localData['town'] ?? '',
+      avatarUrl: localData['avatarUrl']?.toString(),
       ecoPoints: localData['ecoPoints'] as int? ?? 0,
       productsCount: localData['productsCount'] as int? ?? 0,
     );

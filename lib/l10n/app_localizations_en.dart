@@ -476,6 +476,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectImageSource => 'Select source';
 
   @override
+  String get deleteImage => 'Delete image';
+
+  @override
   String get camera => 'Camera';
 
   @override
@@ -497,6 +500,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteProductButton => 'Delete product';
+
+  @override
+  String get deletePostError => 'Error deleting post';
 
   @override
   String get editProfile => 'Edit profile';
@@ -787,18 +793,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tapToViewMore => 'Tap to view more';
 
   @override
-  String get type => 'Type';
-
-  @override
-  String get distance => 'Distance';
-
-  @override
-  String get coordinates => 'Coordinates';
-
-  @override
-  String get getDirections => 'Get directions';
-
-  @override
   String get ecoPointsAbbrev => 'pts';
 
   @override
@@ -812,7 +806,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discardBtn => 'Discard';
-  
+
+  @override
+  String get type => 'Type';
+
+  @override
+  String get distance => 'Distance';
+
+  @override
+  String get coordinates => 'Coordinates';
+
+  @override
+  String get getDirections => 'Get directions';
+
   @override
   String get productCatalog => 'Product catalog';
 
