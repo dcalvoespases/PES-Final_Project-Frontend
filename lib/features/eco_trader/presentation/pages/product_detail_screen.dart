@@ -189,8 +189,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       if (mounted) {
         if (success) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Publicación eliminada correctamente'),
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context)!.deleteProductSuccess,
+              ),
             ),
           );
           Navigator.pop(
