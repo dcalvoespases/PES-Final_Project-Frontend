@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
-import '../../../../l10n/app_localizations.dart';
-import '../../../../session_manager.dart';
+import 'package:peskaos_front/Chats/controllers/chat_controller.dart';
+import 'package:peskaos_front/Chats/screens/chat_screen.dart';
+import 'package:peskaos_front/Chats/services/chat_service.dart';
+import 'package:peskaos_front/Chats/entities/chat.dart';
+import 'package:peskaos_front/Chats/controllers/chats_controller.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'package:peskaos_front/session_manager.dart';
+import 'package:peskaos_front/core/services/connectivity_controller.dart';
 import '../../data/posts_service.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/trader_user.dart';
@@ -230,6 +237,125 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       );
       debugPrint('🔙 Retornando producto editado a EcoTraderScreen');
       Navigator.of(context).pop(result);
+    };
+  }
+  
+  Future<void> _contactTrader() async {
+    final chatsController = Provider.of<ChatsController>(context, listen: false);
+    
+    if (chatsController.currentUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Debes iniciar sesión para contactar')),
+      );
+      return;
+    }
+
+    // Intentar obtener el username real si el actual es un ID o está vacío
+    String targetUsername = widget.trader.username;
+    
+    // Si el username está vacío o parece un ID (UUID), intentamos recargar el usuario desde el backend
+    if (targetUsername.isEmpty || targetUsername.contains('-') || targetUsername.length > 20) {
+      try {
+        print('DEBUG: El username parece un ID o está vacío. Consultando backend para ID: ${widget.trader.id}');
+        final fullUser = await SessionManager.getUserById(widget.trader.id);
+        print('DEBUG: Respuesta de getUserById: $fullUser');
+        
+        if (fullUser != null) {
+          // Intentar varios campos posibles para el username
+          final foundUsername = fullUser['username'] ?? fullUser['user_name'] ?? fullUser['name'] ?? fullUser['displayName'];
+          if (foundUsername != null) {
+            targetUsername = foundUsername.toString();
+            print('DEBUG: Username recuperado del backend: $targetUsername');
+          }
+        }
+      } catch (e) {
+        print('Error al intentar recuperar username real: $e');
+      }
+    }
+
+    // Fallback final: si sigue siendo un ID o está vacío, usamos el nombre o el ID
+    if (targetUsername.isEmpty || targetUsername == 'Usuario' || targetUsername.contains('-') || targetUsername.length > 25) {
+      if (widget.trader.username.isNotEmpty) {
+        targetUsername = widget.trader.username;
+      } else if (widget.trader.name.isNotEmpty && widget.trader.name != 'Usuario') {
+        targetUsername = widget.trader.name;
+      } else {
+        targetUsername = widget.trader.id;
+      }
+      print('DEBUG: Usando fallback mejorado para username: $targetUsername');
+    }
+
+    if (chatsController.currentUser!.id == widget.trader.id || 
+        chatsController.currentUser!.username == targetUsername) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No puedes contactar contigo mismo')),
+      );
+      return;
+    }
+
+    try {
+      // Mostrar cargando
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(child: CircularProgressIndicator()),
+      );
+
+      // 1. Intentar buscar si ya existe un chat entre estos dos usuarios
+      print('DEBUG: Buscando chat existente entre ${chatsController.currentUser!.id} y ${widget.trader.id}');
+      Chat? chat = await ChatService.getChatBetween(
+        chatsController.currentUser!.id, 
+        widget.trader.id, 
+        chatsController.currentUser!
+      );
+
+      // 2. Si no existe, crearlo
+      if (chat == null) {
+        print('DEBUG: No se encontró chat previo. Creando uno nuevo con username: $targetUsername');
+        chat = await ChatService.createChat(
+          targetUsername, 
+          widget.trader.id, 
+          chatsController.currentUser!,
+          productId: widget.product.id,
+        );
+      } else {
+        print('DEBUG: Chat existente encontrado con ID: ${chat.id}');
+      }
+      
+      if (mounted) {
+        Navigator.pop(context); // Quitar cargando
+        
+        // Añadir a la lista si no existe
+        if (chatsController.getChatById(chat.id) == null) {
+          chatsController.addChat(chat);
+        }
+
+        // Abrir el chat
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ChangeNotifierProvider(
+              create: (_) => ChatController(
+                chat: chat!, 
+                currentUser: chatsController.currentUser!,
+                connectivity: context.read<ConnectivityController>(),
+              ),
+              child: ChatScreen(chat: chat!),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        Navigator.pop(context); // Quitar cargando
+        String errorMsg = e.toString();
+        if (errorMsg.contains('Connection refused')) {
+          errorMsg = 'No se pudo conectar con el servidor. Verifica tu conexión o la IP en el .env';
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al crear chat: $errorMsg')),
+        );
+      }
     }
   }
 

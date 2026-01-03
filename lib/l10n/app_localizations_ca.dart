@@ -85,7 +85,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get logoutButton => 'Tanca sessió';
 
   @override
-  String get scannerTitle => 'Eco-Scanner';
+  String get scannerTitle => 'EcoScanner';
 
   @override
   String get scannerPlaceholder =>
@@ -554,6 +554,134 @@ class AppLocalizationsCa extends AppLocalizations {
   String get containerMetal => 'Metal';
 
   @override
+  String get noProductsOwner => 'Aquest usuari no té productes disponibles';
+
+  @override
+  String get noReviewsYet => 'Aquest usuari encara no té valoracions';
+
+  @override
+  String get userProfileTitle => 'Perfil de l’usuari';
+
+  @override
+  String get confirm => 'Confirmar';
+
+  @override
+  String get reportUserTitle => 'Reportar usuari';
+
+  @override
+  String get reportUserConfirmationMessage =>
+      'Segur que vols reportar aquest usuari?';
+
+  @override
+  String get reportUserButton => 'Reportar';
+
+  @override
+  String get userReportedMessage =>
+      'Gràcies pel teu report. El revisarem al més aviat possible.';
+
+  @override
+  String get blockUserTitle => 'Bloquejar usuari';
+
+  @override
+  String get blockUserConfirmationMessage =>
+      'Segur que vols bloquejar aquest usuari?';
+
+  @override
+  String get blockUserButton => 'Bloquejar';
+
+  @override
+  String get userBlockedMessage => 'Usuari bloquejat';
+
+  @override
+  String get reviewsSectionTitle => 'Valoracions';
+
+  @override
+  String get activeProductsSectionTitle => 'Productes actius';
+
+  @override
+  String get errorLabel => 'Error';
+
+  @override
+  String get reportReasonLabel => 'Motiu del report';
+
+  @override
+  String get reportReasonInappropriateContent => 'Contingut inapropiat';
+
+  @override
+  String get reportReasonHarassment => 'Llenguatge ofensiu o assetjament';
+
+  @override
+  String get reportReasonFakeProfile =>
+      'Perfil fals o suplantació d\'identitat';
+
+  @override
+  String get reportReasonSpam => 'Spam o estafa';
+
+  @override
+  String get reportReasonOther => 'Altres';
+
+  @override
+  String get reportDescriptionLabel => 'Descripció (opcional)';
+
+  @override
+  String get reportDescriptionHint => 'Explica\'ns breument què ha passat';
+
+  @override
+  String get reportLegalNotice =>
+      'Els reports falsos o abusius poden comportar sancions.';
+
+  @override
+  String get sendReportButton => 'Enviar report';
+
+  @override
+  String get reportReasonRequired =>
+      'Has de seleccionar un motiu per continuar';
+
+  @override
+  String get reportDescriptionRequiredForOther =>
+      'Si us plau, afegeix una descripció per a aquest motiu';
+
+  @override
+  String get reportDescriptionTooLong => 'La descripció és massa llarga';
+
+  @override
+  String get genericErrorMessage =>
+      'S\'ha produït un error. Torna-ho a intentar més tard';
+
+  @override
+  String get confirmBlockButton => 'Bloquejar usuari';
+
+  @override
+  String get blockReasonLabel => 'Motiu del bloqueig';
+
+  @override
+  String get blockReasonHarassment => 'Assetjament';
+
+  @override
+  String get blockReasonSpam => 'Spam';
+
+  @override
+  String get blockReasonInappropriateContent => 'Contingut inapropiat';
+
+  @override
+  String get blockReasonUnwantedContact => 'Contacte no desitjat';
+
+  @override
+  String get blockReasonOther => 'Altres';
+
+  @override
+  String get blockReasonRequired =>
+      'Has de seleccionar un motiu per bloquejar l\'usuari.';
+
+  @override
+  String get blockLegalNotice =>
+      'En bloquejar aquest usuari no podràs veure el seu contingut ni comunicar-t\'hi. El podràs desbloquejar més endavant des de la configuració.';
+
+  @override
+  String get blockFinalConfirmationMessage =>
+      'Segur que vols bloquejar aquest usuari?';
+
+  @override
   String get foundPoint => 'punt trobat';
 
   @override
@@ -668,6 +796,18 @@ class AppLocalizationsCa extends AppLocalizations {
   String get tapToViewMore => 'Toca per veure més';
 
   @override
+  String get type => 'Tipus';
+
+  @override
+  String get distance => 'Distància';
+
+  @override
+  String get coordinates => 'Coordenades';
+
+  @override
+  String get getDirections => 'Obtenir direccions';
+
+  @override
   String get ecoPointsAbbrev => 'pts';
 
   @override
@@ -681,4 +821,18 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get discardBtn => 'Descartar';
+  
+  @override
+  String get productCatalog => 'Catàleg de productes';
+
+  @override
+  String get allUserReviewsTitle => 'Totes les valoracions';
+
+  @override
+  String reviewsCount(Object count) {
+    return '$count valoracions';
+  }
+
+  @override
+  String get viewAllReviews => 'Veure totes';
 }

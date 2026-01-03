@@ -25,7 +25,7 @@
   "cancel": "Cancelar",
   "confirmLogoutYes": "Sí, cerrar sesión",
   "logoutButton": "Cerrar sesión",
-  "scannerTitle": "Eco-Scanner",
+  "scannerTitle": "EcoScanner",
   "scannerPlaceholder": "Aquí irá la funcionalidad de escaneo de productos 📷",
   "ecotraderTitle": "EcoTrader",
   "chatsTitle": "EcoChats",
@@ -177,6 +177,59 @@
   "containerPaper": "Papel",
   "containerOrganic": "Orgánico",
   "containerMetal": "Metal",
+  "noProductsOwner" : "Este usuario no tiene productos disponibles",
+  "noReviewsYet" : "Este usuario todavía no tiene reseñas",
+  "userProfileTitle": "Perfil del usuario",
+
+  "confirm": "Confirmar",
+
+  "reportUserTitle": "Reportar usuario",
+  "reportUserConfirmationMessage": "¿Seguro que deseas reportar a este usuario?",
+  "reportUserButton": "Reportar",
+  "userReportedMessage": "Usuario reportado",
+
+  "blockUserTitle": "Bloquear usuario",
+  "blockUserConfirmationMessage": "¿Seguro que deseas bloquear a este usuario?",
+  "blockUserButton": "Bloquear",
+  "userBlockedMessage": "Usuario bloqueado",
+
+  "reviewsSectionTitle": "Valoraciones",
+  "activeProductsSectionTitle": "Productos activos",
+
+  "errorLabel": "Error",
+  "reportUserTitle": "Reportar usuario",
+
+  "reportReasonLabel": "Motivo del reporte",
+  "reportReasonInappropriateContent": "Contenido inapropiado",
+  "reportReasonHarassment": "Lenguaje ofensivo o acoso",
+  "reportReasonFakeProfile": "Perfil falso o suplantación de identidad",
+  "reportReasonSpam": "Spam o estafa",
+  "reportReasonOther": "Otro",
+
+  "reportDescriptionLabel": "Descripción (opcional)",
+  "reportDescriptionHint": "Explícanos brevemente qué ha ocurrido",
+
+  "reportLegalNotice": "Los reportes falsos o abusivos pueden conllevar sanciones.",
+
+  "sendReportButton": "Enviar reporte",
+
+  "reportReasonRequired": "Debes seleccionar un motivo para continuar",
+  "reportDescriptionRequiredForOther": "Por favor, añade una descripción para este motivo",
+  "reportDescriptionTooLong": "La descripción es demasiado larga",
+  "genericErrorMessage": "Ha ocurrido un error. Inténtalo de nuevo más tarde",
+
+  "userReportedMessage": "Gracias por tu reporte. Lo revisaremos lo antes posible.",
+  "blockUserTitle": "Bloquear usuario",
+  "confirmBlockButton": "Bloquear usuario",
+  "blockReasonLabel": "Motivo del bloqueo",
+  "blockReasonHarassment": "Acoso",
+  "blockReasonSpam": "Spam",
+  "blockReasonInappropriateContent": "Contenido inapropiado",
+  "blockReasonUnwantedContact": "Contacto no deseado",
+  "blockReasonOther": "Otro",
+  "blockReasonRequired": "Debes seleccionar un motivo para bloquear al usuario.",
+  "blockLegalNotice": "Al bloquear a este usuario no podrás ver su contenido ni comunicarte con él. Podrás desbloquearlo más adelante desde la configuración.",
+  "blockFinalConfirmationMessage": "¿Seguro que quieres bloquear a este usuario?",
   "foundPoint": "punto encontrado",
   "foundPoints": "puntos encontrados",
   "areas": "Regiones",
@@ -232,4 +285,12 @@
   "discardProduct": "¿Descartar el producto sin crear?",
   "editProduct": "Editar producto",
   "discardBtn": "Descartar"
+  "type": "Tipo",
+  "distance": "Distancia",
+  "coordinates": "Coordenadas",
+  "getDirections": "Obtener direcciones",
+  "productCatalog": "Catálogo de productos",
+  "allUserReviewsTitle": "Todas las valoraciones",
+  "reviewsCount": "{count} valoraciones",
+  "viewAllReviews": "Ver todas"
 }

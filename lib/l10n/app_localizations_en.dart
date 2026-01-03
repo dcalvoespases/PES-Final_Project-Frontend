@@ -84,7 +84,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logoutButton => 'Log out';
 
   @override
-  String get scannerTitle => 'Eco-Scanner';
+  String get scannerTitle => 'EcoScanner';
 
   @override
   String get scannerPlaceholder => 'Scanner functionality will go here 📷';
@@ -550,6 +550,131 @@ class AppLocalizationsEn extends AppLocalizations {
   String get containerMetal => 'Metal';
 
   @override
+  String get noProductsOwner => 'This user doesnt have products published';
+
+  @override
+  String get noReviewsYet => 'No reviews for this user yet';
+
+  @override
+  String get userProfileTitle => 'User profile';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get reportUserTitle => 'Report user';
+
+  @override
+  String get reportUserConfirmationMessage =>
+      'Are you sure you want to report this user?';
+
+  @override
+  String get reportUserButton => 'Report';
+
+  @override
+  String get userReportedMessage =>
+      'Thank you for your report. We will review it as soon as possible.';
+
+  @override
+  String get blockUserTitle => 'Block user';
+
+  @override
+  String get blockUserConfirmationMessage =>
+      'Are you sure you want to block this user?';
+
+  @override
+  String get blockUserButton => 'Block';
+
+  @override
+  String get userBlockedMessage => 'User blocked';
+
+  @override
+  String get reviewsSectionTitle => 'Reviews';
+
+  @override
+  String get activeProductsSectionTitle => 'Active products';
+
+  @override
+  String get errorLabel => 'Error';
+
+  @override
+  String get reportReasonLabel => 'Reason for reporting';
+
+  @override
+  String get reportReasonInappropriateContent => 'Inappropriate content';
+
+  @override
+  String get reportReasonHarassment => 'Harassment or offensive language';
+
+  @override
+  String get reportReasonFakeProfile => 'Fake profile or impersonation';
+
+  @override
+  String get reportReasonSpam => 'Spam or scam';
+
+  @override
+  String get reportReasonOther => 'Other';
+
+  @override
+  String get reportDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get reportDescriptionHint => 'Briefly explain what happened';
+
+  @override
+  String get reportLegalNotice =>
+      'False or abusive reports may result in penalties.';
+
+  @override
+  String get sendReportButton => 'Submit report';
+
+  @override
+  String get reportReasonRequired => 'You must select a reason to continue';
+
+  @override
+  String get reportDescriptionRequiredForOther =>
+      'Please provide a description for this reason';
+
+  @override
+  String get reportDescriptionTooLong => 'The description is too long';
+
+  @override
+  String get genericErrorMessage => 'An error occurred. Please try again later';
+
+  @override
+  String get confirmBlockButton => 'Block user';
+
+  @override
+  String get blockReasonLabel => 'Reason for blocking';
+
+  @override
+  String get blockReasonHarassment => 'Harassment';
+
+  @override
+  String get blockReasonSpam => 'Spam';
+
+  @override
+  String get blockReasonInappropriateContent => 'Inappropriate content';
+
+  @override
+  String get blockReasonUnwantedContact => 'Unwanted contact';
+
+  @override
+  String get blockReasonOther => 'Other';
+
+  @override
+  String get blockReasonRequired =>
+      'You must select a reason to block this user.';
+
+  @override
+  String get blockLegalNotice =>
+      'By blocking this user, you will no longer be able to see their content or communicate with them. You can unblock them later from settings.';
+
+  @override
+  String get blockFinalConfirmationMessage =>
+      'Are you sure you want to block this user?';
+
+  @override
   String get foundPoint => 'site found';
 
   @override
@@ -662,6 +787,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tapToViewMore => 'Tap to view more';
 
   @override
+  String get type => 'Type';
+
+  @override
+  String get distance => 'Distance';
+
+  @override
+  String get coordinates => 'Coordinates';
+
+  @override
+  String get getDirections => 'Get directions';
+
+  @override
   String get ecoPointsAbbrev => 'pts';
 
   @override
@@ -675,4 +812,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discardBtn => 'Discard';
+  
+  @override
+  String get productCatalog => 'Product catalog';
+
+  @override
+  String get allUserReviewsTitle => 'All reviews';
+
+  @override
+  String reviewsCount(Object count) {
+    return '$count reviews';
+  }
+
+  @override
+  String get viewAllReviews => 'View all reviews';
 }

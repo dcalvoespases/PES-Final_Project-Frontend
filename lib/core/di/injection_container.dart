@@ -6,7 +6,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
+import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../network/api_config.dart';
+import '../network/network_info.dart';
 
 // Authentication
 import '../../features/authentication/data/datasources/auth_local_data_source.dart';
@@ -66,6 +70,14 @@ import '../../features/rewards/domain/repositories/rewards_repository.dart';
 import '../../features/rewards/domain/usecases/get_reward_detail_usecase.dart';
 import '../../features/rewards/domain/usecases/get_rewards_usecase.dart';
 import '../../features/rewards/presentation/bloc/rewards_bloc.dart';
+// Product Catalog Feature
+import '../../features/product_catalog/data/datasources/product_catalog_remote_data_source.dart';
+import '../../features/product_catalog/data/repositories/product_catalog_repository_impl.dart';
+import '../../features/product_catalog/domain/repositories/product_catalog_repository.dart';
+import '../../features/product_catalog/domain/usecases/get_categories.dart';
+import '../../features/product_catalog/domain/usecases/search_products.dart';
+import '../../features/product_catalog/presentation/bloc/product_catalog_bloc.dart';
+import '../network/network_info.dart';
 
 final sl = GetIt.instance;
 
@@ -85,11 +97,7 @@ Future<void> init() async {
   // 🆕 AÑADIDO: Necesario para Profile y EcoScanner
   if (!sl.isRegistered<String>(instanceName: 'baseUrl')) {
     sl.registerLazySingleton<String>(
-      () {
-        final apiIp = dotenv.env['apiIP'] ?? '10.0.2.2';
-        final apiIpPort = dotenv.env['apiIPPort'] ?? '3001';
-        return 'http://$apiIp:$apiIpPort';
-      },
+      () => ApiConfig.baseUrl,
       instanceName: 'baseUrl',
     );
   }
@@ -140,6 +148,13 @@ Future<void> init() async {
 
   // -------------------- Dio --------------------
   sl.registerLazySingleton(Dio.new);
+
+  // -------------------- Network Info --------------------
+  if (!sl.isRegistered<NetworkInfo>()) {
+    sl.registerLazySingleton<NetworkInfo>(
+      () => NetworkInfoImpl(InternetConnectionChecker()),
+    );
+  }
 
   // ============================================================================
   // AUTHENTICATION FEATURE
@@ -338,7 +353,11 @@ Future<void> init() async {
   // REWARDS FEATURE
   // ============================================================================
   sl.registerSingleton<RewardsRemoteDataSource>(
-    RewardsRemoteDataSourceImpl(),
+    RewardsRemoteDataSourceImpl(
+      client: sl(),
+      baseUrl: sl(instanceName: 'baseUrl'),
+      authLocalDataSource: sl(),
+    ),
   );
   sl.registerSingleton<RewardsLocalDataSource>(
     RewardsLocalDataSourceImpl(),
@@ -376,6 +395,8 @@ Future<void> init() async {
   sl.registerLazySingleton<EcoPointsRemoteDataSource>(
     () => EcoPointsRemoteDataSourceImpl(
       authLocalDataSource: sl(),
+      client: sl(),
+      baseUrl: sl<String>(instanceName: 'baseUrl'),
     ),
   );
 
@@ -399,6 +420,42 @@ Future<void> init() async {
     () => EcoPointsBloc(
       getCurrentPoints: sl(),
       getTransactionHistory: sl(),
+    ),
+  );
+
+  // ============================================================================
+  // PRODUCT CATALOG FEATURE
+  // ============================================================================
+  
+  // Data Sources
+  sl.registerLazySingleton<ProductCatalogRemoteDataSource>(
+    () => ProductCatalogRemoteDataSourceImpl(
+      client: sl(),
+      baseUrl: sl<String>(instanceName: 'baseUrl'),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<ProductCatalogRepository>(
+    () => ProductCatalogRepositoryImpl(
+      remoteDataSource: sl(),
+      networkInfo: sl(),
+    ),
+  );
+
+  // Use Cases
+  sl.registerLazySingleton<GetAllProducts>(
+    () => GetAllProducts(sl()),
+  );
+  sl.registerLazySingleton<SearchProducts>(
+    () => SearchProducts(sl()),
+  );
+
+  // BLoC
+  sl.registerFactory<ProductCatalogBloc>(
+    () => ProductCatalogBloc(
+      getAllProducts: sl(),
+      searchProducts: sl(),
     ),
   );
 }

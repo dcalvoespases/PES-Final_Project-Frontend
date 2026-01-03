@@ -54,7 +54,6 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
       String name = '';
       String town = '';
-      String avatar = '';
 
       if (data['name'] != null) {
         name = '${data['name']}';
@@ -65,19 +64,11 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
         town = '${data['town']}';
       } else if (data['city'] != null) town = '${data['city']}';
 
-      if (data['avatar'] != null) {
-        avatar = '${data['avatar']}';
-      } else if (data['avatar_url'] != null) avatar = '${data['avatar_url']}';
-      else if (data['picture'] != null) avatar = '${data['picture']}';
-      else if (data['photo'] != null) avatar = '${data['photo']}';
-
-      if (avatar.isEmpty && data['image'] != null) avatar = '${data['image']}';
-
       final trader = TraderUserModel(
         id: id,
         name: name.isNotEmpty ? name : 'Usuario',
+        username: data['username']?.toString() ?? data['user_name']?.toString() ?? '',
         town: town,
-        avatarUrl: avatar.isNotEmpty ? avatar : '',
       );
 
       if (mounted) {
@@ -223,7 +214,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                     child: RefreshIndicator(
                       onRefresh: () async {
                         context.read<TradersBloc>().add(const LoadTraders());
-                        _reloadPosts();
+                        await _reloadPosts();
                       },
                       child: Padding(
                         padding: const EdgeInsets.all(12.0),

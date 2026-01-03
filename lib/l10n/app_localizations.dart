@@ -253,7 +253,7 @@ abstract class AppLocalizations {
   /// No description provided for @scannerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Eco-Scanner'**
+  /// **'EcoScanner'**
   String get scannerTitle;
 
   /// No description provided for @scannerPlaceholder.
@@ -1162,6 +1162,240 @@ abstract class AppLocalizations {
   /// **'Metal'**
   String get containerMetal;
 
+  /// No description provided for @noProductsOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'This user doesnt have products published'**
+  String get noProductsOwner;
+
+  /// No description provided for @noReviewsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews for this user yet'**
+  String get noReviewsYet;
+
+  /// No description provided for @userProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'User profile'**
+  String get userProfileTitle;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @reportUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report user'**
+  String get reportUserTitle;
+
+  /// No description provided for @reportUserConfirmationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to report this user?'**
+  String get reportUserConfirmationMessage;
+
+  /// No description provided for @reportUserButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportUserButton;
+
+  /// No description provided for @userReportedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your report. We will review it as soon as possible.'**
+  String get userReportedMessage;
+
+  /// No description provided for @blockUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block user'**
+  String get blockUserTitle;
+
+  /// No description provided for @blockUserConfirmationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to block this user?'**
+  String get blockUserConfirmationMessage;
+
+  /// No description provided for @blockUserButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get blockUserButton;
+
+  /// No description provided for @userBlockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'User blocked'**
+  String get userBlockedMessage;
+
+  /// No description provided for @reviewsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get reviewsSectionTitle;
+
+  /// No description provided for @activeProductsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active products'**
+  String get activeProductsSectionTitle;
+
+  /// No description provided for @errorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get errorLabel;
+
+  /// No description provided for @reportReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for reporting'**
+  String get reportReasonLabel;
+
+  /// No description provided for @reportReasonInappropriateContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate content'**
+  String get reportReasonInappropriateContent;
+
+  /// No description provided for @reportReasonHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment or offensive language'**
+  String get reportReasonHarassment;
+
+  /// No description provided for @reportReasonFakeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake profile or impersonation'**
+  String get reportReasonFakeProfile;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or scam'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get reportDescriptionLabel;
+
+  /// No description provided for @reportDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Briefly explain what happened'**
+  String get reportDescriptionHint;
+
+  /// No description provided for @reportLegalNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'False or abusive reports may result in penalties.'**
+  String get reportLegalNotice;
+
+  /// No description provided for @sendReportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report'**
+  String get sendReportButton;
+
+  /// No description provided for @reportReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'You must select a reason to continue'**
+  String get reportReasonRequired;
+
+  /// No description provided for @reportDescriptionRequiredForOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Please provide a description for this reason'**
+  String get reportDescriptionRequiredForOther;
+
+  /// No description provided for @reportDescriptionTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The description is too long'**
+  String get reportDescriptionTooLong;
+
+  /// No description provided for @genericErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred. Please try again later'**
+  String get genericErrorMessage;
+
+  /// No description provided for @confirmBlockButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Block user'**
+  String get confirmBlockButton;
+
+  /// No description provided for @blockReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for blocking'**
+  String get blockReasonLabel;
+
+  /// No description provided for @blockReasonHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment'**
+  String get blockReasonHarassment;
+
+  /// No description provided for @blockReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam'**
+  String get blockReasonSpam;
+
+  /// No description provided for @blockReasonInappropriateContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate content'**
+  String get blockReasonInappropriateContent;
+
+  /// No description provided for @blockReasonUnwantedContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Unwanted contact'**
+  String get blockReasonUnwantedContact;
+
+  /// No description provided for @blockReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get blockReasonOther;
+
+  /// No description provided for @blockReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'You must select a reason to block this user.'**
+  String get blockReasonRequired;
+
+  /// No description provided for @blockLegalNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'By blocking this user, you will no longer be able to see their content or communicate with them. You can unblock them later from settings.'**
+  String get blockLegalNotice;
+
+  /// No description provided for @blockFinalConfirmationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to block this user?'**
+  String get blockFinalConfirmationMessage;
+
   /// No description provided for @foundPoint.
   ///
   /// In en, this message translates to:
@@ -1378,6 +1612,30 @@ abstract class AppLocalizations {
   /// **'Tap to view more'**
   String get tapToViewMore;
 
+  /// No description provided for @type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get type;
+
+  /// No description provided for @distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get distance;
+
+  /// No description provided for @coordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get coordinates;
+
+  /// No description provided for @getDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Get directions'**
+  String get getDirections;
+
   /// No description provided for @ecoPointsAbbrev.
   ///
   /// In en, this message translates to:
@@ -1407,6 +1665,29 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get discardBtn;
+  /// No description provided for @productCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Product catalog'**
+  String get productCatalog;
+
+  /// No description provided for @allUserReviewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All reviews'**
+  String get allUserReviewsTitle;
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reviews'**
+  String reviewsCount(Object count);
+
+  /// No description provided for @viewAllReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'View all reviews'**
+  String get viewAllReviews;
 }
 
 class _AppLocalizationsDelegate

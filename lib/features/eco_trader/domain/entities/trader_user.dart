@@ -11,8 +11,8 @@ import 'package:equatable/equatable.dart';
 class TraderUser extends Equatable {
   final String id;
   final String name;
+  final String username;
   final String town;
-  final String avatarUrl;
   final String? description;
   final int? ecoPoints;
   final int? productsCount;  // Cantidad de productos que ofrece
@@ -20,8 +20,8 @@ class TraderUser extends Equatable {
   const TraderUser({
     required this.id,
     required this.name,
+    required this.username,
     required this.town,
-    required this.avatarUrl,
     this.description,
     this.ecoPoints,
     this.productsCount,
@@ -31,8 +31,8 @@ class TraderUser extends Equatable {
   List<Object?> get props => [
         id,
         name,
+        username,
         town,
-        avatarUrl,
         description,
         ecoPoints,
         productsCount,

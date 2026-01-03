@@ -25,7 +25,7 @@
   "cancel": "Cancel",
   "confirmLogoutYes": "Yes, log out",
   "logoutButton": "Log out",
-  "scannerTitle": "Eco-Scanner",
+  "scannerTitle": "EcoScanner",
   "scannerPlaceholder": "Scanner functionality will go here 📷",
   "ecotraderTitle": "EcoTrader",
   "chatsTitle": "EcoChats",
@@ -177,6 +177,59 @@
   "containerPaper": "Paper",
   "containerOrganic": "Organic",
   "containerMetal": "Metal",
+  "noProductsOwner" : "This user doesnt have products published",
+  "noReviewsYet" : "No reviews for this user yet",
+  "userProfileTitle": "User profile",
+
+  "confirm": "Confirm",
+
+  "reportUserTitle": "Report user",
+  "reportUserConfirmationMessage": "Are you sure you want to report this user?",
+  "reportUserButton": "Report",
+  "userReportedMessage": "User reported",
+
+  "blockUserTitle": "Block user",
+  "blockUserConfirmationMessage": "Are you sure you want to block this user?",
+  "blockUserButton": "Block",
+  "userBlockedMessage": "User blocked",
+
+  "reviewsSectionTitle": "Reviews",
+  "activeProductsSectionTitle": "Active products",
+
+  "errorLabel": "Error",
+  "reportUserTitle": "Report user",
+
+  "reportReasonLabel": "Reason for reporting",
+  "reportReasonInappropriateContent": "Inappropriate content",
+  "reportReasonHarassment": "Harassment or offensive language",
+  "reportReasonFakeProfile": "Fake profile or impersonation",
+  "reportReasonSpam": "Spam or scam",
+  "reportReasonOther": "Other",
+
+  "reportDescriptionLabel": "Description (optional)",
+  "reportDescriptionHint": "Briefly explain what happened",
+
+  "reportLegalNotice": "False or abusive reports may result in penalties.",
+
+  "sendReportButton": "Submit report",
+
+  "reportReasonRequired": "You must select a reason to continue",
+  "reportDescriptionRequiredForOther": "Please provide a description for this reason",
+  "reportDescriptionTooLong": "The description is too long",
+  "genericErrorMessage": "An error occurred. Please try again later",
+
+  "userReportedMessage": "Thank you for your report. We will review it as soon as possible.",
+  "blockUserTitle": "Block user",
+  "confirmBlockButton": "Block user",
+  "blockReasonLabel": "Reason for blocking",
+  "blockReasonHarassment": "Harassment",
+  "blockReasonSpam": "Spam",
+  "blockReasonInappropriateContent": "Inappropriate content",
+  "blockReasonUnwantedContact": "Unwanted contact",
+  "blockReasonOther": "Other",
+  "blockReasonRequired": "You must select a reason to block this user.",
+  "blockLegalNotice": "By blocking this user, you will no longer be able to see their content or communicate with them. You can unblock them later from settings.",
+  "blockFinalConfirmationMessage": "Are you sure you want to block this user?",
   "foundPoint": "site found",
   "foundPoints": "sites found",
   "areas": "Regions",
@@ -232,4 +285,13 @@
   "discardProduct": "Discard the product without creating?",
   "editProduct": "Edit product",
   "discardBtn": "Discard"
+  "type": "Type",
+  "distance": "Distance",
+  "coordinates": "Coordinates",
+  "getDirections": "Get directions",
+  "ecoPointsAbbrev": "pts",
+  "productCatalog": "Product catalog",
+  "allUserReviewsTitle": "All reviews",
+  "reviewsCount": "{count} reviews",
+  "viewAllReviews": "View all reviews"
 }

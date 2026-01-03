@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../nav_bar.dart';
+import '../../../product_catalog/presentation/pages/product_catalog_screen.dart';
 import '../../domain/entities/waste_detection_response.dart';
 import '../bloc/detect_bloc.dart';
 import '../widgets/camera_preview_widget.dart';
@@ -173,26 +174,42 @@ class _EcoScannerScreenState extends State<EcoScannerScreen>
 
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
+    const Color pageBackground = Color(0xFFF5F5F5);
+    const Color accentColor = Color(0xFF1B5E20);
 
     return BlocProvider<DetectBloc>.value(
       value: _detectBloc!,
       child: Scaffold(
-        backgroundColor: backgroundColor,
+        backgroundColor: pageBackground,
         appBar: AppBar(
-          backgroundColor: backgroundColor,
+          backgroundColor: pageBackground,
           elevation: 0,
           automaticallyImplyLeading: false,
-          title: Center(
-            child: Text(
-              AppLocalizations.of(context)!.scannerTitle,
-              style: GoogleFonts.montserrat(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
+          title: Text(
+            AppLocalizations.of(context)!.scannerTitle,
+            style: GoogleFonts.montserrat(
+              color: Colors.black,
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
             ),
           ),
+          actions: [
+            IconButton(
+              icon: const Icon(
+                Icons.library_books,
+                color: accentColor,
+                size: 28,
+              ),
+              tooltip: AppLocalizations.of(context)!.productCatalog,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ProductCatalogScreen()),
+                );
+              },
+            ),
+            const SizedBox(width: 8),
+          ],
         ),
         body: BlocListener<DetectBloc, DetectState>(
           listener: (context, state) {
@@ -209,7 +226,7 @@ class _EcoScannerScreenState extends State<EcoScannerScreen>
           child: SafeArea(
             child: _isInitializing
                 ? const Center(
-                    child: CircularProgressIndicator(color: Colors.white),
+                    child: CircularProgressIndicator(color: accentColor),
                   )
                 : _controller == null || !_controller!.value.isInitialized
                     ? Center(
@@ -218,8 +235,8 @@ class _EcoScannerScreenState extends State<EcoScannerScreen>
                           child: Text(
                             AppLocalizations.of(context)!.scannerPlaceholder,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                color: Colors.white, fontSize: 20),
+                            style: GoogleFonts.montserrat(
+                                color: Colors.black54, fontSize: 20),
                           ),
                         ),
                       )
@@ -290,7 +307,7 @@ class _EcoScannerScreenState extends State<EcoScannerScreen>
               ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF38A83F),
+                  backgroundColor: const Color(0xFF1B5E20),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),

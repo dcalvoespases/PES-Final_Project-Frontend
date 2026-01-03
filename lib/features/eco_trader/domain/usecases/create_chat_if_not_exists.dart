@@ -1,4 +1,4 @@
-import 'package:peskaos_front/Chats/chat.dart';
+import 'package:peskaos_front/Chats/entities/chat.dart';
 import 'package:peskaos_front/Chats/chat_repository.dart';
 
 import '../entities/product.dart';

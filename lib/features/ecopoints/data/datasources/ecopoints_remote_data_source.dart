@@ -1,4 +1,9 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
 import '../../../../core/error/exceptions.dart';
+import '../../../../core/utils/logger.dart';
 import '../../../authentication/data/datasources/auth_local_data_source.dart';
 import '../models/ecopoint_transaction_model.dart';
 
@@ -9,49 +14,49 @@ abstract class EcoPointsRemoteDataSource {
 
 class EcoPointsRemoteDataSourceImpl implements EcoPointsRemoteDataSource {
   final AuthLocalDataSource authLocalDataSource;
+  final http.Client client;
+  final String baseUrl;
 
-  EcoPointsRemoteDataSourceImpl({required this.authLocalDataSource});
+  EcoPointsRemoteDataSourceImpl({
+    required this.authLocalDataSource,
+    required this.client,
+    required this.baseUrl,
+  });
 
   @override
   Future<List<EcoPointTransactionModel>> getTransactionHistory() async {
     try {
-      // TODO: Replace with actual API call
-      // final response = await client.get(Uri.parse('$baseUrl/ecopoints/transactions'));
-      
-      // Simulated data for now
-      await Future.delayed(const Duration(milliseconds: 500));
-      
-      return [
-        EcoPointTransactionModel(
-          id: '1',
-          points: 50,
-          type: 'earn',
-          description: 'Reciclaje de plástico',
-          date: DateTime.now().subtract(const Duration(days: 1)),
-        ),
-        EcoPointTransactionModel(
-          id: '2',
-          points: 30,
-          type: 'earn',
-          description: 'Reciclaje de vidrio',
-          date: DateTime.now().subtract(const Duration(days: 3)),
-        ),
-        EcoPointTransactionModel(
-          id: '3',
-          points: -20,
-          type: 'spend',
-          description: 'Canje por descuento',
-          date: DateTime.now().subtract(const Duration(days: 5)),
-        ),
-        EcoPointTransactionModel(
-          id: '4',
-          points: 100,
-          type: 'earn',
-          description: 'Reciclaje de papel',
-          date: DateTime.now().subtract(const Duration(days: 7)),
-        ),
-      ];
+      final tokenModel = await authLocalDataSource.getCachedToken();
+      if (tokenModel == null) {
+        throw AuthenticationException('Token no disponible');
+      }
+
+      final response = await client.get(
+        Uri.parse('$baseUrl/api/gamification/me'),
+        headers: {
+          'Authorization': 'Bearer ${tokenModel.token}',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final jsonData = json.decode(response.body);
+        final history = jsonData['data']['history'] as List<dynamic>?;
+        
+        if (history == null) {
+          return [];
+        }
+
+        return history
+            .map((item) => EcoPointTransactionModel.fromJson(item))
+            .toList();
+      } else if (response.statusCode == 401) {
+        throw AuthenticationException('Token inválido o expirado');
+      } else {
+        throw ServerException();
+      }
     } catch (e) {
+      if (e is AuthenticationException) rethrow;
       throw ServerException();
     }
   }
@@ -59,18 +64,31 @@ class EcoPointsRemoteDataSourceImpl implements EcoPointsRemoteDataSource {
   @override
   Future<int> getCurrentPoints() async {
     try {
-      final claims = await authLocalDataSource.getBackendTokenClaims();
-      if (claims == null) {
-        throw AuthenticationException('No se pudieron decodificar las claims del token');
+      final tokenModel = await authLocalDataSource.getCachedToken();
+      if (tokenModel == null) {
+        throw AuthenticationException('Token no disponible');
       }
 
-      final points = claims['points'];
-      if (points == null) {
-        return 0;
-      }
+      final response = await client.get(
+        Uri.parse('$baseUrl/api/gamification/me'),
+        headers: {
+          'Authorization': 'Bearer ${tokenModel.token}',
+          'Content-Type': 'application/json',
+        },
+      );
 
-      return points is int ? points : int.tryParse(points.toString()) ?? 0;
+      if (response.statusCode == 200) {
+        final jsonData = json.decode(response.body);
+        final balance = jsonData['data']['balance'];
+        
+        return balance is int ? balance : int.tryParse(balance.toString()) ?? 0;
+      } else if (response.statusCode == 401) {
+        throw AuthenticationException('Token inválido o expirado');
+      } else {
+        throw ServerException();
+      }
     } catch (e) {
+      if (e is AuthenticationException) rethrow;
       throw ServerException();
     }
   }

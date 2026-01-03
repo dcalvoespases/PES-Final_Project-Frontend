@@ -3,13 +3,29 @@ import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:json_annotation/json_annotation.dart';
+import 'core/di/injection_container.dart' as di;
+import 'core/network/api_config.dart';
 import 'core/utils/logger.dart';
+import 'features/authentication/data/datasources/auth_local_data_source.dart';
 
 part 'locations.g.dart';
 
-final String? apiIP = dotenv.env['apiIP'];
+final String apiURI = ApiConfig.apiRecyclingPoints;
 
-final String apiURI = 'http://$apiIP:3001/api/recycling-points';
+// Helper para obtener cabeceras con token
+Future<Map<String, String>> _getAuthHeaders() async {
+  final headers = {'Content-Type': 'application/json'};
+  try {
+    final localDataSource = di.sl<AuthLocalDataSource>();
+    final tokenModel = await localDataSource.getCachedToken();
+    if (tokenModel != null) {
+      headers['Authorization'] = 'Bearer ${tokenModel.token}';
+    }
+  } catch (e) {
+    logger.w('No se pudo obtener el token para la petición: $e');
+  }
+  return headers;
+}
 
 @JsonSerializable()
 class LatLng {
@@ -34,6 +50,9 @@ class RecyclingPoint {
     required this.longitude,
     required this.equipment_type,
     required this.schedule,
+    this.api_location,
+    this.distance_km,
+    this.timetable,
   });
 
   factory RecyclingPoint.fromJson(Map<String, dynamic> json) => _$RecyclingPointFromJson(json);
@@ -52,8 +71,29 @@ class RecyclingPoint {
   final String? equipment_type;
 
   final String? schedule;
+  
+  final String? api_location;
+  
+  // Mutable para poder calcular distancia después de cargar
+  double? distance_km;
+  
+  final List<Timetable>? timetable;
 
   static double _toDouble(dynamic value) => double.parse(value.toString());
+}
+
+@JsonSerializable()
+class Timetable {
+  Timetable({
+    this.open_time,
+    this.end_time,
+  });
+
+  factory Timetable.fromJson(Map<String, dynamic> json) => _$TimetableFromJson(json);
+  Map<String, dynamic> toJson() => _$TimetableToJson(this);
+
+  final String? open_time;
+  final String? end_time;
 }
 
 
@@ -63,7 +103,7 @@ Future<List<RecyclingPoint>> getRecyclingPoints(String region) async {
   try {
     final response = await http.get(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: await _getAuthHeaders(),
     );
 
     if (response.statusCode == 200) {
@@ -170,7 +210,7 @@ Future<List<RecyclingPoint>> _getSingleQuery(
   try {
     final response = await http.get(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: await _getAuthHeaders(),
     );
 
     if (response.statusCode == 200) {

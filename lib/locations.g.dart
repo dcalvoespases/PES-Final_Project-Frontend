@@ -24,6 +24,11 @@ RecyclingPoint _$RecyclingPointFromJson(Map<String, dynamic> json) =>
       longitude: RecyclingPoint._toDouble(json['longitude']),
       equipment_type: json['equipment_type'] as String?,
       schedule: json['schedule'] as String?,
+      api_location: json['api_location'] as String?,
+      distance_km: (json['distance_km'] as num?)?.toDouble(),
+      timetable: (json['timetable'] as List<dynamic>?)
+          ?.map((e) => Timetable.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
 
 Map<String, dynamic> _$RecyclingPointToJson(RecyclingPoint instance) =>
@@ -34,4 +39,17 @@ Map<String, dynamic> _$RecyclingPointToJson(RecyclingPoint instance) =>
       'latitude': instance.latitude,
       'equipment_type': instance.equipment_type,
       'schedule': instance.schedule,
+      'api_location': instance.api_location,
+      'distance_km': instance.distance_km,
+      'timetable': instance.timetable,
     };
+
+Timetable _$TimetableFromJson(Map<String, dynamic> json) => Timetable(
+  open_time: json['open_time'] as String?,
+  end_time: json['end_time'] as String?,
+);
+
+Map<String, dynamic> _$TimetableToJson(Timetable instance) => <String, dynamic>{
+  'open_time': instance.open_time,
+  'end_time': instance.end_time,
+};

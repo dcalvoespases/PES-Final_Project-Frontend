@@ -6,7 +6,11 @@ class CameraPreviewWidget extends StatelessWidget {
   final VoidCallback onTakePicture;
   final bool isTaking;
 
-  const CameraPreviewWidget({required this.controller, required this.onTakePicture, required this.isTaking, super.key,
+  const CameraPreviewWidget({
+    required this.controller,
+    required this.onTakePicture,
+    required this.isTaking,
+    super.key,
   });
 
   @override
@@ -17,31 +21,28 @@ class CameraPreviewWidget extends StatelessWidget {
       );
     }
 
+    // 1. Obtener el ratio de la cámara en modo portrait.
+    double cameraRatio = controller!.value.aspectRatio;
+    if (cameraRatio > 1) cameraRatio = 1 / cameraRatio;
+
     return Stack(
       fit: StackFit.expand,
       children: [
-        // 📷 Camera Preview sin barras negras
-        AspectRatio(
-          aspectRatio: controller!.value.aspectRatio,
-          child: CameraPreview(controller!),
-        ),
-
-        // 🎨 Overlay gradient para el botón
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: Container(
-            height: 200,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.transparent,
-                  Colors.black.withOpacity(0.3),
-                  Colors.black.withOpacity(0.5),
-                ],
+        // 📷 Camera Preview con AspectRatio para dimensiones perfectas
+        Container(
+          color: const Color(0xFFF5F5F5),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 40.0,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: AspectRatio(
+                  aspectRatio: cameraRatio,
+                  child: CameraPreview(controller!),
+                ),
               ),
             ),
           ),
@@ -54,20 +55,13 @@ class CameraPreviewWidget extends StatelessWidget {
           right: 0,
           child: Center(
             child: Container(
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.4),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
               ),
               child: FloatingActionButton(
                 heroTag: 'capture',
                 backgroundColor: Colors.white,
-                elevation: 0,
+                elevation: 4,
                 onPressed: isTaking ? null : onTakePicture,
                 child: isTaking
                     ? const SizedBox(
@@ -76,13 +70,13 @@ class CameraPreviewWidget extends StatelessWidget {
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            Color(0xFF38A83F),
+                            Color(0xFF1B5E20),
                           ),
                         ),
                       )
                     : const Icon(
                         Icons.camera_alt,
-                        color: Color(0xFF38A83F),
+                        color: Color(0xFF1B5E20),
                         size: 28,
                       ),
               ),

@@ -25,7 +25,7 @@
   "cancel": "Cancel·lar",
   "confirmLogoutYes": "Sí, tancar sessió",
   "logoutButton": "Tanca sessió",
-  "scannerTitle": "Eco-Scanner",
+  "scannerTitle": "EcoScanner",
   "scannerPlaceholder": "Aquí anirà la funcionalitat d'escaneig de productes 📷",
   "ecotraderTitle": "EcoTrader",
   "chatsTitle": "EcoChats",
@@ -177,6 +177,59 @@
   "containerPaper": "Paper",
   "containerOrganic": "Orgànic",
   "containerMetal": "Metal",
+  "noProductsOwner" : "Aquest usuari no té productes disponibles",
+  "noReviewsYet" : "Aquest usuari encara no té valoracions",
+  "userProfileTitle": "Perfil de l’usuari",
+
+  "confirm": "Confirmar",
+
+  "reportUserTitle": "Reportar usuari",
+  "reportUserConfirmationMessage": "Segur que vols reportar aquest usuari?",
+  "reportUserButton": "Reportar",
+  "userReportedMessage": "Usuari reportat",
+
+  "blockUserTitle": "Bloquejar usuari",
+  "blockUserConfirmationMessage": "Segur que vols bloquejar aquest usuari?",
+  "blockUserButton": "Bloquejar",
+  "userBlockedMessage": "Usuari bloquejat",
+
+  "reviewsSectionTitle": "Valoracions",
+  "activeProductsSectionTitle": "Productes actius",
+
+  "errorLabel": "Error",
+  "reportUserTitle": "Reportar usuari",
+
+  "reportReasonLabel": "Motiu del report",
+  "reportReasonInappropriateContent": "Contingut inapropiat",
+  "reportReasonHarassment": "Llenguatge ofensiu o assetjament",
+  "reportReasonFakeProfile": "Perfil fals o suplantació d'identitat",
+  "reportReasonSpam": "Spam o estafa",
+  "reportReasonOther": "Altres",
+
+  "reportDescriptionLabel": "Descripció (opcional)",
+  "reportDescriptionHint": "Explica'ns breument què ha passat",
+
+  "reportLegalNotice": "Els reports falsos o abusius poden comportar sancions.",
+
+  "sendReportButton": "Enviar report",
+
+  "reportReasonRequired": "Has de seleccionar un motiu per continuar",
+  "reportDescriptionRequiredForOther": "Si us plau, afegeix una descripció per a aquest motiu",
+  "reportDescriptionTooLong": "La descripció és massa llarga",
+  "genericErrorMessage": "S'ha produït un error. Torna-ho a intentar més tard",
+
+  "userReportedMessage": "Gràcies pel teu report. El revisarem al més aviat possible.",
+  "blockUserTitle": "Bloquejar usuari",
+  "confirmBlockButton": "Bloquejar usuari",
+  "blockReasonLabel": "Motiu del bloqueig",
+  "blockReasonHarassment": "Assetjament",
+  "blockReasonSpam": "Spam",
+  "blockReasonInappropriateContent": "Contingut inapropiat",
+  "blockReasonUnwantedContact": "Contacte no desitjat",
+  "blockReasonOther": "Altres",
+  "blockReasonRequired": "Has de seleccionar un motiu per bloquejar l'usuari.",
+  "blockLegalNotice": "En bloquejar aquest usuari no podràs veure el seu contingut ni comunicar-t'hi. El podràs desbloquejar més endavant des de la configuració.",
+  "blockFinalConfirmationMessage": "Segur que vols bloquejar aquest usuari?",
   "foundPoint": "punt trobat",
   "foundPoints": "punts trobats",
   "areas": "Regions",
@@ -232,4 +285,12 @@
   "discardProduct": "¿Descartar el producte sense crear?",
   "editProduct": "Editar producte",
   "discardBtn": "Descartar"
+  "type": "Tipus",
+  "distance": "Distància",
+  "coordinates": "Coordenades",
+  "getDirections": "Obtenir direccions",
+  "productCatalog": "Catàleg de productes",
+  "allUserReviewsTitle": "Totes les valoracions",
+  "reviewsCount": "{count} valoracions",
+  "viewAllReviews": "Veure totes"
 }
