@@ -308,5 +308,7 @@
 
   "noProductsActive": "No hay productos activos",
   "allProductsTitle": "Todos los productos activos",
-  "showAllProducts": "Ver todos"
+  "showAllProducts": "Ver todos",
+
+  "seeFaq": "Ver preguntas frecuentes"
 }

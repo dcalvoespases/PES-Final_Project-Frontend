@@ -878,4 +878,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get showAllProducts => 'Veure tots';
+
+  @override
+  String get seeFaq => 'Veure preguntes freqüents';
 }

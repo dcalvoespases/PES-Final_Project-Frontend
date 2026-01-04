@@ -876,4 +876,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get showAllProducts => 'Ver todos';
+
+  @override
+  String get seeFaq => 'Ver preguntas frecuentes';
 }

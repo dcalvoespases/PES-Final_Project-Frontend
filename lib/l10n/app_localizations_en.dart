@@ -869,4 +869,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showAllProducts => 'Show all';
+
+  @override
+  String get seeFaq => 'See FAQ';
 }

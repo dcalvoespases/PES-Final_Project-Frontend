@@ -309,5 +309,7 @@
 
   "noProductsActive": "No active products",
   "allProductsTitle": "All active products",
-  "showAllProducts": "Show all"
+  "showAllProducts": "Show all",
+
+  "seeFaq": "See FAQ"
 }

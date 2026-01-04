@@ -1773,6 +1773,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all'**
   String get showAllProducts;
+
+  /// No description provided for @seeFaq.
+  ///
+  /// In en, this message translates to:
+  /// **'See FAQ'**
+  String get seeFaq;
 }
 
 class _AppLocalizationsDelegate

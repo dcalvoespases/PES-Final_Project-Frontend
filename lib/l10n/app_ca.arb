@@ -308,5 +308,7 @@
 
   "noProductsActive": "No hi ha productes actius",
   "allProductsTitle": "Tots els productes actius",
-  "showAllProducts": "Veure tots"
+  "showAllProducts": "Veure tots",
+
+  "seeFaq": "Veure preguntes freqüents"
 }
