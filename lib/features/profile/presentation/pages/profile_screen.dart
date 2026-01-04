@@ -217,6 +217,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _buildInfoSection(profile),
               const SizedBox(height: 30),
               _buildLogoutButton(),
+
+              const SizedBox(height: 24),
+              InkWell(
+                onTap: () {},
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        AppLocalizations.of(context)!.seeFaq,
+                        style: GoogleFonts.montserrat(
+                          color: logoColor,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: logoColor,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
             ],
           ),
         ),
