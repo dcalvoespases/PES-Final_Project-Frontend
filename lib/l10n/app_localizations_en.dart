@@ -33,6 +33,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fillAllFields => 'Please fill all fields to continue.';
 
   @override
+  String get fillMandatoryFields => 'Please fill the mandatory fields';
+
+  @override
   String get fullName => 'Full name';
 
   @override
@@ -298,6 +301,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Retry';
 
   @override
+  String get recharge => 'Recharge';
+
+  @override
   String get help => 'Help';
 
   @override
@@ -325,6 +331,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noProductsAvailable => 'No products available';
 
   @override
+  String get noRewardsAvailable => 'No rewards available';
+
+  @override
+  String get createYourFirstRewardPrompt =>
+      'Create your first reward so customers can redeem it with EcoPoints';
+
+  @override
   String get seeAll => 'See all';
 
   @override
@@ -341,6 +354,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createProd => 'Create product';
+
+  @override
+  String get createReward => 'Create reward';
+
+  @override
+  String get rewardInfoDescription =>
+      'The rewards will be published in the marketplace so customers can redeem it with EcoPoints.';
 
   @override
   String get searchUsers => 'Search users';
@@ -455,6 +475,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newProduct => 'New product';
 
   @override
+  String get newReward => 'New reward';
+
+  @override
   String get title => 'Title';
 
   @override
@@ -462,6 +485,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enterDescription => 'Enter description';
+
+  @override
+  String get additionalContent => 'Additional content';
 
   @override
   String get imageOptional => 'Image (optional)';
@@ -486,6 +512,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorSelectingImage => 'Error selecting image';
+
+  @override
+  String get priceInEcopoints => 'Price in EcoPoints';
+
+  @override
+  String get selectPrice => 'Select price';
 
   @override
   String get deleteProductTitle => 'Delete product';
@@ -754,6 +786,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rewards => 'Rewards';
+
+  @override
+  String get reward => 'Reward';
 
   @override
   String noPointsFoundWithFilters(String query) {

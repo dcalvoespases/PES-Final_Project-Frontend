@@ -1,32 +1,21 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
 import '../../../core/network/api_config.dart';
-import '../../../session_manager.dart';
+import '../../authentication/data/datasources/auth_local_data_source.dart';
 import 'models/reward_model.dart';
 
 class RewardsPublishService {
-  const RewardsPublishService();
+  final AuthLocalDataSource authLocalDataSource;
+
+  const RewardsPublishService({required this.authLocalDataSource});
 
   Future<String?> _getToken() async {
-    var token = await SessionManager.getToken();
-    if (token != null) return token;
-
-    try {
-      const storage = FlutterSecureStorage();
-      final cached = await storage.read(key: 'jwt_token');
-      if (cached != null) {
-        await SessionManager.saveToken(cached);
-        return cached;
-      }
-    } catch (_) {
-      // ignore cache read issues
-    }
-    return null;
+    final tokenModel = await authLocalDataSource.getCachedToken();
+    return tokenModel?.token;
   }
 
   Future<RewardModel> createReward({

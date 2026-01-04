@@ -104,6 +104,7 @@ class NavBar extends StatelessWidget {
     final destinations = isInstitution
         ? [
             {'icon': Icons.storefront, 'screen': 'trader', 'size': 28.0},
+            {'icon': Icons.map, 'screen': 'home', 'size': 30.0},
             {'icon': Icons.person_outline, 'screen': 'profile', 'size': 26.0},
           ]
         : [

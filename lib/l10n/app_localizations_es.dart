@@ -33,6 +33,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fillAllFields => 'Rellena todos los campos para continuar.';
 
   @override
+  String get fillMandatoryFields => 'Completa los campos obligatorios';
+
+  @override
   String get fullName => 'Nombre completo';
 
   @override
@@ -300,6 +303,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get retry => 'Reintentar';
 
   @override
+  String get recharge => 'Recargar';
+
+  @override
   String get help => 'Ayuda';
 
   @override
@@ -327,6 +333,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noProductsAvailable => 'No hay productos disponibles';
 
   @override
+  String get noRewardsAvailable => 'No hay recompensas disponibles';
+
+  @override
+  String get createYourFirstRewardPrompt =>
+      'Crea tu primer recompensa para que los clientes puedan canjearlo con EcoPoints';
+
+  @override
   String get seeAll => 'Ver todos';
 
   @override
@@ -344,6 +357,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get createProd => 'Crear producto';
+
+  @override
+  String get createReward => 'Crear recompensa';
+
+  @override
+  String get rewardInfoDescription =>
+      'Las recompensas se publicarán en el marketplace para que los clientes los canjeen con EcoPoints.';
 
   @override
   String get searchUsers => 'Buscar usuarios';
@@ -458,6 +478,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get newProduct => 'Nuevo producto';
 
   @override
+  String get newReward => 'Nueva recompensa';
+
+  @override
   String get title => 'Título';
 
   @override
@@ -465,6 +488,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enterDescription => 'Introduce una descripción';
+
+  @override
+  String get additionalContent => 'Contenido addicional';
 
   @override
   String get imageOptional => 'Imagen (opcional)';
@@ -489,6 +515,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorSelectingImage => 'Error al seleccionar la imagen';
+
+  @override
+  String get priceInEcopoints => 'Precio en EcoPoints';
+
+  @override
+  String get selectPrice => 'Selecciona un precio';
 
   @override
   String get deleteProductTitle => 'Eliminar producto';
@@ -761,6 +793,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rewards => 'Recompensas';
+
+  @override
+  String get reward => 'Recompensa';
 
   @override
   String noPointsFoundWithFilters(String query) {

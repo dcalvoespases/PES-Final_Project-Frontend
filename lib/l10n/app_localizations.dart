@@ -148,6 +148,12 @@ abstract class AppLocalizations {
   /// **'Please fill all fields to continue.'**
   String get fillAllFields;
 
+  /// No description provided for @fillMandatoryFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill the mandatory fields'**
+  String get fillMandatoryFields;
+
   /// No description provided for @fullName.
   ///
   /// In en, this message translates to:
@@ -664,6 +670,12 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retry;
 
+  /// No description provided for @recharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Recharge'**
+  String get recharge;
+
   /// No description provided for @help.
   ///
   /// In en, this message translates to:
@@ -718,6 +730,18 @@ abstract class AppLocalizations {
   /// **'No products available'**
   String get noProductsAvailable;
 
+  /// No description provided for @noRewardsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No rewards available'**
+  String get noRewardsAvailable;
+
+  /// No description provided for @createYourFirstRewardPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first reward so customers can redeem it with EcoPoints'**
+  String get createYourFirstRewardPrompt;
+
   /// No description provided for @seeAll.
   ///
   /// In en, this message translates to:
@@ -753,6 +777,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create product'**
   String get createProd;
+
+  /// No description provided for @createReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Create reward'**
+  String get createReward;
+
+  /// No description provided for @rewardInfoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The rewards will be published in the marketplace so customers can redeem it with EcoPoints.'**
+  String get rewardInfoDescription;
 
   /// No description provided for @searchUsers.
   ///
@@ -976,6 +1012,12 @@ abstract class AppLocalizations {
   /// **'New product'**
   String get newProduct;
 
+  /// No description provided for @newReward.
+  ///
+  /// In en, this message translates to:
+  /// **'New reward'**
+  String get newReward;
+
   /// No description provided for @title.
   ///
   /// In en, this message translates to:
@@ -993,6 +1035,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter description'**
   String get enterDescription;
+
+  /// No description provided for @additionalContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional content'**
+  String get additionalContent;
 
   /// No description provided for @imageOptional.
   ///
@@ -1041,6 +1089,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error selecting image'**
   String get errorSelectingImage;
+
+  /// No description provided for @priceInEcopoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Price in EcoPoints'**
+  String get priceInEcopoints;
+
+  /// No description provided for @selectPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Select price'**
+  String get selectPrice;
 
   /// No description provided for @deleteProductTitle.
   ///
@@ -1557,6 +1617,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rewards'**
   String get rewards;
+
+  /// No description provided for @reward.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward'**
+  String get reward;
 
   /// No description provided for @noPointsFoundWithFilters.
   ///
