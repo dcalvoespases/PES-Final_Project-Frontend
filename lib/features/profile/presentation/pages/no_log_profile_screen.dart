@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/login_page.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/register_page.dart';
+import 'faq_screen.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
 import 'package:peskaos_front/nav_bar.dart';
 
@@ -127,14 +128,15 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                   ),
                 ),
               ),
-
-              /// Empuja el CTA de FAQ hacia abajo sin romper el layout actual
               const Spacer(),
-
-              /// CTA FAQ (sin navegación todavía)
               InkWell(
                 onTap: () {
-                  // TODO: navegar a FAQ screen
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const FaqScreen(),
+                    ),
+                  );
                 },
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(

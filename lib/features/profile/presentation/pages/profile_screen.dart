@@ -16,6 +16,7 @@ import 'package:peskaos_front/features/profile/presentation/bloc/profile_event.d
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_state.dart';
 import 'package:peskaos_front/features/profile/presentation/pages/edit_profile_screen.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'faq_screen.dart';
 
 import '../../../../nav_bar.dart';
 import '../../../../session_manager.dart';
@@ -220,7 +221,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               const SizedBox(height: 24),
               InkWell(
-                onTap: () {},
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const FaqScreen()),
+                  );
+                },
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
