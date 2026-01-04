@@ -869,4 +869,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showAllProducts => 'Show all';
+
+  @override
+  String get seeFaq => 'See FAQ';
+
+  @override
+  String get faqHeader => 'Frequently Asked Questions';
+
+  @override
+  String get faqRegisterQ => 'How can I register in the app?';
+
+  @override
+  String get faqRegisterA =>
+      'Tap \'Register\', fill in your details, and confirm your account via email.';
+
+  @override
+  String get faqLoginQ => 'How do I log in?';
+
+  @override
+  String get faqLoginA =>
+      'Tap \'Log in\', enter your username and password, and confirm.';
+
+  @override
+  String get faqLogoutQ => 'How do I log out?';
+
+  @override
+  String get faqLogoutA =>
+      'Tap the \'Log out\' button in your profile to exit the app.';
+
+  @override
+  String get faqForgotPasswordQ => 'What if I forget my password?';
+
+  @override
+  String get faqForgotPasswordA =>
+      'On the login screen, tap \'Forgot password\' and follow the steps to reset it.';
+
+  @override
+  String get faqEditProfileQ => 'Can I edit my profile?';
+
+  @override
+  String get faqEditProfileA =>
+      'Yes, tap the pencil icon in your profile to update your personal info.';
+
+  @override
+  String get faqEcopointsQ => 'What are EcoPoints?';
+
+  @override
+  String get faqEcopointsA =>
+      'Ecopoints are points you earn for sustainable actions within the app.';
+
+  @override
+  String get faqRedeemPointsQ => 'How do I redeem my EcoPoints?';
+
+  @override
+  String get faqRedeemPointsA =>
+      'Go to the EcoTrader, select an article, and confirm the operation.';
+
+  @override
+  String get faqTransferPointsQ => 'Can I transfer points to another user?';
+
+  @override
+  String get faqTransferPointsA =>
+      'No, EcoPoints are personal and non-transferable.';
+
+  @override
+  String get faqContactSupportQ => 'How do I contact support?';
+
+  @override
+  String get faqContactSupportA =>
+      'Tap \'Support\' in the app or send an email to support@peskaos.com.';
+
+  @override
+  String get faqAppUpdatesQ => 'How do I update the app?';
+
+  @override
+  String get faqAppUpdatesA =>
+      'The app updates automatically if you have automatic updates enabled in your app store.';
+
+  @override
+  String get faqBlockUserQ => 'Can I block someone?';
+
+  @override
+  String get faqBlockUserA =>
+      'Yes, go to the user\'s profile from chats or EcoTrader and click \'Block\'.';
+
+  @override
+  String get faqReportUserQ => 'Can I report someone?';
+
+  @override
+  String get faqReportUserA =>
+      'Yes, you can report a user for inappropriate content directly in the app.';
+
+  @override
+  String get faqHowToEarnEcoPointsQ => 'How can I earn EcoPoints?';
+
+  @override
+  String get faqHowToEarnEcoPointsA =>
+      'Earn EcoPoints by selling on EcoTrader, completing verified recycling actions, attending events, or redeeming rewards with EcoPoints.';
+
+  @override
+  String get faqEcoPointsLimitQ => 'What is a user\'s EcoPoints limit?';
+
+  @override
+  String get faqEcoPointsLimitA =>
+      'Each user has a maximum limit of 20,000 EcoPoints.';
+
+  @override
+  String get faqWhereToThrowQ => 'How can I know where to dispose of an item?';
+
+  @override
+  String get faqWhereToThrowA =>
+      'Go to the \'Scan\' option, enable camera access, and take a photo. The app will tell you where to dispose of the item. If it does not detect it after several attempts, you can search for your item in the waste list in the same section.';
+
+  @override
+  String get faqRouteToRecyclingPointQ =>
+      'How can I get a route to a recycling point on the map?';
+
+  @override
+  String get faqRouteToRecyclingPointA =>
+      'Click \'Get Directions\' on the point and it will open Google Maps with the route.';
 }
