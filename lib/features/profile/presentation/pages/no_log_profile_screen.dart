@@ -134,7 +134,7 @@ class _NoLogProfileScreenState extends State<NoLogProfileScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const FaqScreen(),
+                      builder: (context) => const FAQScreen(),
                     ),
                   );
                 },

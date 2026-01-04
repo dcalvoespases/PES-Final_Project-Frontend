@@ -310,5 +310,57 @@
   "allProductsTitle": "Todos los productos activos",
   "showAllProducts": "Ver todos",
 
-  "seeFaq": "Ver preguntas frecuentes"
+
+
+
+  "seeFaq": "Ver preguntas frecuentes",
+  "faqHeader": "Preguntas frecuentes",
+
+  "faqRegisterQ": "¿Cómo puedo registrarme en la app?",
+  "faqRegisterA": "Pulsa 'Registrarse', rellena tus datos y confirma tu cuenta por email.",
+
+  "faqLoginQ": "¿Cómo puedo iniciar sesión?",
+  "faqLoginA": "Pulsa 'Iniciar sesión', introduce tu usuario y contraseña, y confirma.",
+
+  "faqLogoutQ": "¿Cómo cierro sesión?",
+  "faqLogoutA": "Pulsa el botón 'Cerrar sesión' en tu perfil para salir de la app.",
+
+  "faqForgotPasswordQ": "¿Qué hago si olvido mi contraseña?",
+  "faqForgotPasswordA": "En la pantalla de login pulsa 'Olvidé mi contraseña' y sigue los pasos para restablecerla.",
+
+  "faqEditProfileQ": "¿Puedo editar mi perfil?",
+  "faqEditProfileA": "Sí, pulsa el icono de lápiz en tu perfil para actualizar tus datos personales.",
+
+  "faqEcopointsQ": "¿Qué son los EcoPoints?",
+  "faqEcopointsA": "Los EcoPoints son puntos que acumulas por tus acciones sostenibles dentro de la app.",
+
+  "faqRedeemPointsQ": "¿Cómo canjeo mis EcoPoints?",
+  "faqRedeemPointsA": "Ve al EcoTrader, selecciona un artículo y confirma la operación.",
+
+  "faqTransferPointsQ": "¿Puedo transferir puntos a otro usuario?",
+  "faqTransferPointsA": "No, los EcoPoints son personales e intransferibles.",
+
+  "faqContactSupportQ": "¿Cómo contacto con soporte?",
+  "faqContactSupportA": "Pulsa 'Soporte' en la app o envía un email a soporte@peskaos.com.",
+
+  "faqAppUpdatesQ": "¿Cómo se actualiza la app?",
+  "faqAppUpdatesA": "La app se actualiza automáticamente si tienes activadas las actualizaciones automáticas en tu tienda de apps.",
+
+  "faqBlockUserQ": "¿Puedo bloquear a alguien?",
+  "faqBlockUserA": "Sí, entra al perfil de ese usuario desde chats o EcoTrader y haz clic en 'Bloquear'.",
+
+  "faqReportUserQ": "¿Puedo reportar a alguien?",
+  "faqReportUserA": "Sí, se puede reportar un usuario por contenido inapropiado desde la aplicación.",
+
+  "faqHowToEarnEcoPointsQ": "¿Cómo puedo ganar EcoPoints?",
+  "faqHowToEarnEcoPointsA": "Gana EcoPoints vendiendo en EcoTrader, realizando acciones de reciclaje verificadas, asistiendo a eventos o adquiriendo recompensas con coste de EcoPoints.",
+
+  "faqEcoPointsLimitQ": "¿Cuál es el límite de EcoPoints de un usuario?",
+  "faqEcoPointsLimitA": "Cada usuario tiene un límite máximo de 20.000 EcoPoints.",
+
+  "faqWhereToThrowQ": "¿Cómo sé dónde tirar un residuo?",
+  "faqWhereToThrowA": "Ve a la opción 'Escanear', habilita el acceso a la cámara y haz una foto. La app te indicará dónde tirar el residuo. Si no se detecta tras varios intentos, puedes buscar el residuo en la lista de desechos en el mismo apartado.",
+
+  "faqRouteToRecyclingPointQ": "¿Cómo puedo obtener una ruta a un punto de reciclaje en el mapa?",
+  "faqRouteToRecyclingPointA": "Haz clic en 'Cómo llegar' en el punto y se abrirá Google Maps con la ruta."
 }

@@ -16,10 +16,10 @@ import 'package:peskaos_front/features/profile/presentation/bloc/profile_event.d
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_state.dart';
 import 'package:peskaos_front/features/profile/presentation/pages/edit_profile_screen.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
-import 'faq_screen.dart';
 
 import '../../../../nav_bar.dart';
 import '../../../../session_manager.dart';
+import 'faq_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -224,7 +224,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const FaqScreen()),
+                    MaterialPageRoute(builder: (_) => const FAQScreen()),
                   );
                 },
                 borderRadius: BorderRadius.circular(8),

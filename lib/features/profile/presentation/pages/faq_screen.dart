@@ -1,62 +1,228 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 
-class FaqScreen extends StatelessWidget {
-  const FaqScreen({super.key});
+class FAQScreen extends StatefulWidget {
+  const FAQScreen({super.key});
+
+  @override
+  State<FAQScreen> createState() => _FAQScreenState();
+}
+
+class _FAQScreenState extends State<FAQScreen> with SingleTickerProviderStateMixin {
+  late final List<bool> _isExpanded;
+
+  List<_FAQItem> get _faqItems => [
+      // CUENTA
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqRegisterQ,
+        answer: AppLocalizations.of(context)!.faqRegisterA,
+      ),
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqLoginQ,
+        answer: AppLocalizations.of(context)!.faqLoginA,
+      ),
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqLogoutQ,
+        answer: AppLocalizations.of(context)!.faqLogoutA,
+      ),
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqForgotPasswordQ,
+        answer: AppLocalizations.of(context)!.faqForgotPasswordA,
+      ),
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqEditProfileQ,
+        answer: AppLocalizations.of(context)!.faqEditProfileA,
+      ),
+
+      // ECOPOINTS
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqEcopointsQ,
+        answer: AppLocalizations.of(context)!.faqEcopointsA,
+      ),
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqHowToEarnEcoPointsQ,
+        answer: AppLocalizations.of(context)!.faqHowToEarnEcoPointsA,
+      ),
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqEcoPointsLimitQ,
+        answer: AppLocalizations.of(context)!.faqEcoPointsLimitA,
+      ),
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqRedeemPointsQ,
+        answer: AppLocalizations.of(context)!.faqRedeemPointsA,
+      ),
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqTransferPointsQ,
+        answer: AppLocalizations.of(context)!.faqTransferPointsA,
+      ),
+
+      // USO DE LA APP / RECICLAJE
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqWhereToThrowQ,
+        answer: AppLocalizations.of(context)!.faqWhereToThrowA,
+      ),
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqRouteToRecyclingPointQ,
+        answer: AppLocalizations.of(context)!.faqRouteToRecyclingPointA,
+      ),
+
+      // USUARIOS
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqBlockUserQ,
+        answer: AppLocalizations.of(context)!.faqBlockUserA,
+      ),
+      _FAQItem(
+        question: AppLocalizations.of(context)!.faqReportUserQ,
+        answer: AppLocalizations.of(context)!.faqReportUserA,
+      ),
+    ];
+
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _isExpanded = List.filled(_faqItems.length, false);
+  }
 
   @override
   Widget build(BuildContext context) {
     const Color backgroundColor = Color(0xFFF5F5F5);
-    const Color logoColor = Color(0xFF4E8138);
     const Color darkGreen = Color(0xFF1B5E20);
-
-    final List<Map<String, String>> faqs = [
-      {
-        'question': '¿Cómo puedo acumular puntos?',
-        'answer': 'Puedes acumular puntos realizando compras en nuestras tiendas y participando en promociones especiales.'
-      },
-      {
-        'question': '¿Puedo transferir mis puntos a otra persona?',
-        'answer': 'No, los puntos son personales e intransferibles según nuestros términos y condiciones.'
-      },
-    ];
+    const Color logoColor = Color(0xFF4E8138);
+    const Color cardColor = Colors.white;
 
     return Scaffold(
       backgroundColor: backgroundColor,
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
+            Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF1B5E20), Color(0xFF4E8138)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.25),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back, color: logoColor, size: 28),
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Preguntas Frecuentes',
+                    AppLocalizations.of(context)!.faqHeader,
                     style: GoogleFonts.montserrat(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: logoColor,
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1),
             Expanded(
               child: ListView.builder(
-                itemCount: faqs.length,
+                padding: const EdgeInsets.all(16),
+                itemCount: _faqItems.length,
                 itemBuilder: (context, index) {
-                  final faq = faqs[index];
-                  return _FaqTile(
-                    question: faq['question']!,
-                    answer: faq['answer']!,
-                    logoColor: logoColor,
-                    darkGreen: darkGreen,
+                  final item = _faqItems[index];
+                  final expanded = _isExpanded[index];
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      gradient: expanded
+                          ? const LinearGradient(
+                              colors: [Color(0xFFE6F0E6), Color(0xFFF5F5F5)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            )
+                          : null,
+                      color: cardColor,
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(expanded ? 0.15 : 0.05),
+                          blurRadius: expanded ? 10 : 6,
+                          offset: Offset(0, expanded ? 6 : 3),
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () {
+                          setState(() {
+                            _isExpanded[index] = !_isExpanded[index];
+                          });
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      item.question,
+                                      style: GoogleFonts.montserrat(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: darkGreen,
+                                      ),
+                                    ),
+                                  ),
+                                  AnimatedRotation(
+                                    turns: expanded ? 0.5 : 0.0,
+                                    duration: const Duration(milliseconds: 300),
+                                    child: Icon(
+                                      Icons.keyboard_arrow_down,
+                                      color: darkGreen,
+                                      size: 24,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              AnimatedCrossFade(
+                                firstChild: const SizedBox.shrink(),
+                                secondChild: Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: Text(
+                                    item.answer,
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w400,
+                                      color: Colors.black87,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                                crossFadeState: expanded
+                                    ? CrossFadeState.showSecond
+                                    : CrossFadeState.showFirst,
+                                duration: const Duration(milliseconds: 300),
+                                firstCurve: Curves.easeInOut,
+                                secondCurve: Curves.easeInOut,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   );
                 },
               ),
@@ -68,105 +234,9 @@ class FaqScreen extends StatelessWidget {
   }
 }
 
-class _FaqTile extends StatefulWidget {
+class _FAQItem {
   final String question;
   final String answer;
-  final Color logoColor;
-  final Color darkGreen;
 
-  const _FaqTile({
-    required this.question,
-    required this.answer,
-    required this.logoColor,
-    required this.darkGreen,
-  });
-
-  @override
-  State<_FaqTile> createState() => _FaqTileState();
-}
-
-class _FaqTileState extends State<_FaqTile> with SingleTickerProviderStateMixin {
-  bool _expanded = false;
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _toggleExpand() {
-    setState(() {
-      _expanded = !_expanded;
-      if (_expanded) {
-        _controller.forward();
-      } else {
-        _controller.reverse();
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Material(
-          color: Colors.white,
-          child: InkWell(
-            onTap: _toggleExpand,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      widget.question,
-                      style: GoogleFonts.montserrat(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: widget.darkGreen,
-                      ),
-                    ),
-                  ),
-                  RotationTransition(
-                    turns: Tween(begin: 0.0, end: 0.5).animate(_controller),
-                    child: Icon(Icons.expand_more, color: widget.logoColor),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-          child: _expanded
-              ? Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  color: Colors.white.withOpacity(0.05),
-                  child: Text(
-                    widget.answer,
-                    style: GoogleFonts.montserrat(
-                      fontSize: 14,
-                      color: widget.darkGreen,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                )
-              : const SizedBox.shrink(),
-        ),
-        const Divider(height: 1),
-      ],
-    );
-  }
+  _FAQItem({required this.question, required this.answer});
 }
