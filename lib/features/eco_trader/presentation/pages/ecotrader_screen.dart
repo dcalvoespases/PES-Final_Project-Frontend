@@ -36,12 +36,24 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
     _postsFuture = PostsService().fetchPosts();
   }
 
-  void _reloadPosts() {
+  Future<void> _reloadPosts() async {
     debugPrint('🔄 EcoTraderScreen._reloadPosts - Recargando publicaciones...');
+    
+    // Pequeño retraso para dar tiempo al backend a procesar cambios previos
+    // (especialmente útil tras un POST/PATCH/DELETE)
+    await Future.delayed(const Duration(milliseconds: 800));
+    
+    final newFuture = PostsService().fetchPosts();
     setState(() {
-      _postsFuture = PostsService().fetchPosts();
+      _postsFuture = newFuture;
     });
-    debugPrint('✅ EcoTraderScreen._reloadPosts - setState llamado, _postsFuture actualizado');
+    
+    try {
+      await newFuture;
+      debugPrint('✅ EcoTraderScreen._reloadPosts - Recarga completada con éxito');
+    } catch (e) {
+      debugPrint('❌ EcoTraderScreen._reloadPosts - Error en recarga: $e');
+    }
   }
 
   Future<void> _ensureTraderLoaded(String id) async {
@@ -226,7 +238,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                     child: RefreshIndicator(
                       onRefresh: () async {
                         context.read<TradersBloc>().add(const LoadTraders());
-                        _reloadPosts();
+                        await _reloadPosts();
                       },
                       child: Padding(
                         padding: const EdgeInsets.all(12.0),
@@ -359,7 +371,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             debugPrint('🔙 EcoTraderScreen - Volviendo de ProductCreateScreen con resultado: $result');
             // Siempre recargar al volver para mostrar el nuevo post
             if (!mounted) return;
-            _reloadPosts();
+            await _reloadPosts();
 
             if (result is Product) {
               debugPrint('✅ EcoTraderScreen - Producto creado exitosamente:');
@@ -434,7 +446,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 class _ProductCard extends StatelessWidget {
   final TraderUser trader;
   final Product product;
-  final VoidCallback onNeedsReload;
+  final Future<void> Function() onNeedsReload;
 
   const _ProductCard({
     required this.trader,
@@ -448,20 +460,20 @@ class _ProductCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () {
+        onTap: () async {
           debugPrint('🔵 EcoTraderScreen - Navegando a detalle del producto: ${product.title} (ID: ${product.id})');
-          Navigator.of(context).push(MaterialPageRoute(
+          final res = await Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => ProductDetailScreen(product: product, trader: trader),
-          )).then((res) {
-            debugPrint('🔄 EcoTraderScreen - Volviendo de ProductDetailScreen con resultado: $res');
-            // res puede ser true (producto eliminado) o un Product (producto editado)
-            if (res == true || res is Product) {
-              debugPrint('✅ EcoTraderScreen - Producto modificado/eliminado, recargando lista...');
-              onNeedsReload();
-            } else {
-              debugPrint('ℹ️ EcoTraderScreen - Sin cambios, no se recarga');
-            }
-          });
+          ));
+          
+          debugPrint('🔄 EcoTraderScreen - Volviendo de ProductDetailScreen con resultado: $res');
+          // res puede ser true (producto eliminado) o un Product (producto editado)
+          if (res == true || res is Product) {
+            debugPrint('✅ EcoTraderScreen - Producto modificado/eliminado, recargando lista...');
+            await onNeedsReload();
+          } else {
+            debugPrint('ℹ️ EcoTraderScreen - Sin cambios, no se recarga');
+          }
         },
         child: Container(
           decoration: BoxDecoration(
