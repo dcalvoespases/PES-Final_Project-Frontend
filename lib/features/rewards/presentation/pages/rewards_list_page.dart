@@ -88,7 +88,8 @@ class _RewardsListPageState extends State<RewardsListPage> {
                       onRewardTap: (reward) {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (_) => RewardDetailPage(reward: reward),
+                            builder: (context) =>
+                                RewardDetailPage(reward: reward),
                           ),
                         );
                       },

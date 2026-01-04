@@ -171,7 +171,8 @@ class _InstitutionRewardsScreenState extends State<InstitutionRewardsScreen> {
                         onRewardTap: (reward) {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (_) => RewardDetailPage(reward: reward),
+                              builder: (context) =>
+                                  RewardDetailPage(reward: reward),
                             ),
                           );
                         },

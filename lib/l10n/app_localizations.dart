@@ -1018,6 +1018,18 @@ abstract class AppLocalizations {
   /// **'New reward'**
   String get newReward;
 
+  /// No description provided for @rewardDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward details'**
+  String get rewardDetails;
+
+  /// No description provided for @redeemButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeen reward'**
+  String get redeemButton;
+
   /// No description provided for @title.
   ///
   /// In en, this message translates to:
@@ -1641,6 +1653,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Available points'**
   String get availablePoints;
+
+  /// No description provided for @available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get available;
+
+  /// No description provided for @notAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get notAvailable;
+
+  /// No description provided for @outOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get outOfStock;
+
+  /// No description provided for @redeemComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem feature coming soon!'**
+  String get redeemComingSoon;
 
   /// No description provided for @howToEarnPoints.
   ///

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/reward.dart';
 import 'reward_card_widget.dart';
 
@@ -6,7 +7,10 @@ class RewardGridWidget extends StatelessWidget {
   final List<Reward> rewards;
   final Function(Reward) onRewardTap;
 
-  const RewardGridWidget({required this.rewards, required this.onRewardTap, super.key,
+  const RewardGridWidget({
+    required this.rewards,
+    required this.onRewardTap,
+    super.key,
   });
 
   @override
@@ -16,18 +20,11 @@ class RewardGridWidget extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.card_giftcard,
-              size: 60,
-              color: Colors.grey[400],
-            ),
+            Icon(Icons.card_giftcard, size: 60, color: Colors.grey[400]),
             const SizedBox(height: 16),
             Text(
-              'No rewards available',
-              style: TextStyle(
-                color: Colors.grey[600],
-                fontSize: 16,
-              ),
+              AppLocalizations.of(context)!.noRewardsAvailable,
+              style: TextStyle(color: Colors.grey[600], fontSize: 16),
             ),
           ],
         ),

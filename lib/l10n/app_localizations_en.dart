@@ -478,6 +478,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newReward => 'New reward';
 
   @override
+  String get rewardDetails => 'Reward details';
+
+  @override
+  String get redeemButton => 'Redeen reward';
+
+  @override
   String get title => 'Title';
 
   @override
@@ -802,6 +808,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get availablePoints => 'Available points';
+
+  @override
+  String get available => 'Available';
+
+  @override
+  String get notAvailable => 'Not available';
+
+  @override
+  String get outOfStock => 'Out of stock';
+
+  @override
+  String get redeemComingSoon => 'Redeem feature coming soon!';
 
   @override
   String get howToEarnPoints => 'How to earn points?';

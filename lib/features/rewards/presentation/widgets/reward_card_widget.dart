@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/reward.dart';
 
 class RewardCardWidget extends StatelessWidget {
@@ -104,7 +105,9 @@ class RewardCardWidget extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          reward.available ? 'Disponible' : 'Agotado',
+                          reward.available
+                              ? AppLocalizations.of(context)!.available
+                              : AppLocalizations.of(context)!.outOfStock,
                           style: GoogleFonts.montserrat(
                             color: Colors.white,
                             fontSize: 10,

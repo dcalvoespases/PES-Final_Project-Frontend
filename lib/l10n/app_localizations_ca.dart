@@ -482,6 +482,12 @@ class AppLocalizationsCa extends AppLocalizations {
   String get newReward => 'Nova recompensa';
 
   @override
+  String get rewardDetails => 'Detalls de la recompensa';
+
+  @override
+  String get redeemButton => 'Bescanviar recompensa';
+
+  @override
   String get title => 'Títol';
 
   @override
@@ -810,6 +816,18 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get availablePoints => 'Punts disponibles';
+
+  @override
+  String get available => 'Disponible';
+
+  @override
+  String get notAvailable => 'No disponible';
+
+  @override
+  String get outOfStock => 'Esgotat';
+
+  @override
+  String get redeemComingSoon => 'Funció de bescanvi properament!';
 
   @override
   String get howToEarnPoints => 'Com guanyar punts?';
