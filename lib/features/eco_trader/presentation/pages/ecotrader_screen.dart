@@ -33,12 +33,11 @@ class EcoTraderScreen extends StatefulWidget {
 class _EcoTraderScreenState extends State<EcoTraderScreen> {
   late Future<List<Product>> _postsFuture;
   final Map<String, TraderUser> _fetchedTraders = {};
-  bool _isInstitution = false;
+  String? _lastUserRole;
 
   @override
   void initState() {
     super.initState();
-    // No cargamos productos aún, esperamos a saber el rol del usuario
     _postsFuture = Future.value([]);
   }
 
@@ -46,26 +45,34 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final authState = context.read<AuthBloc>().state;
-    final wasInstitution = _isInstitution;
-    _isInstitution =
-        authState is Authenticated && authState.user.role == 'institution';
-
-    // Cargar datos apropiados según el rol
-    if (_isInstitution && !wasInstitution) {
-      context.read<RewardsBloc>().add(const GetRewardsEvent());
-    } else if (!_isInstitution && wasInstitution) {
-      context.read<TradersBloc>().add(const LoadTraders());
-      _postsFuture = PostsService().fetchPosts();
-    } else if (!_isInstitution && _postsFuture == Future.value([])) {
-      // Primera vez como usuario normal
-      context.read<TradersBloc>().add(const LoadTraders());
-      _postsFuture = PostsService().fetchPosts();
+    final currentRole = authState is Authenticated ? authState.user.role : null;
+    
+    // Si el rol cambió o es la primera carga
+    if (currentRole != _lastUserRole) {
+      debugPrint('🔄 Rol cambió de $_lastUserRole a $currentRole');
+      _lastUserRole = currentRole;
+      
+      if (currentRole == 'institution') {
+        // Usuario es institución: cargar sus recompensas
+        debugPrint('🏢 Cargando datos para institución');
+        context.read<RewardsBloc>().add(const GetRewardsEvent());
+      } else {
+        // Usuario es cliente o no autenticado: cargar productos
+        debugPrint('👤 Cargando datos para cliente');
+        context.read<TradersBloc>().add(const LoadTraders());
+        setState(() {
+          _postsFuture = PostsService().fetchPosts();
+        });
+      }
     }
   }
 
   void _reloadPosts() {
+    final authState = context.read<AuthBloc>().state;
+    final isInstitution = authState is Authenticated && authState.user.role == 'institution';
+    
     // Las instituciones no necesitan recargar productos
-    if (_isInstitution) return;
+    if (isInstitution) return;
 
     debugPrint('🔄 EcoTraderScreen._reloadPosts - Recargando publicaciones...');
     setState(() {
