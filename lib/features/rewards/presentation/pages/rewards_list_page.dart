@@ -57,21 +57,6 @@ class _RewardsListPageState extends State<RewardsListPage> {
       body: SafeArea(
         child: Column(
           children: [
-            // Subtitle / intro under app bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Redeem your EcoPoints for amazing rewards',
-                  style: GoogleFonts.montserrat(
-                    fontSize: 14,
-                    color: Colors.black54,
-                  ),
-                ),
-              ),
-            ),
-
             // Grid de recompensas
             Expanded(
               child: BlocBuilder<RewardsBloc, RewardsState>(

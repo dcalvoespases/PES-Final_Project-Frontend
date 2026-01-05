@@ -72,7 +72,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
     }
   }
 
-  void _reloadPosts() {
+  Future<void> _reloadPosts() async {
     final authState = context.read<AuthBloc>().state;
     final isInstitution =
         authState is Authenticated && authState.user.role == 'institution';
