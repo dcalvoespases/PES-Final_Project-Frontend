@@ -62,12 +62,12 @@ class UserHeaderInfo extends StatelessWidget {
 
                 // USERNAME
                 Text(
-                  "@${user.username}",
+                  user.username.isNotEmpty ? "@${user.username}" : "Sin usuario",
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.montserrat(
                     fontSize: 16,
-                    color: const Color(0xFF14240F),
+                    color: user.username.isEmpty ? Colors.grey : const Color(0xFF14240F),
                     fontWeight: FontWeight.w500,
                   ),
                 ),

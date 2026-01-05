@@ -171,6 +171,7 @@ Future<void> init() async {
       sendPasswordReset: sl(),
       getCurrentUser: sl(),
       checkAuthStatus: sl(),
+      authLocalDataSource: sl(),
     ),
   );
 
