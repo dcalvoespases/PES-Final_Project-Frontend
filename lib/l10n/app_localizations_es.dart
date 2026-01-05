@@ -809,7 +809,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get participateInEcoTrader => 'Participa en EcoTrader';
 
   @override
-  String get actionHistory => 'Historial de acciones';
+  String get attendEvents => 'Asiste a eventos';
+
+  @override
+  String get actionHistory => 'Historial de transacciones';
 
   @override
   String get noTransactions => 'No hay transacciones';

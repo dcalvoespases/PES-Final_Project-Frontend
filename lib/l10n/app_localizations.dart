@@ -1633,7 +1633,7 @@ abstract class AppLocalizations {
   /// No description provided for @useEcoScanner.
   ///
   /// In en, this message translates to:
-  /// **'Use the EcoScanner'**
+  /// **'Use EcoScanner'**
   String get useEcoScanner;
 
   /// No description provided for @participateInEcoTrader.
@@ -1642,10 +1642,16 @@ abstract class AppLocalizations {
   /// **'Participate in EcoTrader'**
   String get participateInEcoTrader;
 
+  /// No description provided for @attendEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Attend events'**
+  String get attendEvents;
+
   /// No description provided for @actionHistory.
   ///
   /// In en, this message translates to:
-  /// **'Action History'**
+  /// **'Transaction history'**
   String get actionHistory;
 
   /// No description provided for @noTransactions.

@@ -28,7 +28,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
-  bool _termsAccepted = false;
 
   static const Color backgroundColor = Color(0xFFF5F5F5);
   static const Color buttonColor = Color(0xFF1B5E20);
@@ -360,41 +359,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    // Termes centrats
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Checkbox(
-                            value: _termsAccepted,
-                            onChanged: (value) {
-                              setState(() {
-                                _termsAccepted = value ?? false;
-                              });
-                            },
-                            fillColor: WidgetStateProperty.resolveWith<Color>(
-                              (Set<WidgetState> states) {
-                                if (states.contains(WidgetState.selected)) return boxColor;
-                                return Colors.white;
-                              },
-                            ),
-                            checkColor: Colors.white,
-                          ),
-                          Flexible(
-                            child: GestureDetector(
-                              onTap: () {},
-                              child: Text(
-                                AppLocalizations.of(context)!.acceptTerms,
-                                style: GoogleFonts.montserrat(
-                                  color: darkColor,
-                                  fontWeight: FontWeight.w500,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    const SizedBox(height: 30),
 
                     // Botón Registrarse
                     BlocBuilder<AuthBloc, AuthState>(
