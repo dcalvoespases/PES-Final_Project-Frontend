@@ -112,31 +112,6 @@ class DetectionDialogWidget extends StatelessWidget {
                       const SizedBox(height: 12),
                     ],
 
-                    // Stats
-                    Row(
-                      children: [
-                        Expanded(
-                          child: StatCardWidget(
-                            icon: Icons.trending_up,
-                            label: AppLocalizations.of(context)!.confidence,
-                            value: '$confidence%',
-                            color: const Color(0xFF1B5E20),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: StatCardWidget(
-                            icon: Icons.layers,
-                            label:
-                                AppLocalizations.of(context)!.itemsDetected,
-                            value: '$count',
-                            color: const Color(0xFF2196F3),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-
                     // Containers
                     if (items.isNotEmpty) ...[
                       Text(
