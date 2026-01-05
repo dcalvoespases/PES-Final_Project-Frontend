@@ -667,6 +667,24 @@ class AppLocalizationsCa extends AppLocalizations {
   String get activeProductsSectionTitle => 'Productes actius';
 
   @override
+  String get tradeHistoryTitle => 'Historial d\'Intercanvis';
+
+  @override
+  String get noCompletedTrades => 'No hi ha intercanvis completats';
+
+  @override
+  String get noPendingTrades => 'No hi ha intercanvis pendents';
+
+  @override
+  String get noCancelledTrades => 'No hi ha intercanvis cancel·lats';
+
+  @override
+  String get noTrades => 'No hi ha intercanvis';
+
+  @override
+  String get unknownStatus => 'Desconegut';
+
+  @override
   String get errorLabel => 'Error';
 
   @override

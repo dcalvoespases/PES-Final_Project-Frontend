@@ -666,6 +666,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activeProductsSectionTitle => 'Productos activos';
 
   @override
+  String get tradeHistoryTitle => 'Historial de Intercambios';
+
+  @override
+  String get noCompletedTrades => 'No hay trades completados';
+
+  @override
+  String get noPendingTrades => 'No hay trades pendientes';
+
+  @override
+  String get noCancelledTrades => 'No hay trades cancelados';
+
+  @override
+  String get noTrades => 'No hay trades';
+
+  @override
+  String get unknownStatus => 'Desconocido';
+
+  @override
   String get errorLabel => 'Error';
 
   @override

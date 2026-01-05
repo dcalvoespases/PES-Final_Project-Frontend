@@ -217,6 +217,12 @@
 
   "reviewsSectionTitle": "Valoraciones",
   "activeProductsSectionTitle": "Productos activos",
+  "tradeHistoryTitle": "Historial de Intercambios",
+  "noCompletedTrades": "No hay trades completados",
+  "noPendingTrades": "No hay trades pendientes",
+  "noCancelledTrades": "No hay trades cancelados",
+  "noTrades": "No hay trades",
+  "unknownStatus": "Desconocido",
 
   "errorLabel": "Error",
   "reportUserTitle": "Reportar usuario",

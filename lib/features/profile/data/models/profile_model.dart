@@ -10,6 +10,7 @@ class ProfileModel extends Profile {
     super.birthDate,
     super.description,
     super.language,
+    super.role,
   });
 
   /// Desde JSON (API response)
@@ -28,6 +29,7 @@ class ProfileModel extends Profile {
           : null,
       description: json['description'],
       language: json['language'],
+      role: json['role'],
     );
   }
 
@@ -45,6 +47,7 @@ class ProfileModel extends Profile {
       'birth_date': birthDate?.toIso8601String(),
       'description': description,
       'language': language,
+      'role': role,
     };
   }
 }

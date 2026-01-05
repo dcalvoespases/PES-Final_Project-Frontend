@@ -1378,6 +1378,42 @@ abstract class AppLocalizations {
   /// **'Active products'**
   String get activeProductsSectionTitle;
 
+  /// No description provided for @tradeHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade History'**
+  String get tradeHistoryTitle;
+
+  /// No description provided for @noCompletedTrades.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed trades'**
+  String get noCompletedTrades;
+
+  /// No description provided for @noPendingTrades.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending trades'**
+  String get noPendingTrades;
+
+  /// No description provided for @noCancelledTrades.
+  ///
+  /// In en, this message translates to:
+  /// **'No cancelled trades'**
+  String get noCancelledTrades;
+
+  /// No description provided for @noTrades.
+  ///
+  /// In en, this message translates to:
+  /// **'No trades'**
+  String get noTrades;
+
+  /// No description provided for @unknownStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknownStatus;
+
   /// No description provided for @errorLabel.
   ///
   /// In en, this message translates to:

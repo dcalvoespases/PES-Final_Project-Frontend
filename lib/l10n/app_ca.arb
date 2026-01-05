@@ -217,6 +217,12 @@
 
   "reviewsSectionTitle": "Valoracions",
   "activeProductsSectionTitle": "Productes actius",
+  "tradeHistoryTitle": "Historial d'Intercanvis",
+  "noCompletedTrades": "No hi ha intercanvis completats",
+  "noPendingTrades": "No hi ha intercanvis pendents",
+  "noCancelledTrades": "No hi ha intercanvis cancel·lats",
+  "noTrades": "No hi ha intercanvis",
+  "unknownStatus": "Desconegut",
 
   "errorLabel": "Error",
   "reportUserTitle": "Reportar usuari",

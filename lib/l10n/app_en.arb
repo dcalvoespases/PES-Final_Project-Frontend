@@ -217,6 +217,12 @@
 
   "reviewsSectionTitle": "Reviews",
   "activeProductsSectionTitle": "Active products",
+  "tradeHistoryTitle": "Trade History",
+  "noCompletedTrades": "No completed trades",
+  "noPendingTrades": "No pending trades",
+  "noCancelledTrades": "No cancelled trades",
+  "noTrades": "No trades",
+  "unknownStatus": "Unknown",
 
   "errorLabel": "Error",
   "reportUserTitle": "Report user",
