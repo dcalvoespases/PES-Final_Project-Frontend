@@ -468,6 +468,24 @@ class AppLocalizationsCa extends AppLocalizations {
   String get enterDescription => 'Introdueix una descripció';
 
   @override
+  String get productCondition => 'Condició del Producte';
+
+  @override
+  String get itemStateNew => 'Nou';
+
+  @override
+  String get itemStateLittleUsed => 'Poc Usat';
+
+  @override
+  String get itemStateWidelyUsed => 'Molt Usat';
+
+  @override
+  String get itemStateBadCondition => 'Mal Estat';
+
+  @override
+  String get condition => 'Condició';
+
+  @override
   String get imageOptional => 'Imatge (opcional)';
 
   @override

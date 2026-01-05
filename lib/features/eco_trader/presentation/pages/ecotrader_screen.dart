@@ -33,6 +33,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
   @override
   void initState() {
     super.initState();
+    debugPrint('🏠 EcoTraderScreen.initState - Cargando posts iniciales...');
     _postsFuture = PostsService().fetchPosts();
   }
 
@@ -261,6 +262,11 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
                             final posts = snapshot.data ?? [];
                             debugPrint('📦 EcoTraderScreen - Posts cargados: ${posts.length} publicaciones');
+                            
+                            // Log detallado de cada producto y su estado
+                            for (int i = 0; i < posts.length; i++) {
+                              debugPrint('   [${i + 1}] ${posts[i].title} - Status: ${posts[i].status}, ItemState: ${posts[i].itemState}');
+                            }
 
                             if (posts.isEmpty) {
                               return Center(
@@ -279,7 +285,9 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                                   ),
                               itemBuilder: (context, index) {
                                 final product = posts[index];
-                                debugPrint('🏷️ EcoTraderScreen - Renderizando card ${index + 1}/${posts.length}: ${product.title} (ID: ${product.id}, TraderID: ${product.traderId})');
+                                debugPrint('🏷️ EcoTraderScreen - Renderizando card ${index + 1}/${posts.length}: ${product.title}');
+                                debugPrint('   📋 ID: ${product.id}, TraderID: ${product.traderId}');
+                                debugPrint('   📊 Status: ${product.status}, ItemState: ${product.itemState}');
                                 
                                 // Intentar obtener el trader desde el estado cargado
                                 TraderUser? traderFromState;
@@ -511,6 +519,39 @@ class _ProductCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: 4),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _itemStateColor(product.itemState).withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.circle,
+                              size: 10,
+                              color: _itemStateColor(product.itemState),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              _itemStateLabel(product.itemState, context),
+                              style: GoogleFonts.montserrat(
+                                color: _itemStateColor(product.itemState),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     Row(
                       children: [
@@ -642,6 +683,37 @@ class _ProductCard extends StatelessWidget {
         backgroundColor: Colors.grey[400],
         child: const Icon(Icons.person, size: 12, color: Colors.white),
       );
+    }
+  }
+
+  static Color _itemStateColor(String itemState) {
+    switch (itemState.toLowerCase()) {
+      case 'new':
+        return const Color(0xFF38A83F);
+      case 'little_used':
+        return Colors.blueGrey[700] ?? Colors.blueGrey;
+      case 'widely_used':
+        return Colors.orange[700] ?? Colors.orange;
+      case 'bad_condition':
+        return Colors.red[700] ?? Colors.red;
+      default:
+        return const Color(0xFF38A83F);
+    }
+  }
+
+  static String _itemStateLabel(String itemState, BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    switch (itemState.toLowerCase()) {
+      case 'new':
+        return localizations.itemStateNew;
+      case 'little_used':
+        return localizations.itemStateLittleUsed;
+      case 'widely_used':
+        return localizations.itemStateWidelyUsed;
+      case 'bad_condition':
+        return localizations.itemStateBadCondition;
+      default:
+        return localizations.itemStateNew;
     }
   }
 }

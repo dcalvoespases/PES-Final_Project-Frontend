@@ -467,6 +467,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enterDescription => 'Introduce una descripción';
 
   @override
+  String get productCondition => 'Condición del Producto';
+
+  @override
+  String get itemStateNew => 'Nuevo';
+
+  @override
+  String get itemStateLittleUsed => 'Poco Usado';
+
+  @override
+  String get itemStateWidelyUsed => 'Muy Usado';
+
+  @override
+  String get itemStateBadCondition => 'Mal Estado';
+
+  @override
+  String get condition => 'Condición';
+
+  @override
   String get imageOptional => 'Imagen (opcional)';
 
   @override

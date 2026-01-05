@@ -28,6 +28,7 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
   final ImagePicker _picker = ImagePicker();
   File? _selectedImage;
   bool _isLoading = false;
+  String _selectedItemState = 'New'; // Valores: New, Little_used, Widely_used, Bad_condition
 
   @override
   void initState() {
@@ -43,10 +44,13 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
       _pointsCtrl = TextEditingController(
         text: widget.product!.price?.toString() ?? '0',
       );
+      // Convertir itemState de lowercase a formato backend (New, Little_used, etc.)
+      _selectedItemState = _normalizeItemStateToBackend(widget.product!.itemState);
     } else {
       _titleCtrl = TextEditingController();
       _descCtrl = TextEditingController();
-      _pointsCtrl = TextEditingController(text: '5'); // Valor por defecto
+      _pointsCtrl = TextEditingController();
+      _selectedItemState = 'New';
     }
   }
 
@@ -57,6 +61,38 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
     _pointsCtrl.dispose();
     _imageCtrl.dispose();
     super.dispose();
+  }
+
+  /// Convierte itemState de formato frontend (lowercase) a formato backend
+  String _normalizeItemStateToBackend(String state) {
+    switch (state.toLowerCase()) {
+      case 'new':
+        return 'New';
+      case 'little_used':
+        return 'Little_used';
+      case 'widely_used':
+        return 'Widely_used';
+      case 'bad_condition':
+        return 'Bad_condition';
+      default:
+        return 'New';
+    }
+  }
+
+  /// Obtiene el label traducido para cada itemState
+  String _getItemStateLabel(String state) {
+    switch (state) {
+      case 'New':
+        return 'New';
+      case 'Little_used':
+        return 'Little Used';
+      case 'Widely_used':
+        return 'Widely Used';
+      case 'Bad_condition':
+        return 'Bad Condition';
+      default:
+        return 'New';
+    }
   }
 
   Future<void> _pickImage() async {
@@ -189,6 +225,7 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
           description: _descCtrl.text.trim(),
           price: int.tryParse(_pointsCtrl.text) ?? 0,
           imageFile: _selectedImage,
+          itemState: _selectedItemState,
         );
 
         print('📦 Resultado de createPost:');
@@ -330,6 +367,46 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
                         }).toList(),
                       ),
                       const SizedBox(height: 20),
+
+                      // --- ESTADO DEL PRODUCTO ---
+                      if (!widget.isEditing)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              appLocalizations.productCondition,
+                              style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Colors.grey),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton<String>(
+                                  value: _selectedItemState,
+                                  isExpanded: true,
+                                  items: [
+                                    DropdownMenuItem(value: 'New', child: Text(appLocalizations.itemStateNew)),
+                                    DropdownMenuItem(value: 'Little_used', child: Text(appLocalizations.itemStateLittleUsed)),
+                                    DropdownMenuItem(value: 'Widely_used', child: Text(appLocalizations.itemStateWidelyUsed)),
+                                    DropdownMenuItem(value: 'Bad_condition', child: Text(appLocalizations.itemStateBadCondition)),
+                                  ],
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      setState(() {
+                                        _selectedItemState = value;
+                                      });
+                                    }
+                                  },
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                          ],
+                        ),
 
                       // --- IMAGEN ---
                       Text(
