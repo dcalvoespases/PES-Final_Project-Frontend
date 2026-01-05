@@ -3,23 +3,27 @@ import '../../../../core/usecases/usecase.dart';
 import '../../data/rewards_publish_service.dart';
 import '../../domain/usecases/get_reward_detail_usecase.dart';
 import '../../domain/usecases/get_rewards_usecase.dart';
+import '../../domain/usecases/update_reward_availability_usecase.dart';
 import 'rewards_event.dart';
 import 'rewards_state.dart';
 
 class RewardsBloc extends Bloc<RewardsEvent, RewardsState> {
   final GetRewardsUseCase getRewardsUseCase;
   final GetRewardDetailUseCase getRewardDetailUseCase;
+  final UpdateRewardAvailabilityUseCase updateRewardAvailabilityUseCase;
   final RewardsPublishService rewardsPublishService;
 
   RewardsBloc({
     required this.getRewardsUseCase,
     required this.getRewardDetailUseCase,
+    required this.updateRewardAvailabilityUseCase,
     required this.rewardsPublishService,
   }) : super(const RewardsInitial()) {
     on<GetRewardsEvent>(_onGetRewards);
     on<GetRewardDetailEvent>(_onGetRewardDetail);
     on<UpdateRewardEvent>(_onUpdateReward);
     on<DeleteRewardEvent>(_onDeleteReward);
+    on<UpdateRewardAvailabilityEvent>(_onUpdateRewardAvailability);
   }
 
   Future<void> _onGetRewards(
@@ -77,5 +81,22 @@ class RewardsBloc extends Bloc<RewardsEvent, RewardsState> {
     } catch (e) {
       emit(RewardsError('Error al eliminar recompensa: ${e.toString()}'));
     }
+  }
+
+  Future<void> _onUpdateRewardAvailability(
+    UpdateRewardAvailabilityEvent event,
+    Emitter<RewardsState> emit,
+  ) async {
+    emit(const RewardsLoading());
+    final result = await updateRewardAvailabilityUseCase(
+      UpdateRewardAvailabilityParams(
+        rewardId: event.rewardId,
+        available: event.available,
+      ),
+    );
+    result.fold(
+      (failure) => emit(RewardsError(failure.message)),
+      (reward) => emit(RewardAvailabilityUpdated(reward)),
+    );
   }
 }

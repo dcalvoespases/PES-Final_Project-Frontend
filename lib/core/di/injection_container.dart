@@ -70,6 +70,7 @@ import '../../features/rewards/data/repositories/rewards_repository_impl.dart';
 import '../../features/rewards/domain/repositories/rewards_repository.dart';
 import '../../features/rewards/domain/usecases/get_reward_detail_usecase.dart';
 import '../../features/rewards/domain/usecases/get_rewards_usecase.dart';
+import '../../features/rewards/domain/usecases/update_reward_availability_usecase.dart';
 import '../../features/rewards/presentation/bloc/rewards_bloc.dart';
 // Product Catalog Feature
 import '../../features/product_catalog/data/datasources/product_catalog_remote_data_source.dart';
@@ -380,6 +381,9 @@ Future<void> init() async {
   sl.registerSingleton<GetRewardDetailUseCase>(
     GetRewardDetailUseCase(sl()),
   );
+  sl.registerSingleton<UpdateRewardAvailabilityUseCase>(
+    UpdateRewardAvailabilityUseCase(sl()),
+  );
 
   // Services
   sl.registerSingleton<RewardsPublishService>(
@@ -391,6 +395,7 @@ Future<void> init() async {
     RewardsBloc(
       getRewardsUseCase: sl(),
       getRewardDetailUseCase: sl(),
+      updateRewardAvailabilityUseCase: sl(),
       rewardsPublishService: sl(),
     ),
   );

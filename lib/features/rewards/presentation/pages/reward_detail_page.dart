@@ -15,6 +15,7 @@ import '../../domain/entities/reward.dart';
 import '../bloc/rewards_bloc.dart';
 import '../bloc/rewards_event.dart';
 import '../bloc/rewards_state.dart';
+import '../widgets/reward_availability_toggle_widget.dart';
 
 class RewardDetailPage extends StatefulWidget {
   final Reward reward;
@@ -457,6 +458,49 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                                       color: Colors.grey[600],
                                       height: 1.4,
                                     ),
+                                  ),
+                                ),
+                              const SizedBox(height: 30),
+                              // Widget para cambiar disponibilidad (solo para autores)
+                              if (_isAuthor)
+                                BlocListener<RewardsBloc, RewardsState>(
+                                  listener: (context, state) {
+                                    if (state is RewardAvailabilityUpdated) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            state.reward.available
+                                                ? 'Reward activado'
+                                                : 'Reward desactivado',
+                                            style: GoogleFonts.montserrat(),
+                                          ),
+                                          backgroundColor:
+                                              const Color(0xFF38A83F),
+                                        ),
+                                      );
+                                      // Actualizar el estado del reward
+                                      Future.delayed(
+                                        const Duration(milliseconds: 500),
+                                        () {
+                                          Navigator.pop(context, true);
+                                        },
+                                      );
+                                    }
+                                  },
+                                  child: RewardAvailabilityToggleWidget(
+                                    rewardId: widget.reward.id,
+                                    currentAvailability:
+                                        widget.reward.available,
+                                    onError: (error) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(error),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    },
                                   ),
                                 ),
                               const SizedBox(height: 30),

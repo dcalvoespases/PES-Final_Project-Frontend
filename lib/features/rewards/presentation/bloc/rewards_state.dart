@@ -60,3 +60,12 @@ class RewardDeleted extends RewardsState {
   @override
   List<Object> get props => [rewardId];
 }
+
+class RewardAvailabilityUpdated extends RewardsState {
+  final Reward reward;
+
+  const RewardAvailabilityUpdated(this.reward);
+
+  @override
+  List<Object> get props => [reward];
+}

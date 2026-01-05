@@ -56,3 +56,16 @@ class DeleteRewardEvent extends RewardsEvent {
   @override
   List<Object> get props => [rewardId];
 }
+
+class UpdateRewardAvailabilityEvent extends RewardsEvent {
+  final String rewardId;
+  final bool available;
+
+  const UpdateRewardAvailabilityEvent({
+    required this.rewardId,
+    required this.available,
+  });
+
+  @override
+  List<Object> get props => [rewardId, available];
+}
