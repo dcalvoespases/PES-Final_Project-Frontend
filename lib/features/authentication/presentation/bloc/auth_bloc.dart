@@ -68,7 +68,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     result.fold(
       (failure) => emit(AuthError(failure.message)),
-      (user) => emit(Authenticated(user)),
+      (user) {
+        // Si es un cliente recién registrado con Google, marcar como nuevo
+        final isClient = user.role?.toLowerCase() == 'client';
+        emit(Authenticated(user, isNewRegistration: isClient));
+      },
     );
   }
 
@@ -89,7 +93,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     result.fold(
       (failure) => emit(AuthError(failure.message)),
-      (user) => emit(Authenticated(user)),
+      (user) {
+        // Si es un cliente, marcar como registro nuevo para completar perfil
+        final isClient = user.role?.toLowerCase() == 'client';
+        emit(Authenticated(user, isNewRegistration: isClient));
+      },
     );
   }
 

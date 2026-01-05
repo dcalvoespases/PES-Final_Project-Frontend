@@ -568,6 +568,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get editProfile => 'Editar perfil';
 
   @override
+  String get completeProfile => 'Completar perfil';
+
+  @override
   String get updatedProfile => 'Perfil actualitzat';
 
   @override
@@ -863,7 +866,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get participateInEcoTrader => 'Participa en EcoTrader';
 
   @override
-  String get actionHistory => 'Historial d\'accions';
+  String get attendEvents => 'Assisteix a esdeveniments';
+
+  @override
+  String get actionHistory => 'Historial de transaccions';
 
   @override
   String get noTransactions => 'No hi ha transaccions';

@@ -564,6 +564,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfile => 'Edit profile';
 
   @override
+  String get completeProfile => 'Complete profile';
+
+  @override
   String get updatedProfile => 'Profile updated';
 
   @override
@@ -849,13 +852,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recycleAtCleanPoints => 'Recycle at clean points';
 
   @override
-  String get useEcoScanner => 'Use the EcoScanner';
+  String get useEcoScanner => 'Use EcoScanner';
 
   @override
   String get participateInEcoTrader => 'Participate in EcoTrader';
 
   @override
-  String get actionHistory => 'Action History';
+  String get attendEvents => 'Attend events';
+
+  @override
+  String get actionHistory => 'Transaction history';
 
   @override
   String get noTransactions => 'No transactions';

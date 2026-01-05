@@ -7,11 +7,17 @@ import 'package:peskaos_front/features/profile/presentation/bloc/profile_bloc.da
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_event.dart';
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_state.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'package:peskaos_front/Home/home_screen.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final Map<String, dynamic> currentData;
+  final bool isFirstTimeSetup;
 
-  const EditProfileScreen({required this.currentData, super.key});
+  const EditProfileScreen({
+    required this.currentData,
+    this.isFirstTimeSetup = false,
+    super.key,
+  });
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -89,7 +95,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
           ),
         );
-        Navigator.pop(context, true);
+        
+        if (widget.isFirstTimeSetup) {
+          // Navigate to home and clear navigation stack
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (_) => const HomeScreen()),
+            (route) => false,
+          );
+        } else {
+          // Just go back to profile screen
+          Navigator.pop(context, true);
+        }
       }
 
       if (state is ProfileError) {
@@ -178,8 +195,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       appBar: AppBar(
         backgroundColor: backgroundColor,
         elevation: 0,
-        leading: IconButton(icon: const Icon(Icons.arrow_back, color: logoColor, size: 30,), onPressed: () => Navigator.pop(context)),
-        title: Text(AppLocalizations.of(context)!.editProfile, style: GoogleFonts.montserrat(color: logoColor, fontSize: 26, fontWeight: FontWeight.bold)),
+        leading: widget.isFirstTimeSetup
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.arrow_back, color: logoColor, size: 30),
+                onPressed: () => Navigator.pop(context),
+              ),
+        automaticallyImplyLeading: !widget.isFirstTimeSetup,
+        title: Text(
+          widget.isFirstTimeSetup
+              ? AppLocalizations.of(context)!.completeProfile
+              : AppLocalizations.of(context)!.editProfile,
+          style: GoogleFonts.montserrat(
+            color: logoColor,
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
       body: SafeArea(
         child: Form(

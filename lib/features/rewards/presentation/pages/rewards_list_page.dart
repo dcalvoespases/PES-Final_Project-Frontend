@@ -90,9 +90,9 @@ class _RewardsListPageState extends State<RewardsListPage> {
                             color: Colors.red[300],
                           ),
                           const SizedBox(height: 16),
-                          const Text(
-                            'Error loading rewards',
-                            style: TextStyle(
+                          Text(
+                            AppLocalizations.of(context)!.genericErrorMessage,
+                            style: const TextStyle(
                               color: Colors.black87,
                               fontSize: 16,
                             ),
@@ -116,7 +116,7 @@ class _RewardsListPageState extends State<RewardsListPage> {
                               backgroundColor: const Color(0xFF4E8138),
                             ),
                             child: Text(
-                              'Retry',
+                              AppLocalizations.of(context)!.retry,
                               style: GoogleFonts.montserrat(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,

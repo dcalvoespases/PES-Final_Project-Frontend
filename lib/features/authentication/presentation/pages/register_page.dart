@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../Home/home_screen.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../session_manager.dart';
+import '../../../profile/presentation/pages/edit_profile_screen.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
@@ -27,7 +28,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
-  bool _termsAccepted = false;
 
   static const Color backgroundColor = Color(0xFFF5F5F5);
   static const Color buttonColor = Color(0xFF1B5E20);
@@ -76,10 +76,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
           if (state is Authenticated) {
             // Marcar sesión activa para compatibilidad legacy
             SessionManager.login();
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const HomeScreen()),
-            );
+            
+            // Si es un cliente nuevo registrado, redirigir a editar perfil
+            if (state.isNewRegistration) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => EditProfileScreen(
+                    currentData: {
+                      'name': state.user.name ?? '',
+                      'surname': '',
+                      'username': state.user.username ?? '',
+                      'address': '',
+                      'phone': '',
+                      'birth_date': '',
+                      'description': '',
+                    },
+                    isFirstTimeSetup: true,
+                  ),
+                ),
+              );
+            } else {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const HomeScreen()),
+              );
+            }
           } else if (state is AuthError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -337,41 +359,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    // Termes centrats
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Checkbox(
-                            value: _termsAccepted,
-                            onChanged: (value) {
-                              setState(() {
-                                _termsAccepted = value ?? false;
-                              });
-                            },
-                            fillColor: WidgetStateProperty.resolveWith<Color>(
-                              (Set<WidgetState> states) {
-                                if (states.contains(WidgetState.selected)) return boxColor;
-                                return Colors.white;
-                              },
-                            ),
-                            checkColor: Colors.white,
-                          ),
-                          Flexible(
-                            child: GestureDetector(
-                              onTap: () {},
-                              child: Text(
-                                AppLocalizations.of(context)!.acceptTerms,
-                                style: GoogleFonts.montserrat(
-                                  color: darkColor,
-                                  fontWeight: FontWeight.w500,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    const SizedBox(height: 30),
 
                     // Botón Registrarse
                     BlocBuilder<AuthBloc, AuthState>(
