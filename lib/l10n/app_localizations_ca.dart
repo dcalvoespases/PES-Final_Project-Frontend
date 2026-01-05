@@ -328,6 +328,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get noProductsAvailable => 'No hi ha productes disponibles';
 
   @override
+  String get noRewardsAvailable => 'No hi ha recompenses disponibles';
+
+  @override
   String get seeAll => 'Veure tots';
 
   @override

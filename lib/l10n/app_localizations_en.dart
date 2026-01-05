@@ -325,6 +325,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noProductsAvailable => 'No products available';
 
   @override
+  String get noRewardsAvailable => 'No rewards available';
+
+  @override
   String get seeAll => 'See all';
 
   @override

@@ -103,6 +103,7 @@
   "typeMessage": "Escriu un missatge...",
   "noProductsFound": "No s'han trobat productes",
   "noProductsAvailable": "No hi ha productes disponibles",
+  "noRewardsAvailable": "No hi ha recompenses disponibles",
   "seeAll": "Veure tots",
   "clear": "Netejar",
   "loginRequired": "Necessites iniciar sessió",

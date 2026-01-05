@@ -57,21 +57,6 @@ class _RewardsListPageState extends State<RewardsListPage> {
       body: SafeArea(
         child: Column(
           children: [
-            // Subtitle / intro under app bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Redeem your EcoPoints for amazing rewards',
-                  style: GoogleFonts.montserrat(
-                    fontSize: 14,
-                    color: Colors.black54,
-                  ),
-                ),
-              ),
-            ),
-
             // Grid de recompensas
             Expanded(
               child: BlocBuilder<RewardsBloc, RewardsState>(
@@ -104,9 +89,9 @@ class _RewardsListPageState extends State<RewardsListPage> {
                             color: Colors.red[300],
                           ),
                           const SizedBox(height: 16),
-                          const Text(
-                            'Error loading rewards',
-                            style: TextStyle(
+                          Text(
+                            AppLocalizations.of(context)!.genericErrorMessage,
+                            style: const TextStyle(
                               color: Colors.black87,
                               fontSize: 16,
                             ),
@@ -130,7 +115,7 @@ class _RewardsListPageState extends State<RewardsListPage> {
                               backgroundColor: const Color(0xFF4E8138),
                             ),
                             child: Text(
-                              'Retry',
+                              AppLocalizations.of(context)!.retry,
                               style: GoogleFonts.montserrat(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,

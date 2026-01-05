@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 import '../../domain/entities/reward.dart';
 import 'reward_card_widget.dart';
 
@@ -23,7 +24,7 @@ class RewardGridWidget extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No rewards available',
+              AppLocalizations.of(context)!.noRewardsAvailable,
               style: TextStyle(
                 color: Colors.grey[600],
                 fontSize: 16,

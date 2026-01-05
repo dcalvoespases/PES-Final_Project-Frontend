@@ -718,6 +718,12 @@ abstract class AppLocalizations {
   /// **'No products available'**
   String get noProductsAvailable;
 
+  /// No description provided for @noRewardsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No rewards available'**
+  String get noRewardsAvailable;
+
   /// No description provided for @seeAll.
   ///
   /// In en, this message translates to:

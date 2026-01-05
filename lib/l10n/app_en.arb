@@ -103,6 +103,7 @@
   "typeMessage": "Write a message...",
   "noProductsFound": "No products have been found",
   "noProductsAvailable": "No products available",
+  "noRewardsAvailable": "No rewards available",
   "seeAll": "See all",
   "clear": "Clear",
   "loginRequired": "You need to log in",
