@@ -311,5 +311,20 @@
   "blockAlreadyBlocked": "This user is already blocked.",
   "genericBlockError": "Failed to block user.",
   "sessionInvalid": "Invalid session.",
-  "reportFinalConfirmationMessage": "Do you want to send this report?"
+  "reportFinalConfirmationMessage": "Do you want to send this report?",
+
+  "tradeStatusTitle": "Product status",
+  "changeTradeStatus": "Change status",
+  "tradeStatusPending": "Active",
+  "tradeStatusCompleted": "Completed",
+  "tradeStatusCancelled": "Cancelled",
+  "allProducts": "All",
+  "selectTradeStatus": "Select the new status",
+  "tradeStatusUpdated": "Status updated successfully",
+  "errorUpdatingTradeStatus": "Error updating status",
+  "tradeStatusPendingDescription": "The product is available for exchange",
+  "tradeStatusCompletedDescription": "The exchange has been completed",
+  "tradeStatusCancelledDescription": "The product is no longer available",
+  "confirmStatusChange": "Change status?",
+  "confirmStatusChangeMessage": "Are you sure you want to change the status to {status}?"
 }

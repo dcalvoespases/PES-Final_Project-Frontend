@@ -887,4 +887,50 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get reportFinalConfirmationMessage => 'Vols enviar aquesta denúncia?';
+
+  @override
+  String get tradeStatusTitle => 'Estat del producte';
+
+  @override
+  String get changeTradeStatus => 'Canviar estat';
+
+  @override
+  String get tradeStatusPending => 'Actiu';
+
+  @override
+  String get tradeStatusCompleted => 'Completat';
+
+  @override
+  String get tradeStatusCancelled => 'Cancel·lat';
+
+  @override
+  String get allProducts => 'Tots';
+
+  @override
+  String get selectTradeStatus => 'Selecciona el nou estat';
+
+  @override
+  String get tradeStatusUpdated => 'Estat actualitzat correctament';
+
+  @override
+  String get errorUpdatingTradeStatus => 'Error en actualitzar l\'estat';
+
+  @override
+  String get tradeStatusPendingDescription =>
+      'El producte està disponible per a intercanvi';
+
+  @override
+  String get tradeStatusCompletedDescription => 'L\'intercanvi s\'ha realitzat';
+
+  @override
+  String get tradeStatusCancelledDescription =>
+      'El producte ja no està disponible';
+
+  @override
+  String get confirmStatusChange => 'Canviar estat?';
+
+  @override
+  String confirmStatusChangeMessage(Object status) {
+    return 'Estàs segur que vols canviar l\'estat a $status?';
+  }
 }

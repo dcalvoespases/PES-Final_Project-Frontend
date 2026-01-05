@@ -885,4 +885,51 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reportFinalConfirmationMessage => '¿Deseas enviar esta denuncia?';
+
+  @override
+  String get tradeStatusTitle => 'Estado del producto';
+
+  @override
+  String get changeTradeStatus => 'Cambiar estado';
+
+  @override
+  String get tradeStatusPending => 'Activo';
+
+  @override
+  String get tradeStatusCompleted => 'Completado';
+
+  @override
+  String get tradeStatusCancelled => 'Cancelado';
+
+  @override
+  String get allProducts => 'Todos';
+
+  @override
+  String get selectTradeStatus => 'Selecciona el nuevo estado';
+
+  @override
+  String get tradeStatusUpdated => 'Estado actualizado correctamente';
+
+  @override
+  String get errorUpdatingTradeStatus => 'Error al actualizar el estado';
+
+  @override
+  String get tradeStatusPendingDescription =>
+      'El producto está disponible para intercambio';
+
+  @override
+  String get tradeStatusCompletedDescription =>
+      'El intercambio se ha realizado';
+
+  @override
+  String get tradeStatusCancelledDescription =>
+      'El producto ya no está disponible';
+
+  @override
+  String get confirmStatusChange => '¿Cambiar estado?';
+
+  @override
+  String confirmStatusChangeMessage(Object status) {
+    return '¿Estás seguro de que quieres cambiar el estado a $status?';
+  }
 }

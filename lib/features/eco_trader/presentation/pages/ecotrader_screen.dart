@@ -29,20 +29,33 @@ class EcoTraderScreen extends StatefulWidget {
 class _EcoTraderScreenState extends State<EcoTraderScreen> {
   late Future<List<Product>> _postsFuture;
   final Map<String, TraderUser> _fetchedTraders = {};
+  String _selectedStatus =
+      'all'; // Filtro seleccionado: all, pending, completed, cancelled
 
   @override
   void initState() {
     super.initState();
     debugPrint('🏠 EcoTraderScreen.initState - Cargando posts iniciales...');
-    _postsFuture = PostsService().fetchPosts();
+    _loadPosts();
+  }
+
+  void _loadPosts() {
+    debugPrint('📦 EcoTraderScreen._loadPosts - Status: $_selectedStatus');
+    setState(() {
+      if (_selectedStatus == 'all') {
+        _postsFuture = PostsService().fetchPosts();
+      } else {
+        _postsFuture = PostsService().fetchPostsByStatus(_selectedStatus);
+      }
+    });
   }
 
   void _reloadPosts() {
     debugPrint('🔄 EcoTraderScreen._reloadPosts - Recargando publicaciones...');
-    setState(() {
-      _postsFuture = PostsService().fetchPosts();
-    });
-    debugPrint('✅ EcoTraderScreen._reloadPosts - setState llamado, _postsFuture actualizado');
+    _loadPosts();
+    debugPrint(
+      '✅ EcoTraderScreen._reloadPosts - setState llamado, _postsFuture actualizado',
+    );
   }
 
   Future<void> _ensureTraderLoaded(String id) async {
@@ -58,8 +71,10 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
       if (data['name'] != null) {
         name = '${data['name']}';
-      } else if (data['displayName'] != null) name = '${data['displayName']}';
-      else if (data['username'] != null) name = '${data['username']}';
+      } else if (data['displayName'] != null)
+        name = '${data['displayName']}';
+      else if (data['username'] != null)
+        name = '${data['username']}';
 
       if (data['town'] != null) {
         town = '${data['town']}';
@@ -223,6 +238,44 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                       ),
                     ),
 
+                  // 🔍 Botones de filtro de estado
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _buildFilterButton(
+                            'all',
+                            AppLocalizations.of(context)!.allProducts,
+                            Icons.grid_3x3,
+                          ),
+                          const SizedBox(width: 8),
+                          _buildFilterButton(
+                            'pending',
+                            AppLocalizations.of(context)!.tradeStatusPending,
+                            Icons.shopping_bag,
+                          ),
+                          const SizedBox(width: 8),
+                          _buildFilterButton(
+                            'completed',
+                            AppLocalizations.of(context)!.tradeStatusCompleted,
+                            Icons.check_circle,
+                          ),
+                          const SizedBox(width: 8),
+                          _buildFilterButton(
+                            'cancelled',
+                            AppLocalizations.of(context)!.tradeStatusCancelled,
+                            Icons.cancel,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
                   Expanded(
                     child: RefreshIndicator(
                       onRefresh: () async {
@@ -234,31 +287,62 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                         child: FutureBuilder<List<Product>>(
                           future: _postsFuture,
                           builder: (context, snapshot) {
-                            debugPrint('📊 EcoTraderScreen FutureBuilder - ConnectionState: ${snapshot.connectionState}');
-                            
-                            if (snapshot.connectionState == ConnectionState.waiting) {
-                              debugPrint('⏳ EcoTraderScreen - Cargando publicaciones...');
-                              return const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(accentColor)));
+                            debugPrint(
+                              '📊 EcoTraderScreen FutureBuilder - ConnectionState: ${snapshot.connectionState}',
+                            );
+
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              debugPrint(
+                                '⏳ EcoTraderScreen - Cargando publicaciones...',
+                              );
+                              return const Center(
+                                child: CircularProgressIndicator(
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    accentColor,
+                                  ),
+                                ),
+                              );
                             }
 
                             if (snapshot.hasError) {
-                              debugPrint('❌ EcoTraderScreen - Error al cargar posts: ${snapshot.error}');
+                              debugPrint(
+                                '❌ EcoTraderScreen - Error al cargar posts: ${snapshot.error}',
+                              );
                               return Center(
-                                child: Text(AppLocalizations.of(context)!.loginRequiredMessage, style: GoogleFonts.montserrat(color: Colors.black)),
+                                child: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.loginRequiredMessage,
+                                  style: GoogleFonts.montserrat(
+                                    color: Colors.black,
+                                  ),
+                                ),
                               );
                             }
 
                             final posts = snapshot.data ?? [];
-                            debugPrint('📦 EcoTraderScreen - Posts cargados: ${posts.length} publicaciones');
-                            
+                            debugPrint(
+                              '📦 EcoTraderScreen - Posts cargados: ${posts.length} publicaciones',
+                            );
+
                             // Log detallado de cada producto y su estado
                             for (int i = 0; i < posts.length; i++) {
-                              debugPrint('   [${i + 1}] ${posts[i].title} - Status: ${posts[i].status}, ItemState: ${posts[i].itemState}');
+                              debugPrint(
+                                '   [${i + 1}] ${posts[i].title} - Status: ${posts[i].status}, ItemState: ${posts[i].itemState}',
+                              );
                             }
 
                             if (posts.isEmpty) {
                               return Center(
-                                child: Text(AppLocalizations.of(context)!.noProductsAvailable, style: GoogleFonts.montserrat(color: Colors.black)),
+                                child: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.noProductsAvailable,
+                                  style: GoogleFonts.montserrat(
+                                    color: Colors.black,
+                                  ),
+                                ),
                               );
                             }
 
@@ -273,24 +357,41 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                                   ),
                               itemBuilder: (context, index) {
                                 final product = posts[index];
-                                debugPrint('🏷️ EcoTraderScreen - Renderizando card ${index + 1}/${posts.length}: ${product.title}');
-                                debugPrint('   📋 ID: ${product.id}, TraderID: ${product.traderId}');
-                                debugPrint('   📊 Status: ${product.status}, ItemState: ${product.itemState}');
-                                
+                                debugPrint(
+                                  '🏷️ EcoTraderScreen - Renderizando card ${index + 1}/${posts.length}: ${product.title}',
+                                );
+                                debugPrint(
+                                  '   📋 ID: ${product.id}, TraderID: ${product.traderId}',
+                                );
+                                debugPrint(
+                                  '   📊 Status: ${product.status}, ItemState: ${product.itemState}',
+                                );
+
                                 // Intentar obtener el trader desde el estado cargado
                                 TraderUser? traderFromState;
                                 try {
-                                  traderFromState = state.traders.firstWhere((t) => t.id == product.traderId);
-                                  debugPrint('   👤 Trader encontrado en estado: ${traderFromState.name}');
+                                  traderFromState = state.traders.firstWhere(
+                                    (t) => t.id == product.traderId,
+                                  );
+                                  debugPrint(
+                                    '   👤 Trader encontrado en estado: ${traderFromState.name}',
+                                  );
                                 } catch (_) {
-                                  debugPrint('   ⚠️ Trader no encontrado en estado para ID: ${product.traderId}');
+                                  debugPrint(
+                                    '   ⚠️ Trader no encontrado en estado para ID: ${product.traderId}',
+                                  );
                                   traderFromState = null;
                                 }
 
-                                final cached = _fetchedTraders[product.traderId];
+                                final cached =
+                                    _fetchedTraders[product.traderId];
 
-                                if (cached == null && traderFromState == null && product.traderId.isNotEmpty) {
-                                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (cached == null &&
+                                    traderFromState == null &&
+                                    product.traderId.isNotEmpty) {
+                                  WidgetsBinding.instance.addPostFrameCallback((
+                                    _,
+                                  ) {
                                     _ensureTraderLoaded(product.traderId);
                                   });
                                 }
@@ -300,7 +401,9 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                                     cached ??
                                     TraderUserModel(
                                       id: product.traderId,
-                                      name: product.traderId.isNotEmpty ? product.traderId : 'Usuario',
+                                      name: product.traderId.isNotEmpty
+                                          ? product.traderId
+                                          : 'Usuario',
                                       username: '',
                                       town: '',
                                       avatarUrl: null,
@@ -334,7 +437,9 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                 context: context,
                 builder: (ctx) => AlertDialog(
                   title: Text(AppLocalizations.of(context)!.loginRequired),
-                  content: Text(AppLocalizations.of(context)!.loginToCreateProduct),
+                  content: Text(
+                    AppLocalizations.of(context)!.loginToCreateProduct,
+                  ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.of(ctx).pop(),
@@ -364,7 +469,9 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
               MaterialPageRoute(builder: (_) => const ProductCreateScreen()),
             );
 
-            debugPrint('🔙 EcoTraderScreen - Volviendo de ProductCreateScreen con resultado: $result');
+            debugPrint(
+              '🔙 EcoTraderScreen - Volviendo de ProductCreateScreen con resultado: $result',
+            );
             // Siempre recargar al volver para mostrar el nuevo post
             if (!mounted) return;
             _reloadPosts();
@@ -384,7 +491,9 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                 ),
               );
             } else {
-              debugPrint('⚠️ EcoTraderScreen - El resultado NO es un Product, es: ${result.runtimeType}');
+              debugPrint(
+                '⚠️ EcoTraderScreen - El resultado NO es un Product, es: ${result.runtimeType}',
+              );
             }
           },
           tooltip: AppLocalizations.of(context)!.createProd,
@@ -437,6 +546,41 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
       ),
     );
   }
+
+  Widget _buildFilterButton(String status, String label, IconData icon) {
+    final isSelected = _selectedStatus == status;
+    return FilterChip(
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            size: 16,
+            color: isSelected ? Colors.white : const Color(0xFF4E8138),
+          ),
+          const SizedBox(width: 6),
+          Text(label),
+        ],
+      ),
+      selected: isSelected,
+      onSelected: (selected) {
+        setState(() {
+          _selectedStatus = status;
+          _loadPosts();
+        });
+      },
+      backgroundColor: Colors.white,
+      selectedColor: const Color(0xFF4E8138),
+      labelStyle: GoogleFonts.montserrat(
+        fontWeight: FontWeight.w600,
+        color: isSelected ? Colors.white : const Color(0xFF4E8138),
+        fontSize: 12,
+      ),
+      side: BorderSide(
+        color: isSelected ? const Color(0xFF4E8138) : Colors.grey[300]!,
+      ),
+    );
+  }
 }
 
 class _ProductCard extends StatelessWidget {
@@ -457,19 +601,30 @@ class _ProductCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () {
-          debugPrint('🔵 EcoTraderScreen - Navegando a detalle del producto: ${product.title} (ID: ${product.id})');
-          Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => ProductDetailScreen(product: product, trader: trader),
-          )).then((res) {
-            debugPrint('🔄 EcoTraderScreen - Volviendo de ProductDetailScreen con resultado: $res');
-            // res puede ser true (producto eliminado) o un Product (producto editado)
-            if (res == true || res is Product) {
-              debugPrint('✅ EcoTraderScreen - Producto modificado/eliminado, recargando lista...');
-              onNeedsReload();
-            } else {
-              debugPrint('ℹ️ EcoTraderScreen - Sin cambios, no se recarga');
-            }
-          });
+          debugPrint(
+            '🔵 EcoTraderScreen - Navegando a detalle del producto: ${product.title} (ID: ${product.id})',
+          );
+          Navigator.of(context)
+              .push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      ProductDetailScreen(product: product, trader: trader),
+                ),
+              )
+              .then((res) {
+                debugPrint(
+                  '🔄 EcoTraderScreen - Volviendo de ProductDetailScreen con resultado: $res',
+                );
+                // res puede ser true (producto eliminado) o un Product (producto editado)
+                if (res == true || res is Product) {
+                  debugPrint(
+                    '✅ EcoTraderScreen - Producto modificado/eliminado, recargando lista...',
+                  );
+                  onNeedsReload();
+                } else {
+                  debugPrint('ℹ️ EcoTraderScreen - Sin cambios, no se recarga');
+                }
+              });
         },
         child: Container(
           decoration: BoxDecoration(
@@ -488,7 +643,9 @@ class _ProductCard extends StatelessWidget {
             children: [
               Expanded(
                 child: ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
+                  ),
                   child: _buildProductImage(),
                 ),
               ),
@@ -516,7 +673,9 @@ class _ProductCard extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: _itemStateColor(product.itemState).withOpacity(0.12),
+                          color: _itemStateColor(
+                            product.itemState,
+                          ).withOpacity(0.12),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -619,7 +778,8 @@ class _ProductCard extends StatelessWidget {
         return Center(
           child: CircularProgressIndicator(
             value: loadingProgress.expectedTotalBytes != null
-                ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                ? loadingProgress.cumulativeBytesLoaded /
+                      loadingProgress.expectedTotalBytes!
                 : null,
           ),
         );

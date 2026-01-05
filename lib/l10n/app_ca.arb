@@ -310,5 +310,20 @@
   "blockAlreadyBlocked": "Aquest usuari ja està bloquejat.",
   "genericBlockError": "No s'ha pogut bloquejar l'usuari.",
   "sessionInvalid": "Sessió no vàlida.",
-  "reportFinalConfirmationMessage": "Vols enviar aquesta denúncia?"
+  "reportFinalConfirmationMessage": "Vols enviar aquesta denúncia?",
+
+  "tradeStatusTitle": "Estat del producte",
+  "changeTradeStatus": "Canviar estat",
+  "tradeStatusPending": "Actiu",
+  "tradeStatusCompleted": "Completat",
+  "tradeStatusCancelled": "Cancel·lat",
+  "allProducts": "Tots",
+  "selectTradeStatus": "Selecciona el nou estat",
+  "tradeStatusUpdated": "Estat actualitzat correctament",
+  "errorUpdatingTradeStatus": "Error en actualitzar l'estat",
+  "tradeStatusPendingDescription": "El producte està disponible per a intercanvi",
+  "tradeStatusCompletedDescription": "L'intercanvi s'ha realitzat",
+  "tradeStatusCancelledDescription": "El producte ja no està disponible",
+  "confirmStatusChange": "Canviar estat?",
+  "confirmStatusChangeMessage": "Estàs segur que vols canviar l'estat a {status}?"
 }
