@@ -159,6 +159,12 @@
   "enterTitle": "Introdueix un títol",
   "enterDescription": "Introdueix una descripció",
   "additionalContent": "Contingut addicional",
+  "productCondition": "Condició del Producte",
+  "itemStateNew": "Nou",
+  "itemStateLittleUsed": "Poc Usat",
+  "itemStateWidelyUsed": "Molt Usat",
+  "itemStateBadCondition": "Mal Estat",
+  "condition": "Condició",
   "imageOptional": "Imatge (opcional)",
   "nofileSelected": "No s'ha seleccionat cap imatge",
   "selectImage": "Seleccionar imatge",
@@ -320,5 +326,89 @@
   "productCatalog": "Catàleg de productes",
   "allUserReviewsTitle": "Totes les valoracions",
   "reviewsCount": "{count} valoracions",
-  "viewAllReviews": "Veure totes"
+  "viewAllReviews": "Veure totes", 
+  
+  "reportInvalidData": "Dades de la denúncia invàlides.",
+  "reportUserNotFound": "Usuari a denunciar no trobat.",
+  "genericReportError": "S'ha produït un error en enviar la denúncia.",
+  "blockSelfError": "No et pots bloquejar a tu mateix.",
+  "blockUserNotFound": "L'usuari a bloquejar no existeix.",
+  "blockAlreadyBlocked": "Aquest usuari ja està bloquejat.",
+  "genericBlockError": "No s'ha pogut bloquejar l'usuari.",
+  "sessionInvalid": "Sessió no vàlida.",
+  "reportFinalConfirmationMessage": "Vols enviar aquesta denúncia?",
+
+  "noProductsActive": "No hi ha productes actius",
+  "allProductsTitle": "Tots els productes actius",
+  "showAllProducts": "Veure tots",
+
+
+
+
+  "seeFaq": "Veure preguntes freqüents",
+  "faqHeader": "Preguntes freqüents",
+
+  "faqRegisterQ": "Com puc registrar-me a l'app?",
+  "faqRegisterA": "Prem 'Registrar-se', omple les teves dades i confirma el teu compte per correu.",
+
+  "faqLoginQ": "Com puc iniciar sessió?",
+  "faqLoginA": "Prem 'Iniciar sessió', introdueix el teu usuari i contrasenya i confirma.",
+
+  "faqLogoutQ": "Com tanqui sessió?",
+  "faqLogoutA": "Prem el botó 'Tancar sessió' al teu perfil per sortir de l'app.",
+
+  "faqForgotPasswordQ": "Què faig si oblido la meva contrasenya?",
+  "faqForgotPasswordA": "A la pantalla d'inici de sessió prem 'He oblidat la contrasenya' i segueix els passos per restablir-la.",
+
+  "faqEditProfileQ": "Puc editar el meu perfil?",
+  "faqEditProfileA": "Sí, prem la icona del llapis al teu perfil per actualitzar les teves dades personals.",
+
+  "faqEcopointsQ": "Què són els EcoPoints?",
+  "faqEcopointsA": "Els EcoPoints són punts que acumules per les teves accions sostenibles dins l'app.",
+
+  "faqRedeemPointsQ": "Com puc bescanviar els meus EcoPoints?",
+  "faqRedeemPointsA": "Ves a l'EcoTrader', selecciona un article i confirma l'operació.",
+
+  "faqTransferPointsQ": "Puc transferir punts a un altre usuari?",
+  "faqTransferPointsA": "No, els EcoPoints són personals i intransferibles.",
+
+  "faqContactSupportQ": "Com contacto amb suport?",
+  "faqContactSupportA": "Prem 'Suport' a l'app o envia un correu a suport@peskaos.com.",
+
+  "faqAppUpdatesQ": "Com s'actualitza l'app?",
+  "faqAppUpdatesA": "L'app s'actualitza automàticament si tens activades les actualitzacions automàtiques a la botiga d'apps.",
+
+  "faqBlockUserQ": "Puc bloquejar algú?",
+  "faqBlockUserA": "Sí, entra al perfil d'aquest usuari des de xats o EcoTrader i clica a 'Bloquejar'.",
+
+  "faqReportUserQ": "Puc reportar algú?",
+  "faqReportUserA": "Sí, es pot reportar un usuari per contingut inapropiat des de l'aplicació.",
+  
+  "faqHowToEarnEcoPointsQ": "Com puc guanyar EcoPoints?",
+  "faqHowToEarnEcoPointsA": "Guanya EcoPoints venent a EcoTrader, completant accions de reciclatge verificades, assistint a esdeveniments o adquirint recompenses amb cost d'EcoPoints.",
+
+  "faqEcoPointsLimitQ": "Quin límit d'EcoPoints té un usuari?",
+  "faqEcoPointsLimitA": "Cada usuari té un límit màxim de 20.000 EcoPoints.",
+
+  "faqWhereToThrowQ": "Com puc saber on llençar un residu?",
+  "faqWhereToThrowA": "Vés a l'opció 'Escanejar', habilita l'accés a la càmera i fes una foto. L'aplicació t'indicarà on llençar el residu. Si no es detecta després de diversos intents, pots cercar el residu a la llista de deixalles del mateix apartat.",
+
+  "faqRouteToRecyclingPointQ": "Com puc tenir una ruta a un punt de reciclatge al mapa?",
+  "faqRouteToRecyclingPointA": "Clica a 'Com arribar' al punt i se t'obrirà Google Maps amb la ruta.",
+
+  "noRecyclingPoints": "No hi ha punts de reciclatge",
+    "tradeStatusTitle": "Estat del producte",
+  "changeTradeStatus": "Canviar estat",
+  "tradeStatusPending": "Actiu",
+  "tradeStatusCompleted": "Completat",
+  "tradeStatusCancelled": "Cancel·lat",
+  "allProducts": "Tots",
+  "selectTradeStatus": "Selecciona el nou estat",
+  "tradeStatusUpdated": "Estat actualitzat correctament",
+  "errorUpdatingTradeStatus": "Error en actualitzar l'estat",
+  "tradeStatusPendingDescription": "El producte està disponible per a intercanvi",
+  "tradeStatusCompletedDescription": "L'intercanvi s'ha realitzat",
+  "tradeStatusCancelledDescription": "El producte ja no està disponible",
+  "confirmStatusChange": "Canviar estat?",
+  "confirmStatusChangeMessage": "Estàs segur que vols canviar l'estat a {status}?"
 }

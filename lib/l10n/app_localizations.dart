@@ -1054,6 +1054,42 @@ abstract class AppLocalizations {
   /// **'Additional content'**
   String get additionalContent;
 
+  /// No description provided for @productCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Condition'**
+  String get productCondition;
+
+  /// No description provided for @itemStateNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get itemStateNew;
+
+  /// No description provided for @itemStateLittleUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Little Used'**
+  String get itemStateLittleUsed;
+
+  /// No description provided for @itemStateWidelyUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Widely Used'**
+  String get itemStateWidelyUsed;
+
+  /// No description provided for @itemStateBadCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad Condition'**
+  String get itemStateBadCondition;
+
+  /// No description provided for @condition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get condition;
+
   /// No description provided for @imageOptional.
   ///
   /// In en, this message translates to:
@@ -1857,6 +1893,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View all reviews'**
   String get viewAllReviews;
+
+  /// No description provided for @reportInvalidData.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid report data.'**
+  String get reportInvalidData;
+
+  /// No description provided for @reportUserNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'User to report not found.'**
+  String get reportUserNotFound;
+
+  /// No description provided for @genericReportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send report.'**
+  String get genericReportError;
+
+  /// No description provided for @blockSelfError.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot block yourself.'**
+  String get blockSelfError;
+
+  /// No description provided for @blockUserNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'User to block does not exist.'**
+  String get blockUserNotFound;
+
+  /// No description provided for @blockAlreadyBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This user is already blocked.'**
+  String get blockAlreadyBlocked;
+
+  /// No description provided for @genericBlockError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to block user.'**
+  String get genericBlockError;
+
+  /// No description provided for @sessionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid session.'**
+  String get sessionInvalid;
+
+  /// No description provided for @reportFinalConfirmationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to send this report?'**
+  String get reportFinalConfirmationMessage;
+
+  /// No description provided for @noProductsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'No active products'**
+  String get noProductsActive;
+
+  /// No description provided for @allProductsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All active products'**
+  String get allProductsTitle;
+
+  /// No description provided for @showAllProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get showAllProducts;
+
+  /// No description provided for @seeFaq.
+  ///
+  /// In en, this message translates to:
+  /// **'See FAQ'**
+  String get seeFaq;
+
+  /// No description provided for @faqHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently Asked Questions'**
+  String get faqHeader;
+
+  /// No description provided for @faqRegisterQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I register in the app?'**
+  String get faqRegisterQ;
+
+  /// No description provided for @faqRegisterA.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \'Register\', fill in your details, and confirm your account via email.'**
+  String get faqRegisterA;
+
+  /// No description provided for @faqLoginQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I log in?'**
+  String get faqLoginQ;
+
+  /// No description provided for @faqLoginA.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \'Log in\', enter your username and password, and confirm.'**
+  String get faqLoginA;
+
+  /// No description provided for @faqLogoutQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I log out?'**
+  String get faqLogoutQ;
+
+  /// No description provided for @faqLogoutA.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the \'Log out\' button in your profile to exit the app.'**
+  String get faqLogoutA;
+
+  /// No description provided for @faqForgotPasswordQ.
+  ///
+  /// In en, this message translates to:
+  /// **'What if I forget my password?'**
+  String get faqForgotPasswordQ;
+
+  /// No description provided for @faqForgotPasswordA.
+  ///
+  /// In en, this message translates to:
+  /// **'On the login screen, tap \'Forgot password\' and follow the steps to reset it.'**
+  String get faqForgotPasswordA;
+
+  /// No description provided for @faqEditProfileQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I edit my profile?'**
+  String get faqEditProfileQ;
+
+  /// No description provided for @faqEditProfileA.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, tap the pencil icon in your profile to update your personal info.'**
+  String get faqEditProfileA;
+
+  /// No description provided for @faqEcopointsQ.
+  ///
+  /// In en, this message translates to:
+  /// **'What are EcoPoints?'**
+  String get faqEcopointsQ;
+
+  /// No description provided for @faqEcopointsA.
+  ///
+  /// In en, this message translates to:
+  /// **'Ecopoints are points you earn for sustainable actions within the app.'**
+  String get faqEcopointsA;
+
+  /// No description provided for @faqRedeemPointsQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I redeem my EcoPoints?'**
+  String get faqRedeemPointsQ;
+
+  /// No description provided for @faqRedeemPointsA.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the EcoTrader, select an article, and confirm the operation.'**
+  String get faqRedeemPointsA;
+
+  /// No description provided for @faqTransferPointsQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I transfer points to another user?'**
+  String get faqTransferPointsQ;
+
+  /// No description provided for @faqTransferPointsA.
+  ///
+  /// In en, this message translates to:
+  /// **'No, EcoPoints are personal and non-transferable.'**
+  String get faqTransferPointsA;
+
+  /// No description provided for @faqContactSupportQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I contact support?'**
+  String get faqContactSupportQ;
+
+  /// No description provided for @faqContactSupportA.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \'Support\' in the app or send an email to support@peskaos.com.'**
+  String get faqContactSupportA;
+
+  /// No description provided for @faqAppUpdatesQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I update the app?'**
+  String get faqAppUpdatesQ;
+
+  /// No description provided for @faqAppUpdatesA.
+  ///
+  /// In en, this message translates to:
+  /// **'The app updates automatically if you have automatic updates enabled in your app store.'**
+  String get faqAppUpdatesA;
+
+  /// No description provided for @faqBlockUserQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I block someone?'**
+  String get faqBlockUserQ;
+
+  /// No description provided for @faqBlockUserA.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, go to the user\'s profile from chats or EcoTrader and click \'Block\'.'**
+  String get faqBlockUserA;
+
+  /// No description provided for @faqReportUserQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I report someone?'**
+  String get faqReportUserQ;
+
+  /// No description provided for @faqReportUserA.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, you can report a user for inappropriate content directly in the app.'**
+  String get faqReportUserA;
+
+  /// No description provided for @faqHowToEarnEcoPointsQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I earn EcoPoints?'**
+  String get faqHowToEarnEcoPointsQ;
+
+  /// No description provided for @faqHowToEarnEcoPointsA.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn EcoPoints by selling on EcoTrader, completing verified recycling actions, attending events, or redeeming rewards with EcoPoints.'**
+  String get faqHowToEarnEcoPointsA;
+
+  /// No description provided for @faqEcoPointsLimitQ.
+  ///
+  /// In en, this message translates to:
+  /// **'What is a user\'s EcoPoints limit?'**
+  String get faqEcoPointsLimitQ;
+
+  /// No description provided for @faqEcoPointsLimitA.
+  ///
+  /// In en, this message translates to:
+  /// **'Each user has a maximum limit of 20,000 EcoPoints.'**
+  String get faqEcoPointsLimitA;
+
+  /// No description provided for @faqWhereToThrowQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I know where to dispose of an item?'**
+  String get faqWhereToThrowQ;
+
+  /// No description provided for @faqWhereToThrowA.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the \'Scan\' option, enable camera access, and take a photo. The app will tell you where to dispose of the item. If it does not detect it after several attempts, you can search for your item in the waste list in the same section.'**
+  String get faqWhereToThrowA;
+
+  /// No description provided for @faqRouteToRecyclingPointQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I get a route to a recycling point on the map?'**
+  String get faqRouteToRecyclingPointQ;
+
+  /// No description provided for @faqRouteToRecyclingPointA.
+  ///
+  /// In en, this message translates to:
+  /// **'Click \'Get Directions\' on the point and it will open Google Maps with the route.'**
+  String get faqRouteToRecyclingPointA;
+
+  /// No description provided for @noRecyclingPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'No recycling points available'**
+  String get noRecyclingPoints;
+
+  /// No description provided for @tradeStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product status'**
+  String get tradeStatusTitle;
+
+  /// No description provided for @changeTradeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Change status'**
+  String get changeTradeStatus;
+
+  /// No description provided for @tradeStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get tradeStatusPending;
+
+  /// No description provided for @tradeStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get tradeStatusCompleted;
+
+  /// No description provided for @tradeStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get tradeStatusCancelled;
+
+  /// No description provided for @allProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allProducts;
+
+  /// No description provided for @selectTradeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the new status'**
+  String get selectTradeStatus;
+
+  /// No description provided for @tradeStatusUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Status updated successfully'**
+  String get tradeStatusUpdated;
+
+  /// No description provided for @errorUpdatingTradeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Error updating status'**
+  String get errorUpdatingTradeStatus;
+
+  /// No description provided for @tradeStatusPendingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The product is available for exchange'**
+  String get tradeStatusPendingDescription;
+
+  /// No description provided for @tradeStatusCompletedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The exchange has been completed'**
+  String get tradeStatusCompletedDescription;
+
+  /// No description provided for @tradeStatusCancelledDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The product is no longer available'**
+  String get tradeStatusCancelledDescription;
+
+  /// No description provided for @confirmStatusChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change status?'**
+  String get confirmStatusChange;
+
+  /// No description provided for @confirmStatusChangeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to change the status to {status}?'**
+  String confirmStatusChangeMessage(Object status);
 }
 
 class _AppLocalizationsDelegate

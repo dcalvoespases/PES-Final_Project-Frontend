@@ -500,6 +500,24 @@ class AppLocalizationsCa extends AppLocalizations {
   String get additionalContent => 'Contingut addicional';
 
   @override
+  String get productCondition => 'Condició del Producte';
+
+  @override
+  String get itemStateNew => 'Nou';
+
+  @override
+  String get itemStateLittleUsed => 'Poc Usat';
+
+  @override
+  String get itemStateWidelyUsed => 'Molt Usat';
+
+  @override
+  String get itemStateBadCondition => 'Mal Estat';
+
+  @override
+  String get condition => 'Condició';
+
+  @override
   String get imageOptional => 'Imatge (opcional)';
 
   @override
@@ -923,4 +941,209 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get viewAllReviews => 'Veure totes';
+
+  @override
+  String get reportInvalidData => 'Dades de la denúncia invàlides.';
+
+  @override
+  String get reportUserNotFound => 'Usuari a denunciar no trobat.';
+
+  @override
+  String get genericReportError =>
+      'S\'ha produït un error en enviar la denúncia.';
+
+  @override
+  String get blockSelfError => 'No et pots bloquejar a tu mateix.';
+
+  @override
+  String get blockUserNotFound => 'L\'usuari a bloquejar no existeix.';
+
+  @override
+  String get blockAlreadyBlocked => 'Aquest usuari ja està bloquejat.';
+
+  @override
+  String get genericBlockError => 'No s\'ha pogut bloquejar l\'usuari.';
+
+  @override
+  String get sessionInvalid => 'Sessió no vàlida.';
+
+  @override
+  String get reportFinalConfirmationMessage => 'Vols enviar aquesta denúncia?';
+
+  @override
+  String get noProductsActive => 'No hi ha productes actius';
+
+  @override
+  String get allProductsTitle => 'Tots els productes actius';
+
+  @override
+  String get showAllProducts => 'Veure tots';
+
+  @override
+  String get seeFaq => 'Veure preguntes freqüents';
+
+  @override
+  String get faqHeader => 'Preguntes freqüents';
+
+  @override
+  String get faqRegisterQ => 'Com puc registrar-me a l\'app?';
+
+  @override
+  String get faqRegisterA =>
+      'Prem \'Registrar-se\', omple les teves dades i confirma el teu compte per correu.';
+
+  @override
+  String get faqLoginQ => 'Com puc iniciar sessió?';
+
+  @override
+  String get faqLoginA =>
+      'Prem \'Iniciar sessió\', introdueix el teu usuari i contrasenya i confirma.';
+
+  @override
+  String get faqLogoutQ => 'Com tanqui sessió?';
+
+  @override
+  String get faqLogoutA =>
+      'Prem el botó \'Tancar sessió\' al teu perfil per sortir de l\'app.';
+
+  @override
+  String get faqForgotPasswordQ => 'Què faig si oblido la meva contrasenya?';
+
+  @override
+  String get faqForgotPasswordA =>
+      'A la pantalla d\'inici de sessió prem \'He oblidat la contrasenya\' i segueix els passos per restablir-la.';
+
+  @override
+  String get faqEditProfileQ => 'Puc editar el meu perfil?';
+
+  @override
+  String get faqEditProfileA =>
+      'Sí, prem la icona del llapis al teu perfil per actualitzar les teves dades personals.';
+
+  @override
+  String get faqEcopointsQ => 'Què són els EcoPoints?';
+
+  @override
+  String get faqEcopointsA =>
+      'Els EcoPoints són punts que acumules per les teves accions sostenibles dins l\'app.';
+
+  @override
+  String get faqRedeemPointsQ => 'Com puc bescanviar els meus EcoPoints?';
+
+  @override
+  String get faqRedeemPointsA =>
+      'Ves a l\'EcoTrader\', selecciona un article i confirma l\'operació.';
+
+  @override
+  String get faqTransferPointsQ => 'Puc transferir punts a un altre usuari?';
+
+  @override
+  String get faqTransferPointsA =>
+      'No, els EcoPoints són personals i intransferibles.';
+
+  @override
+  String get faqContactSupportQ => 'Com contacto amb suport?';
+
+  @override
+  String get faqContactSupportA =>
+      'Prem \'Suport\' a l\'app o envia un correu a suport@peskaos.com.';
+
+  @override
+  String get faqAppUpdatesQ => 'Com s\'actualitza l\'app?';
+
+  @override
+  String get faqAppUpdatesA =>
+      'L\'app s\'actualitza automàticament si tens activades les actualitzacions automàtiques a la botiga d\'apps.';
+
+  @override
+  String get faqBlockUserQ => 'Puc bloquejar algú?';
+
+  @override
+  String get faqBlockUserA =>
+      'Sí, entra al perfil d\'aquest usuari des de xats o EcoTrader i clica a \'Bloquejar\'.';
+
+  @override
+  String get faqReportUserQ => 'Puc reportar algú?';
+
+  @override
+  String get faqReportUserA =>
+      'Sí, es pot reportar un usuari per contingut inapropiat des de l\'aplicació.';
+
+  @override
+  String get faqHowToEarnEcoPointsQ => 'Com puc guanyar EcoPoints?';
+
+  @override
+  String get faqHowToEarnEcoPointsA =>
+      'Guanya EcoPoints venent a EcoTrader, completant accions de reciclatge verificades, assistint a esdeveniments o adquirint recompenses amb cost d\'EcoPoints.';
+
+  @override
+  String get faqEcoPointsLimitQ => 'Quin límit d\'EcoPoints té un usuari?';
+
+  @override
+  String get faqEcoPointsLimitA =>
+      'Cada usuari té un límit màxim de 20.000 EcoPoints.';
+
+  @override
+  String get faqWhereToThrowQ => 'Com puc saber on llençar un residu?';
+
+  @override
+  String get faqWhereToThrowA =>
+      'Vés a l\'opció \'Escanejar\', habilita l\'accés a la càmera i fes una foto. L\'aplicació t\'indicarà on llençar el residu. Si no es detecta després de diversos intents, pots cercar el residu a la llista de deixalles del mateix apartat.';
+
+  @override
+  String get faqRouteToRecyclingPointQ =>
+      'Com puc tenir una ruta a un punt de reciclatge al mapa?';
+
+  @override
+  String get faqRouteToRecyclingPointA =>
+      'Clica a \'Com arribar\' al punt i se t\'obrirà Google Maps amb la ruta.';
+
+  @override
+  String get noRecyclingPoints => 'No hi ha punts de reciclatge';
+
+  @override
+  String get tradeStatusTitle => 'Estat del producte';
+
+  @override
+  String get changeTradeStatus => 'Canviar estat';
+
+  @override
+  String get tradeStatusPending => 'Actiu';
+
+  @override
+  String get tradeStatusCompleted => 'Completat';
+
+  @override
+  String get tradeStatusCancelled => 'Cancel·lat';
+
+  @override
+  String get allProducts => 'Tots';
+
+  @override
+  String get selectTradeStatus => 'Selecciona el nou estat';
+
+  @override
+  String get tradeStatusUpdated => 'Estat actualitzat correctament';
+
+  @override
+  String get errorUpdatingTradeStatus => 'Error en actualitzar l\'estat';
+
+  @override
+  String get tradeStatusPendingDescription =>
+      'El producte està disponible per a intercanvi';
+
+  @override
+  String get tradeStatusCompletedDescription => 'L\'intercanvi s\'ha realitzat';
+
+  @override
+  String get tradeStatusCancelledDescription =>
+      'El producte ja no està disponible';
+
+  @override
+  String get confirmStatusChange => 'Canviar estat?';
+
+  @override
+  String confirmStatusChangeMessage(Object status) {
+    return 'Estàs segur que vols canviar l\'estat a $status?';
+  }
 }

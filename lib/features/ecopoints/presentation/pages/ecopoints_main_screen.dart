@@ -12,8 +12,9 @@ class EcoPointsMainScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF4E8138);
+    const Color backgroundColor = Color(0xFFF5F5F5);
     const Color darkGreen = Color(0xFF1B5E20);
+    const Color accentGreen = Color(0xFF4E8138);
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -21,13 +22,13 @@ class EcoPointsMainScreen extends StatelessWidget {
         backgroundColor: backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white, size: 30),
+          icon: const Icon(Icons.arrow_back, color: Colors.black, size: 30),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'EcoPoints',
           style: GoogleFonts.montserrat(
-            color: Colors.white,
+            color: Colors.black,
             fontSize: 24,
             fontWeight: FontWeight.bold,
           ),
@@ -39,7 +40,7 @@ class EcoPointsMainScreen extends StatelessWidget {
           if (state is EcoPointsLoading) {
             return const Center(
               child: CircularProgressIndicator(
-                color: Colors.white,
+                color: darkGreen,
               ),
             );
           }
@@ -51,14 +52,14 @@ class EcoPointsMainScreen extends StatelessWidget {
                 children: [
                   const Icon(
                     Icons.error_outline,
-                    color: Colors.white,
+                    color: Colors.redAccent,
                     size: 64,
                   ),
                   const SizedBox(height: 16),
                   Text(
                     state.message,
                     style: GoogleFonts.montserrat(
-                      color: Colors.white,
+                      color: Colors.black87,
                       fontSize: 16,
                     ),
                     textAlign: TextAlign.center,
@@ -143,8 +144,15 @@ class EcoPointsMainScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,21 +160,21 @@ class EcoPointsMainScreen extends StatelessWidget {
                         Text(
                           AppLocalizations.of(context)!.howToEarnPoints,
                           style: GoogleFonts.montserrat(
-                            color: Colors.white,
+                            color: darkGreen,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
+                        const SizedBox(height: 16),
+                        _buildInfoRow(Icons.recycling, AppLocalizations.of(context)!.recycleAtCleanPoints, darkGreen),
                         const SizedBox(height: 12),
-                        _buildInfoRow(Icons.recycling, AppLocalizations.of(context)!.recycleAtCleanPoints),
-                        const SizedBox(height: 8),
-                        _buildInfoRow(Icons.scanner, AppLocalizations.of(context)!.useEcoScanner),
-                        const SizedBox(height: 8),
-                        _buildInfoRow(Icons.shopping_bag, AppLocalizations.of(context)!.participateInEcoTrader),
+                        _buildInfoRow(Icons.scanner, AppLocalizations.of(context)!.useEcoScanner, darkGreen),
+                        const SizedBox(height: 12),
+                        _buildInfoRow(Icons.shopping_bag, AppLocalizations.of(context)!.participateInEcoTrader, darkGreen),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
                   
                   // Botón para ver historial
                   ElevatedButton(
@@ -183,9 +191,10 @@ class EcoPointsMainScreen extends StatelessWidget {
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: darkGreen,
+                      backgroundColor: accentGreen,
+                      foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
+                      elevation: 2,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -193,8 +202,8 @@ class EcoPointsMainScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.history, size: 30),
-                        const SizedBox(width: 8),
+                        const Icon(Icons.history, size: 28),
+                        const SizedBox(width: 12),
                         Text(
                           AppLocalizations.of(context)!.actionHistory,
                           style: GoogleFonts.montserrat(
@@ -214,17 +223,19 @@ class EcoPointsMainScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow(IconData icon, String text) {
+  Widget _buildInfoRow(IconData icon, String text, Color color) {
     return Row(
       children: [
-        Icon(icon, color: Colors.white, size: 20),
-        const SizedBox(width: 12),
-        Text(
-          text,
-          style: GoogleFonts.montserrat(
-            color: Colors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.w600
+        Icon(icon, color: color, size: 24),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Text(
+            text,
+            style: GoogleFonts.montserrat(
+              color: Colors.black87,
+              fontSize: 14,
+              fontWeight: FontWeight.w600
+            ),
           ),
         ),
       ],

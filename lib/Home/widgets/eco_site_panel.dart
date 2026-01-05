@@ -42,7 +42,7 @@ class EcoSitePanel extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF38A83F),
+                      color: const Color(0xFF4E8138),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
@@ -98,7 +98,7 @@ class EcoSitePanel extends StatelessWidget {
                   icon: const Icon(Icons.info_outline),
                   label: Text(AppLocalizations.of(context)!.seeMoreInfo),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF38A83F),
+                    backgroundColor: const Color(0xFF4E8138),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
@@ -132,7 +132,7 @@ class EcoSitePanel extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: const BoxDecoration(
-                  color: Color(0xFF38A83F),
+                  color: Color(0xFF4E8138),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(16),
                     topRight: Radius.circular(16),

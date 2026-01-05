@@ -108,20 +108,6 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
       ),
       child: Row(
         children: [
-          // Botón de idioma a la izquierda
-          IconButton(
-            onPressed: () => openLanguageDialog(context),
-            icon: const Icon(
-              Icons.public,
-              color: Colors.white,
-            ),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withOpacity(0.2),
-            ),
-          ),
-          
-          const Spacer(),
-          
           // Toggle entre mapa y lista (centrado)
           Container(
             decoration: BoxDecoration(

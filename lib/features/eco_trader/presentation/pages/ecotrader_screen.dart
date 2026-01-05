@@ -33,6 +33,8 @@ class EcoTraderScreen extends StatefulWidget {
 class _EcoTraderScreenState extends State<EcoTraderScreen> {
   late Future<List<Product>> _postsFuture;
   final Map<String, TraderUser> _fetchedTraders = {};
+  String _selectedStatus =
+      'all'; // Filtro seleccionado: all, pending, completed, cancelled
   String? _lastUserRole;
 
   @override
@@ -46,12 +48,12 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
     super.didChangeDependencies();
     final authState = context.read<AuthBloc>().state;
     final currentRole = authState is Authenticated ? authState.user.role : null;
-    
+
     // Si el rol cambió o es la primera carga
     if (currentRole != _lastUserRole) {
       debugPrint('🔄 Rol cambió de $_lastUserRole a $currentRole');
       _lastUserRole = currentRole;
-      
+
       if (currentRole == 'institution') {
         // Usuario es institución: cargar sus recompensas
         debugPrint('🏢 Cargando datos para institución');
@@ -61,16 +63,20 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
         debugPrint('👤 Cargando datos para cliente');
         context.read<TradersBloc>().add(const LoadTraders());
         setState(() {
+          debugPrint(
+            '🏠 EcoTraderScreen.initState - Cargando posts iniciales...',
+          );
           _postsFuture = PostsService().fetchPosts();
         });
       }
     }
   }
 
-  void _reloadPosts() {
+  Future<void> _reloadPosts() async {
     final authState = context.read<AuthBloc>().state;
-    final isInstitution = authState is Authenticated && authState.user.role == 'institution';
-    
+    final isInstitution =
+        authState is Authenticated && authState.user.role == 'institution';
+
     // Las instituciones no necesitan recargar productos
     if (isInstitution) return;
 
@@ -96,10 +102,11 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
       if (data['name'] != null) {
         name = '${data['name']}';
-      } else if (data['displayName'] != null)
+      } else if (data['displayName'] != null) {
         name = '${data['displayName']}';
-      else if (data['username'] != null)
+      } else if (data['username'] != null) {
         name = '${data['username']}';
+      }
 
       if (data['town'] != null) {
         town = '${data['town']}';
@@ -269,11 +276,49 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                     ),
                   ),
 
+                // 🔍 Botones de filtro de estado
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildFilterButton(
+                          'all',
+                          AppLocalizations.of(context)!.allProducts,
+                          Icons.grid_3x3,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildFilterButton(
+                          'pending',
+                          AppLocalizations.of(context)!.tradeStatusPending,
+                          Icons.shopping_bag,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildFilterButton(
+                          'completed',
+                          AppLocalizations.of(context)!.tradeStatusCompleted,
+                          Icons.check_circle,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildFilterButton(
+                          'cancelled',
+                          AppLocalizations.of(context)!.tradeStatusCancelled,
+                          Icons.cancel,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: () async {
                       context.read<TradersBloc>().add(const LoadTraders());
-                      _reloadPosts();
+                      await _reloadPosts();
                     },
                     child: Padding(
                       padding: const EdgeInsets.all(12.0),
@@ -319,6 +364,13 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                             '📦 EcoTraderScreen - Posts cargados: ${posts.length} publicaciones',
                           );
 
+                          // Log detallado de cada producto y su estado
+                          for (int i = 0; i < posts.length; i++) {
+                            debugPrint(
+                              '   [${i + 1}] ${posts[i].title} - Status: ${posts[i].status}, ItemState: ${posts[i].itemState}',
+                            );
+                          }
+
                           if (posts.isEmpty) {
                             return Center(
                               child: Text(
@@ -344,7 +396,13 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                             itemBuilder: (context, index) {
                               final product = posts[index];
                               debugPrint(
-                                '🏷️ EcoTraderScreen - Renderizando card ${index + 1}/${posts.length}: ${product.title} (ID: ${product.id}, TraderID: ${product.traderId})',
+                                '🏷️ EcoTraderScreen - Renderizando card ${index + 1}/${posts.length}: ${product.title}',
+                              );
+                              debugPrint(
+                                '   📋 ID: ${product.id}, TraderID: ${product.traderId}',
+                              );
+                              debugPrint(
+                                '   📊 Status: ${product.status}, ItemState: ${product.itemState}',
                               );
 
                               // Intentar obtener el trader desde el estado cargado
@@ -494,6 +552,40 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
     );
   }
 
+  Widget _buildFilterButton(String status, String label, IconData icon) {
+    const Color accentColor = Color(0xFF1B5E20);
+    final bool isSelected = _selectedStatus == status;
+
+    return FilterChip(
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: isSelected ? Colors.white : Colors.black),
+          const SizedBox(width: 6),
+          Text(label),
+        ],
+      ),
+      selected: isSelected,
+      onSelected: (selected) {
+        setState(() {
+          _selectedStatus = status;
+          if (status == 'all') {
+            _postsFuture = PostsService().fetchPosts();
+          } else {
+            _postsFuture = PostsService().fetchPostsByStatus(status);
+          }
+        });
+      },
+      backgroundColor: Colors.white,
+      selectedColor: accentColor,
+      labelStyle: GoogleFonts.montserrat(
+        color: isSelected ? Colors.white : Colors.black,
+        fontWeight: FontWeight.w600,
+        fontSize: 12,
+      ),
+    );
+  }
+
   void _showSearchDialog(BuildContext context) {
     final controller = TextEditingController();
 
@@ -544,7 +636,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 class _ProductCard extends StatelessWidget {
   final TraderUser trader;
   final Product product;
-  final VoidCallback onNeedsReload;
+  final Future<void> Function() onNeedsReload;
 
   const _ProductCard({
     required this.trader,
@@ -621,6 +713,41 @@ class _ProductCard extends StatelessWidget {
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _itemStateColor(
+                            product.itemState,
+                          ).withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.circle,
+                              size: 10,
+                              color: _itemStateColor(product.itemState),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              _itemStateLabel(product.itemState, context),
+                              style: GoogleFonts.montserrat(
+                                color: _itemStateColor(product.itemState),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Row(
@@ -754,6 +881,37 @@ class _ProductCard extends StatelessWidget {
         backgroundColor: Colors.grey[400],
         child: const Icon(Icons.person, size: 12, color: Colors.white),
       );
+    }
+  }
+
+  static Color _itemStateColor(String itemState) {
+    switch (itemState.toLowerCase()) {
+      case 'new':
+        return const Color(0xFF38A83F);
+      case 'little_used':
+        return Colors.blueGrey[700] ?? Colors.blueGrey;
+      case 'widely_used':
+        return Colors.orange[700] ?? Colors.orange;
+      case 'bad_condition':
+        return Colors.red[700] ?? Colors.red;
+      default:
+        return const Color(0xFF38A83F);
+    }
+  }
+
+  static String _itemStateLabel(String itemState, BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    switch (itemState.toLowerCase()) {
+      case 'new':
+        return localizations.itemStateNew;
+      case 'little_used':
+        return localizations.itemStateLittleUsed;
+      case 'widely_used':
+        return localizations.itemStateWidelyUsed;
+      case 'bad_condition':
+        return localizations.itemStateBadCondition;
+      default:
+        return localizations.itemStateNew;
     }
   }
 }
