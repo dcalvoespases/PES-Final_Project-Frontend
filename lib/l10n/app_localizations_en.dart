@@ -1009,4 +1009,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noRecyclingPoints => 'No recycling points available';
+
+    @override
+  String get tradeStatusTitle => 'Product status';
+
+  @override
+  String get changeTradeStatus => 'Change status';
+
+  @override
+  String get tradeStatusPending => 'Active';
+
+  @override
+  String get tradeStatusCompleted => 'Completed';
+
+  @override
+  String get tradeStatusCancelled => 'Cancelled';
+
+  @override
+  String get allProducts => 'All';
+
+  @override
+  String get selectTradeStatus => 'Select the new status';
+
+  @override
+  String get tradeStatusUpdated => 'Status updated successfully';
+
+  @override
+  String get errorUpdatingTradeStatus => 'Error updating status';
+
+  @override
+  String get tradeStatusPendingDescription =>
+      'The product is available for exchange';
+
+  @override
+  String get tradeStatusCompletedDescription =>
+      'The exchange has been completed';
+
+  @override
+  String get tradeStatusCancelledDescription =>
+      'The product is no longer available';
+
+  @override
+  String get confirmStatusChange => 'Change status?';
+
+  @override
+  String confirmStatusChangeMessage(Object status) {
+    return 'Are you sure you want to change the status to $status?';
+  }
 }

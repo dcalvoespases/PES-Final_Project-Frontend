@@ -317,9 +317,6 @@
   "allProductsTitle": "All active products",
   "showAllProducts": "Show all",
 
-
-
-
   "seeFaq": "See FAQ",
   "faqHeader": "Frequently Asked Questions",
 
@@ -371,5 +368,20 @@
   "faqRouteToRecyclingPointQ": "How can I get a route to a recycling point on the map?",
   "faqRouteToRecyclingPointA": "Click 'Get Directions' on the point and it will open Google Maps with the route.",
 
-  "noRecyclingPoints": "No recycling points available"
+  "noRecyclingPoints": "No recycling points available",
+
+    "tradeStatusTitle": "Product status",
+  "changeTradeStatus": "Change status",
+  "tradeStatusPending": "Active",
+  "tradeStatusCompleted": "Completed",
+  "tradeStatusCancelled": "Cancelled",
+  "allProducts": "All",
+  "selectTradeStatus": "Select the new status",
+  "tradeStatusUpdated": "Status updated successfully",
+  "errorUpdatingTradeStatus": "Error updating status",
+  "tradeStatusPendingDescription": "The product is available for exchange",
+  "tradeStatusCompletedDescription": "The exchange has been completed",
+  "tradeStatusCancelledDescription": "The product is no longer available",
+  "confirmStatusChange": "Change status?",
+  "confirmStatusChangeMessage": "Are you sure you want to change the status to {status}?"
 }

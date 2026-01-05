@@ -75,6 +75,30 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
   }
 
+  Color _getStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'completed':
+        return Colors.blue;
+      case 'cancelled':
+        return Colors.red;
+      case 'pending':
+      default:
+        return const Color(0xFF4E8138);
+    }
+  }
+
+  IconData _getStatusIcon(String status) {
+    switch (status.toLowerCase()) {
+      case 'completed':
+        return Icons.check_circle;
+      case 'cancelled':
+        return Icons.cancel;
+      case 'pending':
+      default:
+        return Icons.shopping_bag;
+    }
+  }
+
   Future<void> _checkOwnership() async {
     debugPrint('\n' + '=' * 80);
     debugPrint('🔐 ProductDetailScreen._checkOwnership - Verificando permisos');
@@ -193,9 +217,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('¿Estás seguro?'),
-        content: Text(
-          AppLocalizations.of(context)!.deleteProductConfirm,
-        ),
+        content: Text(AppLocalizations.of(context)!.deleteProductConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -217,18 +239,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     setState(() => _deleting = true);
 
     try {
-      debugPrint('🗑️ Iniciando deletePost en backend para ID: ${widget.product.id}');
+      debugPrint(
+        '🗑️ Iniciando deletePost en backend para ID: ${widget.product.id}',
+      );
       // IMPORTANTE: Usamos el ID de la publicación para el DELETE
       final success = await PostsService().deletePost(widget.product.id);
-      debugPrint('🧾 Resultado deletePost: success=$success para ID: ${widget.product.id}');
+      debugPrint(
+        '🧾 Resultado deletePost: success=$success para ID: ${widget.product.id}',
+      );
 
       if (mounted) {
         if (success) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                AppLocalizations.of(context)!.deleteProductSuccess,
-              ),
+              content: Text(AppLocalizations.of(context)!.deleteProductSuccess),
             ),
           );
           Navigator.pop(
@@ -262,10 +286,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     final result = await Navigator.of(context).push<Product>(
       MaterialPageRoute(
-        builder: (_) => ProductCreateScreen(
-          product: widget.product,
-          isEditing: true,
-        ),
+        builder: (_) =>
+            ProductCreateScreen(product: widget.product, isEditing: true),
       ),
     );
 
@@ -283,12 +305,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       );
       debugPrint('🔙 Retornando producto editado a EcoTraderScreen');
       Navigator.of(context).pop(result);
-    };
+    }
+    ;
   }
-  
+
   Future<void> _contactTrader() async {
-    final chatsController = Provider.of<ChatsController>(context, listen: false);
-    
+    final chatsController = Provider.of<ChatsController>(
+      context,
+      listen: false,
+    );
+
     if (chatsController.currentUser == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Debes iniciar sesión para contactar')),
@@ -298,17 +324,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     // Intentar obtener el username real si el actual es un ID o está vacío
     String targetUsername = widget.trader.username;
-    
+
     // Si el username está vacío o parece un ID (UUID), intentamos recargar el usuario desde el backend
-    if (targetUsername.isEmpty || targetUsername.contains('-') || targetUsername.length > 20) {
+    if (targetUsername.isEmpty ||
+        targetUsername.contains('-') ||
+        targetUsername.length > 20) {
       try {
-        print('DEBUG: El username parece un ID o está vacío. Consultando backend para ID: ${widget.trader.id}');
+        print(
+          'DEBUG: El username parece un ID o está vacío. Consultando backend para ID: ${widget.trader.id}',
+        );
         final fullUser = await SessionManager.getUserById(widget.trader.id);
         print('DEBUG: Respuesta de getUserById: $fullUser');
-        
+
         if (fullUser != null) {
           // Intentar varios campos posibles para el username
-          final foundUsername = fullUser['username'] ?? fullUser['user_name'] ?? fullUser['name'] ?? fullUser['displayName'];
+          final foundUsername =
+              fullUser['username'] ??
+              fullUser['user_name'] ??
+              fullUser['name'] ??
+              fullUser['displayName'];
           if (foundUsername != null) {
             targetUsername = foundUsername.toString();
             print('DEBUG: Username recuperado del backend: $targetUsername');
@@ -320,10 +354,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
 
     // Fallback final: si sigue siendo un ID o está vacío, usamos el nombre o el ID
-    if (targetUsername.isEmpty || targetUsername == 'Usuario' || targetUsername.contains('-') || targetUsername.length > 25) {
+    if (targetUsername.isEmpty ||
+        targetUsername == 'Usuario' ||
+        targetUsername.contains('-') ||
+        targetUsername.length > 25) {
       if (widget.trader.username.isNotEmpty) {
         targetUsername = widget.trader.username;
-      } else if (widget.trader.name.isNotEmpty && widget.trader.name != 'Usuario') {
+      } else if (widget.trader.name.isNotEmpty &&
+          widget.trader.name != 'Usuario') {
         targetUsername = widget.trader.name;
       } else {
         targetUsername = widget.trader.id;
@@ -331,7 +369,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       print('DEBUG: Usando fallback mejorado para username: $targetUsername');
     }
 
-    if (chatsController.currentUser!.id == widget.trader.id || 
+    if (chatsController.currentUser!.id == widget.trader.id ||
         chatsController.currentUser!.username == targetUsername) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No puedes contactar contigo mismo')),
@@ -348,29 +386,33 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       );
 
       // 1. Intentar buscar si ya existe un chat entre estos dos usuarios
-      print('DEBUG: Buscando chat existente entre ${chatsController.currentUser!.id} y ${widget.trader.id}');
+      print(
+        'DEBUG: Buscando chat existente entre ${chatsController.currentUser!.id} y ${widget.trader.id}',
+      );
       Chat? chat = await ChatService.getChatBetween(
-        chatsController.currentUser!.id, 
-        widget.trader.id, 
-        chatsController.currentUser!
+        chatsController.currentUser!.id,
+        widget.trader.id,
+        chatsController.currentUser!,
       );
 
       // 2. Si no existe, crearlo
       if (chat == null) {
-        print('DEBUG: No se encontró chat previo. Creando uno nuevo con username: $targetUsername');
+        print(
+          'DEBUG: No se encontró chat previo. Creando uno nuevo con username: $targetUsername',
+        );
         chat = await ChatService.createChat(
-          targetUsername, 
-          widget.trader.id, 
+          targetUsername,
+          widget.trader.id,
           chatsController.currentUser!,
           productId: widget.product.id,
         );
       } else {
         print('DEBUG: Chat existente encontrado con ID: ${chat.id}');
       }
-      
+
       if (mounted) {
         Navigator.pop(context); // Quitar cargando
-        
+
         // Añadir a la lista si no existe
         if (chatsController.getChatById(chat.id) == null) {
           chatsController.addChat(chat);
@@ -382,7 +424,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           MaterialPageRoute(
             builder: (_) => ChangeNotifierProvider(
               create: (_) => ChatController(
-                chat: chat!, 
+                chat: chat!,
                 currentUser: chatsController.currentUser!,
                 connectivity: context.read<ConnectivityController>(),
               ),
@@ -396,12 +438,264 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         Navigator.pop(context); // Quitar cargando
         String errorMsg = e.toString();
         if (errorMsg.contains('Connection refused')) {
-          errorMsg = 'No se pudo conectar con el servidor. Verifica tu conexión o la IP en el .env';
+          errorMsg =
+              'No se pudo conectar con el servidor. Verifica tu conexión o la IP en el .env';
         }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error al crear chat: $errorMsg')),
         );
       }
+    }
+  }
+
+  Future<void> _changeTradeStatus() async {
+    if (!_isOwner) return;
+
+    final l10n = AppLocalizations.of(context)!;
+
+    // Mostrar diálogo para seleccionar el nuevo estado
+    final String? selectedStatus = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(
+            l10n.changeTradeStatus,
+            style: GoogleFonts.montserrat(fontWeight: FontWeight.bold),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.selectTradeStatus, style: GoogleFonts.montserrat()),
+              const SizedBox(height: 20),
+              _buildStatusOption(
+                context,
+                'pending',
+                l10n.tradeStatusPending,
+                l10n.tradeStatusPendingDescription,
+                const Color(0xFF4E8138),
+                Icons.shopping_bag,
+              ),
+              const SizedBox(height: 12),
+              _buildStatusOption(
+                context,
+                'completed',
+                l10n.tradeStatusCompleted,
+                l10n.tradeStatusCompletedDescription,
+                Colors.blue,
+                Icons.check_circle,
+              ),
+              const SizedBox(height: 12),
+              _buildStatusOption(
+                context,
+                'cancelled',
+                l10n.tradeStatusCancelled,
+                l10n.tradeStatusCancelledDescription,
+                Colors.red,
+                Icons.cancel,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.cancel),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (selectedStatus == null ||
+        selectedStatus == widget.product.status.toLowerCase()) {
+      // No se seleccionó nada o se seleccionó el mismo estado
+      return;
+    }
+
+    // Confirmar el cambio
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(
+            l10n.confirmStatusChange,
+            style: GoogleFonts.montserrat(fontWeight: FontWeight.bold),
+          ),
+          content: Text(
+            l10n.confirmStatusChangeMessage(
+              _getStatusLabel(selectedStatus, l10n),
+            ),
+            style: GoogleFonts.montserrat(),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF4E8138),
+              ),
+              child: Text(l10n.confirmStatusChange),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true) return;
+
+    // Mostrar indicador de carga
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
+    );
+
+    try {
+      final postsService = PostsService();
+
+      // Usar tradeId si existe, sino usar el publication_id
+      final String tradeIdToUse = widget.product.tradeId ?? widget.product.id;
+
+      debugPrint('🔄 Cambiando estado del trade:');
+      debugPrint('   - Trade ID: $tradeIdToUse');
+      debugPrint('   - Nuevo estado: $selectedStatus');
+
+      final bool success = await postsService.updateTradeStatus(
+        tradeId: tradeIdToUse,
+        status: selectedStatus,
+      );
+
+      if (mounted) {
+        Navigator.of(context).pop(); // Cerrar indicador de carga
+
+        if (success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.tradeStatusUpdated),
+              backgroundColor: Colors.green,
+            ),
+          );
+
+          // Retornar true para indicar que se actualizó el producto
+          Navigator.of(context).pop(true);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.errorUpdatingTradeStatus),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('❌ Error al cambiar estado: $e');
+      if (mounted) {
+        Navigator.of(context).pop(); // Cerrar indicador de carga
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${l10n.errorUpdatingTradeStatus}: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  Widget _buildStatusOption(
+    BuildContext context,
+    String statusValue,
+    String label,
+    String description,
+    Color color,
+    IconData icon,
+  ) {
+    final bool isCurrentStatus =
+        widget.product.status.toLowerCase() == statusValue;
+
+    return InkWell(
+      onTap: isCurrentStatus
+          ? null
+          : () => Navigator.of(context).pop(statusValue),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isCurrentStatus ? color.withOpacity(0.1) : Colors.grey[100],
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isCurrentStatus ? color : Colors.grey[300]!,
+            width: isCurrentStatus ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        label,
+                        style: GoogleFonts.montserrat(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      if (isCurrentStatus) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: color,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            'Actual',
+                            style: GoogleFonts.montserrat(
+                              fontSize: 10,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: GoogleFonts.montserrat(
+                      fontSize: 12,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _getStatusLabel(String status, AppLocalizations l10n) {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return l10n.tradeStatusPending;
+      case 'completed':
+        return l10n.tradeStatusCompleted;
+      case 'cancelled':
+        return l10n.tradeStatusCancelled;
+      default:
+        return status;
     }
   }
 
@@ -431,6 +725,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
         actions: [
           if (_isOwner) ...[
+            // Botón cambiar estado
+            IconButton(
+              icon: const Icon(Icons.swap_horiz, color: Color(0xFF4E8138)),
+              onPressed: () => _changeTradeStatus(),
+              tooltip: AppLocalizations.of(context)!.changeTradeStatus,
+            ),
             // Botón editar
             IconButton(
               icon: const Icon(Icons.edit, color: Color(0xFF38A83F)),
@@ -533,7 +833,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: _itemStateColor(_itemState).withOpacity(0.14),
+                            color: _itemStateColor(
+                              _itemState,
+                            ).withOpacity(0.14),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
@@ -542,6 +844,62 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: _itemStateColor(_itemState),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Estado del trade (Pending/Completed/Cancelled)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _getStatusColor(product.status).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: _getStatusColor(product.status),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          _getStatusIcon(product.status),
+                          color: _getStatusColor(product.status),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          AppLocalizations.of(context)!.tradeStatusTitle,
+                          style: GoogleFonts.montserrat(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _getStatusColor(product.status),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            _getStatusLabel(
+                              product.status,
+                              AppLocalizations.of(context)!,
+                            ),
+                            style: GoogleFonts.montserrat(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
                             ),
                           ),
                         ),
@@ -570,14 +928,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           radius: 28,
                           backgroundColor: Colors.grey[200],
                           backgroundImage:
-                              (trader.avatarUrl != null && trader.avatarUrl!.isNotEmpty &&
+                              (trader.avatarUrl != null &&
+                                  trader.avatarUrl!.isNotEmpty &&
                                   !trader.avatarUrl!.contains(
                                     'via.placeholder.com',
                                   ))
                               ? NetworkImage(trader.avatarUrl!)
                               : null,
                           child:
-                              (trader.avatarUrl == null || trader.avatarUrl!.isEmpty ||
+                              (trader.avatarUrl == null ||
+                                  trader.avatarUrl!.isEmpty ||
                                   trader.avatarUrl!.contains(
                                     'via.placeholder.com',
                                   ))

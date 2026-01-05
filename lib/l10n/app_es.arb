@@ -370,5 +370,20 @@
   "faqRouteToRecyclingPointQ": "¿Cómo puedo obtener una ruta a un punto de reciclaje en el mapa?",
   "faqRouteToRecyclingPointA": "Haz clic en 'Cómo llegar' en el punto y se abrirá Google Maps con la ruta.",
 
-  "noRecyclingPoints": "No hay puntos de reciclaje"
+  "noRecyclingPoints": "No hay puntos de reciclaje",
+
+    "tradeStatusTitle": "Estado del producto",
+  "changeTradeStatus": "Cambiar estado",
+  "tradeStatusPending": "Activo",
+  "tradeStatusCompleted": "Completado",
+  "tradeStatusCancelled": "Cancelado",
+  "allProducts": "Todos",
+  "selectTradeStatus": "Selecciona el nuevo estado",
+  "tradeStatusUpdated": "Estado actualizado correctamente",
+  "errorUpdatingTradeStatus": "Error al actualizar el estado",
+  "tradeStatusPendingDescription": "El producto está disponible para intercambio",
+  "tradeStatusCompletedDescription": "El intercambio se ha realizado",
+  "tradeStatusCancelledDescription": "El producto ya no está disponible",
+  "confirmStatusChange": "¿Cambiar estado?",
+  "confirmStatusChangeMessage": "¿Estás seguro de que quieres cambiar el estado a {status}?"
 }

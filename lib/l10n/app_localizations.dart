@@ -2019,6 +2019,89 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No recycling points available'**
   String get noRecyclingPoints;
+    /// No description provided for @tradeStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product status'**
+  String get tradeStatusTitle;
+
+  /// No description provided for @changeTradeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Change status'**
+  String get changeTradeStatus;
+
+  /// No description provided for @tradeStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get tradeStatusPending;
+
+  /// No description provided for @tradeStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get tradeStatusCompleted;
+
+  /// No description provided for @tradeStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get tradeStatusCancelled;
+
+  /// No description provided for @allProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allProducts;
+
+  /// No description provided for @selectTradeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the new status'**
+  String get selectTradeStatus;
+
+  /// No description provided for @tradeStatusUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Status updated successfully'**
+  String get tradeStatusUpdated;
+
+  /// No description provided for @errorUpdatingTradeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Error updating status'**
+  String get errorUpdatingTradeStatus;
+
+  /// No description provided for @tradeStatusPendingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The product is available for exchange'**
+  String get tradeStatusPendingDescription;
+
+  /// No description provided for @tradeStatusCompletedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The exchange has been completed'**
+  String get tradeStatusCompletedDescription;
+
+  /// No description provided for @tradeStatusCancelledDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The product is no longer available'**
+  String get tradeStatusCancelledDescription;
+
+  /// No description provided for @confirmStatusChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change status?'**
+  String get confirmStatusChange;
+
+  /// No description provided for @confirmStatusChangeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to change the status to {status}?'**
+  String confirmStatusChangeMessage(Object status);
 }
 
 class _AppLocalizationsDelegate

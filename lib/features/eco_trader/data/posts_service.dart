@@ -18,7 +18,7 @@ class PostsService {
   String _parseStatus(dynamic raw) {
     debugPrint('🔍 _parseStatus - Parseando estado desde JSON:');
     debugPrint('   Raw type: ${raw.runtimeType}');
-    
+
     String status = 'pending';
     if (raw is Map) {
       debugPrint('   Campos disponibles: ${raw.keys.toList()}');
@@ -31,8 +31,9 @@ class PostsService {
         debugPrint('   trade.status: ${trade['status']}');
         debugPrint('   trade.state: ${trade['state']}');
       }
-      
-      final candidate = raw['publication_state'] ??
+
+      final candidate =
+          raw['publication_state'] ??
           raw['status'] ??
           raw['publication_status'] ??
           raw['state'] ??
@@ -40,9 +41,13 @@ class PostsService {
       if (candidate != null) {
         // Normalizar a lowercase para validar
         status = candidate.toString().trim().toLowerCase();
-        debugPrint('   ✅ Candidato seleccionado: $candidate → normalizado: $status');
+        debugPrint(
+          '   ✅ Candidato seleccionado: $candidate → normalizado: $status',
+        );
       } else {
-        debugPrint('   ⚠️ No se encontró ningún campo de estado, usando default: $status');
+        debugPrint(
+          '   ⚠️ No se encontró ningún campo de estado, usando default: $status',
+        );
       }
     }
 
@@ -59,7 +64,8 @@ class PostsService {
   String _parseItemState(dynamic raw) {
     String state = 'new';
     if (raw is Map) {
-      final candidate = raw['item_state'] ??
+      final candidate =
+          raw['item_state'] ??
           raw['itemState'] ??
           (raw['trade'] is Map ? raw['trade']['item_state'] : null);
       if (candidate != null) state = candidate.toString().toLowerCase();
@@ -173,7 +179,7 @@ class PostsService {
           // 🔍 DEBUG: Imprimir item completo para inspección
           debugPrint('\n📦 Item recibido (AUTH):');
           debugPrint('   Raw data: $item');
-          
+
           // Log específico para campos de estado
           if (item is Map) {
             debugPrint('   🔎 Campos de estado en JSON:');
@@ -183,7 +189,9 @@ class PostsService {
             if (item['trade'] is Map) {
               debugPrint('      trade.status: ${item['trade']['status']}');
               debugPrint('      trade.state: ${item['trade']['state']}');
-              debugPrint('      trade.publication_state: ${item['trade']['publication_state']}');
+              debugPrint(
+                '      trade.publication_state: ${item['trade']['publication_state']}',
+              );
             }
           }
 
@@ -292,7 +300,8 @@ class PostsService {
           try {
             if (item is Map && item['trade'] is Map) {
               final t = item['trade'] as Map;
-              tradeId = (t['trade_id'] ?? t['_id'] ?? t['id'] ?? t['uuid'])?.toString();
+              tradeId = (t['trade_id'] ?? t['_id'] ?? t['id'] ?? t['uuid'])
+                  ?.toString();
             }
           } catch (_) {}
 
@@ -375,7 +384,8 @@ class PostsService {
                   final d = body['data'];
                   if (d is List) {
                     items = List.from(d);
-                  } else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
+                  } else if (d is Map && d['docs'] != null)
+                    items = List.from(d['docs']);
                 } else if (body['posts'] != null) {
                   items = List.from(body['posts']);
                 } else if (body['docs'] != null) {
@@ -399,17 +409,23 @@ class PostsService {
               return items.map<Product>((item) {
                 debugPrint('\n📦 Item recibido (auth2-cache):');
                 debugPrint('   Raw data: $item');
-                
+
                 // Log específico para campos de estado
                 if (item is Map) {
                   debugPrint('   🔎 Campos de estado en JSON:');
-                  debugPrint('      publication_state: ${item['publication_state']}');
+                  debugPrint(
+                    '      publication_state: ${item['publication_state']}',
+                  );
                   debugPrint('      status: ${item['status']}');
                   debugPrint('      state: ${item['state']}');
                   if (item['trade'] is Map) {
-                    debugPrint('      trade.status: ${item['trade']['status']}');
+                    debugPrint(
+                      '      trade.status: ${item['trade']['status']}',
+                    );
                     debugPrint('      trade.state: ${item['trade']['state']}');
-                    debugPrint('      trade.publication_state: ${item['trade']['publication_state']}');
+                    debugPrint(
+                      '      trade.publication_state: ${item['trade']['publication_state']}',
+                    );
                   }
                 }
 
@@ -435,8 +451,10 @@ class PostsService {
                   if (item is Map && item['publication_media'] != null) {
                     if (item['publication_media'] is Map) {
                       imageUrl = item['publication_media']['media_url'] ?? '';
-                    } else if (item['publication_media'] is List && item['publication_media'].isNotEmpty) {
-                      imageUrl = item['publication_media'][0]['media_url'] ?? '';
+                    } else if (item['publication_media'] is List &&
+                        item['publication_media'].isNotEmpty) {
+                      imageUrl =
+                          item['publication_media'][0]['media_url'] ?? '';
                     }
                   }
                 } catch (_) {}
@@ -457,7 +475,8 @@ class PostsService {
                     price = item['price'] is int
                         ? item['price']
                         : int.tryParse('${item['price']}');
-                  } else if (item['trade'] != null && item['trade']['points_price'] != null) {
+                  } else if (item['trade'] != null &&
+                      item['trade']['points_price'] != null) {
                     price = item['trade']['points_price'] is int
                         ? item['trade']['points_price']
                         : int.tryParse('${item['trade']['points_price']}');
@@ -498,7 +517,9 @@ class PostsService {
                 final status = _parseStatus(item);
                 final itemState = _parseItemState(item);
 
-                debugPrint('   ✅ Producto parseado completamente (auth2-cache):');
+                debugPrint(
+                  '   ✅ Producto parseado completamente (auth2-cache):',
+                );
                 debugPrint('      - Status: $status');
                 debugPrint('      - ItemState: $itemState');
 
@@ -552,7 +573,8 @@ class PostsService {
           final d = body['data'];
           if (d is List) {
             items = List.from(d);
-          } else if (d is Map && d['docs'] != null) items = List.from(d['docs']);
+          } else if (d is Map && d['docs'] != null)
+            items = List.from(d['docs']);
         } else if (body['posts'] != null) {
           items = List.from(body['posts']);
         } else if (body['docs'] != null) {
@@ -576,7 +598,7 @@ class PostsService {
       return items.map<Product>((item) {
         debugPrint('\n📦 Item recibido (UNAUTH):');
         debugPrint('   Raw data: $item');
-        
+
         // Log específico para campos de estado
         if (item is Map) {
           debugPrint('   🔎 Campos de estado en JSON:');
@@ -586,7 +608,9 @@ class PostsService {
           if (item['trade'] is Map) {
             debugPrint('      trade.status: ${item['trade']['status']}');
             debugPrint('      trade.state: ${item['trade']['state']}');
-            debugPrint('      trade.publication_state: ${item['trade']['publication_state']}');
+            debugPrint(
+              '      trade.publication_state: ${item['trade']['publication_state']}',
+            );
           }
         }
 
@@ -732,7 +756,8 @@ class PostsService {
     File? imageFile,
     String? imageUrl,
     required int price,
-    String itemState = 'New', // Valores: New, Little_used, Widely_used, Bad_condition
+    String itemState =
+        'New', // Valores: New, Little_used, Widely_used, Bad_condition
   }) async {
     final url = '${_baseUrl()}/publications/trades';
 
@@ -948,11 +973,11 @@ class PostsService {
 
         // Parsear traderId usando 'author' como fetchPosts
         final traderId =
-          item['author'] ??
-          item['userId'] ??
-          item['traderId'] ??
-          item['client_id'] ??
-          '';
+            item['author'] ??
+            item['userId'] ??
+            item['traderId'] ??
+            item['client_id'] ??
+            '';
 
         final status = _parseStatus(item);
         final itemState = _parseItemState(item);
@@ -1003,6 +1028,165 @@ class PostsService {
       print('❌ Exception durante envío de MultipartRequest: $e');
       rethrow;
     }
+  }
+
+  /// Obtener publicaciones filtradas por estado
+  /// Endpoints:
+  /// - GET /api/publications/trades/status/pending
+  /// - GET /api/publications/trades/status/completed
+  /// - GET /api/publications/trades/status/cancelled
+  Future<List<Product>> fetchPostsByStatus(String status) async {
+    debugPrint('\n' + '=' * 80);
+    debugPrint(
+      '🚀 PostsService.fetchPostsByStatus - INICIANDO CARGA DE PUBLICACIONES CON FILTRO',
+    );
+    debugPrint('   Status: $status');
+    debugPrint('=' * 80);
+
+    // Validar estado
+    const validStates = ['pending', 'completed', 'cancelled'];
+    final normalizedStatus = status.toLowerCase();
+    if (!validStates.contains(normalizedStatus)) {
+      debugPrint('❌ Estado inválido: $status');
+      return [];
+    }
+
+    final url = '${_baseUrl()}/publications/trades/status/$normalizedStatus';
+    debugPrint('🌐 URL: $url');
+
+    var token = await SessionManager.getToken();
+    debugPrint(
+      '🔑 Token obtenido: ${token != null ? "[${token.length} chars]" : "NULL"}',
+    );
+
+    if (token == null) {
+      try {
+        const storage = FlutterSecureStorage();
+        final t = await storage.read(key: 'jwt_token');
+        if (t != null) {
+          token = t;
+          await SessionManager.saveToken(t);
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    if (token != null) {
+      try {
+        final authResponse = await http.get(
+          Uri.parse(url),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+        );
+
+        print(
+          'PostsService.fetchPostsByStatus - GET $url -> ${authResponse.statusCode}',
+        );
+
+        if (authResponse.statusCode == 200) {
+          final body = jsonDecode(authResponse.body);
+
+          List items = [];
+
+          if (body is List) {
+            items = List.from(body);
+          } else if (body is Map) {
+            if (body['data'] != null) {
+              final d = body['data'];
+              if (d is List) {
+                items = List.from(d);
+              } else if (d is Map && d['docs'] != null) {
+                items = List.from(d['docs']);
+              }
+            } else if (body['posts'] != null) {
+              items = List.from(body['posts']);
+            } else if (body['docs'] != null) {
+              items = List.from(body['docs']);
+            }
+          }
+
+          debugPrint(
+            '📦 PostsService.fetchPostsByStatus - Parseando ${items.length} items...',
+          );
+
+          return items.map<Product>((item) {
+            final id = item is Map
+                ? (item['publication_id'] ?? item['_id'] ?? item['id'] ?? '')
+                : '';
+            final title = item is Map
+                ? (item['title'] ?? item['name'] ?? '')
+                : '';
+            final description = item is Map
+                ? (item['description'] ?? item['desc'] ?? '')
+                : '';
+
+            String imageUrl = '';
+            try {
+              if (item is Map && item['publication_media'] != null) {
+                if (item['publication_media'] is Map) {
+                  imageUrl = item['publication_media']['media_url'] ?? '';
+                } else if (item['publication_media'] is List &&
+                    item['publication_media'].isNotEmpty) {
+                  imageUrl = item['publication_media'][0]['media_url'] ?? '';
+                }
+              }
+            } catch (e) {
+              print('⚠️ Error al obtener publication_media: $e');
+            }
+
+            if (imageUrl.isEmpty) {
+              imageUrl = item is Map
+                  ? (item['imageUrl'] ??
+                        item['image'] ??
+                        item['media_url'] ??
+                        '')
+                  : '';
+            }
+
+            int? price;
+            if (item is Map) {
+              if (item['trade'] != null &&
+                  item['trade']['points_price'] != null) {
+                price = item['trade']['points_price'] is int
+                    ? item['trade']['points_price']
+                    : int.tryParse('${item['trade']['points_price']}');
+              }
+            }
+
+            final traderId = item is Map
+                ? (item['client_id'] ?? item['author'] ?? '')
+                : '';
+
+            // No extraemos tradeId aquí, el publication_id es suficiente
+            String? tradeId;
+
+            final finalImageUrl = imageUrl.toString().isNotEmpty
+                ? imageUrl.toString()
+                : 'assets/images/ecomap_logo.png';
+            final itemState = _parseItemState(item);
+
+            return Product(
+              id: id.toString(),
+              title: title.toString(),
+              description: description.toString(),
+              imageUrl: finalImageUrl,
+              price: price,
+              traderId: traderId.toString(),
+              tradeId: tradeId,
+              status: normalizedStatus,
+              itemState: itemState,
+            );
+          }).toList();
+        }
+      } catch (e) {
+        debugPrint('❌ Error al obtener posts filtrados por estado: $e');
+      }
+    }
+
+    return [];
   }
 
   /// Actualizar una publicación existente. Requiere autenticación.
@@ -1209,7 +1393,9 @@ class PostsService {
       }
 
       final normalized = _normalizeTradeState(status);
-      debugPrint('📤 updateTradeStatus PATCH $url con state=$normalized (original: $status)');
+      debugPrint(
+        '📤 updateTradeStatus PATCH $url con state=$normalized (original: $status)',
+      );
 
       final response = await http.patch(
         url,
