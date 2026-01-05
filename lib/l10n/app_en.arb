@@ -169,6 +169,7 @@
   "deleteProductButton": "Delete product",
   "deletePostError": "Error deleting post",
   "editProfile": "Edit profile",
+  "completeProfile": "Complete profile",
   "updatedProfile": "Profile updated",
   "postUpdated": "Post updated",
   "tooShort": "Too short value",

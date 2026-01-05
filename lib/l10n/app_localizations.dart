@@ -1114,6 +1114,12 @@ abstract class AppLocalizations {
   /// **'Edit profile'**
   String get editProfile;
 
+  /// No description provided for @completeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete profile'**
+  String get completeProfile;
+
   /// No description provided for @updatedProfile.
   ///
   /// In en, this message translates to:
@@ -2019,7 +2025,8 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No recycling points available'**
   String get noRecyclingPoints;
-    /// No description provided for @tradeStatusTitle.
+
+  /// No description provided for @tradeStatusTitle.
   ///
   /// In en, this message translates to:
   /// **'Product status'**
