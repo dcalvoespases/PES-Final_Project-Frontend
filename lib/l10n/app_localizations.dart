@@ -994,6 +994,42 @@ abstract class AppLocalizations {
   /// **'Enter description'**
   String get enterDescription;
 
+  /// No description provided for @productCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Condition'**
+  String get productCondition;
+
+  /// No description provided for @itemStateNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get itemStateNew;
+
+  /// No description provided for @itemStateLittleUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Little Used'**
+  String get itemStateLittleUsed;
+
+  /// No description provided for @itemStateWidelyUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Widely Used'**
+  String get itemStateWidelyUsed;
+
+  /// No description provided for @itemStateBadCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad Condition'**
+  String get itemStateBadCondition;
+
+  /// No description provided for @condition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get condition;
+
   /// No description provided for @imageOptional.
   ///
   /// In en, this message translates to:

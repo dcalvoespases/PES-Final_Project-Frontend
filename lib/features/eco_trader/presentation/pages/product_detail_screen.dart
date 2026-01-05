@@ -34,11 +34,45 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   bool _isOwner = false;
   bool _deleting = false;
   String _currentUserId = '';
+  String _itemState = 'new';
 
   @override
   void initState() {
     super.initState();
+    _itemState = widget.product.itemState;
+    debugPrint('📱 ProductDetailScreen.initState:');
+    debugPrint('   - Product ID: ${widget.product.id}');
+    debugPrint('   - Product Title: ${widget.product.title}');
+    debugPrint('   - Product ItemState: ${widget.product.itemState}');
+    debugPrint('   - Local _itemState: $_itemState');
     _checkOwnership();
+  }
+
+  Color _itemStateColor(String state) {
+    switch (state) {
+      case 'little_used':
+        return Colors.blueGrey[700] ?? Colors.blueGrey;
+      case 'widely_used':
+        return Colors.orange[700] ?? Colors.orange;
+      case 'bad_condition':
+        return Colors.red[700] ?? Colors.red;
+      default:
+        return const Color(0xFF38A83F);
+    }
+  }
+
+  String _itemStateLabel(String state) {
+    final localizations = AppLocalizations.of(context)!;
+    switch (state) {
+      case 'little_used':
+        return localizations.itemStateLittleUsed;
+      case 'widely_used':
+        return localizations.itemStateWidelyUsed;
+      case 'bad_condition':
+        return localizations.itemStateBadCondition;
+      default:
+        return localizations.itemStateNew;
+    }
   }
 
   Future<void> _checkOwnership() async {
@@ -395,6 +429,31 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
+        actions: [
+          if (_isOwner) ...[
+            // Botón editar
+            IconButton(
+              icon: const Icon(Icons.edit, color: Color(0xFF38A83F)),
+              onPressed: () => _editProduct(),
+              tooltip: 'Editar',
+            ),
+            // Botón eliminar
+            IconButton(
+              icon: _deleting
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.red),
+                      ),
+                    )
+                  : const Icon(Icons.delete_forever, color: Colors.red),
+              onPressed: _deleting ? null : () => _deleteProduct(),
+              tooltip: 'Eliminar',
+            ),
+          ],
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -438,6 +497,55 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       fontWeight: FontWeight.w800,
                       color: Colors.black87,
                       height: 1.3,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Item state (condition)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.inventory_2_outlined,
+                          color: _itemStateColor(_itemState),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          AppLocalizations.of(context)!.condition,
+                          style: GoogleFonts.montserrat(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _itemStateColor(_itemState).withOpacity(0.14),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            _itemStateLabel(_itemState),
+                            style: GoogleFonts.montserrat(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: _itemStateColor(_itemState),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -593,51 +701,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       ),
                     ),
                   ),
-
-                  // Botones de editar y eliminar (solo para el propietario)
-                  if (_isOwner) ...[
-                    const SizedBox(height: 12),
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        _editProduct();
-                      },
-                      icon: const Icon(Icons.edit),
-                      label: Text(AppLocalizations.of(context)!.editProduct),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue[700],
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size.fromHeight(50),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton.icon(
-                      onPressed: _deleting ? null : _deleteProduct,
-                      icon: _deleting
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Icon(Icons.delete_forever),
-                      label: Text(
-                        AppLocalizations.of(context)!.deleteProductButton,
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red[700],
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size.fromHeight(50),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
