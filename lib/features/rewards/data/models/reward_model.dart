@@ -12,6 +12,7 @@ class RewardModel extends Reward {
     super.category,
     super.rating,
     super.institutionName,
+    super.institutionId,
     super.state,
     super.publishedAt,
   });
@@ -44,11 +45,19 @@ class RewardModel extends Reward {
         json['price'] ??
         0;
 
-    final institutionName = (json['institution'] is Map)
-        ? ((json['institution']?['registered_user']?['name']) ??
-                  (json['institution']?['name']))
-              ?.toString()
-        : null;
+    String? institutionName;
+    String? institutionId;
+    if (json['institution'] is Map) {
+      final institution = json['institution'] as Map;
+      institutionName =
+          (institution['registered_user']?['name']) ??
+          (institution['name'])?.toString();
+      institutionId =
+          (institution['institution_id'] ??
+                  institution['id'] ??
+                  json['institution_id'])
+              ?.toString();
+    }
 
     DateTime? publishedAt;
     if (json['date'] != null) {
@@ -70,6 +79,7 @@ class RewardModel extends Reward {
       category: json['category']?.toString(),
       rating: (json['rating'] as num?)?.toDouble(),
       institutionName: institutionName,
+      institutionId: institutionId,
       state: json['publication_state']?.toString(),
       publishedAt: publishedAt,
     );
@@ -90,5 +100,23 @@ class RewardModel extends Reward {
       'state': state,
       'publishedAt': publishedAt?.toIso8601String(),
     };
+  }
+
+  Reward toEntity() {
+    return Reward(
+      id: id,
+      name: name,
+      description: description,
+      content: content,
+      ecoPoints: ecoPoints,
+      imageUrls: imageUrls,
+      available: available,
+      category: category,
+      rating: rating,
+      institutionName: institutionName,
+      institutionId: institutionId,
+      state: state,
+      publishedAt: publishedAt,
+    );
   }
 }
