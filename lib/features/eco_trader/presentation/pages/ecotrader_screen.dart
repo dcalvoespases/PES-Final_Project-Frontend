@@ -35,6 +35,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
   final Map<String, TraderUser> _fetchedTraders = {};
   String _selectedStatus =
       'all'; // Filtro seleccionado: all, pending, completed, cancelled
+  String? _currentSearchUser;
   String? _lastUserRole;
 
   @override
@@ -82,11 +83,35 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
     debugPrint('🔄 EcoTraderScreen._reloadPosts - Recargando publicaciones...');
     setState(() {
-      _postsFuture = PostsService().fetchPosts();
+      _postsFuture = _currentSearchUser != null
+          ? PostsService().fetchPostsByUser(_currentSearchUser!)
+          : PostsService().fetchPosts();
     });
     debugPrint(
       '✅ EcoTraderScreen._reloadPosts - setState llamado, _postsFuture actualizado',
     );
+  }
+
+  Future<void> _searchByUser(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return;
+
+    debugPrint('🔍 EcoTraderScreen._searchByUser - buscando "$trimmed"');
+    setState(() {
+      _currentSearchUser = trimmed;
+      _selectedStatus = 'all';
+      _postsFuture = PostsService().fetchPostsByUser(trimmed);
+    });
+  }
+
+  void _clearSearch() {
+    debugPrint('🧹 EcoTraderScreen._clearSearch - limpiando búsqueda');
+    setState(() {
+      _currentSearchUser = null;
+      _selectedStatus = 'all';
+      _postsFuture = PostsService().fetchPosts();
+    });
+    context.read<TradersBloc>().add(const ClearSearch());
   }
 
   Future<void> _ensureTraderLoaded(String id) async {
@@ -240,7 +265,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
             return Column(
               children: [
-                if (state.isSearchResult)
+                if (_currentSearchUser != null)
                   Container(
                     width: double.infinity,
                     color: Colors.grey[100],
@@ -251,7 +276,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                     child: Row(
                       children: [
                         Text(
-                          '${state.traders.length} usuario(s) encontrado(s)',
+                          '${AppLocalizations.of(context)!.searchUsers}: "$_currentSearchUser"',
                           style: GoogleFonts.montserrat(
                             color: Colors.black,
                             fontSize: 14,
@@ -260,9 +285,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                         const Spacer(),
                         TextButton(
                           onPressed: () {
-                            context.read<TradersBloc>().add(
-                              const ClearSearch(),
-                            );
+                            _clearSearch();
                           },
                           child: Text(
                             AppLocalizations.of(context)!.clear,
@@ -569,7 +592,16 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
       onSelected: (selected) {
         setState(() {
           _selectedStatus = status;
-          if (status == 'all') {
+          if (_currentSearchUser != null) {
+            _postsFuture = PostsService()
+                .fetchPostsByUser(_currentSearchUser!)
+                .then((products) {
+              if (status == 'all') return products;
+              return products
+                  .where((p) => p.status.toLowerCase() == status)
+                  .toList();
+            });
+          } else if (status == 'all') {
             _postsFuture = PostsService().fetchPosts();
           } else {
             _postsFuture = PostsService().fetchPostsByStatus(status);
@@ -604,7 +636,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
           textInputAction: TextInputAction.search,
           onSubmitted: (value) {
             if (value.isNotEmpty) {
-              context.read<TradersBloc>().add(SearchTraders(value));
+              _searchByUser(value);
               Navigator.pop(dialogContext);
             }
           },
@@ -617,9 +649,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
           ElevatedButton(
             onPressed: () {
               if (controller.text.trim().isNotEmpty) {
-                context.read<TradersBloc>().add(
-                  SearchTraders(controller.text.trim()),
-                );
+                _searchByUser(controller.text.trim());
                 Navigator.pop(dialogContext);
               }
             },

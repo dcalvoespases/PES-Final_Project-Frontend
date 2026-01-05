@@ -139,6 +139,199 @@ class PostsService {
     return '${ApiConfig.baseUrl}/api';
   }
 
+  List _extractItemsFromBody(dynamic body) {
+    if (body is List) return List.from(body);
+    if (body is Map) {
+      if (body['data'] is List) return List.from(body['data']);
+      if (body['data'] is Map && body['data']['docs'] is List) {
+        return List.from(body['data']['docs']);
+      }
+      if (body['posts'] is List) return List.from(body['posts']);
+      if (body['docs'] is List) return List.from(body['docs']);
+      if (body['result'] is List) return List.from(body['result']);
+    }
+    return [];
+  }
+
+  Product _mapItemToProduct(dynamic item) {
+    final id = item is Map
+        ? (item['_id'] ??
+              item['publication_id'] ??
+              item['id'] ??
+              item['uuid'] ??
+              '')
+        : '';
+    final title = item is Map ? (item['title'] ?? item['name'] ?? '') : '';
+    final description = item is Map
+        ? (item['description'] ?? item['desc'] ?? '')
+        : '';
+
+    String imageUrl = '';
+    try {
+      if (item is Map && item['publication_media'] != null) {
+        final media = item['publication_media'];
+        if (media is Map) {
+          imageUrl = media['media_url']?.toString() ?? '';
+        } else if (media is List && media.isNotEmpty) {
+          final first = media.first;
+          if (first is Map) imageUrl = first['media_url']?.toString() ?? '';
+        }
+      }
+    } catch (_) {}
+    if (imageUrl.isEmpty && item is Map) {
+      imageUrl = (item['imageUrl'] ??
+            item['image'] ??
+            item['picture'] ??
+            item['media_url'] ??
+            '')
+          .toString();
+    }
+
+    int? price;
+    if (item is Map) {
+      final directPrice = item['price'];
+      if (directPrice != null) {
+        price = directPrice is int
+            ? directPrice
+            : int.tryParse('$directPrice');
+      }
+
+      if (price == null && item['trade'] is Map) {
+        final tradePrice = (item['trade'] as Map)['points_price'];
+        if (tradePrice != null) {
+          price = tradePrice is int
+              ? tradePrice
+              : int.tryParse('$tradePrice');
+        }
+      }
+    }
+
+    String traderId = '';
+    if (item is Map) {
+      final author = item['author'];
+      if (author is Map) {
+        traderId = (author['user_id'] ??
+                author['uid'] ??
+                author['id'] ??
+                author['_id'] ??
+                '')
+            .toString();
+      } else if (author != null) {
+        traderId = author.toString();
+      }
+
+      if (traderId.isEmpty) {
+        traderId = (item['user_id'] ??
+              item['client_id'] ??
+              item['institution_id'] ??
+              item['userId'] ??
+              item['traderId'] ??
+              '')
+            .toString();
+      }
+    }
+
+    String? tradeId;
+    try {
+      if (item is Map && item['trade'] is Map) {
+        final t = item['trade'] as Map;
+        tradeId = (t['trade_id'] ?? t['_id'] ?? t['id'] ?? t['uuid'])
+            ?.toString();
+      }
+    } catch (_) {}
+
+    final status = _parseStatus(item);
+    final itemState = _parseItemState(item);
+    final finalImageUrl =
+        imageUrl.isNotEmpty ? imageUrl : 'assets/images/ecomap_logo.png';
+
+    return Product(
+      id: id.toString(),
+      title: title.toString(),
+      description: description.toString(),
+      imageUrl: finalImageUrl,
+      price: price,
+      traderId: traderId,
+      tradeId: tradeId,
+      status: status,
+      itemState: itemState,
+    );
+  }
+
+  Future<String?> _resolveUserIdFromTrades(String username) async {
+    try {
+      final url = '${_baseUrl()}/publications/trades';
+      final response = await SessionManager.getWithAuth(url);
+      if (response.statusCode != 200) return null;
+
+      final decoded = jsonDecode(response.body);
+      final List trades = _extractItemsFromBody(decoded);
+      for (final trade in trades) {
+        if (trade is! Map) continue;
+
+        final author = trade['author'];
+        String? authorName;
+        if (author is Map) {
+          authorName = author['username']?.toString();
+        } else if (author != null) {
+          authorName = author.toString();
+        }
+
+        if (authorName != null &&
+            authorName.toLowerCase() == username.toLowerCase()) {
+          final candidate = trade['user_id'] ??
+              trade['author_id'] ??
+              trade['traderId'] ??
+              trade['userId'];
+          if (candidate != null) return candidate.toString();
+        }
+      }
+    } catch (e) {
+      debugPrint('⚠️ PostsService._resolveUserIdFromTrades error: $e');
+    }
+    return null;
+  }
+
+  Future<List<Product>> _fetchUserTradesFromUrl(String url) async {
+    try {
+      final response = await SessionManager.getWithAuth(url);
+      if (response.statusCode != 200) return [];
+
+      final decoded = jsonDecode(response.body);
+      final List items = _extractItemsFromBody(decoded);
+      return items.map<Product>(_mapItemToProduct).toList();
+    } catch (e) {
+      debugPrint('⚠️ PostsService._fetchUserTradesFromUrl error: $e');
+      return [];
+    }
+  }
+
+  Future<List<Product>> fetchPostsByUser(String userIdentifier) async {
+    final query = userIdentifier.trim();
+    if (query.isEmpty) return [];
+
+    final primaryUrl = '${_baseUrl()}/publications/trades/user/$query';
+    final primary = await _fetchUserTradesFromUrl(primaryUrl);
+    if (primary.isNotEmpty) return primary;
+
+    final resolvedUserId = await _resolveUserIdFromTrades(query);
+    if (resolvedUserId != null && resolvedUserId != query) {
+      final fallbackUrl =
+          '${_baseUrl()}/publications/trades/user/$resolvedUserId';
+      final fallback = await _fetchUserTradesFromUrl(fallbackUrl);
+      if (fallback.isNotEmpty) return fallback;
+    }
+
+    final allPosts = await fetchPosts();
+    final allowedIds = {
+      query,
+      if (resolvedUserId != null) resolvedUserId,
+    };
+    return allPosts
+        .where((p) => allowedIds.contains(p.traderId))
+        .toList();
+  }
+
   Future<List<Product>> fetchPosts() async {
     debugPrint('\n' + '=' * 80);
     debugPrint('🚀 PostsService.fetchPosts - INICIANDO CARGA DE PUBLICACIONES');
