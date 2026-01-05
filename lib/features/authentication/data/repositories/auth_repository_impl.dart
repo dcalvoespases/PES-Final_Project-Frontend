@@ -51,8 +51,8 @@ class AuthRepositoryImpl implements AuthRepository {
       );
       await localDataSource.cacheToken(tokenModel);
 
-      // 5. Crear y guardar usuario completo
-      final user = UserModel.fromJson(backendResponse['user'] as Map<String, dynamic>);
+      // 5. Recuperar perfil autoritativo desde backend (asegura rol correcto)
+      final user = await backendDataSource.getUserProfile(jwtToken);
       await localDataSource.cacheUser(user);
 
       return Right(user);
@@ -106,8 +106,8 @@ class AuthRepositoryImpl implements AuthRepository {
       );
       await localDataSource.cacheToken(tokenModel);
 
-      // 5. Crear y guardar usuario completo
-      final user = UserModel.fromJson(backendResponse['user'] as Map<String, dynamic>);
+      // 5. Recuperar perfil autoritativo desde backend (asegura rol correcto)
+      final user = await backendDataSource.getUserProfile(jwtToken);
       await localDataSource.cacheUser(user);
 
       return Right(user);
@@ -145,8 +145,8 @@ class AuthRepositoryImpl implements AuthRepository {
       );
       await localDataSource.cacheToken(tokenModel);
 
-      // 5. Crear y guardar usuario completo
-      final user = UserModel.fromJson(backendResponse['user'] as Map<String, dynamic>);
+      // 5. Recuperar perfil autoritativo desde backend (asegura rol correcto)
+      final user = await backendDataSource.getUserProfile(jwtToken);
       await localDataSource.cacheUser(user);
 
       return Right(user);
@@ -209,16 +209,23 @@ class AuthRepositoryImpl implements AuthRepository {
         return const Right(null);
       }
 
-      // Intentar obtener usuario de caché
-      final cachedUser = await localDataSource.getCachedUser();
-      if (cachedUser != null) {
-        return Right(cachedUser);
-      }
-
-      // Si no hay caché, obtener de backend
       final tokenModel = await localDataSource.getCachedToken();
       if (tokenModel == null) {
         return const Right(null);
+      }
+
+      // Validar que el token corresponda con el usuario cacheado (si existe)
+      final claims = await localDataSource.getBackendTokenClaims();
+
+      // Si hay usuario en caché pero el uid no coincide con el token, limpiar y forzar re-sync
+      final cachedUser = await localDataSource.getCachedUser();
+      if (cachedUser != null && claims != null && cachedUser.uid != claims['uid']) {
+        await localDataSource.clearAllCache();
+        return const Right(null);
+      }
+
+      if (cachedUser != null) {
+        return Right(cachedUser);
       }
 
       final user = await backendDataSource.getUserProfile(tokenModel.token);

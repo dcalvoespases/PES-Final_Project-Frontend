@@ -148,6 +148,12 @@ abstract class AppLocalizations {
   /// **'Please fill all fields to continue.'**
   String get fillAllFields;
 
+  /// No description provided for @fillMandatoryFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill the mandatory fields'**
+  String get fillMandatoryFields;
+
   /// No description provided for @fullName.
   ///
   /// In en, this message translates to:
@@ -664,6 +670,12 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retry;
 
+  /// No description provided for @recharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Recharge'**
+  String get recharge;
+
   /// No description provided for @help.
   ///
   /// In en, this message translates to:
@@ -724,6 +736,12 @@ abstract class AppLocalizations {
   /// **'No rewards available'**
   String get noRewardsAvailable;
 
+  /// No description provided for @createYourFirstRewardPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first reward so customers can redeem it with EcoPoints'**
+  String get createYourFirstRewardPrompt;
+
   /// No description provided for @seeAll.
   ///
   /// In en, this message translates to:
@@ -759,6 +777,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create product'**
   String get createProd;
+
+  /// No description provided for @createReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Create reward'**
+  String get createReward;
+
+  /// No description provided for @rewardInfoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The rewards will be published in the marketplace so customers can redeem it with EcoPoints.'**
+  String get rewardInfoDescription;
 
   /// No description provided for @searchUsers.
   ///
@@ -982,6 +1012,24 @@ abstract class AppLocalizations {
   /// **'New product'**
   String get newProduct;
 
+  /// No description provided for @newReward.
+  ///
+  /// In en, this message translates to:
+  /// **'New reward'**
+  String get newReward;
+
+  /// No description provided for @rewardDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward details'**
+  String get rewardDetails;
+
+  /// No description provided for @redeemButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeen reward'**
+  String get redeemButton;
+
   /// No description provided for @title.
   ///
   /// In en, this message translates to:
@@ -999,6 +1047,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter description'**
   String get enterDescription;
+
+  /// No description provided for @additionalContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional content'**
+  String get additionalContent;
 
   /// No description provided for @productCondition.
   ///
@@ -1084,6 +1138,18 @@ abstract class AppLocalizations {
   /// **'Error selecting image'**
   String get errorSelectingImage;
 
+  /// No description provided for @priceInEcopoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Price in EcoPoints'**
+  String get priceInEcopoints;
+
+  /// No description provided for @selectPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Select price'**
+  String get selectPrice;
+
   /// No description provided for @deleteProductTitle.
   ///
   /// In en, this message translates to:
@@ -1137,6 +1203,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Post updated'**
   String get postUpdated;
+
+  /// No description provided for @rewardUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward updated'**
+  String get rewardUpdated;
 
   /// No description provided for @tooShort.
   ///
@@ -1606,6 +1678,12 @@ abstract class AppLocalizations {
   /// **'Rewards'**
   String get rewards;
 
+  /// No description provided for @reward.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward'**
+  String get reward;
+
   /// No description provided for @noPointsFoundWithFilters.
   ///
   /// In en, this message translates to:
@@ -1623,6 +1701,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Available points'**
   String get availablePoints;
+
+  /// No description provided for @available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get available;
+
+  /// No description provided for @notAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get notAvailable;
+
+  /// No description provided for @outOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get outOfStock;
+
+  /// No description provided for @redeemComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem feature coming soon!'**
+  String get redeemComingSoon;
 
   /// No description provided for @howToEarnPoints.
   ///
@@ -1701,6 +1803,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit product'**
   String get editProduct;
+
+  /// No description provided for @editReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reward'**
+  String get editReward;
+
+  /// No description provided for @updateReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Update reward'**
+  String get updateReward;
+
+  /// No description provided for @rewardDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward deleted'**
+  String get rewardDeleted;
+
+  /// No description provided for @confirmDeleteRewardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this reward?'**
+  String get confirmDeleteRewardMessage;
+
+  /// No description provided for @editRewardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify your reward details'**
+  String get editRewardDescription;
+
+  /// No description provided for @changeImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change image'**
+  String get changeImage;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @confirmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm deletion'**
+  String get confirmDelete;
 
   /// No description provided for @discardBtn.
   ///

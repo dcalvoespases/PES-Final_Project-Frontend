@@ -65,6 +65,7 @@ import '../../features/profile/presentation/bloc/profile_bloc.dart';
 import '../../features/rewards/data/datasources/rewards_local_data_source.dart';
 // Rewards Feature
 import '../../features/rewards/data/datasources/rewards_remote_data_source.dart';
+import '../../features/rewards/data/rewards_publish_service.dart';
 import '../../features/rewards/data/repositories/rewards_repository_impl.dart';
 import '../../features/rewards/domain/repositories/rewards_repository.dart';
 import '../../features/rewards/domain/usecases/get_reward_detail_usecase.dart';
@@ -379,11 +380,17 @@ Future<void> init() async {
     GetRewardDetailUseCase(sl()),
   );
 
+  // Services
+  sl.registerSingleton<RewardsPublishService>(
+    RewardsPublishService(authLocalDataSource: sl()),
+  );
+
   // BLoC
   sl.registerSingleton<RewardsBloc>(
     RewardsBloc(
       getRewardsUseCase: sl(),
       getRewardDetailUseCase: sl(),
+      rewardsPublishService: sl(),
     ),
   );
 

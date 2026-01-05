@@ -64,14 +64,59 @@ class PostsService {
   String _parseItemState(dynamic raw) {
     String state = 'new';
     if (raw is Map) {
+      debugPrint('🔍 _parseItemState - Analizando item_state:');
+      debugPrint('   raw[item_state]: ${raw['item_state']}');
+      debugPrint('   raw[itemState]: ${raw['itemState']}');
+      debugPrint('   raw[state]: ${raw['state']}');
+      if (raw['trade'] is Map) {
+        debugPrint('   raw[trade][item_state]: ${raw['trade']['item_state']}');
+      }
+
+      // Primero intentar desde el objeto trade (estructura completa)
       final candidate =
+          (raw['trade'] is Map ? raw['trade']['item_state'] : null) ??
           raw['item_state'] ??
-          raw['itemState'] ??
-          (raw['trade'] is Map ? raw['trade']['item_state'] : null);
-      if (candidate != null) state = candidate.toString().toLowerCase();
+          raw['itemState'];
+
+      // Si no se encuentra en trade, verificar si 'state' es un item_state válido
+      // (en respuestas simplificadas, 'state' contiene el item_state)
+      if (candidate == null && raw['state'] != null) {
+        final stateValue = raw['state'].toString().toLowerCase();
+        const itemStates = [
+          'new',
+          'little_used',
+          'widely_used',
+          'bad_condition',
+        ];
+        if (itemStates.contains(stateValue)) {
+          state = stateValue;
+          debugPrint(
+            '   ✅ Usando raw[state] como item_state: "${raw['state']}" → normalizado: "$state"',
+          );
+          return state;
+        }
+      }
+
+      if (candidate != null) {
+        state = candidate.toString().toLowerCase();
+        debugPrint(
+          '   ✅ Candidato seleccionado: "$candidate" → normalizado: "$state"',
+        );
+      } else {
+        debugPrint('   ⚠️ No se encontró item_state, usando default: "$state"');
+      }
+    } else {
+      debugPrint('   ⚠️ raw NO es Map, tipo: ${raw.runtimeType}');
     }
     const allowed = ['new', 'little_used', 'widely_used', 'bad_condition'];
-    if (!allowed.contains(state)) return 'new';
+    if (!allowed.contains(state)) {
+      debugPrint(
+        '   ❌ Estado "$state" no válido, valores permitidos: $allowed',
+      );
+      debugPrint('   Usando default: "new"');
+      return 'new';
+    }
+    debugPrint('   ✅ Estado final validado: "$state"');
     return state;
   }
 
@@ -310,6 +355,21 @@ class PostsService {
               : 'assets/images/ecomap_logo.png';
 
           final status = _parseStatus(item);
+
+          // DEBUG TEMPORAL: Ver estructura completa del item para item_state
+          debugPrint('🔎 ANTES de _parseItemState para producto: $title');
+          if (item is Map) {
+            debugPrint('   Campos del item: ${item.keys.toList()}');
+            debugPrint('   item[item_state] = ${item['item_state']}');
+            debugPrint('   item[itemState] = ${item['itemState']}');
+            if (item['trade'] is Map) {
+              final trade = item['trade'] as Map;
+              debugPrint('   Campos del trade: ${trade.keys.toList()}');
+              debugPrint('   trade[item_state] = ${trade['item_state']}');
+              debugPrint('   trade[itemState] = ${trade['itemState']}');
+            }
+          }
+
           final itemState = _parseItemState(item);
 
           debugPrint('   ✅ Producto parseado completamente (auth):');
@@ -714,6 +774,21 @@ class PostsService {
             : 'assets/images/ecomap_logo.png';
 
         final status = _parseStatus(item);
+
+        // DEBUG TEMPORAL: Ver estructura completa del item para item_state
+        debugPrint('🔎 ANTES de _parseItemState para producto: $title');
+        if (item is Map) {
+          debugPrint('   Campos del item: ${item.keys.toList()}');
+          debugPrint('   item[item_state] = ${item['item_state']}');
+          debugPrint('   item[itemState] = ${item['itemState']}');
+          if (item['trade'] is Map) {
+            final trade = item['trade'] as Map;
+            debugPrint('   Campos del trade: ${trade.keys.toList()}');
+            debugPrint('   trade[item_state] = ${trade['item_state']}');
+            debugPrint('   trade[itemState] = ${trade['itemState']}');
+          }
+        }
+
         final itemState = _parseItemState(item);
 
         debugPrint('   ✅ Producto parseado completamente (unauth):');

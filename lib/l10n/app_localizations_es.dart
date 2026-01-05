@@ -33,6 +33,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fillAllFields => 'Rellena todos los campos para continuar.';
 
   @override
+  String get fillMandatoryFields => 'Completa los campos obligatorios';
+
+  @override
   String get fullName => 'Nombre completo';
 
   @override
@@ -300,6 +303,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get retry => 'Reintentar';
 
   @override
+  String get recharge => 'Recargar';
+
+  @override
   String get help => 'Ayuda';
 
   @override
@@ -330,6 +336,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noRewardsAvailable => 'No hay recompensas disponibles';
 
   @override
+  String get createYourFirstRewardPrompt =>
+      'Crea tu primer recompensa para que los clientes puedan canjearlo con EcoPoints';
+
+  @override
   String get seeAll => 'Ver todos';
 
   @override
@@ -347,6 +357,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get createProd => 'Crear producto';
+
+  @override
+  String get createReward => 'Crear recompensa';
+
+  @override
+  String get rewardInfoDescription =>
+      'Las recompensas se publicarán en el marketplace para que los clientes los canjeen con EcoPoints.';
 
   @override
   String get searchUsers => 'Buscar usuarios';
@@ -461,6 +478,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get newProduct => 'Nuevo producto';
 
   @override
+  String get newReward => 'Nueva recompensa';
+
+  @override
+  String get rewardDetails => 'Detalles de la recompensa';
+
+  @override
+  String get redeemButton => 'Canjear recompensa';
+
+  @override
   String get title => 'Título';
 
   @override
@@ -468,6 +494,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enterDescription => 'Introduce una descripción';
+
+  @override
+  String get additionalContent => 'Contenido addicional';
 
   @override
   String get productCondition => 'Condición del Producto';
@@ -512,6 +541,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorSelectingImage => 'Error al seleccionar la imagen';
 
   @override
+  String get priceInEcopoints => 'Precio en EcoPoints';
+
+  @override
+  String get selectPrice => 'Selecciona un precio';
+
+  @override
   String get deleteProductTitle => 'Eliminar producto';
 
   @override
@@ -539,6 +574,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get postUpdated => 'Producto actualizado';
+
+  @override
+  String get rewardUpdated => 'Recompensa actualizada';
 
   @override
   String get tooShort => 'Valor demasiado corto';
@@ -787,6 +825,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rewards => 'Recompensas';
 
   @override
+  String get reward => 'Recompensa';
+
+  @override
   String noPointsFoundWithFilters(String query) {
     return 'No se han encontrado puntos con el nombre \'$query\' que cumplan los filtros';
   }
@@ -798,6 +839,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get availablePoints => 'Puntos disponibles';
+
+  @override
+  String get available => 'Disponible';
+
+  @override
+  String get notAvailable => 'No disponible';
+
+  @override
+  String get outOfStock => 'Agotado';
+
+  @override
+  String get redeemComingSoon => '¡Función de canje próximamente!';
 
   @override
   String get howToEarnPoints => '¿Cómo ganar puntos?';
@@ -838,6 +891,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get editProduct => 'Editar producto';
+
+  @override
+  String get editReward => 'Editar recompensa';
+
+  @override
+  String get updateReward => 'Actualizar recompensa';
+
+  @override
+  String get rewardDeleted => 'Recompensa eliminada';
+
+  @override
+  String get confirmDeleteRewardMessage =>
+      '¿Estás seguro de que quieres eliminar esta recompensa?';
+
+  @override
+  String get editRewardDescription => 'Modifica los datos de tu recompensa';
+
+  @override
+  String get changeImage => 'Cambiar imagen';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get confirmDelete => 'Confirmar eliminación';
 
   @override
   String get discardBtn => 'Descartar';

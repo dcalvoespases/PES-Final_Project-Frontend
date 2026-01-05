@@ -1,89 +1,35 @@
 import 'dart:convert';
-import 'dart:io';
-
 import 'package:http/http.dart' as http;
 
 class UserActionsService {
-  static const String _baseUrl = 'https://tu-api.com/api';
-  static const Duration _timeout = Duration(seconds: 15);
+  final String baseUrl;
 
-  final http.Client _client;
+  UserActionsService({required this.baseUrl});
 
-  UserActionsService({http.Client? client})
-      : _client = client ?? http.Client();
+  /// Reportar a un usuario
+  Future<void> reportUser(String userId, String reason) async {
+    final url = Uri.parse('$baseUrl/users/$userId/report');
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'reason': reason}),
+    );
 
-  // ===== REPORT =====
-  Future<void> reportUser({
-    required String userId,
-    required String reason,
-    String? description,
-  }) async {
-    final uri = Uri.parse('$_baseUrl/users/report/$userId');
-
-    final body = {
-      'reason': reason,
-      if (description != null && description.isNotEmpty)
-        'description': description,
-    };
-
-    await _post(uri, body: body, successCode: 201);
-  }
-
-  // ===== BLOCK =====
-  Future<void> blockUser({required String userId}) async {
-    final uri = Uri.parse('$_baseUrl/users/block/$userId');
-    await _post(uri, successCode: 200);
-  }
-
-  // ===== CORE HTTP =====
-  Future<void> _post(
-    Uri uri, {
-    Map<String, dynamic>? body,
-    required int successCode,
-  }) async {
-    try {
-      final response = await _client
-          .post(
-            uri,
-            headers: _headers(),
-            body: body != null ? jsonEncode(body) : null,
-          )
-          .timeout(_timeout);
-
-      if (response.statusCode == successCode) return;
-
-      _throwForStatus(response.statusCode);
-    } on SocketException {
-      throw Exception('Sin conexión a internet');
+    if (response.statusCode != 200) {
+      throw Exception('Error reportando usuario: ${response.body}');
     }
   }
 
-  Map<String, String> _headers() {
-    return {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      // 'Authorization': 'Bearer $token',
-    };
-  }
+  /// Bloquear a un usuario
+  Future<void> blockUser(String userId) async {
+    final url = Uri.parse('$baseUrl/users/$userId/block');
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+    );
 
-  Never _throwForStatus(int status) {
-    switch (status) {
-      case 400:
-        throw Exception('400');
-      case 401:
-        throw Exception('401');
-      case 404:
-        throw Exception('404');
-      case 409:
-        throw Exception('409');
-      case 500:
-        throw Exception('500');
-      default:
-        throw Exception('Unexpected');
+    if (response.statusCode != 200) {
+      throw Exception('Error bloqueando usuario: ${response.body}');
     }
-  }
-
-  void dispose() {
-    _client.close();
   }
 }
