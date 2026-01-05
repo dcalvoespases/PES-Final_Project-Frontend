@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/locations.dart' as locations;
+import 'package:peskaos_front/l10n/app_localizations.dart';
 
 typedef TranslateKey = String Function(BuildContext, String);
 
@@ -27,7 +28,7 @@ class PointsListView extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No hi ha punts de reciclatge',
+              AppLocalizations.of(context)!.noRecyclingPoints,
               style: GoogleFonts.montserrat(
                 fontSize: 18,
                 color: Colors.grey[600],

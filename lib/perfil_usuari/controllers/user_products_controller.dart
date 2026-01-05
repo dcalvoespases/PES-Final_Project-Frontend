@@ -11,13 +11,17 @@ class UserProductsController extends ChangeNotifier {
   bool isLoading = false;
   String? error;
 
+  /// Carga los productos activos de un usuario
   Future<void> loadUserProducts(String userId) async {
     isLoading = true;
     error = null;
     notifyListeners();
 
     try {
-      products = await productsService.getUserProducts(userId);
+      final fetchedProducts = await productsService.getUserProducts(userId);
+
+      // Filtramos solo activos por seguridad
+      products = fetchedProducts.where((p) => p.isActive).toList();
     } catch (e) {
       error = e.toString();
       products = [];
