@@ -169,6 +169,7 @@
   "deleteProductButton": "Eliminar producto",
   "deletePostError": "Error al eliminar la publicación",
   "editProfile": "Editar perfil",
+  "completeProfile": "Completar perfil",
   "updatedProfile": "Perfil actualizado",
   "postUpdated": "Producto actualizado",
   "tooShort": "Valor demasiado corto",

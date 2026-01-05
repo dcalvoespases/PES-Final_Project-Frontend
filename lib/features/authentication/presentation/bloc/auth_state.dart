@@ -18,11 +18,12 @@ class AuthLoading extends AuthState {
 
 class Authenticated extends AuthState {
   final User user;
+  final bool isNewRegistration;
 
-  const Authenticated(this.user);
+  const Authenticated(this.user, {this.isNewRegistration = false});
 
   @override
-  List<Object?> get props => [user];
+  List<Object?> get props => [user, isNewRegistration];
 }
 
 class Unauthenticated extends AuthState {

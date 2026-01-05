@@ -169,6 +169,7 @@
   "deleteProductButton": "Eliminar producte",
   "deletePostError": "Error a l'eliminar la publicació",
   "editProfile": "Editar perfil",
+  "completeProfile": "Completar perfil",
   "updatedProfile": "Perfil actualitzat",
   "postUpdated": "Producte actualitzat",
   "tooShort": "Valor massa curt",

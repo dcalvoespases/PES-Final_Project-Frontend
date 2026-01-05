@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../Home/home_screen.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../session_manager.dart';
+import '../../../profile/presentation/pages/edit_profile_screen.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
@@ -76,10 +77,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
           if (state is Authenticated) {
             // Marcar sesión activa para compatibilidad legacy
             SessionManager.login();
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const HomeScreen()),
-            );
+            
+            // Si es un cliente nuevo registrado, redirigir a editar perfil
+            if (state.isNewRegistration) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => EditProfileScreen(
+                    currentData: {
+                      'name': state.user.name ?? '',
+                      'surname': '',
+                      'username': state.user.username ?? '',
+                      'address': '',
+                      'phone': '',
+                      'birth_date': '',
+                      'description': '',
+                    },
+                    isFirstTimeSetup: true,
+                  ),
+                ),
+              );
+            } else {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const HomeScreen()),
+              );
+            }
           } else if (state is AuthError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(

@@ -529,6 +529,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editProfile => 'Editar perfil';
 
   @override
+  String get completeProfile => 'Completar perfil';
+
+  @override
   String get updatedProfile => 'Perfil actualizado';
 
   @override
@@ -1017,7 +1020,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noRecyclingPoints => 'No hay puntos de reciclaje';
-    @override
+
+  @override
   String get tradeStatusTitle => 'Estado del producto';
 
   @override
