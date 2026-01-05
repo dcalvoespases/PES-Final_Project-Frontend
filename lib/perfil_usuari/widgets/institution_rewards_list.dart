@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
-import '../entities/reward_preview.dart';
+import '../../features/rewards/domain/entities/reward.dart';
+import '../../features/rewards/presentation/pages/reward_detail_page.dart';
 
 class InstitutionRewardsList extends StatelessWidget {
-  final List<RewardPreview> rewards;
+  final List<Reward> rewards;
 
   const InstitutionRewardsList({super.key, required this.rewards});
 
@@ -20,7 +21,15 @@ class InstitutionRewardsList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ...rewards.map((reward) {
-          return Container(
+          return GestureDetector(
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => RewardDetailPage(reward: reward),
+                ),
+              );
+            },
+            child: Container(
             margin: const EdgeInsets.only(bottom: 14),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -38,9 +47,9 @@ class InstitutionRewardsList extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(10),
-                  child: reward.imageUrl != null
+                  child: reward.imageUrls.isNotEmpty
                       ? Image.network(
-                          reward.imageUrl!,
+                          reward.imageUrls.first,
                           width: 70,
                           height: 70,
                           fit: BoxFit.cover,
@@ -64,7 +73,7 @@ class InstitutionRewardsList extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        reward.title,
+                        reward.name,
                         style: GoogleFonts.montserrat(
                           fontSize: 17,
                           fontWeight: FontWeight.w600,
@@ -74,7 +83,7 @@ class InstitutionRewardsList extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        "${reward.price.toInt()} pts",
+                        "${reward.ecoPoints} pts",
                         style: GoogleFonts.montserrat(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -84,10 +93,11 @@ class InstitutionRewardsList extends StatelessWidget {
                     ],
                   ),
                 ),
-                reward.isAvailable
+                reward.available
                     ? const Icon(Icons.check_circle, color: Colors.green)
                     : const Icon(Icons.remove_circle, color: Colors.red),
               ],
+            ),
             ),
           );
         }).toList(),

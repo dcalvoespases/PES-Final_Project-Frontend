@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../entities/reward_preview.dart';
+import '../../features/rewards/domain/entities/reward.dart';
 import '../services/institution_rewards_service.dart';
 
 class InstitutionRewardsController extends ChangeNotifier {
@@ -7,7 +7,7 @@ class InstitutionRewardsController extends ChangeNotifier {
 
   InstitutionRewardsController(this.rewardsService);
 
-  List<RewardPreview> rewards = [];
+  List<Reward> rewards = [];
   bool isLoading = false;
   String? error;
 
@@ -18,18 +18,7 @@ class InstitutionRewardsController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final fetchedRewards = await rewardsService.getInstitutionRewards(institutionId);
-
-      // Convertimos a RewardPreview para mostrar en la pantalla
-      rewards = fetchedRewards
-          .map((r) => RewardPreview(
-                id: r.id,
-                title: r.name,
-                imageUrl: r.imageUrls.isNotEmpty ? r.imageUrls.first : null,
-                price: r.ecoPoints.toDouble(),
-                isAvailable: r.available,
-              ))
-          .toList();
+      rewards = await rewardsService.getInstitutionRewards(institutionId);
     } catch (e) {
       error = e.toString();
       rewards = [];
