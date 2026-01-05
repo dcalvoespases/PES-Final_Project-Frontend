@@ -1,4 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -6,7 +8,12 @@ import '../../../../l10n/app_localizations_ca.dart';
 import '../../../../l10n/app_localizations_en.dart';
 import '../../../../l10n/app_localizations_es.dart';
 import '../../../../locale_controller.dart';
+import '../../../../session_manager.dart';
+import '../../../eco_trader/presentation/pages/reward_edit_screen.dart';
 import '../../domain/entities/reward.dart';
+import '../bloc/rewards_bloc.dart';
+import '../bloc/rewards_event.dart';
+import '../bloc/rewards_state.dart';
 
 class RewardDetailPage extends StatefulWidget {
   final Reward reward;
@@ -20,12 +27,40 @@ class RewardDetailPage extends StatefulWidget {
 class _RewardDetailPageState extends State<RewardDetailPage> {
   late PageController _pageController;
   late AppLocalizations _l10n;
+  bool _isAuthor = false;
+  String? _currentUserId;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
     _updateLocalizations();
+    _checkIfAuthor();
+  }
+
+  Future<void> _checkIfAuthor() async {
+    try {
+      // Obtener el UID directamente desde Firebase Auth
+      final firebaseUser = FirebaseAuth.instance.currentUser;
+      final userId = firebaseUser?.uid;
+      
+      debugPrint('🔍 Firebase UID: $userId');
+      debugPrint('🔍 institutionId del reward: ${widget.reward.institutionId}');
+      
+      setState(() {
+        _currentUserId = userId;
+        // Verificar si el usuario actual es la institución que creó este reward
+        _isAuthor = widget.reward.institutionId != null &&
+            userId != null &&
+            _currentUserId == widget.reward.institutionId;
+        debugPrint('✅ Usuario actual: $_currentUserId');
+        debugPrint('✅ Autor del reward: ${widget.reward.institutionId}');
+        debugPrint('✅ Es autor: $_isAuthor');
+        debugPrint('✅ Comparación: "$_currentUserId" == "${widget.reward.institutionId}"');
+      });
+    } catch (e) {
+      debugPrint('❌ Error verificando autor: $e');
+    }
   }
 
   void _updateLocalizations() {
@@ -53,19 +88,73 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
     super.dispose();
   }
 
+  Future<void> _deleteReward() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(_l10n.confirmDelete),
+        content: Text(_l10n.confirmDeleteRewardMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(_l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: Text(_l10n.delete),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      context.read<RewardsBloc>().add(DeleteRewardEvent(widget.reward.id));
+    }
+  }
+
+  Future<void> _editReward() async {
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BlocProvider.value(
+          value: context.read<RewardsBloc>(),
+          child: RewardEditScreen(reward: widget.reward),
+        ),
+      ),
+    );
+
+    if (result == true && mounted) {
+      Navigator.pop(context, true); // Retornar a la pantalla anterior
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Locale>(
-      valueListenable: LocaleController.localeNotifier,
-      builder: (context, locale, _) {
-        debugPrint(
-          '🌍 RewardDetailPage - Reconstruyendo con idioma: ${locale.languageCode}',
-        );
-        _updateLocalizations();
+    return BlocListener<RewardsBloc, RewardsState>(
+      listener: (context, state) {
+        if (state is RewardDeleted) {
+          Navigator.pop(context, true);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(_l10n.rewardDeleted)),
+          );
+        } else if (state is RewardsError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.message)),
+          );
+        }
+      },
+      child: ValueListenableBuilder<Locale>(
+        valueListenable: LocaleController.localeNotifier,
+        builder: (context, locale, _) {
+          debugPrint(
+            '🌍 RewardDetailPage - Reconstruyendo con idioma: ${locale.languageCode}',
+          );
+          _updateLocalizations();
 
-        return Scaffold(
-          backgroundColor: Colors.white,
-          body: SafeArea(
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: SafeArea(
             child: Column(
               children: [
                 Padding(
@@ -87,6 +176,41 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                           ),
                         ),
                       ),
+                      const Spacer(),
+                      // Botones de editar y eliminar (solo para instituciones autoras)
+                      if (_isAuthor) ...[
+                        GestureDetector(
+                          onTap: _editReward,
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.blue[50],
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(
+                              Icons.edit,
+                              color: Colors.blue[700],
+                              size: 24,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        GestureDetector(
+                          onTap: _deleteReward,
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.red[50],
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(
+                              Icons.delete,
+                              color: Colors.red[700],
+                              size: 24,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -403,9 +527,10 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                 ),
               ],
             ),
-          ),
-        );
-      },
+            ),
+          );
+        },
+      ),
     );
   }
 }

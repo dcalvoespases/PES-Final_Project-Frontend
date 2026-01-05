@@ -555,6 +555,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get postUpdated => 'Producto actualizado';
 
   @override
+  String get rewardUpdated => 'Recompensa actualizada';
+
+  @override
   String get tooShort => 'Valor demasiado corto';
 
   @override
@@ -864,6 +867,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get editProduct => 'Editar producto';
+
+  @override
+  String get editReward => 'Editar recompensa';
+
+  @override
+  String get updateReward => 'Actualizar recompensa';
+
+  @override
+  String get rewardDeleted => 'Recompensa eliminada';
+
+  @override
+  String get confirmDeleteRewardMessage =>
+      '¿Estás seguro de que quieres eliminar esta recompensa?';
+
+  @override
+  String get editRewardDescription => 'Modifica los datos de tu recompensa';
+
+  @override
+  String get changeImage => 'Cambiar imagen';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get confirmDelete => 'Confirmar eliminación';
 
   @override
   String get discardBtn => 'Descartar';

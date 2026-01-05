@@ -1162,6 +1162,12 @@ abstract class AppLocalizations {
   /// **'Post updated'**
   String get postUpdated;
 
+  /// No description provided for @rewardUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward updated'**
+  String get rewardUpdated;
+
   /// No description provided for @tooShort.
   ///
   /// In en, this message translates to:
@@ -1749,6 +1755,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit product'**
   String get editProduct;
+
+  /// No description provided for @editReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reward'**
+  String get editReward;
+
+  /// No description provided for @updateReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Update reward'**
+  String get updateReward;
+
+  /// No description provided for @rewardDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward deleted'**
+  String get rewardDeleted;
+
+  /// No description provided for @confirmDeleteRewardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this reward?'**
+  String get confirmDeleteRewardMessage;
+
+  /// No description provided for @editRewardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify your reward details'**
+  String get editRewardDescription;
+
+  /// No description provided for @changeImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change image'**
+  String get changeImage;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @confirmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm deletion'**
+  String get confirmDelete;
 
   /// No description provided for @discardBtn.
   ///

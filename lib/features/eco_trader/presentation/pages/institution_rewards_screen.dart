@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../nav_bar.dart';
+import '../../../rewards/domain/entities/reward.dart';
 import '../../../rewards/presentation/bloc/rewards_bloc.dart';
 import '../../../rewards/presentation/bloc/rewards_event.dart';
 import '../../../rewards/presentation/bloc/rewards_state.dart';
@@ -20,6 +21,15 @@ class InstitutionRewardsScreen extends StatefulWidget {
 }
 
 class _InstitutionRewardsScreenState extends State<InstitutionRewardsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Cargar rewards al iniciar
+    Future.microtask(
+      () => context.read<RewardsBloc>().add(const GetRewardsEvent()),
+    );
+  }
+
   Future<void> _navigateToCreate() async {
     final result = await Navigator.of(context).push<dynamic>(
       MaterialPageRoute(builder: (_) => const RewardCreateScreen()),
@@ -27,6 +37,22 @@ class _InstitutionRewardsScreenState extends State<InstitutionRewardsScreen> {
 
     // Si se creó un reward, recargar la lista
     if (result != null && mounted) {
+      context.read<RewardsBloc>().add(const GetRewardsEvent());
+    }
+  }
+
+  Future<void> _navigateToDetail(Reward reward) async {
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (context) => BlocProvider.value(
+          value: context.read<RewardsBloc>(),
+          child: RewardDetailPage(reward: reward),
+        ),
+      ),
+    );
+
+    // Si se editó o eliminó un reward, recargar la lista
+    if (result == true && mounted) {
       context.read<RewardsBloc>().add(const GetRewardsEvent());
     }
   }
@@ -168,14 +194,7 @@ class _InstitutionRewardsScreenState extends State<InstitutionRewardsScreen> {
                     Expanded(
                       child: RewardGridWidget(
                         rewards: state.rewards,
-                        onRewardTap: (reward) {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  RewardDetailPage(reward: reward),
-                            ),
-                          );
-                        },
+                        onRewardTap: _navigateToDetail,
                       ),
                     ),
                   ],

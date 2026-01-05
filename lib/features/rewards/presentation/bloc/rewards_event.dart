@@ -19,3 +19,40 @@ class GetRewardDetailEvent extends RewardsEvent {
   @override
   List<Object> get props => [rewardId];
 }
+
+class UpdateRewardEvent extends RewardsEvent {
+  final String rewardId;
+  final String title;
+  final String description;
+  final String content;
+  final int pointsPrice;
+  final String? existingImageUrl;
+
+  const UpdateRewardEvent({
+    required this.rewardId,
+    required this.title,
+    required this.description,
+    required this.content,
+    required this.pointsPrice,
+    this.existingImageUrl,
+  });
+
+  @override
+  List<Object> get props => [
+    rewardId,
+    title,
+    description,
+    content,
+    pointsPrice,
+    existingImageUrl ?? '',
+  ];
+}
+
+class DeleteRewardEvent extends RewardsEvent {
+  final String rewardId;
+
+  const DeleteRewardEvent(this.rewardId);
+
+  @override
+  List<Object> get props => [rewardId];
+}

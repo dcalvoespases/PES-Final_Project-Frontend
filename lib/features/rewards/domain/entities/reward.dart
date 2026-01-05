@@ -9,6 +9,7 @@ class Reward {
   final String? category; // ej: "Museum", "Restaurant"
   final double? rating; // opcional
   final String? institutionName;
+  final String? institutionId; // ID de la institución autora
   final String? state; // Estado de la publicación (Pending/Completed/Cancelled)
   final DateTime? publishedAt;
 
@@ -23,6 +24,7 @@ class Reward {
     this.category,
     this.rating,
     this.institutionName,
+    this.institutionId,
     this.state,
     this.publishedAt,
   });
