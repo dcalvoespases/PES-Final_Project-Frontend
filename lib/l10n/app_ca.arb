@@ -362,5 +362,7 @@
   "faqWhereToThrowA": "Vés a l'opció 'Escanejar', habilita l'accés a la càmera i fes una foto. L'aplicació t'indicarà on llençar el residu. Si no es detecta després de diversos intents, pots cercar el residu a la llista de deixalles del mateix apartat.",
 
   "faqRouteToRecyclingPointQ": "Com puc tenir una ruta a un punt de reciclatge al mapa?",
-  "faqRouteToRecyclingPointA": "Clica a 'Com arribar' al punt i se t'obrirà Google Maps amb la ruta."
+  "faqRouteToRecyclingPointA": "Clica a 'Com arribar' al punt i se t'obrirà Google Maps amb la ruta.",
+
+  "noRecyclingPoints": "No hi ha punts de reciclatge"
 }

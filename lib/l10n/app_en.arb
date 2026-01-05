@@ -363,5 +363,7 @@
   "faqWhereToThrowA": "Go to the 'Scan' option, enable camera access, and take a photo. The app will tell you where to dispose of the item. If it does not detect it after several attempts, you can search for your item in the waste list in the same section.",
 
   "faqRouteToRecyclingPointQ": "How can I get a route to a recycling point on the map?",
-  "faqRouteToRecyclingPointA": "Click 'Get Directions' on the point and it will open Google Maps with the route."
+  "faqRouteToRecyclingPointA": "Click 'Get Directions' on the point and it will open Google Maps with the route.",
+
+  "noRecyclingPoints": "No recycling points available"
 }

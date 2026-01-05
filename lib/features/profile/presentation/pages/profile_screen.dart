@@ -19,6 +19,7 @@ import 'package:peskaos_front/l10n/app_localizations.dart';
 
 import '../../../../nav_bar.dart';
 import '../../../../session_manager.dart';
+import '../../../../locale_controller.dart';
 import 'faq_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -263,9 +264,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const SizedBox(width: 48),
+        IconButton(
+          icon: const Icon(Icons.public, color: logoColor, size: 28),
+          onPressed: () {
+            showDialog(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(AppLocalizations.of(context)!.selectLanguageTitle),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ListTile(
+                      title: Text(AppLocalizations.of(context)!.english),
+                      onTap: () async {
+                        await LocaleController.changeLocale(const Locale('en'));
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                    ListTile(
+                      title: Text(AppLocalizations.of(context)!.spanish),
+                      onTap: () async {
+                        await LocaleController.changeLocale(const Locale('es'));
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                    ListTile(
+                      title: Text(AppLocalizations.of(context)!.catalan),
+                      onTap: () async {
+                        await LocaleController.changeLocale(const Locale('ca'));
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
         Text(
-          'Perfil',
+          AppLocalizations.of(context)!.profile,
           style: GoogleFonts.montserrat(
             color: logoColor,
             fontSize: 32,

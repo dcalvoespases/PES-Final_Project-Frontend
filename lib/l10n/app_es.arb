@@ -362,5 +362,7 @@
   "faqWhereToThrowA": "Ve a la opción 'Escanear', habilita el acceso a la cámara y haz una foto. La app te indicará dónde tirar el residuo. Si no se detecta tras varios intentos, puedes buscar el residuo en la lista de desechos en el mismo apartado.",
 
   "faqRouteToRecyclingPointQ": "¿Cómo puedo obtener una ruta a un punto de reciclaje en el mapa?",
-  "faqRouteToRecyclingPointA": "Haz clic en 'Cómo llegar' en el punto y se abrirá Google Maps con la ruta."
+  "faqRouteToRecyclingPointA": "Haz clic en 'Cómo llegar' en el punto y se abrirá Google Maps con la ruta.",
+
+  "noRecyclingPoints": "No hay puntos de reciclaje"
 }
