@@ -241,7 +241,10 @@ class _PerfilUsuariState extends State<PerfilUsuari> {
                         ),
                       )
                     else
-                      UserProductsList(products: productsCtrl.products),
+                      UserProductsList(
+                        products: productsCtrl.products,
+                        user: userCtrl.user!,
+                      ),
                   ],
                 );
               },
