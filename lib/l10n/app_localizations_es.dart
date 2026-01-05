@@ -996,4 +996,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get faqRouteToRecyclingPointA =>
       'Haz clic en \'Cómo llegar\' en el punto y se abrirá Google Maps con la ruta.';
+
+  @override
+  String get noRecyclingPoints => 'No hay puntos de reciclaje';
 }

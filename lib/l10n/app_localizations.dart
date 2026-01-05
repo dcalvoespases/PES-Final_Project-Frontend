@@ -1977,6 +1977,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Click \'Get Directions\' on the point and it will open Google Maps with the route.'**
   String get faqRouteToRecyclingPointA;
+
+  /// No description provided for @noRecyclingPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'No recycling points available'**
+  String get noRecyclingPoints;
 }
 
 class _AppLocalizationsDelegate
