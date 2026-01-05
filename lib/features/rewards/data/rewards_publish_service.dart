@@ -107,8 +107,7 @@ class RewardsPublishService {
       '${ApiConfig.baseUrl}/api/publications/rewards/$rewardId/body',
     );
 
-    // Usamos multipart siempre porque el backend aplica uploadImageMiddleware en este endpoint.
-    debugPrint('🔵 updateReward -> PATCH multipart');
+    debugPrint('🔵 updateReward');
     debugPrint('   URL: $url');
     debugPrint('   title: $title');
     debugPrint('   description: $description');
@@ -117,6 +116,12 @@ class RewardsPublishService {
     if (existingImageUrl != null) {
       debugPrint('   existingImageUrl (se conserva si no hay nueva imagen): $existingImageUrl');
     }
+
+    // Siempre enviar multipart (el middleware está en la ruta y lo requiere)
+    // Si no hay imagen nueva: NO adjuntar campo 'file' (solo campos)
+    // Si hay imagen nueva: adjuntar 'file' con la imagen
+    debugPrint('   -> Enviando multipart');
+    
     final request = http.MultipartRequest('PATCH', url)
       ..headers['Authorization'] = 'Bearer $token'
       ..fields['title'] = title
@@ -125,7 +130,7 @@ class RewardsPublishService {
       ..fields['pointsPrice'] = pointsPrice.toString();
 
     if (imageFile != null) {
-      debugPrint('   image: ${imageFile.path}');
+      debugPrint('   adjuntando imagen: ${imageFile.path}');
       final bytes = await imageFile.readAsBytes();
       if (bytes.length < 4) {
         throw Exception('La imagen seleccionada no es válida');
@@ -157,7 +162,7 @@ class RewardsPublishService {
         ),
       );
     } else {
-      debugPrint('   no image provided; sending fields only');
+      debugPrint('   sin imagen nueva (solo actualizando campos de texto)');
     }
 
     final streamed = await request.send();
