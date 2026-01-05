@@ -20,14 +20,29 @@ class SessionManager {
 
   static Future<String?> getToken() async {
     try {
-      return await _secureStorage.read(key: _tokenKey);
-    } catch (_) {
+      final token = await _secureStorage.read(key: _tokenKey);
+      if (token != null) {
+        debugPrint('✅ SessionManager.getToken: Token recuperado (${token.substring(0, 20)}...)');
+      } else {
+        debugPrint('⚠️ SessionManager.getToken: No hay token guardado');
+      }
+      return token;
+    } catch (e) {
+      debugPrint('❌ SessionManager.getToken: Error leyendo token: $e');
       return null;
     }
   }
 
   static Future<void> saveToken(String token) async {
-    await _secureStorage.write(key: _tokenKey, value: token);
+    try {
+      debugPrint('🔵 SessionManager.saveToken: Guardando token');
+      debugPrint('   Key: $_tokenKey');
+      debugPrint('   Token: ${token.substring(0, 30)}...');
+      await _secureStorage.write(key: _tokenKey, value: token);
+      debugPrint('✅ SessionManager.saveToken: Token guardado correctamente');
+    } catch (e) {
+      debugPrint('❌ SessionManager.saveToken: Error guardando token: $e');
+    }
   }
 
   static Future<void> deleteToken() async {
@@ -35,18 +50,28 @@ class SessionManager {
   }
 
   static Future<http.Response> getWithAuth(String url) async {
-    final token = await getToken() ?? '';
+    debugPrint('🔵 SessionManager.getWithAuth: Iniciando petición a $url');
+    final token = await getToken();
+    if (token == null || token.isEmpty) {
+      debugPrint('⚠️ SessionManager.getWithAuth: No token available');
+    } else {
+      debugPrint('✅ SessionManager.getWithAuth: Token disponible (${token.substring(0, 20)}...)');
+      debugPrint('   Token: ${token.substring(0, 30)}...');
+    }
     return http.get(Uri.parse(url), headers: {
       'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token',
+      'Authorization': 'Bearer ${token ?? ''}',
     });
   }
 
   static Future<http.Response> postWithAuth(String url, Map<String, dynamic> body) async {
-    final token = await getToken() ?? '';
+    final token = await getToken();
+    if (token == null || token.isEmpty) {
+      debugPrint('⚠️ SessionManager.postWithAuth: No token available');
+    }
     return http.post(Uri.parse(url), headers: {
       'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token',
+      'Authorization': 'Bearer ${token ?? ''}',
     }, body: jsonEncode(body));
   }
 

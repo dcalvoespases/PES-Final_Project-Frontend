@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../entities/user.dart';
 import '../../../session_manager.dart';
+import '../../../features/authentication/data/datasources/auth_local_data_source.dart';
+import '../../../core/di/injection_container.dart' as di;
 
 class UserService {
   final String baseUrl;
@@ -11,8 +13,25 @@ class UserService {
   Future<User> getPublicUserById(String userId) async {
     // Intentar primero con /api/users/:userId
     var url = Uri.parse('$baseUrl/api/users/$userId');
-    print('DEBUG [UserService]: Fetching user $userId from $url');
+    print('DEBUG [UserService]: Fetching user info for $userId from $url');
     print('DEBUG [UserService]: userId might be username or ID, backend will handle lookup');
+
+    // Intentar obtener token de SessionManager, con fallback a AuthLocalDataSource
+    var token = await SessionManager.getToken();
+    if (token == null) {
+      print('DEBUG [UserService]: Token not in SessionManager, checking AuthLocalDataSource...');
+      try {
+        final authLocal = di.sl<AuthLocalDataSource>();
+        final tokenModel = await authLocal.getCachedToken();
+        if (tokenModel != null) {
+          token = tokenModel.token;
+          print('DEBUG [UserService]: Token recovered from AuthLocalDataSource, syncing to SessionManager');
+          await SessionManager.saveToken(token);
+        }
+      } catch (e) {
+        print('DEBUG [UserService]: Error retrieving token from AuthLocalDataSource: $e');
+      }
+    }
 
     var response = await SessionManager.getWithAuth(url.toString());
 
