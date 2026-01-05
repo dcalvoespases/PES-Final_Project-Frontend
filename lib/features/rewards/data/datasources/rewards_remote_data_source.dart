@@ -6,6 +6,10 @@ import '../models/reward_model.dart';
 abstract class RewardsRemoteDataSource {
   Future<List<RewardModel>> getRewards();
   Future<RewardModel> getRewardDetail(String rewardId);
+  Future<RewardModel> updateRewardAvailability(
+    String rewardId,
+    bool available,
+  );
 }
 
 class RewardsRemoteDataSourceImpl implements RewardsRemoteDataSource {
@@ -94,6 +98,41 @@ class RewardsRemoteDataSourceImpl implements RewardsRemoteDataSource {
       // Fallback a buscar en la lista si el endpoint no existe
       final rewards = await getRewards();
       return rewards.firstWhere((r) => r.id == rewardId);
+    }
+  }
+
+  @override
+  Future<RewardModel> updateRewardAvailability(
+    String rewardId,
+    bool available,
+  ) async {
+    final response = await client.patch(
+      Uri.parse('$baseUrl/api/publications/rewards/$rewardId/availability'),
+      headers: await _getHeaders(),
+      body: jsonEncode({'available': available}),
+    );
+
+    if (response.statusCode == 200) {
+      final dynamic payload = jsonDecode(response.body);
+      final dynamic data = (payload is Map && payload.containsKey('data'))
+          ? payload['data']
+          : payload;
+
+      final object = _extractObject(data);
+      if (object != null) {
+        return RewardModel.fromJson(object);
+      }
+      throw Exception('Respuesta inválida del servidor');
+    } else if (response.statusCode == 403) {
+      throw Exception(
+        'No tiene permisos para actualizar este reward. Solo el creador puede hacerlo.',
+      );
+    } else if (response.statusCode == 404) {
+      throw Exception('Reward no encontrado');
+    } else {
+      throw Exception(
+        'Error al actualizar disponibilidad (${response.statusCode}): ${response.body}',
+      );
     }
   }
 }
