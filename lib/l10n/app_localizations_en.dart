@@ -496,6 +496,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get additionalContent => 'Additional content';
 
   @override
+  String get productCondition => 'Product Condition';
+
+  @override
+  String get itemStateNew => 'New';
+
+  @override
+  String get itemStateLittleUsed => 'Little Used';
+
+  @override
+  String get itemStateWidelyUsed => 'Widely Used';
+
+  @override
+  String get itemStateBadCondition => 'Bad Condition';
+
+  @override
+  String get condition => 'Condition';
+
+  @override
   String get imageOptional => 'Image (optional)';
 
   @override
@@ -885,4 +903,210 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewAllReviews => 'View all reviews';
+
+  @override
+  String get reportInvalidData => 'Invalid report data.';
+
+  @override
+  String get reportUserNotFound => 'User to report not found.';
+
+  @override
+  String get genericReportError => 'Failed to send report.';
+
+  @override
+  String get blockSelfError => 'You cannot block yourself.';
+
+  @override
+  String get blockUserNotFound => 'User to block does not exist.';
+
+  @override
+  String get blockAlreadyBlocked => 'This user is already blocked.';
+
+  @override
+  String get genericBlockError => 'Failed to block user.';
+
+  @override
+  String get sessionInvalid => 'Invalid session.';
+
+  @override
+  String get reportFinalConfirmationMessage =>
+      'Do you want to send this report?';
+
+  @override
+  String get noProductsActive => 'No active products';
+
+  @override
+  String get allProductsTitle => 'All active products';
+
+  @override
+  String get showAllProducts => 'Show all';
+
+  @override
+  String get seeFaq => 'See FAQ';
+
+  @override
+  String get faqHeader => 'Frequently Asked Questions';
+
+  @override
+  String get faqRegisterQ => 'How can I register in the app?';
+
+  @override
+  String get faqRegisterA =>
+      'Tap \'Register\', fill in your details, and confirm your account via email.';
+
+  @override
+  String get faqLoginQ => 'How do I log in?';
+
+  @override
+  String get faqLoginA =>
+      'Tap \'Log in\', enter your username and password, and confirm.';
+
+  @override
+  String get faqLogoutQ => 'How do I log out?';
+
+  @override
+  String get faqLogoutA =>
+      'Tap the \'Log out\' button in your profile to exit the app.';
+
+  @override
+  String get faqForgotPasswordQ => 'What if I forget my password?';
+
+  @override
+  String get faqForgotPasswordA =>
+      'On the login screen, tap \'Forgot password\' and follow the steps to reset it.';
+
+  @override
+  String get faqEditProfileQ => 'Can I edit my profile?';
+
+  @override
+  String get faqEditProfileA =>
+      'Yes, tap the pencil icon in your profile to update your personal info.';
+
+  @override
+  String get faqEcopointsQ => 'What are EcoPoints?';
+
+  @override
+  String get faqEcopointsA =>
+      'Ecopoints are points you earn for sustainable actions within the app.';
+
+  @override
+  String get faqRedeemPointsQ => 'How do I redeem my EcoPoints?';
+
+  @override
+  String get faqRedeemPointsA =>
+      'Go to the EcoTrader, select an article, and confirm the operation.';
+
+  @override
+  String get faqTransferPointsQ => 'Can I transfer points to another user?';
+
+  @override
+  String get faqTransferPointsA =>
+      'No, EcoPoints are personal and non-transferable.';
+
+  @override
+  String get faqContactSupportQ => 'How do I contact support?';
+
+  @override
+  String get faqContactSupportA =>
+      'Tap \'Support\' in the app or send an email to support@peskaos.com.';
+
+  @override
+  String get faqAppUpdatesQ => 'How do I update the app?';
+
+  @override
+  String get faqAppUpdatesA =>
+      'The app updates automatically if you have automatic updates enabled in your app store.';
+
+  @override
+  String get faqBlockUserQ => 'Can I block someone?';
+
+  @override
+  String get faqBlockUserA =>
+      'Yes, go to the user\'s profile from chats or EcoTrader and click \'Block\'.';
+
+  @override
+  String get faqReportUserQ => 'Can I report someone?';
+
+  @override
+  String get faqReportUserA =>
+      'Yes, you can report a user for inappropriate content directly in the app.';
+
+  @override
+  String get faqHowToEarnEcoPointsQ => 'How can I earn EcoPoints?';
+
+  @override
+  String get faqHowToEarnEcoPointsA =>
+      'Earn EcoPoints by selling on EcoTrader, completing verified recycling actions, attending events, or redeeming rewards with EcoPoints.';
+
+  @override
+  String get faqEcoPointsLimitQ => 'What is a user\'s EcoPoints limit?';
+
+  @override
+  String get faqEcoPointsLimitA =>
+      'Each user has a maximum limit of 20,000 EcoPoints.';
+
+  @override
+  String get faqWhereToThrowQ => 'How can I know where to dispose of an item?';
+
+  @override
+  String get faqWhereToThrowA =>
+      'Go to the \'Scan\' option, enable camera access, and take a photo. The app will tell you where to dispose of the item. If it does not detect it after several attempts, you can search for your item in the waste list in the same section.';
+
+  @override
+  String get faqRouteToRecyclingPointQ =>
+      'How can I get a route to a recycling point on the map?';
+
+  @override
+  String get faqRouteToRecyclingPointA =>
+      'Click \'Get Directions\' on the point and it will open Google Maps with the route.';
+
+  @override
+  String get noRecyclingPoints => 'No recycling points available';
+
+    @override
+  String get tradeStatusTitle => 'Product status';
+
+  @override
+  String get changeTradeStatus => 'Change status';
+
+  @override
+  String get tradeStatusPending => 'Active';
+
+  @override
+  String get tradeStatusCompleted => 'Completed';
+
+  @override
+  String get tradeStatusCancelled => 'Cancelled';
+
+  @override
+  String get allProducts => 'All';
+
+  @override
+  String get selectTradeStatus => 'Select the new status';
+
+  @override
+  String get tradeStatusUpdated => 'Status updated successfully';
+
+  @override
+  String get errorUpdatingTradeStatus => 'Error updating status';
+
+  @override
+  String get tradeStatusPendingDescription =>
+      'The product is available for exchange';
+
+  @override
+  String get tradeStatusCompletedDescription =>
+      'The exchange has been completed';
+
+  @override
+  String get tradeStatusCancelledDescription =>
+      'The product is no longer available';
+
+  @override
+  String get confirmStatusChange => 'Change status?';
+
+  @override
+  String confirmStatusChangeMessage(Object status) {
+    return 'Are you sure you want to change the status to $status?';
+  }
 }

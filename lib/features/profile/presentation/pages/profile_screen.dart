@@ -19,6 +19,8 @@ import 'package:peskaos_front/l10n/app_localizations.dart';
 
 import '../../../../nav_bar.dart';
 import '../../../../session_manager.dart';
+import '../../../../locale_controller.dart';
+import 'faq_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -217,6 +219,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _buildInfoSection(profile),
               const SizedBox(height: 30),
               _buildLogoutButton(),
+
+              const SizedBox(height: 24),
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const FAQScreen()),
+                  );
+                },
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        AppLocalizations.of(context)!.seeFaq,
+                        style: GoogleFonts.montserrat(
+                          color: logoColor,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: logoColor,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
             ],
           ),
         ),
@@ -228,9 +264,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const SizedBox(width: 48),
+        IconButton(
+          icon: const Icon(Icons.public, color: logoColor, size: 28),
+          onPressed: () {
+            showDialog(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(AppLocalizations.of(context)!.selectLanguageTitle),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ListTile(
+                      title: Text(AppLocalizations.of(context)!.english),
+                      onTap: () async {
+                        await LocaleController.changeLocale(const Locale('en'));
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                    ListTile(
+                      title: Text(AppLocalizations.of(context)!.spanish),
+                      onTap: () async {
+                        await LocaleController.changeLocale(const Locale('es'));
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                    ListTile(
+                      title: Text(AppLocalizations.of(context)!.catalan),
+                      onTap: () async {
+                        await LocaleController.changeLocale(const Locale('ca'));
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
         Text(
-          'Perfil',
+          AppLocalizations.of(context)!.profile,
           style: GoogleFonts.montserrat(
             color: logoColor,
             fontSize: 32,

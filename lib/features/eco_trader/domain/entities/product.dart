@@ -15,6 +15,8 @@ class Product extends Equatable {
   final int? price; // coste en ecopoints o precio
   final String traderId;
   final String? tradeId; // id del trade si viene separado del publication id
+  final String status; // pending | completed | cancelled
+  final String itemState; // new | little_used | widely_used | bad_condition
 
   const Product({
     required this.id,
@@ -24,8 +26,10 @@ class Product extends Equatable {
     required this.traderId, 
     this.price,
     this.tradeId,
+    this.status = 'pending',
+    this.itemState = 'new',
   });
 
   @override
-  List<Object?> get props => [id, title, description, imageUrl, price, traderId, tradeId];
+  List<Object?> get props => [id, title, description, imageUrl, price, traderId, tradeId, status, itemState];
 }
