@@ -50,7 +50,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
     });
   }
 
-  void _reloadPosts() {
+  Future<void> _reloadPosts() async {
     debugPrint('🔄 EcoTraderScreen._reloadPosts - Recargando publicaciones...');
     _loadPosts();
     debugPrint(
@@ -280,7 +280,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                     child: RefreshIndicator(
                       onRefresh: () async {
                         context.read<TradersBloc>().add(const LoadTraders());
-                        _reloadPosts();
+                        await _reloadPosts();
                       },
                       child: Padding(
                         padding: const EdgeInsets.all(12.0),
@@ -474,7 +474,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             );
             // Siempre recargar al volver para mostrar el nuevo post
             if (!mounted) return;
-            _reloadPosts();
+            await _reloadPosts();
 
             if (result is Product) {
               debugPrint('✅ EcoTraderScreen - Producto creado exitosamente:');
@@ -586,7 +586,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 class _ProductCard extends StatelessWidget {
   final TraderUser trader;
   final Product product;
-  final VoidCallback onNeedsReload;
+  final Future<void> Function() onNeedsReload;
 
   const _ProductCard({
     required this.trader,

@@ -25,7 +25,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF4E8138);
+    const Color backgroundColor = Color(0xFFF5F5F5);
     const Color darkGreen = Color(0xFF1B5E20);
 
     return Scaffold(
@@ -34,13 +34,13 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
         backgroundColor: backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white, size: 30),
+          icon: const Icon(Icons.arrow_back, color: Colors.black, size: 30),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           AppLocalizations.of(context)!.actionHistory,
           style: GoogleFonts.montserrat(
-            color: Colors.white,
+            color: Colors.black,
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
@@ -51,7 +51,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
           if (state is EcoPointsLoading) {
             return const Center(
               child: CircularProgressIndicator(
-                color: Colors.white,
+                color: darkGreen,
               ),
             );
           }
@@ -63,14 +63,14 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                 children: [
                   const Icon(
                     Icons.error_outline,
-                    color: Colors.white,
+                    color: Colors.redAccent,
                     size: 64,
                   ),
                   const SizedBox(height: 16),
                   Text(
                     state.message,
                     style: GoogleFonts.montserrat(
-                      color: Colors.white,
+                      color: Colors.black87,
                       fontSize: 16,
                     ),
                     textAlign: TextAlign.center,
@@ -101,14 +101,14 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                   children: [
                     const Icon(
                       Icons.receipt_long_outlined,
-                      color: Colors.white,
+                      color: Colors.grey,
                       size: 80,
                     ),
                     const SizedBox(height: 16),
                     Text(
                       AppLocalizations.of(context)!.noTransactions,
                       style: GoogleFonts.montserrat(
-                        color: Colors.white,
+                        color: Colors.black87,
                         fontSize: 20,
                         fontWeight: FontWeight.w500,
                       ),
@@ -117,7 +117,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                     Text(
                       AppLocalizations.of(context)!.startRecyclingToEarnPoints,
                       style: GoogleFonts.montserrat(
-                        color: Colors.white70,
+                        color: Colors.grey[600],
                         fontSize: 16,
                       ),
                     ),

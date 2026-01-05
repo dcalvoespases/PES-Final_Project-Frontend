@@ -887,6 +887,137 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportFinalConfirmationMessage => '¿Deseas enviar esta denuncia?';
 
   @override
+  String get noProductsActive => 'No hay productos activos';
+
+  @override
+  String get allProductsTitle => 'Todos los productos activos';
+
+  @override
+  String get showAllProducts => 'Ver todos';
+
+  @override
+  String get seeFaq => 'Ver preguntas frecuentes';
+
+  @override
+  String get faqHeader => 'Preguntas frecuentes';
+
+  @override
+  String get faqRegisterQ => '¿Cómo puedo registrarme en la app?';
+
+  @override
+  String get faqRegisterA =>
+      'Pulsa \'Registrarse\', rellena tus datos y confirma tu cuenta por email.';
+
+  @override
+  String get faqLoginQ => '¿Cómo puedo iniciar sesión?';
+
+  @override
+  String get faqLoginA =>
+      'Pulsa \'Iniciar sesión\', introduce tu usuario y contraseña, y confirma.';
+
+  @override
+  String get faqLogoutQ => '¿Cómo cierro sesión?';
+
+  @override
+  String get faqLogoutA =>
+      'Pulsa el botón \'Cerrar sesión\' en tu perfil para salir de la app.';
+
+  @override
+  String get faqForgotPasswordQ => '¿Qué hago si olvido mi contraseña?';
+
+  @override
+  String get faqForgotPasswordA =>
+      'En la pantalla de login pulsa \'Olvidé mi contraseña\' y sigue los pasos para restablecerla.';
+
+  @override
+  String get faqEditProfileQ => '¿Puedo editar mi perfil?';
+
+  @override
+  String get faqEditProfileA =>
+      'Sí, pulsa el icono de lápiz en tu perfil para actualizar tus datos personales.';
+
+  @override
+  String get faqEcopointsQ => '¿Qué son los EcoPoints?';
+
+  @override
+  String get faqEcopointsA =>
+      'Los EcoPoints son puntos que acumulas por tus acciones sostenibles dentro de la app.';
+
+  @override
+  String get faqRedeemPointsQ => '¿Cómo canjeo mis EcoPoints?';
+
+  @override
+  String get faqRedeemPointsA =>
+      'Ve al EcoTrader, selecciona un artículo y confirma la operación.';
+
+  @override
+  String get faqTransferPointsQ => '¿Puedo transferir puntos a otro usuario?';
+
+  @override
+  String get faqTransferPointsA =>
+      'No, los EcoPoints son personales e intransferibles.';
+
+  @override
+  String get faqContactSupportQ => '¿Cómo contacto con soporte?';
+
+  @override
+  String get faqContactSupportA =>
+      'Pulsa \'Soporte\' en la app o envía un email a soporte@peskaos.com.';
+
+  @override
+  String get faqAppUpdatesQ => '¿Cómo se actualiza la app?';
+
+  @override
+  String get faqAppUpdatesA =>
+      'La app se actualiza automáticamente si tienes activadas las actualizaciones automáticas en tu tienda de apps.';
+
+  @override
+  String get faqBlockUserQ => '¿Puedo bloquear a alguien?';
+
+  @override
+  String get faqBlockUserA =>
+      'Sí, entra al perfil de ese usuario desde chats o EcoTrader y haz clic en \'Bloquear\'.';
+
+  @override
+  String get faqReportUserQ => '¿Puedo reportar a alguien?';
+
+  @override
+  String get faqReportUserA =>
+      'Sí, se puede reportar un usuario por contenido inapropiado desde la aplicación.';
+
+  @override
+  String get faqHowToEarnEcoPointsQ => '¿Cómo puedo ganar EcoPoints?';
+
+  @override
+  String get faqHowToEarnEcoPointsA =>
+      'Gana EcoPoints vendiendo en EcoTrader, realizando acciones de reciclaje verificadas, asistiendo a eventos o adquiriendo recompensas con coste de EcoPoints.';
+
+  @override
+  String get faqEcoPointsLimitQ =>
+      '¿Cuál es el límite de EcoPoints de un usuario?';
+
+  @override
+  String get faqEcoPointsLimitA =>
+      'Cada usuario tiene un límite máximo de 20.000 EcoPoints.';
+
+  @override
+  String get faqWhereToThrowQ => '¿Cómo sé dónde tirar un residuo?';
+
+  @override
+  String get faqWhereToThrowA =>
+      'Ve a la opción \'Escanear\', habilita el acceso a la cámara y haz una foto. La app te indicará dónde tirar el residuo. Si no se detecta tras varios intentos, puedes buscar el residuo en la lista de desechos en el mismo apartado.';
+
+  @override
+  String get faqRouteToRecyclingPointQ =>
+      '¿Cómo puedo obtener una ruta a un punto de reciclaje en el mapa?';
+
+  @override
+  String get faqRouteToRecyclingPointA =>
+      'Haz clic en \'Cómo llegar\' en el punto y se abrirá Google Maps con la ruta.';
+
+  @override
+  String get noRecyclingPoints => 'No hay puntos de reciclaje';
+    @override
   String get tradeStatusTitle => 'Estado del producto';
 
   @override

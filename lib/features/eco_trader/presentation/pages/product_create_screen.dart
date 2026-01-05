@@ -334,19 +334,37 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
                         'EcoPoints',
                         style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
                       ),
-                      const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _pointsCtrl,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          hintText: '0',
-                          suffixText: 'EP',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        validator: (v) =>
-                            v!.isEmpty ? appLocalizations.requiredField : null,
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [5, 10, 25, 50].map((value) {
+                          final isSelected = _pointsCtrl.text == value.toString();
+                          return ChoiceChip(
+                            label: Text(
+                              '$value EP',
+                              style: GoogleFonts.poppins(
+                                color: isSelected ? Colors.white : Colors.black87,
+                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                              ),
+                            ),
+                            selected: isSelected,
+                            onSelected: (selected) {
+                              setState(() {
+                                _pointsCtrl.text = value.toString();
+                              });
+                            },
+                            selectedColor: const Color(0xFF4E8138),
+                            backgroundColor: Colors.grey[200],
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              side: BorderSide(
+                                color: isSelected ? const Color(0xFF4E8138) : Colors.transparent,
+                              ),
+                            ),
+                            showCheckmark: false,
+                          );
+                        }).toList(),
                       ),
                       const SizedBox(height: 20),
 

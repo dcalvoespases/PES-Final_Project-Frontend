@@ -313,7 +313,64 @@
   "sessionInvalid": "Invalid session.",
   "reportFinalConfirmationMessage": "Do you want to send this report?",
 
-  "tradeStatusTitle": "Product status",
+  "noProductsActive": "No active products",
+  "allProductsTitle": "All active products",
+  "showAllProducts": "Show all",
+
+  "seeFaq": "See FAQ",
+  "faqHeader": "Frequently Asked Questions",
+
+  "faqRegisterQ": "How can I register in the app?",
+  "faqRegisterA": "Tap 'Register', fill in your details, and confirm your account via email.",
+
+  "faqLoginQ": "How do I log in?",
+  "faqLoginA": "Tap 'Log in', enter your username and password, and confirm.",
+
+  "faqLogoutQ": "How do I log out?",
+  "faqLogoutA": "Tap the 'Log out' button in your profile to exit the app.",
+
+  "faqForgotPasswordQ": "What if I forget my password?",
+  "faqForgotPasswordA": "On the login screen, tap 'Forgot password' and follow the steps to reset it.",
+
+  "faqEditProfileQ": "Can I edit my profile?",
+  "faqEditProfileA": "Yes, tap the pencil icon in your profile to update your personal info.",
+
+  "faqEcopointsQ": "What are EcoPoints?",
+  "faqEcopointsA": "Ecopoints are points you earn for sustainable actions within the app.",
+
+  "faqRedeemPointsQ": "How do I redeem my EcoPoints?",
+  "faqRedeemPointsA": "Go to the EcoTrader, select an article, and confirm the operation.",
+
+  "faqTransferPointsQ": "Can I transfer points to another user?",
+  "faqTransferPointsA": "No, EcoPoints are personal and non-transferable.",
+
+  "faqContactSupportQ": "How do I contact support?",
+  "faqContactSupportA": "Tap 'Support' in the app or send an email to support@peskaos.com.",
+
+  "faqAppUpdatesQ": "How do I update the app?",
+  "faqAppUpdatesA": "The app updates automatically if you have automatic updates enabled in your app store.",
+
+  "faqBlockUserQ": "Can I block someone?",
+  "faqBlockUserA": "Yes, go to the user's profile from chats or EcoTrader and click 'Block'.",
+
+  "faqReportUserQ": "Can I report someone?",
+  "faqReportUserA": "Yes, you can report a user for inappropriate content directly in the app.",
+
+  "faqHowToEarnEcoPointsQ": "How can I earn EcoPoints?",
+  "faqHowToEarnEcoPointsA": "Earn EcoPoints by selling on EcoTrader, completing verified recycling actions, attending events, or redeeming rewards with EcoPoints.",
+
+  "faqEcoPointsLimitQ": "What is a user's EcoPoints limit?",
+  "faqEcoPointsLimitA": "Each user has a maximum limit of 20,000 EcoPoints.",
+
+  "faqWhereToThrowQ": "How can I know where to dispose of an item?",
+  "faqWhereToThrowA": "Go to the 'Scan' option, enable camera access, and take a photo. The app will tell you where to dispose of the item. If it does not detect it after several attempts, you can search for your item in the waste list in the same section.",
+
+  "faqRouteToRecyclingPointQ": "How can I get a route to a recycling point on the map?",
+  "faqRouteToRecyclingPointA": "Click 'Get Directions' on the point and it will open Google Maps with the route.",
+
+  "noRecyclingPoints": "No recycling points available",
+
+    "tradeStatusTitle": "Product status",
   "changeTradeStatus": "Change status",
   "tradeStatusPending": "Active",
   "tradeStatusCompleted": "Completed",

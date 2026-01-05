@@ -30,6 +30,8 @@ class _MapViewState extends State<MapView> {
     zoom: 10,
   );
 
+  bool _hasError = false;
+
   @override
   void didUpdateWidget(MapView oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -38,22 +40,55 @@ class _MapViewState extends State<MapView> {
     if (widget.selectedPoint != null && 
         oldWidget.selectedPoint != widget.selectedPoint &&
         widget.controller != null) {
-      widget.controller!.animateCamera(
-        CameraUpdate.newCameraPosition(
-          CameraPosition(
-            target: LatLng(
-              widget.selectedPoint!.latitude,
-              widget.selectedPoint!.longitude,
+      try {
+        widget.controller!.animateCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(
+              target: LatLng(
+                widget.selectedPoint!.latitude,
+                widget.selectedPoint!.longitude,
+              ),
+              zoom: 16,
             ),
-            zoom: 16,
           ),
-        ),
-      );
+        );
+      } catch (e) {
+        debugPrint('Error animating camera: $e');
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_hasError) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.map, size: 64, color: Colors.grey),
+            const SizedBox(height: 16),
+            const Text(
+              'Error al cargar el mapa',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Por favor, reinicia la aplicación',
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () {
+                setState(() => _hasError = false);
+              },
+              icon: const Icon(Icons.refresh),
+              label: const Text('Reintentar'),
+            ),
+          ],
+        ),
+      );
+    }
+
     final bottomPadding = MediaQuery.of(context).padding.bottom;
     final mapBottomPadding = bottomPadding > 0 ? bottomPadding + 6.0 : 80.0;
     
@@ -73,16 +108,35 @@ class _MapViewState extends State<MapView> {
       initialPosition = _defaultPosition;
     }
     
-    return GoogleMap(
-      initialCameraPosition: initialPosition,
-      markers: widget.markers,
-      onMapCreated: widget.onMapCreated,
-      myLocationEnabled: true,
-      myLocationButtonEnabled: true,
-      padding: EdgeInsets.only(bottom: mapBottomPadding),
-      onTap: (_) {
-        if (widget.onMapTap != null) widget.onMapTap!();
-      },
-    );
+    try {
+      return GoogleMap(
+        initialCameraPosition: initialPosition,
+        markers: widget.markers,
+        onMapCreated: (controller) {
+          try {
+            widget.onMapCreated(controller);
+          } catch (e) {
+            debugPrint('Error on map created: $e');
+            if (mounted) {
+              setState(() => _hasError = true);
+            }
+          }
+        },
+        myLocationEnabled: true,
+        myLocationButtonEnabled: true,
+        padding: EdgeInsets.only(bottom: mapBottomPadding),
+        onTap: (_) {
+          if (widget.onMapTap != null) widget.onMapTap!();
+        },
+      );
+    } catch (e) {
+      debugPrint('Error creating GoogleMap: $e');
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() => _hasError = true);
+        }
+      });
+      return const Center(child: CircularProgressIndicator());
+    }
   }
 }
