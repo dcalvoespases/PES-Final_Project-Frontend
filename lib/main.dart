@@ -120,6 +120,20 @@ class MyApp extends StatelessWidget {
                       .getCachedToken();
                   if (token != null) {
                     ChatService.setToken(token.token);
+                    
+                    // Sincronizar token con SessionManager para compatibilidad
+                    print('🔵 [main.dart] Sincronizando token con SessionManager...');
+                    print('   Token: ${token.token.substring(0, 30)}...');
+                    await SessionManager.saveToken(token.token);
+                    print('✅ Token sincronizado con SessionManager en main.dart');
+                    
+                    // Verificar que se guardó correctamente
+                    final verifyToken = await SessionManager.getToken();
+                    if (verifyToken != null) {
+                      print('✅ Verificación en main.dart: Token recuperado correctamente');
+                    } else {
+                      print('❌ Verificación en main.dart: No se pudo recuperar el token');
+                    }
 
                     // Registrar token de notificaciones al loguearse
                     final fcmToken = await NotificationService.getToken();

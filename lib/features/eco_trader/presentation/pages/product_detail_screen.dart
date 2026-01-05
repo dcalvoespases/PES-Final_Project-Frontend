@@ -10,6 +10,7 @@ import 'package:peskaos_front/Chats/controllers/chats_controller.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
 import 'package:peskaos_front/session_manager.dart';
 import 'package:peskaos_front/core/services/connectivity_controller.dart';
+import 'package:peskaos_front/perfil_usuari/screen/perfil_usuari.dart';
 import '../../data/posts_service.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/trader_user.dart';
@@ -44,7 +45,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     debugPrint('   - Product ID: ${widget.product.id}');
     debugPrint('   - Product Title: ${widget.product.title}');
     debugPrint('   - Product ItemState: ${widget.product.itemState}');
+    debugPrint('   - Product traderId: ${widget.product.traderId}');
     debugPrint('   - Local _itemState: $_itemState');
+    debugPrint('   - Trader ID: ${widget.trader.id}');
+    debugPrint('   - Trader Name: ${widget.trader.name}');
+    debugPrint('   - Trader Username: ${widget.trader.username}');
     _checkOwnership();
   }
 
@@ -908,106 +913,123 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Información del trader en tarjeta
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
+                  // Información del trader en tarjeta - Hacerla clickeable
+                  GestureDetector(
+                    onTap: () {
+                      // Navegar al perfil del usuario/trader
+                      print('DEBUG [ProductDetailScreen]: Navigating to PerfilUsuari');
+                      print('   - widget.trader.id: ${widget.trader.id}');
+                      print('   - widget.trader.username: ${widget.trader.username}');
+                      print('   - widget.trader.name: ${widget.trader.name}');
+                      print('   - widget.product.traderId: ${widget.product.traderId}');
+                      
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => PerfilUsuari(userId: widget.trader.id),
                         ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 28,
-                          backgroundColor: Colors.grey[200],
-                          backgroundImage:
-                              (trader.avatarUrl != null &&
-                                  trader.avatarUrl!.isNotEmpty &&
-                                  !trader.avatarUrl!.contains(
-                                    'via.placeholder.com',
-                                  ))
-                              ? NetworkImage(trader.avatarUrl!)
-                              : null,
-                          child:
-                              (trader.avatarUrl == null ||
-                                  trader.avatarUrl!.isEmpty ||
-                                  trader.avatarUrl!.contains(
-                                    'via.placeholder.com',
-                                  ))
-                              ? Icon(
-                                  Icons.person,
-                                  size: 28,
-                                  color: Colors.grey[600],
-                                )
-                              : null,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                trader.name,
-                                style: GoogleFonts.montserrat(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.black87,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                trader.town,
-                                style: GoogleFonts.montserrat(
-                                  fontSize: 12,
-                                  color: Colors.black54,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
                           ),
-                        ),
-                        if (product.price != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF4E8138).withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 28,
+                            backgroundColor: Colors.grey[200],
+                            backgroundImage:
+                                (trader.avatarUrl != null &&
+                                    trader.avatarUrl!.isNotEmpty &&
+                                    !trader.avatarUrl!.contains(
+                                      'via.placeholder.com',
+                                    ))
+                                ? NetworkImage(trader.avatarUrl!)
+                                : null,
+                            child:
+                                (trader.avatarUrl == null ||
+                                    trader.avatarUrl!.isEmpty ||
+                                    trader.avatarUrl!.contains(
+                                      'via.placeholder.com',
+                                    ))
+                                ? Icon(
+                                    Icons.person,
+                                    size: 28,
+                                    color: Colors.grey[600],
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
                             child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '${product.price}',
+                                  trader.name,
                                   style: GoogleFonts.montserrat(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF4E8138),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.black87,
                                   ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
+                                const SizedBox(height: 4),
                                 Text(
-                                  'pts',
+                                  trader.town,
                                   style: GoogleFonts.montserrat(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF4E8138),
+                                    fontSize: 12,
+                                    color: Colors.black54,
                                   ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ],
                             ),
                           ),
-                      ],
+                          if (product.price != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF4E8138).withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    '${product.price}',
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF4E8138),
+                                    ),
+                                  ),
+                                  Text(
+                                    'pts',
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF4E8138),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 20),

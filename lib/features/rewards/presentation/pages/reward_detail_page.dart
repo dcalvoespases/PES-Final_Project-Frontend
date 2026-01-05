@@ -9,6 +9,7 @@ import '../../../../l10n/app_localizations_en.dart';
 import '../../../../l10n/app_localizations_es.dart';
 import '../../../../locale_controller.dart';
 import '../../../../session_manager.dart';
+import '../../../../perfil_usuari/screen/institution_profile_screen.dart';
 import '../../../eco_trader/presentation/pages/reward_edit_screen.dart';
 import '../../domain/entities/reward.dart';
 import '../bloc/rewards_bloc.dart';
@@ -343,7 +344,31 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  if (widget.reward.institutionName != null)
+                                  if (widget.reward.institutionName != null &&
+                                      widget.reward.institutionId != null)
+                                    GestureDetector(
+                                      onTap: () {
+                                        // Navegar al perfil de la institución
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => InstitutionProfileScreen(
+                                              institutionId:
+                                                  widget.reward.institutionId!,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: Text(
+                                        widget.reward.institutionName!,
+                                        style: GoogleFonts.montserrat(
+                                          fontSize: 13,
+                                          color: Colors.blue,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                      ),
+                                    )
+                                  else if (widget.reward.institutionName != null)
                                     Text(
                                       widget.reward.institutionName!,
                                       style: GoogleFonts.montserrat(

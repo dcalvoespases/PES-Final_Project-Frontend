@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../perfil_usuari/screen/institution_profile_screen.dart';
 import '../../domain/entities/reward.dart';
 
 class RewardCardWidget extends StatelessWidget {
@@ -162,7 +163,7 @@ class RewardCardWidget extends StatelessWidget {
                       // Institución y EcoPoints en la parte inferior
                       Row(
                         children: [
-                          // Institución (si existe) - con mismo estilo que trader
+                          // Institución (si existe) - clickeable para ver perfil
                           if (reward.institutionName != null &&
                               reward.institutionName!.isNotEmpty) ...[
                             const Icon(
@@ -172,14 +173,35 @@ class RewardCardWidget extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: Text(
-                                reward.institutionName!,
-                                style: GoogleFonts.montserrat(
-                                  color: Colors.black,
-                                  fontSize: 12,
+                              child: GestureDetector(
+                                onTap: reward.institutionId != null
+                                    ? () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                InstitutionProfileScreen(
+                                              institutionId:
+                                                  reward.institutionId!,
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    : null,
+                                child: Text(
+                                  reward.institutionName!,
+                                  style: GoogleFonts.montserrat(
+                                    color: reward.institutionId != null
+                                        ? Colors.blue
+                                        : Colors.black,
+                                    fontSize: 12,
+                                    decoration: reward.institutionId != null
+                                        ? TextDecoration.underline
+                                        : TextDecoration.none,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
