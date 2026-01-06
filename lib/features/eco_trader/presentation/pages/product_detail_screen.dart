@@ -53,6 +53,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     _checkOwnership();
   }
 
+  void _onTradePressed() {
+    // Intencionadamente vacío
+  }
+
   Color _itemStateColor(String state) {
     switch (state) {
       case 'little_used':
@@ -790,7 +794,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             ),
             // 📝 Contenido
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1089,6 +1093,40 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ],
         ),
       ),
+      bottomNavigationBar: (!_isOwner &&
+          widget.product.status.toLowerCase() == 'pending')
+      ? Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 10,
+                offset: const Offset(0, -4),
+              ),
+            ],
+          ),
+          child: ElevatedButton(
+            onPressed: _onTradePressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF4E8138),
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(56),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: Text(
+              'Trade',
+              style: GoogleFonts.montserrat(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        )
+      : null,
     );
   }
 
