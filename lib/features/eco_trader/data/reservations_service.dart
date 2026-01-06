@@ -1,70 +1,56 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
+
 import '../../../../session_manager.dart';
 import '../../../../core/network/api_config.dart';
-
-class Reservation {
-  final String reservationId;
-  final String tradeId;
-  final String clientId;
-  final DateTime reservationDate;
-  final bool confirmed;
-  final String? clientName;
-
-  Reservation({
-    required this.reservationId,
-    required this.tradeId,
-    required this.clientId,
-    required this.reservationDate,
-    required this.confirmed,
-    this.clientName,
-  });
-
-  factory Reservation.fromJson(Map<String, dynamic> json) {
-    final client = json['client'] as Map<String, dynamic>?;
-    return Reservation(
-      reservationId: json['reservation_id'] ?? '',
-      tradeId: json['trade_id'] ?? '',
-      clientId: json['client_id'] ?? '',
-      reservationDate: DateTime.parse(json['reservation_date'] ?? DateTime.now().toIso8601String()),
-      confirmed: json['confirmed'] ?? false,
-      clientName: client != null ? '${client['name'] ?? ''} ${client['surname'] ?? ''}' : null,
-    );
-  }
-}
+import 'package:peskaos_front/features/eco_trader/domain/entities/reservation.dart';
 
 class ReservationsService {
   final Logger _logger = Logger();
 
-  String _baseUrl() => '${ApiConfig.baseUrl}/api';
+  String _baseUrl() {
+    return '${ApiConfig.baseUrl}/api';
+  }
 
-  Future<List<Reservation>> getUserReservations({String? userId}) async {
-    final uid = userId ?? await _getCurrentUserId();
-    final url = Uri.parse('${_baseUrl()}/reservations/user/$uid');
+  /// Obtener las reservas del usuario actual
+  Future<List<Reservation>> getUserReservations({
+    required String userId,
+  }) async {
     final token = await SessionManager.getToken();
-    if (token == null) throw Exception('No hay token de autenticación');
+    if (token == null || token.isEmpty) {
+      throw Exception('No hay token de autenticación');
+    }
+
+    final url = Uri.parse('$_baseUrl/reservations/user/$userId');
+    final headers = {
+      'Authorization': 'Bearer $token',
+      'Accept': 'application/json',
+    };
 
     try {
-      final response = await http.get(url, headers: {
-        'Authorization': 'Bearer $token',
-        'Accept': 'application/json',
-      });
+      final response = await http.get(url, headers: headers);
 
       if (response.statusCode != 200) {
-        _logger.e('HTTP ${response.statusCode}: ${response.body}');
-        throw Exception('Error obteniendo reservas');
+        _logger.e(
+          'Error HTTP ${response.statusCode} al obtener reservas: ${response.body}',
+        );
+        throw Exception('Error cargando reservas');
       }
 
-      final data = jsonDecode(response.body);
-      if (data['success'] != true || data['data'] == null) {
-        _logger.w('Respuesta inesperada: ${response.body}');
-        throw Exception('No se pudieron obtener las reservas');
+      final decoded = jsonDecode(response.body);
+      if (decoded['success'] != true || decoded['data'] == null) {
+        _logger.w('Respuesta inesperada del backend: ${response.body}');
+        return [];
       }
 
-      final List<dynamic> reservationsJson = data['data'];
-      return reservationsJson
-          .map((json) => Reservation.fromJson(Map<String, dynamic>.from(json)))
+      final List<dynamic> list = decoded['data'];
+      return list
+          .map(
+            (e) => Reservation.fromJson(
+              Map<String, dynamic>.from(e),
+            ),
+          )
           .toList();
     } catch (e, st) {
       _logger.e('Excepción en getUserReservations: $e\n$st');
@@ -72,55 +58,73 @@ class ReservationsService {
     }
   }
 
-  Future<void> confirmReservation(String reservationId) async {
-    final url = Uri.parse('${_baseUrl()}/reservations/$reservationId');
+  /// Confirmar una reserva y transferir EcoPoints
+  Future<void> confirmReservation({
+    required String reservationId,
+  }) async {
     final token = await SessionManager.getToken();
-    if (token == null) throw Exception('No hay token de autenticación');
+    if (token == null || token.isEmpty) {
+      throw Exception('No hay token de autenticación');
+    }
+
+    final url = Uri.parse('$_baseUrl/reservations/$reservationId');
+    final headers = {
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    };
 
     try {
       final response = await http.patch(
         url,
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
+        headers: headers,
         body: jsonEncode({'confirmed': true}),
       );
 
       if (response.statusCode != 200) {
-        _logger.e('HTTP ${response.statusCode}: ${response.body}');
-        throw Exception('Error confirmando reserva');
+        _logger.e(
+          'Error HTTP ${response.statusCode} confirmando reserva: ${response.body}',
+        );
+        throw Exception('Error confirmando la reserva');
       }
+
+      _logger.i('Reserva $reservationId confirmada correctamente');
     } catch (e, st) {
       _logger.e('Excepción en confirmReservation: $e\n$st');
       rethrow;
     }
   }
 
-  Future<void> cancelReservation(String reservationId) async {
-    final url = Uri.parse('${_baseUrl()}/reservations/$reservationId/cancel');
+  /// Cancelar una reserva
+  Future<void> cancelReservation({
+    required String reservationId,
+  }) async {
     final token = await SessionManager.getToken();
-    if (token == null) throw Exception('No hay token de autenticación');
+    if (token == null || token.isEmpty) {
+      throw Exception('No hay token de autenticación');
+    }
+
+    final url =
+        Uri.parse('$_baseUrl/reservations/$reservationId/cancel');
+    final headers = {
+      'Authorization': 'Bearer $token',
+      'Accept': 'application/json',
+    };
 
     try {
-      final response = await http.delete(url, headers: {
-        'Authorization': 'Bearer $token',
-        'Accept': 'application/json',
-      });
+      final response = await http.delete(url, headers: headers);
 
       if (response.statusCode != 200) {
-        _logger.e('HTTP ${response.statusCode}: ${response.body}');
-        throw Exception('Error cancelando reserva');
+        _logger.e(
+          'Error HTTP ${response.statusCode} cancelando reserva: ${response.body}',
+        );
+        throw Exception('Error cancelando la reserva');
       }
+
+      _logger.i('Reserva $reservationId cancelada correctamente');
     } catch (e, st) {
       _logger.e('Excepción en cancelReservation: $e\n$st');
       rethrow;
     }
-  }
-
-  Future<String> _getCurrentUserId() async {
-    final profile = await SessionManager.getUserProfile();
-    return profile['uid'] ?? '';
   }
 }

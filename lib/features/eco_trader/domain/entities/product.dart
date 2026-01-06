@@ -32,6 +32,23 @@ class Product extends Equatable {
     this.isReserved = false,
   });
 
+  factory Product.fromJson(Map<String, dynamic> json) {
+    return Product(
+      id: json['product_id']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      imageUrl: json['image_url']?.toString() ?? '',
+      price: json['points_price'] is int
+          ? json['points_price']
+          : int.tryParse(json['points_price']?.toString() ?? ''),
+      traderId: json['trader_id']?.toString() ?? '',
+      tradeId: json['trade_id']?.toString(),
+      status: json['status']?.toString() ?? 'pending',
+      itemState: json['item_state']?.toString() ?? 'new',
+      isReserved: json['is_reserved'] == true,
+    );
+  }
+
   Product copyWith({bool? isReserved}) {
     return Product(
       id: id,
@@ -45,6 +62,22 @@ class Product extends Equatable {
       itemState: itemState,
       isReserved: isReserved ?? this.isReserved,
     );
+  }
+
+  /// Serializa el producto a JSON para uso en requests o persistencia
+  Map<String, dynamic> toJson() {
+    return {
+      'product_id': id,
+      'title': title,
+      'description': description,
+      'image_url': imageUrl,
+      'points_price': price,
+      'trader_id': traderId,
+      'trade_id': tradeId,
+      'status': status,
+      'item_state': itemState,
+      'is_reserved': isReserved,
+    };
   }
 
   @override

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:logger/logger.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/features/eco_trader/data/reservations_service.dart';
 import 'package:peskaos_front/features/eco_trader/domain/entities/reservation.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'package:peskaos_front/session_manager.dart';
 
 class ReservationsScreen extends StatefulWidget {
   const ReservationsScreen({super.key});
@@ -25,8 +27,8 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
   Future<List<Reservation>> _loadReservations() async {
     try {
       final userProfile = await SessionManager.getUserProfile();
-      final uid = userProfile['uid'] ?? '';
-      return _service.getUserReservations(uid: uid);
+      final userId = userProfile['uid'] ?? '';
+      return _service.getUserReservations(userId: userId);
     } catch (e, st) {
       _logger.e('Error loading reservations: $e\n$st');
       rethrow;
@@ -42,7 +44,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     } catch (e) {
       _logger.e('Error confirming reservation: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.errorLoadingReservations)),
+        SnackBar(
+          content:
+              Text(AppLocalizations.of(context)!.errorLoadingReservations),
+        ),
       );
     }
   }
@@ -56,7 +61,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     } catch (e) {
       _logger.e('Error cancelling reservation: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.errorLoadingReservations)),
+        SnackBar(
+          content:
+              Text(AppLocalizations.of(context)!.errorLoadingReservations),
+        ),
       );
     }
   }
@@ -108,8 +116,14 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
             itemCount: reservations.length,
             itemBuilder: (context, index) {
               final res = reservations[index];
-              final productName = res.trade?.productName ?? AppLocalizations.of(context)!.unknownProduct;
-              final clientName = res.client?.name ?? AppLocalizations.of(context)!.unknownUser;
+
+              final productName =
+                  res.trade?.product?.title ??
+                      AppLocalizations.of(context)!.unknownProduct;
+
+              final clientName =
+                  res.traderUser?.name ??
+                      AppLocalizations.of(context)!.unknownUser;
 
               return Container(
                 margin: const EdgeInsets.only(bottom: 16),
@@ -125,7 +139,8 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                   ],
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -156,8 +171,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            onPressed: () => _confirmReservation(res.reservationId),
-                            child: Text(AppLocalizations.of(context)!.confirmReservation),
+                            onPressed: () =>
+                                _confirmReservation(res.reservationId),
+                            child: Text(AppLocalizations.of(context)!
+                                .confirmReservation),
                           ),
                           const SizedBox(width: 12),
                           ElevatedButton(
@@ -167,8 +184,10 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            onPressed: () => _cancelReservation(res.reservationId),
-                            child: Text(AppLocalizations.of(context)!.cancelReservation),
+                            onPressed: () =>
+                                _cancelReservation(res.reservationId),
+                            child: Text(AppLocalizations.of(context)!
+                                .cancelReservation),
                           ),
                         ],
                       ),
