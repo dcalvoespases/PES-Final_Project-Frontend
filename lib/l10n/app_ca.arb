@@ -417,5 +417,17 @@
 
   "tradeButton": "Intercanviar",
   "notEnoughEcoPoints": "No tens prou EcoPoints per a aquest producte.",
-  "reservationSuccess": "Producte reservat correctament."
+  "reservationSuccess": "Producte reservat correctament.",
+
+  "reservations": "Reserves",
+  "reservationsHeader": "Reserves",
+  "errorLoadingReservations": "Error carregant les reserves",
+  "noReservations": "No tens reserves",
+  "unknownProduct": "Producte desconegut",
+  "unknownUser": "Usuari desconegut",
+  "goToProduct": "Anar al producte",
+  "confirmReservation": "Confirmar",
+  "cancelReservation": "Cancel·lar",
+  "productNameLabel": "Producte",
+  "clientNameLabel": "Usuari"
 }

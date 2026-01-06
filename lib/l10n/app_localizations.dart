@@ -2295,6 +2295,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Product reserved successfully.'**
   String get reservationSuccess;
+
+  /// No description provided for @reservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservations'**
+  String get reservations;
+
+  /// No description provided for @reservationsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservations'**
+  String get reservationsHeader;
+
+  /// No description provided for @errorLoadingReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading reservations'**
+  String get errorLoadingReservations;
+
+  /// No description provided for @noReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no reservations'**
+  String get noReservations;
+
+  /// No description provided for @unknownProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown product'**
+  String get unknownProduct;
+
+  /// No description provided for @unknownUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown user'**
+  String get unknownUser;
+
+  /// No description provided for @goToProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to product'**
+  String get goToProduct;
+
+  /// No description provided for @confirmReservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirmReservation;
+
+  /// No description provided for @cancelReservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelReservation;
 }
 
 class _AppLocalizationsDelegate

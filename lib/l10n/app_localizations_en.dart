@@ -1156,4 +1156,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reservationSuccess => 'Product reserved successfully.';
+
+  @override
+  String get reservations => 'Reservations';
+
+  @override
+  String get reservationsHeader => 'Reservations';
+
+  @override
+  String get errorLoadingReservations => 'Error loading reservations';
+
+  @override
+  String get noReservations => 'You have no reservations';
+
+  @override
+  String get unknownProduct => 'Unknown product';
+
+  @override
+  String get unknownUser => 'Unknown user';
+
+  @override
+  String get goToProduct => 'Go to product';
+
+  @override
+  String get confirmReservation => 'Confirm';
+
+  @override
+  String get cancelReservation => 'Cancel';
 }
