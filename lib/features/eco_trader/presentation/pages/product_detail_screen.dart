@@ -1054,35 +1054,26 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Botón de contacto
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            AppLocalizations.of(
-                              context,
-                            )!.contactTraderPlaceholder,
-                          ),
+                  // Botón de contacto (solo si no es el propietario)
+                  if (!_isOwner)
+                    ElevatedButton.icon(
+                      onPressed: _contactTrader,
+                      icon: const Icon(Icons.chat_outlined),
+                      label: Text(
+                        AppLocalizations.of(context)!.contactTraderButton,
+                        style: GoogleFonts.montserrat(
+                          fontWeight: FontWeight.w600,
                         ),
-                      );
-                    },
-                    icon: const Icon(Icons.chat_outlined),
-                    label: Text(
-                      AppLocalizations.of(context)!.contactTraderButton,
-                      style: GoogleFonts.montserrat(
-                        fontWeight: FontWeight.w600,
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF4E8138),
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                     ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4E8138),
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
