@@ -430,5 +430,15 @@
 
   "tradeButton": "Trade",
   "notEnoughEcoPoints": "You don't have enough EcoPoints for this product.",
-  "reservationSuccess": "Product reserved successfully."
+  "reservationSuccess": "Product reserved successfully.",
+
+  "reservations": "Reservations",
+  "reservationsHeader": "Reservations",
+  "errorLoadingReservations": "Error loading reservations",
+  "noReservations": "You have no reservations",
+  "unknownProduct": "Unknown product",
+  "unknownUser": "Unknown user",
+  "goToProduct": "Go to product",
+  "confirmReservation": "Confirm",
+  "cancelReservation": "Cancel"
 }

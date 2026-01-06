@@ -432,5 +432,19 @@
 
   "tradeButton": "Intercambiar",
   "notEnoughEcoPoints": "No tienes suficientes EcoPoints para este producto.",
-  "reservationSuccess": "Producto reservado correctamente."
+  "reservationSuccess": "Producto reservado correctamente.",
+
+  "reservations": "Reservas",
+  "reservationsHeader": "Reservas",
+  "errorLoadingReservations": "Error cargando las reservas",
+  "noReservations": "No tienes reservas",
+  "unknownProduct": "Producto desconocido",
+  "unknownUser": "Usuario desconocido",
+  "goToProduct": "Ir al producto",
+  "confirmReservation": "Confirmar",
+  "cancelReservation": "Cancelar",
+  "productNameLabel": "Producto",
+  "clientNameLabel": "Usuario",
+  "productNameLabel": "Product",
+  "clientNameLabel": "User"
 }
