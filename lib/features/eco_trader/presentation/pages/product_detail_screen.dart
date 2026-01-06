@@ -211,15 +211,24 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     try {
       final points = await TradeService().getUserEcoPoints();
       return points >= price;
-    } on Exception catch (e) {
-      // Re-lanzamos la excepción para poder diferenciarla en el screen
-      throw e;
     } catch (e) {
-      debugPrint('Error inesperado obteniendo EcoPoints: $e');
-      throw Exception('unknown_error');
+      // Aquí puedes diferenciar errores según el mensaje
+      if (e.toString().contains('No hay token')) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Debes iniciar sesión')),
+        );
+      } else if (e.toString().contains('backend')) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Problema con el servidor, inténtalo más tarde')),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Error obteniendo EcoPoints')),
+        );
+      }
+      return false;
     }
   }
-
 
   
   Color _itemStateColor(String state) {
