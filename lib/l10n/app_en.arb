@@ -111,6 +111,7 @@
   "clear": "Clear",
   "loginRequired": "You need to log in",
   "loginToCreateProduct": "Only logged users can create products.",
+  "loginToTradeProduct": "Only logged users can trade products.",
   "productCreated": "Created product",
   "createProd": "Create product",
   "createReward": "Create reward",
@@ -411,5 +412,9 @@
   "tradeStatusCompletedDescription": "The exchange has been completed",
   "tradeStatusCancelledDescription": "The product is no longer available",
   "confirmStatusChange": "Change status?",
-  "confirmStatusChangeMessage": "Are you sure you want to change the status to {status}?"
+  "confirmStatusChangeMessage": "Are you sure you want to change the status to {status}?",
+
+  "tradeButton": "Trade",
+  "notEnoughEcoPoints": "You don't have enough EcoPoints for this product.",
+  "reservationSuccess": "Product reserved successfully."
 }

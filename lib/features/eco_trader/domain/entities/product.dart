@@ -12,24 +12,52 @@ class Product extends Equatable {
   final String title;
   final String description;
   final String imageUrl;
-  final int? price; // coste en ecopoints o precio
+  final int? price;
   final String traderId;
-  final String? tradeId; // id del trade si viene separado del publication id
-  final String status; // pending | completed | cancelled
-  final String itemState; // new | little_used | widely_used | bad_condition
+  final String? tradeId;
+  final String status;
+  final String itemState;
+  final bool isReserved;
 
   const Product({
     required this.id,
     required this.title,
     required this.description,
     required this.imageUrl,
-    required this.traderId, 
+    required this.traderId,
     this.price,
     this.tradeId,
     this.status = 'pending',
     this.itemState = 'new',
+    this.isReserved = false,
   });
 
+  Product copyWith({bool? isReserved}) {
+    return Product(
+      id: id,
+      title: title,
+      description: description,
+      imageUrl: imageUrl,
+      price: price,
+      traderId: traderId,
+      tradeId: tradeId,
+      status: status,
+      itemState: itemState,
+      isReserved: isReserved ?? this.isReserved,
+    );
+  }
+
   @override
-  List<Object?> get props => [id, title, description, imageUrl, price, traderId, tradeId, status, itemState];
+  List<Object?> get props => [
+        id,
+        title,
+        description,
+        imageUrl,
+        price,
+        traderId,
+        tradeId,
+        status,
+        itemState,
+        isReserved,
+      ];
 }

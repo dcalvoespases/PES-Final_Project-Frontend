@@ -1,27 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
-
+import 'package:logger/logger.dart';
 import 'package:peskaos_front/Chats/controllers/chat_controller.dart';
+import 'package:peskaos_front/Chats/controllers/chats_controller.dart';
+import 'package:peskaos_front/Chats/entities/chat.dart';
 import 'package:peskaos_front/Chats/screens/chat_screen.dart';
 import 'package:peskaos_front/Chats/services/chat_service.dart';
-import 'package:peskaos_front/Chats/entities/chat.dart';
-import 'package:peskaos_front/Chats/controllers/chats_controller.dart';
-import 'package:peskaos_front/l10n/app_localizations.dart';
-import 'package:peskaos_front/session_manager.dart';
 import 'package:peskaos_front/core/services/connectivity_controller.dart';
+import 'package:peskaos_front/features/authentication/presentation/pages/login_page.dart';
+import 'package:peskaos_front/features/eco_trader/data/trade_service.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 import 'package:peskaos_front/perfil_usuari/screen/perfil_usuari.dart';
+import 'package:peskaos_front/session_manager.dart';
+import 'package:provider/provider.dart';
+
 import '../../data/posts_service.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/trader_user.dart';
 import 'product_create_screen.dart';
+
 
 /// Pantalla de detalle de producto (placeholder)
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
   final TraderUser trader;
 
-  const ProductDetailScreen({
+  ProductDetailScreen({
     required this.product,
     required this.trader,
     super.key,
@@ -36,11 +40,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   bool _deleting = false;
   String _currentUserId = '';
   String _itemState = 'new';
+  late Product _product;
 
   @override
   void initState() {
     super.initState();
     _itemState = widget.product.itemState;
+    _product = widget.product;
     debugPrint('📱 ProductDetailScreen.initState:');
     debugPrint('   - Product ID: ${widget.product.id}');
     debugPrint('   - Product Title: ${widget.product.title}');
@@ -53,10 +59,103 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     _checkOwnership();
   }
 
-  void _onTradePressed() {
-    // Intencionadamente vacío
+  Future<void> _onTradePressed() async {
+    // 0️⃣ Si ya está reservado, no mostrar nada
+    if (_product.isReserved) return;
+
+    // 1️⃣ Comprobar login
+    if (!SessionManager.isLoggedIn) {
+      if (!mounted) return;
+
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(AppLocalizations.of(ctx)!.loginRequired),
+          content: Text(AppLocalizations.of(ctx)!.loginToTradeProduct),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(AppLocalizations.of(ctx)!.cancel),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                );
+              },
+              child: Text(AppLocalizations.of(ctx)!.login),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    // 2️⃣ Comprobar EcoPoints
+    final hasPoints = await _hasEnoughEcoPoints(_product.price ?? 0);
+    if (!hasPoints) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.notEnoughEcoPoints)),
+      );
+      return;
+    }
+
+    // 3️⃣ Mostrar loading
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+
+    try {
+      // 4️⃣ Llamada al backend
+      final tradeService = TradeService();
+      final reservation = await tradeService.createReservation(tradeId: widget.product.id);
+
+      if (!mounted) return;
+      Navigator.of(context).pop(); // cerrar loading
+
+      // 5️⃣ Marcar producto como reservado
+      setState(() {
+          _product = _product.copyWith(isReserved: true);
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.reservationSuccess)),
+      );
+
+      // 6️⃣ Volver a la pantalla anterior
+      Navigator.of(context).pop(true);
+    } catch (e, st) {
+      if (!mounted) return;
+      Navigator.of(context).pop(); // cerrar loading
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.serverProblemTryAgain)),
+      );
+      final Logger _logger = Logger();
+      _logger.e(
+        'Error en createReservation', 
+        error: e, 
+        stackTrace: st,
+      );
+
+    }
   }
 
+  /// Validación de EcoPoints
+  Future<bool> _hasEnoughEcoPoints(int price) async {
+    try {
+      final points = await TradeService().getUserEcoPoints();
+      return points >= price;
+    } catch (e) {
+      debugPrint('Error obteniendo EcoPoints: $e');
+      return false; // En caso de error, consideramos que no hay suficientes
+    }
+  }
+
+  
   Color _itemStateColor(String state) {
     switch (state) {
       case 'little_used':

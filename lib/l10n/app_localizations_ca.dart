@@ -354,6 +354,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'Només usuaris registrats poden crear productes.';
 
   @override
+  String get loginToTradeProduct =>
+      'Només usuaris registrats poden intercanviar productes.';
+
+  @override
   String get productCreated => 'Producte creat';
 
   @override
@@ -1152,4 +1156,14 @@ class AppLocalizationsCa extends AppLocalizations {
   String confirmStatusChangeMessage(Object status) {
     return 'Estàs segur que vols canviar l\'estat a $status?';
   }
+
+  @override
+  String get tradeButton => 'Intercanviar';
+
+  @override
+  String get notEnoughEcoPoints =>
+      'No tens prou EcoPoints per a aquest producte.';
+
+  @override
+  String get reservationSuccess => 'Producte reservat correctament.';
 }
