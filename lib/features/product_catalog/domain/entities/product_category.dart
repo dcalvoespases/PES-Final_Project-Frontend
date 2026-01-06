@@ -6,6 +6,7 @@ class ProductCategory extends Equatable {
   final String containerType;
   final String? description;
   final String? iconUrl;
+  final String? imageUrl;
   final List<String> examples;
 
   const ProductCategory({
@@ -14,9 +15,10 @@ class ProductCategory extends Equatable {
     required this.containerType,
     this.description,
     this.iconUrl,
+    this.imageUrl,
     required this.examples,
   });
 
   @override
-  List<Object?> get props => [id, name, containerType, description, iconUrl, examples];
+  List<Object?> get props => [id, name, containerType, description, iconUrl, imageUrl, examples];
 }
