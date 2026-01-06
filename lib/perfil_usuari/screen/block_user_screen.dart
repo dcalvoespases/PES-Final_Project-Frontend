@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
-
-import '../controllers/user_actions_controller.dart';
+import '../services/block_user_service.dart';
 
 enum BlockReason {
   harassment,
@@ -10,6 +8,23 @@ enum BlockReason {
   inappropriateContent,
   unwantedContact,
   other,
+}
+
+extension BlockReasonX on BlockReason {
+  String get apiValue {
+    switch (this) {
+      case BlockReason.harassment:
+        return 'harassment';
+      case BlockReason.spam:
+        return 'spam';
+      case BlockReason.inappropriateContent:
+        return 'inappropriate_content';
+      case BlockReason.unwantedContact:
+        return 'unwanted_contact';
+      case BlockReason.other:
+        return 'other';
+    }
+  }
 }
 
 class BlockUserScreen extends StatefulWidget {
@@ -23,39 +38,47 @@ class BlockUserScreen extends StatefulWidget {
 
 class _BlockUserScreenState extends State<BlockUserScreen> {
   BlockReason? _selectedReason;
+  final BlockUserService _blockService = BlockUserService();
+  bool _isSubmitting = false;
 
   Future<void> _submitBlock() async {
     final l10n = AppLocalizations.of(context)!;
-    final controller = context.read<UserActionsController>();
 
     if (_selectedReason == null) {
       _showError(l10n.blockReasonRequired);
       return;
     }
 
-    final confirmed = await _showBlockConfirmationDialog(l10n);
+    final confirmed = await _showBlockConfirmationDialog();
     if (!confirmed) return;
 
-    await controller.blockUser(userId: widget.userId, l10n: l10n);
+    setState(() => _isSubmitting = true);
 
-    if (!mounted) return;
+    try {
+      await _blockService.blockUser(
+        userId: widget.userId,
+      );
 
-    if (controller.error != null) {
-      _showError(controller.error!);
-      return;
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.userBlockedMessage),
+          backgroundColor: Colors.red,
+        ),
+      );
+
+      Navigator.pop(context);
+    } catch (_) {
+      _showError(l10n.genericErrorMessage);
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
     }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.userBlockedMessage),
-        backgroundColor: Colors.red,
-      ),
-    );
-
-    Navigator.pop(context);
   }
 
-  Future<bool> _showBlockConfirmationDialog(AppLocalizations l10n) async {
+  Future<bool> _showBlockConfirmationDialog() async {
+    final l10n = AppLocalizations.of(context)!;
+
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -93,7 +116,6 @@ class _BlockUserScreenState extends State<BlockUserScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final controller = context.watch<UserActionsController>();
 
     return Scaffold(
       appBar: AppBar(
@@ -110,17 +132,11 @@ class _BlockUserScreenState extends State<BlockUserScreen> {
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
-              _buildRadio(l10n.blockReasonHarassment, BlockReason.harassment),
-              _buildRadio(l10n.blockReasonSpam, BlockReason.spam),
-              _buildRadio(
-                l10n.blockReasonInappropriateContent,
-                BlockReason.inappropriateContent,
-              ),
-              _buildRadio(
-                l10n.blockReasonUnwantedContact,
-                BlockReason.unwantedContact,
-              ),
-              _buildRadio(l10n.blockReasonOther, BlockReason.other),
+              _buildRadioTile(reason: BlockReason.harassment, label: l10n.blockReasonHarassment),
+              _buildRadioTile(reason: BlockReason.spam, label: l10n.blockReasonSpam),
+              _buildRadioTile(reason: BlockReason.inappropriateContent, label: l10n.blockReasonInappropriateContent),
+              _buildRadioTile(reason: BlockReason.unwantedContact, label: l10n.blockReasonUnwantedContact),
+              _buildRadioTile(reason: BlockReason.other, label: l10n.blockReasonOther),
               const SizedBox(height: 24),
               Text(
                 l10n.blockLegalNotice,
@@ -130,12 +146,12 @@ class _BlockUserScreenState extends State<BlockUserScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: controller.isLoading ? null : _submitBlock,
+                  onPressed: _isSubmitting ? null : _submitBlock,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  child: controller.isLoading
+                  child: _isSubmitting
                       ? const SizedBox(
                           height: 22,
                           width: 22,
@@ -154,11 +170,11 @@ class _BlockUserScreenState extends State<BlockUserScreen> {
     );
   }
 
-  Widget _buildRadio(String label, BlockReason reason) {
+  Widget _buildRadioTile({required BlockReason reason, required String label}) {
     return RadioListTile<BlockReason>(
       value: reason,
       groupValue: _selectedReason,
-      onChanged: (value) => setState(() => _selectedReason = value),
+      onChanged: _isSubmitting ? null : (value) => setState(() => _selectedReason = value),
       title: Text(label),
       dense: true,
     );

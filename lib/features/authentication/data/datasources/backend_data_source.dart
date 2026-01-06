@@ -125,10 +125,28 @@ class BackendDataSourceImpl implements BackendDataSource {
       print('🔵 Response Body: ${response.body}');
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> jsonData = jsonDecode(response.body);
-        
+        final decoded = jsonDecode(response.body);
+
+        // El backend suele envolver la respuesta en { success, data }
+        Map<String, dynamic>? profile;
+        if (decoded is Map<String, dynamic>) {
+          if (decoded['data'] is Map<String, dynamic>) {
+            profile = Map<String, dynamic>.from(decoded['data'] as Map);
+          } else if (decoded['user'] is Map<String, dynamic>) {
+            profile = Map<String, dynamic>.from(decoded['user'] as Map);
+          } else {
+            profile = Map<String, dynamic>.from(decoded);
+          }
+        }
+
+        if (profile == null) {
+          print('❌ Estructura inesperada en /me: ${response.body}');
+          throw ServerException('Formato de perfil inválido');
+        }
+
         print('✅ Perfil obtenido exitosamente');
-        return UserModel.fromJson(jsonData);
+        print('   Rol: ${profile['role']}');
+        return UserModel.fromJson(profile);
       } else if (response.statusCode == 401) {
         print('❌ Token JWT inválido o expirado');
         throw AuthenticationException('Sesión expirada. Por favor, inicia sesión nuevamente.');

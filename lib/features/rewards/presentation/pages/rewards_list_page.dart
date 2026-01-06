@@ -16,6 +16,9 @@ class RewardsListPage extends StatefulWidget {
 }
 
 class _RewardsListPageState extends State<RewardsListPage> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
   @override
   void initState() {
     super.initState();
@@ -31,6 +34,67 @@ class _RewardsListPageState extends State<RewardsListPage> {
         // If no bloc is provided or it's already closed, skip adding event.
       }
     });
+
+    _searchController.addListener(() {
+      setState(() {
+        _searchQuery = _searchController.text.trim();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _applySearch(String query) {
+    setState(() {
+      _searchQuery = query.trim();
+    });
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    _applySearch('');
+  }
+
+  void _showSearchDialog() {
+    final controller = TextEditingController(text: _searchQuery);
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(AppLocalizations.of(context)!.searchUsers),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(
+            hintText: AppLocalizations.of(context)!.searchHint,
+            border: const OutlineInputBorder(),
+            prefixIcon: const Icon(Icons.search),
+          ),
+          autofocus: true,
+          textInputAction: TextInputAction.search,
+          onSubmitted: (value) {
+            _applySearch(value);
+            Navigator.pop(dialogContext);
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(AppLocalizations.of(context)!.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              _applySearch(controller.text);
+              Navigator.pop(dialogContext);
+            },
+            child: Text(AppLocalizations.of(context)!.searchHint),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -53,24 +117,42 @@ class _RewardsListPageState extends State<RewardsListPage> {
             fontWeight: FontWeight.w700,
           ),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search, color: Colors.black87),
+            onPressed: _showSearchDialog,
+            tooltip: AppLocalizations.of(context)!.searchUsers,
+          ),
+        ],
       ),
       body: SafeArea(
         child: Column(
           children: [
-            // Subtitle / intro under app bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Redeem your EcoPoints for amazing rewards',
-                  style: GoogleFonts.montserrat(
-                    fontSize: 14,
-                    color: Colors.black54,
-                  ),
+            if (_searchQuery.isNotEmpty)
+              Container(
+                width: double.infinity,
+                color: Colors.grey[100],
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    Text(
+                      '${AppLocalizations.of(context)!.searchUsers}: "$_searchQuery"',
+                      style: GoogleFonts.montserrat(color: Colors.black87, fontSize: 14),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: _clearSearch,
+                      child: Text(
+                        AppLocalizations.of(context)!.clear,
+                        style: GoogleFonts.montserrat(
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
 
             // Grid de recompensas
             Expanded(
@@ -83,12 +165,23 @@ class _RewardsListPageState extends State<RewardsListPage> {
                       ),
                     );
                   } else if (state is RewardsLoaded) {
+                    final q = _searchQuery.toLowerCase();
+                    final filteredRewards = q.isEmpty
+                        ? state.rewards
+                        : state.rewards.where((reward) {
+                            final owner = reward.institutionName ?? '';
+                            final ownerMatch = owner.toLowerCase().contains(q);
+                            final titleMatch = reward.name.toLowerCase().contains(q);
+                            return ownerMatch || titleMatch;
+                          }).toList();
+
                     return RewardGridWidget(
-                      rewards: state.rewards,
+                      rewards: filteredRewards,
                       onRewardTap: (reward) {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (_) => RewardDetailPage(reward: reward),
+                            builder: (context) =>
+                                RewardDetailPage(reward: reward),
                           ),
                         );
                       },
@@ -104,9 +197,9 @@ class _RewardsListPageState extends State<RewardsListPage> {
                             color: Colors.red[300],
                           ),
                           const SizedBox(height: 16),
-                          const Text(
-                            'Error loading rewards',
-                            style: TextStyle(
+                          Text(
+                            AppLocalizations.of(context)!.genericErrorMessage,
+                            style: const TextStyle(
                               color: Colors.black87,
                               fontSize: 16,
                             ),
@@ -130,7 +223,7 @@ class _RewardsListPageState extends State<RewardsListPage> {
                               backgroundColor: const Color(0xFF4E8138),
                             ),
                             child: Text(
-                              'Retry',
+                              AppLocalizations.of(context)!.retry,
                               style: GoogleFonts.montserrat(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,

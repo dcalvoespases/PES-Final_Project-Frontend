@@ -7,81 +7,116 @@ class RewardModel extends Reward {
     required super.description,
     required super.ecoPoints,
     required super.imageUrls,
+    super.content,
+    super.available,
     super.category,
     super.rating,
+    super.institutionName,
+    super.institutionId,
+    super.state,
+    super.publishedAt,
   });
 
   factory RewardModel.fromJson(Map<String, dynamic> json) {
-    // IDs posibles
-    final id = (json['id'] ?? json['_id'] ?? json['publication_id'] ?? '').toString();
+    final rewardData = json['reward'] as Map<String, dynamic>?;
 
-    // Nombre/título
-    final name = (json['name'] ?? json['title'] ?? json['rewardName'] ?? '').toString();
-
-    // Descripción
-    final description = (json['description'] ?? json['detail'] ?? json['body'] ?? '').toString();
-
-    // Puntos/price
-    int ecoPoints = 0;
-    final pointsSources = [
-      json['ecoPoints'],
-      json['points'],
-      json['price'],
-      json['points_price'],
-      json['cost'],
-      json['rewardPoints'],
-    ];
-    for (final src in pointsSources) {
-      if (src == null) continue;
-      if (src is int) {
-        ecoPoints = src;
-        break;
+    // Imagen principal: publication_media puede ser lista u objeto
+    final media = json['publication_media'];
+    final List<String> mediaUrls = [];
+    if (media is List) {
+      for (final item in media) {
+        if (item is Map && item['media_url'] != null) {
+          mediaUrls.add(item['media_url'].toString());
+        }
       }
-      final parsed = int.tryParse(src.toString());
-      if (parsed != null) {
-        ecoPoints = parsed;
-        break;
-      }
+    } else if (media is Map && media['media_url'] != null) {
+      mediaUrls.add(media['media_url'].toString());
     }
 
-    // Imágenes: imageUrls o publication_media[*].media_url
-    List<String> imageUrls = [];
-    if (json['imageUrls'] is List) {
-      imageUrls = List<String>.from(json['imageUrls'].map((e) => e.toString()));
-    } else if (json['publication_media'] is List) {
-      imageUrls = (json['publication_media'] as List)
-          .map((e) => (e is Map && e['media_url'] != null) ? e['media_url'].toString() : null)
-          .whereType<String>()
-          .toList();
-    } else if (json['media_url'] != null) {
-      imageUrls = [json['media_url'].toString()];
+    final rawDescription = json['description']?.toString() ?? '';
+    final content = rewardData?['content']?.toString();
+    final safeDescription = rawDescription.isNotEmpty
+        ? rawDescription
+        : (content ?? '');
+
+    final pointsPrice =
+        rewardData?['points_price'] ??
+        json['pointsPrice'] ??
+        json['price'] ??
+        0;
+
+    String? institutionName;
+    String? institutionId;
+    if (json['institution'] is Map) {
+      final institution = json['institution'] as Map;
+      institutionName =
+          (institution['registered_user']?['name']) ??
+          (institution['name'])?.toString();
+      institutionId =
+          (institution['institution_id'] ??
+                  institution['id'] ??
+                  json['institution_id'])
+              ?.toString();
     }
 
-    // Categoría y rating
-    final category = json['category'] ?? json['type'];
-    final ratingNum = json['rating'] ?? json['avg_rating'] ?? json['averageRating'];
-    final rating = (ratingNum is num) ? ratingNum.toDouble() : double.tryParse(ratingNum?.toString() ?? '');
+    DateTime? publishedAt;
+    if (json['date'] != null) {
+      publishedAt = DateTime.tryParse(json['date'].toString());
+    }
 
     return RewardModel(
-      id: id,
-      name: name,
-      description: description,
-      ecoPoints: ecoPoints,
-      imageUrls: imageUrls,
-      category: category?.toString(),
-      rating: rating,
+      id: (json['publication_id'] ?? json['id'] ?? '').toString(),
+      name: (json['title'] ?? json['name'] ?? '').toString(),
+      description: safeDescription,
+      content: content,
+      ecoPoints: pointsPrice is num
+          ? pointsPrice.toInt()
+          : int.tryParse(pointsPrice.toString()) ?? 0,
+      imageUrls: mediaUrls.isNotEmpty
+          ? mediaUrls
+          : List<String>.from(json['imageUrls'] ?? []),
+      available: rewardData?['available'] as bool? ?? true,
+      category: json['category']?.toString(),
+      rating: (json['rating'] as num?)?.toDouble(),
+      institutionName: institutionName,
+      institutionId: institutionId,
+      state: json['publication_state']?.toString(),
+      publishedAt: publishedAt,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'name': name,
+      'title': name,
       'description': description,
+      'content': content,
       'ecoPoints': ecoPoints,
+      'available': available,
       'imageUrls': imageUrls,
       'category': category,
       'rating': rating,
+      'institutionName': institutionName,
+      'state': state,
+      'publishedAt': publishedAt?.toIso8601String(),
     };
+  }
+
+  Reward toEntity() {
+    return Reward(
+      id: id,
+      name: name,
+      description: description,
+      content: content,
+      ecoPoints: ecoPoints,
+      imageUrls: imageUrls,
+      available: available,
+      category: category,
+      rating: rating,
+      institutionName: institutionName,
+      institutionId: institutionId,
+      state: state,
+      publishedAt: publishedAt,
+    );
   }
 }

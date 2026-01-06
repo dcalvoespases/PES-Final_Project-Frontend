@@ -33,4 +33,20 @@ class RewardsRepositoryImpl implements RewardsRepository {
       return Left(ServerFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, Reward>> updateRewardAvailability(
+    String rewardId,
+    bool available,
+  ) async {
+    try {
+      final reward = await remoteDataSource.updateRewardAvailability(
+        rewardId,
+        available,
+      );
+      return Right(reward);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
 }

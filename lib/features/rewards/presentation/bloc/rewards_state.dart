@@ -42,3 +42,30 @@ class RewardsError extends RewardsState {
   @override
   List<Object> get props => [message];
 }
+
+class RewardUpdated extends RewardsState {
+  final Reward reward;
+
+  const RewardUpdated(this.reward);
+
+  @override
+  List<Object> get props => [reward];
+}
+
+class RewardDeleted extends RewardsState {
+  final String rewardId;
+
+  const RewardDeleted(this.rewardId);
+
+  @override
+  List<Object> get props => [rewardId];
+}
+
+class RewardAvailabilityUpdated extends RewardsState {
+  final Reward reward;
+
+  const RewardAvailabilityUpdated(this.reward);
+
+  @override
+  List<Object> get props => [reward];
+}

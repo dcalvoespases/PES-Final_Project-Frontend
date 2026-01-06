@@ -26,6 +26,7 @@ import 'features/authentication/presentation/pages/welcome_page.dart';
 import 'features/eco_trader/presentation/bloc/traders_bloc.dart';
 //BLoC imports
 import 'features/profile/presentation/bloc/profile_bloc.dart';
+import 'features/rewards/presentation/bloc/rewards_bloc.dart';
 import 'l10n/app_localizations.dart';
 import 'locale_controller.dart';
 import 'session_manager.dart';
@@ -58,7 +59,7 @@ void main() async {
   );
 
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  
+
   await dotenv.load(fileName: '.env');
   await di.init();
 
@@ -88,10 +89,12 @@ class MyApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider<AuthBloc>(
-          create: (context) => di.sl<AuthBloc>()..add(CheckAuthStatusRequested()),
+          create: (context) =>
+              di.sl<AuthBloc>()..add(CheckAuthStatusRequested()),
         ),
         BlocProvider<ProfileBloc>(create: (context) => di.sl<ProfileBloc>()),
         BlocProvider<TradersBloc>(create: (context) => di.sl<TradersBloc>()),
+        BlocProvider<RewardsBloc>(create: (context) => di.sl<RewardsBloc>()),
       ],
       child: MultiProvider(
         providers: [
@@ -112,10 +115,26 @@ class MyApp extends StatelessWidget {
                   SessionManager.login();
 
                   // Actualizar ChatService y ChatsController al loguearse
-                  final token = await di.sl<AuthLocalDataSource>().getCachedToken();
+                  final token = await di
+                      .sl<AuthLocalDataSource>()
+                      .getCachedToken();
                   if (token != null) {
                     ChatService.setToken(token.token);
                     
+                    // Sincronizar token con SessionManager para compatibilidad
+                    print('🔵 [main.dart] Sincronizando token con SessionManager...');
+                    print('   Token: ${token.token.substring(0, 30)}...');
+                    await SessionManager.saveToken(token.token);
+                    print('✅ Token sincronizado con SessionManager en main.dart');
+                    
+                    // Verificar que se guardó correctamente
+                    final verifyToken = await SessionManager.getToken();
+                    if (verifyToken != null) {
+                      print('✅ Verificación en main.dart: Token recuperado correctamente');
+                    } else {
+                      print('❌ Verificación en main.dart: No se pudo recuperar el token');
+                    }
+
                     // Registrar token de notificaciones al loguearse
                     final fcmToken = await NotificationService.getToken();
                     if (fcmToken != null) {
@@ -138,7 +157,8 @@ class MyApp extends StatelessWidget {
               },
               builder: (context, state) {
                 // Si ya estamos autenticados al montar el widget, asegurarnos de que el controlador tenga el usuario
-                if (state is Authenticated && context.read<ChatsController>().currentUser == null) {
+                if (state is Authenticated &&
+                    context.read<ChatsController>().currentUser == null) {
                   final chatUser = chat_user.User(
                     id: state.user.uid,
                     username: state.user.username,
@@ -156,7 +176,8 @@ class MyApp extends StatelessWidget {
                   navigatorKey: navigatorKey,
                   scaffoldMessengerKey: SnackbarService.messengerKey,
                   debugShowCheckedModeBanner: false,
-                  localizationsDelegates: AppLocalizations.localizationsDelegates,
+                  localizationsDelegates:
+                      AppLocalizations.localizationsDelegates,
                   supportedLocales: AppLocalizations.supportedLocales,
                   locale: locale, // Locale dinámico desde LocaleController
 
@@ -166,10 +187,7 @@ class MyApp extends StatelessWidget {
                   ),
                   builder: (context, child) {
                     return Stack(
-                      children: [
-                        child!,
-                        const ConnectivityBanner(),
-                      ],
+                      children: [child!, const ConnectivityBanner()],
                     );
                   },
                   home: const WelcomeScreen(),
@@ -229,7 +247,7 @@ class _ConnectivityBannerState extends State<ConnectivityBanner> {
     if (!isOnline && !_wasOffline) {
       _wasOffline = true;
       _showBanner(false);
-    } 
+    }
     // Detectar cambio de offline -> online
     else if (isOnline && _wasOffline) {
       _wasOffline = false;
@@ -238,8 +256,12 @@ class _ConnectivityBannerState extends State<ConnectivityBanner> {
 
     if (!_isVisible) return const SizedBox.shrink();
 
-    final Color backgroundColor = _isShowingOnline ? Colors.green[700]! : Colors.red[700]!;
-    final String message = _isShowingOnline ? 'Conexión restablecida' : 'Sin conexión a Internet';
+    final Color backgroundColor = _isShowingOnline
+        ? Colors.green[700]!
+        : Colors.red[700]!;
+    final String message = _isShowingOnline
+        ? 'Conexión restablecida'
+        : 'Sin conexión a Internet';
     final IconData icon = _isShowingOnline ? Icons.wifi : Icons.wifi_off;
 
     return Positioned(
@@ -257,7 +279,11 @@ class _ConnectivityBannerState extends State<ConnectivityBanner> {
               const SizedBox(width: 8),
               Text(
                 message,
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),

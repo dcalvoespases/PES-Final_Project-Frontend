@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../entities/user_review.dart';
 import '../entities/user_reviews_response.dart';
+import '../../session_manager.dart';
 
 class UserReviewsService {
   final String baseUrl;
@@ -12,7 +13,7 @@ class UserReviewsService {
       '$baseUrl/api/users/$userId/valorations/received',
     );
 
-    final res = await http.get(url);
+    final res = await SessionManager.getWithAuth(url.toString());
 
     if (res.statusCode != 200) {
       throw Exception('Error al obtener valoraciones');

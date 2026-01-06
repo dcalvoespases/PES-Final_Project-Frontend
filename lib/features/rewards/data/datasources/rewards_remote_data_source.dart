@@ -6,12 +6,31 @@ import '../models/reward_model.dart';
 abstract class RewardsRemoteDataSource {
   Future<List<RewardModel>> getRewards();
   Future<RewardModel> getRewardDetail(String rewardId);
+  Future<RewardModel> updateRewardAvailability(
+    String rewardId,
+    bool available,
+  );
 }
 
 class RewardsRemoteDataSourceImpl implements RewardsRemoteDataSource {
   final http.Client client;
   final String baseUrl;
   final AuthLocalDataSource authLocalDataSource;
+
+  List<dynamic> _extractList(dynamic payload) {
+    if (payload is List) return payload;
+    if (payload is Map && payload['data'] is List) return payload['data'];
+    if (payload is Map && payload['docs'] is List) return payload['docs'];
+    return [];
+  }
+
+  Map<String, dynamic>? _extractObject(dynamic payload) {
+    if (payload is Map && payload['data'] is Map) {
+      return Map<String, dynamic>.from(payload['data'] as Map);
+    }
+    if (payload is Map) return Map<String, dynamic>.from(payload);
+    return null;
+  }
 
   RewardsRemoteDataSourceImpl({
     required this.client,
@@ -36,14 +55,20 @@ class RewardsRemoteDataSourceImpl implements RewardsRemoteDataSource {
     );
 
     if (response.statusCode == 200) {
-      final Map<String, dynamic> data = jsonDecode(response.body);
-      if (data['success'] == true) {
-        final List<dynamic> rewardsJson = data['data'];
-        return rewardsJson.map((json) => RewardModel.fromJson(json)).toList();
-      }
-      throw Exception(data['message'] ?? 'Error al obtener recompensas');
+      final dynamic payload = jsonDecode(response.body);
+      final dynamic data = (payload is Map && payload.containsKey('data'))
+          ? payload['data']
+          : payload;
+
+      final rewardsJson = _extractList(data);
+      return rewardsJson
+          .whereType<Map<String, dynamic>>()
+          .map(RewardModel.fromJson)
+          .toList();
     } else {
-      throw Exception('Error del servidor: ${response.statusCode}');
+      throw Exception(
+        'Error del servidor (${response.statusCode}): ${response.body}',
+      );
     }
   }
 
@@ -55,15 +80,59 @@ class RewardsRemoteDataSourceImpl implements RewardsRemoteDataSource {
     );
 
     if (response.statusCode == 200) {
-      final Map<String, dynamic> data = jsonDecode(response.body);
-      if (data['success'] == true) {
-        return RewardModel.fromJson(data['data']);
+      final dynamic payload = jsonDecode(response.body);
+      final dynamic data = (payload is Map && payload.containsKey('data'))
+          ? payload['data']
+          : payload;
+
+      final object = _extractObject(data);
+      if (object != null) {
+        return RewardModel.fromJson(object);
       }
-      throw Exception(data['message'] ?? 'Error al obtener detalle de recompensa');
+      // Fallback a buscar en la lista si no viene objeto
+      final rewards = _extractList(
+        data,
+      ).whereType<Map<String, dynamic>>().map(RewardModel.fromJson).toList();
+      return rewards.firstWhere((r) => r.id == rewardId);
     } else {
       // Fallback a buscar en la lista si el endpoint no existe
       final rewards = await getRewards();
       return rewards.firstWhere((r) => r.id == rewardId);
+    }
+  }
+
+  @override
+  Future<RewardModel> updateRewardAvailability(
+    String rewardId,
+    bool available,
+  ) async {
+    final response = await client.patch(
+      Uri.parse('$baseUrl/api/publications/rewards/$rewardId/availability'),
+      headers: await _getHeaders(),
+      body: jsonEncode({'available': available}),
+    );
+
+    if (response.statusCode == 200) {
+      final dynamic payload = jsonDecode(response.body);
+      final dynamic data = (payload is Map && payload.containsKey('data'))
+          ? payload['data']
+          : payload;
+
+      final object = _extractObject(data);
+      if (object != null) {
+        return RewardModel.fromJson(object);
+      }
+      throw Exception('Respuesta inválida del servidor');
+    } else if (response.statusCode == 403) {
+      throw Exception(
+        'No tiene permisos para actualizar este reward. Solo el creador puede hacerlo.',
+      );
+    } else if (response.statusCode == 404) {
+      throw Exception('Reward no encontrado');
+    } else {
+      throw Exception(
+        'Error al actualizar disponibilidad (${response.statusCode}): ${response.body}',
+      );
     }
   }
 }
