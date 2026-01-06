@@ -12,6 +12,7 @@ class ProductCategoryModel extends ProductCategory {
     required super.containerType,
     super.description,
     super.iconUrl,
+    super.imageUrl,
     required super.examples,
   });
 
@@ -22,6 +23,7 @@ class ProductCategoryModel extends ProductCategory {
       containerType: json['container_type'] as String,
       description: json['description'] as String?,
       iconUrl: null, // La API no devuelve iconUrl
+      imageUrl: json['image_url'] as String?,
       examples: (json['keywords'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
@@ -38,6 +40,7 @@ class ProductCategoryModel extends ProductCategory {
       containerType: category.containerType,
       description: category.description,
       iconUrl: category.iconUrl,
+      imageUrl: category.imageUrl,
       examples: category.examples,
     );
   }
