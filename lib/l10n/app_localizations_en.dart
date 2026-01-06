@@ -663,6 +663,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activeProductsSectionTitle => 'Active products';
 
   @override
+  String get tradeHistoryTitle => 'Trade History';
+
+  @override
+  String get noCompletedTrades => 'No completed trades';
+
+  @override
+  String get noPendingTrades => 'No pending trades';
+
+  @override
+  String get noCancelledTrades => 'No cancelled trades';
+
+  @override
+  String get noTrades => 'No trades';
+
+  @override
+  String get unknownStatus => 'Unknown';
+
+  @override
+  String get rateTransaction => 'Rate trade';
+
+  @override
+  String get rateUser => 'Rate user';
+
+  @override
+  String get rating => 'Rating';
+
+  @override
+  String get comment => 'Comment';
+
+  @override
+  String get writeYourComment => 'Write your comment...';
+
+  @override
+  String get submit => 'Submit';
+
+  @override
+  String get valorationCreated => 'Rating submitted successfully';
+
+  @override
   String get errorLabel => 'Error';
 
   @override

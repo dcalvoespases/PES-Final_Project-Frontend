@@ -84,12 +84,17 @@ class UserProductsService {
       return UserProduct(
         id: item["publication_id"] ?? '',
         title: item["title"] ?? '',
+        description: item["description"],
         imageUrl: item["publication_media"] != null &&
                 item["publication_media"].isNotEmpty
             ? item["publication_media"][0]["media_url"]
             : null,
         price: item["trade"]?["points_price"]?.toDouble() ?? 0.0,
         isActive: isActive,
+        state: null,
+        confirmed: null,
+        reservationId: null,
+        reservationDate: null,
       );
     }).toList();
 
