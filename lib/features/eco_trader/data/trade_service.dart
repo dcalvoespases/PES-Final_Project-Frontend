@@ -79,7 +79,8 @@ class TradeService {
   /// Obtener EcoPoints del usuario actual
   Future<int> getUserEcoPoints() async {
     final token = await SessionManager.getToken();
-    if (token == null) {
+    if (token == null || token.isEmpty) {
+      _logger.w('Token de autenticación no disponible');
       throw Exception('No hay token de autenticación');
     }
 
@@ -92,25 +93,31 @@ class TradeService {
     try {
       final response = await http.get(url, headers: headers);
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-
-        if (data['success'] == true && data['data'] != null) {
-          final userData = Map<String, dynamic>.from(data['data']);
-          final points = userData['points'] ?? 0;
-          _logger.i('EcoPoints del usuario: $points');
-          return points;
-        } else {
-          _logger.w('Respuesta inesperada: ${response.body}');
-          throw Exception('No se pudo obtener puntos del usuario');
-        }
-      } else {
-        _logger.e('HTTP ${response.statusCode}: ${response.body}');
+      if (response.statusCode != 200) {
+        _logger.e('Error HTTP ${response.statusCode}: ${response.body}');
         throw Exception('Error en backend: ${response.statusCode}');
       }
+
+      final Map<String, dynamic> data = jsonDecode(response.body);
+      if (data['success'] != true || data['data'] == null) {
+        _logger.w('Respuesta inesperada del backend: ${response.body}');
+        throw Exception('No se pudo obtener los puntos del usuario');
+      }
+
+      final userData = Map<String, dynamic>.from(data['data']);
+
+      // Manejo seguro del campo points
+      final rawPoints = userData['points'] ?? 0;
+      final points = rawPoints is int
+          ? rawPoints
+          : int.tryParse(rawPoints.toString()) ?? 0;
+
+      _logger.i('EcoPoints del usuario obtenidos correctamente: $points');
+      return points;
     } catch (e, st) {
       _logger.e('Excepción en getUserEcoPoints: $e\n$st');
       rethrow;
     }
   }
+
 }

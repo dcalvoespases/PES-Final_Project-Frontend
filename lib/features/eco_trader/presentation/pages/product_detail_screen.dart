@@ -93,14 +93,41 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
 
     // 2️⃣ Comprobar EcoPoints
-    final hasPoints = await _hasEnoughEcoPoints(_product.price ?? 0);
-    if (!hasPoints) {
+    try {
+      final hasPoints = await _hasEnoughEcoPoints(_product.price ?? 0);
+
+      if (!hasPoints) {
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.notEnoughEcoPoints),
+          ),
+        );
+        return;
+      }
+    } on Exception catch (e) {
       if (!mounted) return;
+
+      String message;
+
+      final errorMsg = e.toString().toLowerCase();
+
+      if (errorMsg.contains('no hay token') || errorMsg.contains('authentication')) {
+        message = AppLocalizations.of(context)!.loginRequired;
+      } else if (errorMsg.contains('unknown_error') || errorMsg.contains('http') || errorMsg.contains('server')) {
+        message = AppLocalizations.of(context)!.serverProblemTryAgain;
+      } else {
+        message = AppLocalizations.of(context)!.notEnoughEcoPoints;
+      }
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.notEnoughEcoPoints)),
+        SnackBar(content: Text(message)),
       );
+
       return;
     }
+
 
     // 3️⃣ Mostrar loading
     showDialog(
@@ -149,11 +176,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     try {
       final points = await TradeService().getUserEcoPoints();
       return points >= price;
+    } on Exception catch (e) {
+      // Re-lanzamos la excepción para poder diferenciarla en el screen
+      throw e;
     } catch (e) {
-      debugPrint('Error obteniendo EcoPoints: $e');
-      return false; // En caso de error, consideramos que no hay suficientes
+      debugPrint('Error inesperado obteniendo EcoPoints: $e');
+      throw Exception('unknown_error');
     }
   }
+
 
   
   Color _itemStateColor(String state) {
