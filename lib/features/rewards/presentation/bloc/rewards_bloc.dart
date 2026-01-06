@@ -63,6 +63,8 @@ class RewardsBloc extends Bloc<RewardsEvent, RewardsState> {
         content: event.content,
         pointsPrice: event.pointsPrice,
         existingImageUrl: event.existingImageUrl,
+        imageFile: event.imageFile,
+        removeImage: event.removeImage,
       );
       emit(RewardUpdated(updatedReward.toEntity()));
     } catch (e) {

@@ -15,11 +15,18 @@ class SocketIOClient {
 
     final token = await SessionManager.getToken();
 
-    _socket = io.io(url, io.OptionBuilder()
+    // Enviar el token tanto en auth como en headers para mayor compatibilidad
+    final opts = io.OptionBuilder()
       .setTransports(['websocket'])
-      .setAuth({'token': token})
+      // Algunos servidores esperan Authorization dentro de auth; otros esperan 'token'
+      .setAuth({'Authorization': token != null ? 'Bearer ' + token : '', 'token': token})
+      // Pasar también como query para backends que leen desde la URL
+      .setQuery({'token': token ?? ''})
+      .setExtraHeaders({'Authorization': token != null ? 'Bearer ' + token : ''})
       .enableAutoConnect()
-      .build());
+      .build();
+
+    _socket = io.io(url, opts);
 
     _socket!.onConnect((_) {
       print('Connected to socket with ID: ${_socket!.id}');

@@ -29,6 +29,7 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
   File? _selectedImage;
   bool _isLoading = false;
   String _selectedItemState = 'New'; // Valores: New, Little_used, Widely_used, Bad_condition
+  bool _removeExistingImage = false;
 
   @override
   void initState() {
@@ -197,6 +198,7 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
           description: _descCtrl.text.trim(),
           pointsPrice: newPrice,
           imageFile: _selectedImage,
+          removeImage: _selectedImage == null && _removeExistingImage,
         );
 
         print('📦 Resultado de updateTradeContent:');
@@ -310,6 +312,26 @@ class _ProductCreateScreenState extends State<ProductCreateScreen> {
                             v!.isEmpty ? appLocalizations.enterTitle : null,
                       ),
                       const SizedBox(height: 20),
+                      if (widget.isEditing && _selectedImage == null) ...[
+                        Row(
+                          children: [
+                            Checkbox(
+                              value: _removeExistingImage,
+                              onChanged: (v) {
+                                setState(() => _removeExistingImage = v ?? false);
+                                if (_removeExistingImage) {
+                                  print('🗑️ [Log] Solicitado eliminar imagen actual del trade');
+                                }
+                              },
+                            ),
+                            Text(
+                              appLocalizations.deleteImage,
+                              style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                      ],
 
                       // --- DESCRIPCIÓN ---
                       Text(

@@ -97,6 +97,7 @@ class RewardsPublishService {
     required int pointsPrice,
     String? existingImageUrl,
     File? imageFile,
+    bool removeImage = false,
   }) async {
     final token = await _getToken();
     if (token == null) {
@@ -128,6 +129,12 @@ class RewardsPublishService {
       ..fields['description'] = description
       ..fields['content'] = content
       ..fields['pointsPrice'] = pointsPrice.toString();
+
+    // Señal para eliminar imagen existente si no se adjunta una nueva
+    if (imageFile == null && removeImage) {
+      debugPrint('   removeImage=true (sin nueva imagen)');
+      request.fields['removeImage'] = 'true';
+    }
 
     if (imageFile != null) {
       debugPrint('   adjuntando imagen: ${imageFile.path}');

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:equatable/equatable.dart';
 
 abstract class RewardsEvent extends Equatable {
@@ -27,6 +28,8 @@ class UpdateRewardEvent extends RewardsEvent {
   final String content;
   final int pointsPrice;
   final String? existingImageUrl;
+  final File? imageFile;
+  final bool removeImage;
 
   const UpdateRewardEvent({
     required this.rewardId,
@@ -35,6 +38,8 @@ class UpdateRewardEvent extends RewardsEvent {
     required this.content,
     required this.pointsPrice,
     this.existingImageUrl,
+    this.imageFile,
+    this.removeImage = false,
   });
 
   @override
@@ -45,6 +50,8 @@ class UpdateRewardEvent extends RewardsEvent {
     content,
     pointsPrice,
     existingImageUrl ?? '',
+    imageFile?.path ?? '',
+    removeImage,
   ];
 }
 

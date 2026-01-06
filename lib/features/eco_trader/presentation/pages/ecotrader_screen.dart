@@ -140,6 +140,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
       // Extraer avatarUrl de múltiples posibles campos
       String? avatarUrl =
+          data['profile_picture']?.toString() ??
           data['avatar_url']?.toString() ??
           data['avatarUrl']?.toString() ??
           data['picture']?.toString() ??
@@ -827,9 +828,9 @@ class _ProductCard extends StatelessWidget {
   Widget _buildProductImage() {
     debugPrint('🖼️ _ProductCard - Cargando imagen: ${product.imageUrl}');
 
-    // Si es un asset local
-    if (product.imageUrl.startsWith('assets/')) {
-      debugPrint('📁 Usando asset local para: ${product.title}');
+    // Si imageUrl es null o vacío, usar placeholder
+    if (product.imageUrl == null || product.imageUrl!.isEmpty) {
+      debugPrint('📁 Sin imagen, usando placeholder para: ${product.title}');
       return Image.asset(
         'assets/images/ecomap_logo.png',
         width: double.infinity,
@@ -837,9 +838,9 @@ class _ProductCard extends StatelessWidget {
       );
     }
 
-    // Si está vacío
-    if (product.imageUrl.isEmpty) {
-      debugPrint('📁 URL vacía, usando asset local para: ${product.title}');
+    // Si es un asset local
+    if (product.imageUrl!.startsWith('assets/')) {
+      debugPrint('📁 Usando asset local para: ${product.title}');
       return Image.asset(
         'assets/images/ecomap_logo.png',
         width: double.infinity,
@@ -850,7 +851,7 @@ class _ProductCard extends StatelessWidget {
     // Las imágenes del backend vienen como URLs de S3 o URLs externas
     debugPrint('🌐 Cargando desde red: ${product.imageUrl}');
     return Image.network(
-      product.imageUrl,
+      product.imageUrl!,
       width: double.infinity,
       fit: BoxFit.cover,
       loadingBuilder: (context, child, loadingProgress) {

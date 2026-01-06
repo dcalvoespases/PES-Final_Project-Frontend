@@ -30,6 +30,7 @@ class _RewardEditScreenState extends State<RewardEditScreen> {
   File? _image;
   int? _pointsPrice;
   bool _isSubmitting = false;
+  bool _removeExistingImage = false;
 
   static const List<int> _allowedPrices = [500, 1000, 2000, 5000];
 
@@ -108,6 +109,8 @@ class _RewardEditScreenState extends State<RewardEditScreen> {
         existingImageUrl: widget.reward.imageUrls.isNotEmpty
             ? widget.reward.imageUrls.first
             : null,
+        imageFile: _image,
+        removeImage: _image == null && _removeExistingImage,
       ),
     );
   }
@@ -287,6 +290,15 @@ class _RewardEditScreenState extends State<RewardEditScreen> {
                             ),
                           ),
                           const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Checkbox(
+                                value: _removeExistingImage,
+                                onChanged: (v) => setState(() => _removeExistingImage = v ?? false),
+                              ),
+                              Text(AppLocalizations.of(context)!.deleteImage),
+                            ],
+                          ),
                         ],
                         Row(
                           children: [

@@ -13,6 +13,7 @@ class Profile extends Equatable {
   final String? description;
   final String? language;
   final String? role;
+  final String? profilePicture;
 
   const Profile({
     required this.id,
@@ -24,6 +25,7 @@ class Profile extends Equatable {
     this.description,
     this.language,
     this.role,
+    this.profilePicture,
   });
 
   @override
@@ -40,6 +42,7 @@ class Profile extends Equatable {
         description,
         language,
         role,
+        profilePicture,
       ];
 
   Profile copyWith({
@@ -55,6 +58,7 @@ class Profile extends Equatable {
     String? description,
     String? language,
     String? role,
+    String? profilePicture,
   }) {
     return Profile(
       id: id ?? this.id,
@@ -69,6 +73,7 @@ class Profile extends Equatable {
       description: description ?? this.description,
       language: language ?? this.language,
       role: role ?? this.role,
+      profilePicture: profilePicture ?? this.profilePicture,
     );
   }
 }

@@ -1087,10 +1087,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     const double imageHeight = 250.0;
     final product = widget.product;
 
-    // Si es un asset o placeholder local
-    if (product.imageUrl.startsWith('assets/') ||
-        product.imageUrl.isEmpty ||
-        product.imageUrl.contains('via.placeholder.com')) {
+    // Si imageUrl es null, vacío, es un asset o placeholder local
+    if (product.imageUrl == null ||
+        product.imageUrl!.isEmpty ||
+        product.imageUrl!.startsWith('assets/') ||
+        product.imageUrl!.contains('via.placeholder.com')) {
       return Image.asset(
         'assets/images/ecomap_logo.png',
         width: double.infinity,
@@ -1102,7 +1103,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     // Las imágenes del backend vienen como URLs de S3
     return Image.network(
-      product.imageUrl,
+      product.imageUrl!,
       width: double.infinity,
       height: imageHeight,
       fit: BoxFit.cover,
