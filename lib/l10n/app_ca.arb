@@ -94,6 +94,7 @@
   "cannotConnectServer": "No s'ha pogut connectar amb el servidor.",
   "loginRequiredMessage": "Per obtenir totes les funcionalitats de EcoMap has d'iniciar sessió.",
   "serverProblemTryAgain": "Hi ha hagut un problema amb el servidor. Torna-ho a intentar més tard.",
+  "productNoLongerAvailable": "Aquest article ja no està disponible per a reserves.",
   "retry": "Reintentar",
   "recharge": "Recarregar",
   "help": "Ajuda",

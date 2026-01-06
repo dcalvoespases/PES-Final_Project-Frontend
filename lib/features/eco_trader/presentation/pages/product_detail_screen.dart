@@ -139,7 +139,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     try {
       // 4️⃣ Llamada al backend
       final tradeService = TradeService();
-      final reservation = await tradeService.createReservation(tradeId: widget.product.id);
+      
+      debugPrint('🔵 Obteniendo trade_id desde la publicación:');
+      debugPrint('   - Publication ID: ${widget.product.id}');
+      
+      // Primero obtener el trade_id real desde la publicación
+      String tradeIdToUse;
+      if (widget.product.tradeId != null && widget.product.tradeId!.isNotEmpty) {
+        tradeIdToUse = widget.product.tradeId!;
+        debugPrint('   - Usando tradeId del producto: $tradeIdToUse');
+      } else {
+        // Si no tiene tradeId, obtenerlo desde el backend
+        tradeIdToUse = await tradeService.getTradeIdFromPublication(widget.product.id);
+        debugPrint('   - TradeId obtenido del backend: $tradeIdToUse');
+      }
+      
+      debugPrint('🟢 Creando reserva con trade_id: $tradeIdToUse');
+      final reservation = await tradeService.createReservation(tradeId: tradeIdToUse);
 
       if (!mounted) return;
       Navigator.of(context).pop(); // cerrar loading
@@ -158,16 +174,35 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     } catch (e, st) {
       if (!mounted) return;
       Navigator.of(context).pop(); // cerrar loading
+      
+      // Determinar el mensaje de error específico
+      String errorMessage;
+      final errorString = e.toString().toLowerCase();
+      
+      if (errorString.contains('ya no está disponible') || 
+          errorString.contains('item_not_available') ||
+          errorString.contains('409')) {
+        errorMessage = AppLocalizations.of(context)!.productNoLongerAvailable;
+      } else if (errorString.contains('no hay token') || 
+                 errorString.contains('authentication')) {
+        errorMessage = AppLocalizations.of(context)!.loginRequired;
+      } else {
+        errorMessage = AppLocalizations.of(context)!.serverProblemTryAgain;
+      }
+      
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.serverProblemTryAgain)),
+        SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: Colors.red,
+        ),
       );
+      
       final Logger _logger = Logger();
       _logger.e(
         'Error en createReservation', 
         error: e, 
         stackTrace: st,
       );
-
     }
   }
 

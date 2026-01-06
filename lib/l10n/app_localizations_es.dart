@@ -300,6 +300,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ha habido un problema con el servidor. Inténtalo de nuevo más tarde.';
 
   @override
+  String get productNoLongerAvailable =>
+      'Este artículo ya no está disponible para reservas.';
+
+  @override
   String get retry => 'Reintentar';
 
   @override

@@ -53,6 +53,28 @@ class UserTradeHistoryService {
     }
   }
 
+  /// Obtiene las solicitudes recibidas en mis productos
+  /// Cuando alguien me solicita un producto mío, aparece aquí
+  /// Según swagger: GET /api/reservations (filtramos por trades donde soy el autor)
+  Future<List<UserProduct>> getReceivedRequests() async {
+    try {
+      final url = Uri.parse('$baseUrl/api/reservations');
+      final response = await SessionManager.getWithAuth(url.toString());
+
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body);
+        final List data = body['data'] ?? [];
+        
+        // Parseamos como reservas recibidas (donde yo soy el author del trade)
+        return data.map<UserProduct>((item) => _parseReceivedRequest(item)).toList();
+      }
+      return [];
+    } catch (e) {
+      print('Error al obtener solicitudes recibidas: $e');
+      return [];
+    }
+  }
+
   /// Obtiene los trades cancelados del usuario
   /// Según swagger: GET /api/publications/trades/status/cancelled
   Future<List<UserProduct>> getCancelledTrades() async {
@@ -73,6 +95,40 @@ class UserTradeHistoryService {
       print('Error al obtener trades cancelados: $e');
       return [];
     }
+  }
+
+  /// Parsea una solicitud recibida del backend a UserProduct
+  /// Una solicitud recibida es cuando alguien me solicita un producto mío
+  UserProduct _parseReceivedRequest(Map<String, dynamic> json) {
+    final trade = json['trade'] as Map<String, dynamic>? ?? {};
+    final publication = trade['publication'] as Map<String, dynamic>? ?? {};
+    final client = json['client'] as Map<String, dynamic>? ?? {};
+    
+    // Obtener imagen de publication_media
+    String imageUrl = 'assets/images/ecomap_logo.png';
+    try {
+      final media = publication['publication_media'];
+      if (media is List && media.isNotEmpty) {
+        imageUrl = media[0]['media_url'] ?? imageUrl;
+      } else if (media is Map) {
+        imageUrl = media['media_url'] ?? imageUrl;
+      }
+    } catch (_) {}
+
+    return UserProduct(
+      id: publication['publication_id']?.toString() ?? '',
+      title: publication['title']?.toString() ?? '',
+      description: publication['description']?.toString() ?? '',
+      imageUrl: imageUrl,
+      price: (trade['points_price'] ?? 0).toDouble(),
+      isActive: true,
+      state: _mapItemState(trade['item_state']?.toString() ?? 'new'),
+      confirmed: json['confirmed'] ?? false,
+      reservationId: json['reservation_id']?.toString(),
+      reservationDate: json['reservation_date']?.toString(),
+      clientName: client['name']?.toString() ?? 'Usuario',
+      clientId: client['uid']?.toString() ?? '',
+    );
   }
 
   /// Parsea una reserva del backend a UserProduct

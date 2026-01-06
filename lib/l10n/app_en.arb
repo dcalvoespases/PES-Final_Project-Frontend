@@ -94,6 +94,7 @@
   "cannotConnectServer": "Unable to connect to the server.",
   "loginRequiredMessage": "To access all features of EcoMap you must log in.",
   "serverProblemTryAgain": "There was a problem with the server. Please try again later.",
+  "productNoLongerAvailable": "This item is no longer available for reservation.",
   "retry": "Retry",
   "recharge": "Recharge",
   "help": "Help",

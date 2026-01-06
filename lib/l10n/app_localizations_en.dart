@@ -298,6 +298,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'There was a problem with the server. Please try again later.';
 
   @override
+  String get productNoLongerAvailable =>
+      'This item is no longer available for reservation.';
+
+  @override
   String get retry => 'Retry';
 
   @override

@@ -664,6 +664,12 @@ abstract class AppLocalizations {
   /// **'There was a problem with the server. Please try again later.'**
   String get serverProblemTryAgain;
 
+  /// No description provided for @productNoLongerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is no longer available for reservation.'**
+  String get productNoLongerAvailable;
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:

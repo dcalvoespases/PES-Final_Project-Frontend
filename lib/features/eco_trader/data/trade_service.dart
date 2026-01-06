@@ -37,6 +37,48 @@ class TradeService {
     return '${ApiConfig.baseUrl}/api';
   }
 
+  /// Obtener el trade_id de una publicación
+  Future<String> getTradeIdFromPublication(String publicationId) async {
+    final token = await SessionManager.getToken();
+    if (token == null) {
+      throw Exception('No hay token de autenticación');
+    }
+
+    final url = Uri.parse('${_baseUrl()}/publications/trades/$publicationId');
+    final headers = {
+      'Authorization': 'Bearer $token',
+      'Accept': 'application/json',
+    };
+
+    try {
+      final response = await http.get(url, headers: headers);
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['success'] == true && data['data'] != null) {
+          final publicationData = data['data'];
+          // Extraer trade_id del objeto trade
+          if (publicationData['trade'] != null) {
+            final tradeId = publicationData['trade']['trade_id'];
+            if (tradeId != null) {
+              _logger.i('Trade ID obtenido: $tradeId');
+              return tradeId.toString();
+            }
+          }
+          throw Exception('La publicación no tiene un trade asociado');
+        } else {
+          throw Exception('Respuesta inesperada del backend');
+        }
+      } else {
+        _logger.e('HTTP ${response.statusCode}: ${response.body}');
+        throw Exception('Error obteniendo trade: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      _logger.e('Error obteniendo trade_id: $e\n$st');
+      rethrow;
+    }
+  }
+
   /// Crear una nueva reserva para un trade
   Future<Reservation> createReservation({required String tradeId}) async {
     final token = await SessionManager.getToken();
@@ -44,13 +86,18 @@ class TradeService {
       throw Exception('No hay token de autenticación');
     }
 
-    final url = Uri.parse('$_baseUrl/reservations/create');
+    final url = Uri.parse('${_baseUrl()}/reservations/create');
     final headers = {
       'Authorization': 'Bearer $token',
       'Content-Type': 'application/json',
       'Accept': 'application/json',
     };
-    final body = jsonEncode({'tradeId': tradeId});
+    // El backend puede esperar publicationId en lugar de tradeId
+    // Enviamos ambos para mayor compatibilidad
+    final body = jsonEncode({
+      'tradeId': tradeId,
+      'publicationId': tradeId,
+    });
 
     try {
       final response = await http.post(url, headers: headers, body: body);
@@ -67,7 +114,8 @@ class TradeService {
         }
       } else {
         _logger.e('HTTP ${response.statusCode}: ${response.body}');
-        throw Exception('Error en backend: ${response.statusCode}');
+        final data = jsonDecode(response.body);
+        throw Exception(data['message'] ?? 'Error en backend: ${response.statusCode}');
       }
     } catch (e, st) {
       _logger.e('Excepción en createReservation: $e\n$st');
@@ -75,6 +123,72 @@ class TradeService {
     }
   }
 
+  /// Confirmar/aceptar una reserva existente
+  Future<Reservation> confirmReservation({required String reservationId}) async {
+    final token = await SessionManager.getToken();
+    if (token == null) {
+      throw Exception('No hay token de autenticación');
+    }
+
+    final url = Uri.parse('${_baseUrl()}/reservations/$reservationId');
+    final headers = {
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    };
+    final body = jsonEncode({'confirmed': true});
+
+    try {
+      final response = await http.patch(url, headers: headers, body: body);
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = jsonDecode(response.body);
+        if (data['success'] == true && data['data'] != null) {
+          final reservation = Reservation.fromJson(Map<String, dynamic>.from(data['data']));
+          _logger.i('Reserva confirmada: ${reservation.reservationId}');
+          return reservation;
+        } else {
+          throw Exception('Error confirmando reserva: ${data['message'] ?? 'Unknown error'}');
+        }
+      } else {
+        _logger.e('HTTP ${response.statusCode}: ${response.body}');
+        final data = jsonDecode(response.body);
+        throw Exception(data['message'] ?? 'Error en backend: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      _logger.e('Excepción en confirmReservation: $e\n$st');
+      rethrow;
+    }
+  }
+
+  /// Cancelar una reserva existente
+  Future<void> cancelReservation({required String reservationId}) async {
+    final token = await SessionManager.getToken();
+    if (token == null) {
+      throw Exception('No hay token de autenticación');
+    }
+
+    final url = Uri.parse('${_baseUrl()}/reservations/$reservationId/cancel');
+    final headers = {
+      'Authorization': 'Bearer $token',
+      'Accept': 'application/json',
+    };
+
+    try {
+      final response = await http.delete(url, headers: headers);
+
+      if (response.statusCode == 200) {
+        _logger.i('Reserva cancelada: $reservationId');
+      } else {
+        _logger.e('HTTP ${response.statusCode}: ${response.body}');
+        final data = jsonDecode(response.body);
+        throw Exception(data['message'] ?? 'Error en backend: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      _logger.e('Excepción en cancelReservation: $e\n$st');
+      rethrow;
+    }
+  }
 
   /// Obtener EcoPoints del usuario actual
   Future<int> getUserEcoPoints() async {
@@ -84,7 +198,7 @@ class TradeService {
       throw Exception('No hay token de autenticación');
     }
 
-    final url = Uri.parse('$_baseUrl/users/me');
+    final url = Uri.parse('${_baseUrl()}/users/me');
     final headers = {
       'Authorization': 'Bearer $token',
       'Accept': 'application/json',
