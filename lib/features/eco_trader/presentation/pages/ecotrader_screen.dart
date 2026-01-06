@@ -22,6 +22,7 @@ import '../bloc/traders_state.dart';
 import 'institution_rewards_screen.dart';
 import 'product_create_screen.dart';
 import 'product_detail_screen.dart';
+import 'reservations_screen.dart';
 
 class EcoTraderScreen extends StatefulWidget {
   const EcoTraderScreen({super.key});
@@ -207,6 +208,17 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                     create: (_) => di.sl<RewardsBloc>(),
                     child: const RewardsListPage(),
                   ),
+                ),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.bookmark, color: Colors.black),
+            tooltip: AppLocalizations.of(context)!.reservations, // Añadir texto en localizations
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const ReservationsScreen(),
                 ),
               );
             },
