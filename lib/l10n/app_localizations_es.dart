@@ -1017,7 +1017,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noRecyclingPoints => 'No hay puntos de reciclaje';
-    @override
+
+  @override
   String get tradeStatusTitle => 'Estado del producto';
 
   @override

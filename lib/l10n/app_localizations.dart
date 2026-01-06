@@ -2019,7 +2019,8 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No recycling points available'**
   String get noRecyclingPoints;
-    /// No description provided for @tradeStatusTitle.
+
+  /// No description provided for @tradeStatusTitle.
   ///
   /// In en, this message translates to:
   /// **'Product status'**
