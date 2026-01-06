@@ -684,6 +684,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get unknownStatus => 'Desconocido';
 
   @override
+  String get rateTransaction => 'Valorar intercambio';
+
+  @override
+  String get rateUser => 'Valorar usuario';
+
+  @override
+  String get rating => 'Puntuación';
+
+  @override
+  String get comment => 'Comentario';
+
+  @override
+  String get writeYourComment => 'Escribe tu comentario...';
+
+  @override
+  String get submit => 'Enviar';
+
+  @override
+  String get valorationCreated => 'Valoración enviada correctamente';
+
+  @override
   String get errorLabel => 'Error';
 
   @override

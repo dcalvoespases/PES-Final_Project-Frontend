@@ -223,6 +223,13 @@
   "noCancelledTrades": "No hi ha intercanvis cancel·lats",
   "noTrades": "No hi ha intercanvis",
   "unknownStatus": "Desconegut",
+  "rateTransaction": "Valorar intercanvi",
+  "rateUser": "Valorar usuari",
+  "rating": "Puntuació",
+  "comment": "Comentari",
+  "writeYourComment": "Escriu el teu comentari...",
+  "submit": "Enviar",
+  "valorationCreated": "Valoració enviada correctament",
 
   "errorLabel": "Error",
   "reportUserTitle": "Reportar usuari",

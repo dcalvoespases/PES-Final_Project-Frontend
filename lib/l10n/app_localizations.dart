@@ -1414,6 +1414,48 @@ abstract class AppLocalizations {
   /// **'Unknown'**
   String get unknownStatus;
 
+  /// No description provided for @rateTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate trade'**
+  String get rateTransaction;
+
+  /// No description provided for @rateUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate user'**
+  String get rateUser;
+
+  /// No description provided for @rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get rating;
+
+  /// No description provided for @comment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get comment;
+
+  /// No description provided for @writeYourComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your comment...'**
+  String get writeYourComment;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
+
+  /// No description provided for @valorationCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating submitted successfully'**
+  String get valorationCreated;
+
   /// No description provided for @errorLabel.
   ///
   /// In en, this message translates to:

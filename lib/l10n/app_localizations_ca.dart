@@ -685,6 +685,27 @@ class AppLocalizationsCa extends AppLocalizations {
   String get unknownStatus => 'Desconegut';
 
   @override
+  String get rateTransaction => 'Valorar intercanvi';
+
+  @override
+  String get rateUser => 'Valorar usuari';
+
+  @override
+  String get rating => 'Puntuació';
+
+  @override
+  String get comment => 'Comentari';
+
+  @override
+  String get writeYourComment => 'Escriu el teu comentari...';
+
+  @override
+  String get submit => 'Enviar';
+
+  @override
+  String get valorationCreated => 'Valoració enviada correctament';
+
+  @override
   String get errorLabel => 'Error';
 
   @override

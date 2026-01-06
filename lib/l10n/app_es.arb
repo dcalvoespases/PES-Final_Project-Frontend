@@ -223,6 +223,13 @@
   "noCancelledTrades": "No hay trades cancelados",
   "noTrades": "No hay trades",
   "unknownStatus": "Desconocido",
+  "rateTransaction": "Valorar intercambio",
+  "rateUser": "Valorar usuario",
+  "rating": "Puntuación",
+  "comment": "Comentario",
+  "writeYourComment": "Escribe tu comentario...",
+  "submit": "Enviar",
+  "valorationCreated": "Valoración enviada correctamente",
 
   "errorLabel": "Error",
   "reportUserTitle": "Reportar usuario",

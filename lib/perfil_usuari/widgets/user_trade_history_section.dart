@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
 
 import '../entities/user_product.dart';
+import 'create_valoration_dialog.dart';
 
 /// Widget que muestra el historial de trades del usuario con filtros
 class UserTradeHistorySection extends StatefulWidget {
@@ -334,6 +335,37 @@ class _UserTradeHistorySectionState extends State<UserTradeHistorySection> {
                         ],
                       ),
                     ],
+
+                    // Botón de valoración para trades completados
+                    if (_selectedFilter == 'completed' &&
+                        trade.reservationId != null) ...[
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => _showRatingDialog(trade, l10n),
+                          icon: const Icon(Icons.star_outline, size: 18),
+                          label: Text(
+                            l10n.rateUser,
+                            style: GoogleFonts.montserrat(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: primaryColor,
+                            side: BorderSide(color: primaryColor.withOpacity(0.6)),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -364,5 +396,21 @@ class _UserTradeHistorySectionState extends State<UserTradeHistorySection> {
     } catch (e) {
       return dateStr;
     }
+  }
+
+  void _showRatingDialog(UserProduct trade, AppLocalizations l10n) {
+    showDialog(
+      context: context,
+      builder: (context) => CreateValorationDialog(
+        reservationId: trade.reservationId!,
+        productTitle: trade.title,
+        onSuccess: () {
+          // Opcional: recargar historial o actualizar estado
+          setState(() {
+            // Podemos marcar el trade como valorado si agregamos esa propiedad
+          });
+        },
+      ),
+    );
   }
 }
