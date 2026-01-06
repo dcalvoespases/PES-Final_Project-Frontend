@@ -9,7 +9,8 @@ import 'package:peskaos_front/features/authentication/presentation/bloc/auth_sta
 import '../../data/events_service.dart';
 import '../../domain/entities/event.dart';
 import 'widgets/event_card.dart';
-import 'widgets/event_form_dialog.dart';
+import 'event_form_page.dart';
+import '../../../users/data/user_service.dart';
 
 class AdminEventsScreen extends StatefulWidget {
   const AdminEventsScreen({super.key});
@@ -20,6 +21,7 @@ class AdminEventsScreen extends StatefulWidget {
 
 class _AdminEventsScreenState extends State<AdminEventsScreen> {
   final EventsService _eventsService = EventsService();
+  final UserService _userService = const UserService();
   late Future<List<Event>> _eventsFuture;
   String _searchKeyword = '';
 
@@ -43,78 +45,86 @@ class _AdminEventsScreenState extends State<AdminEventsScreen> {
 
   void _createEvent() {
     final localizations = AppLocalizations.of(context)!;
-    
-    showDialog(
-      context: context,
-      builder: (context) => EventFormDialog(
-        onSave: (name, description, startDate, endDate, address, lat, lon, image) async {
-          try {
-            await _eventsService.createEvent(
-              name: name,
-              description: description,
-              startDate: startDate,
-              endDate: endDate,
-              address: address,
-              lat: lat,
-              lon: lon,
-              image: image,
-            );
-            if (mounted) {
-              snackbar_service.SnackbarService.showNotification(
-                title: localizations.success,
-                message: localizations.eventCreatedSuccess,
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EventFormPage(
+          onSave: (name, description, startDate, endDate, address, lat, lon, image) async {
+            try {
+              await _eventsService.createEvent(
+                name: name,
+                description: description,
+                startDate: startDate,
+                endDate: endDate,
+                address: address,
+                lat: lat,
+                lon: lon,
+                image: image,
               );
-              _refreshEvents();
+              if (mounted) {
+                snackbar_service.SnackbarService.showNotification(
+                  title: localizations.success,
+                  message: localizations.eventCreatedSuccess,
+                );
+                _refreshEvents();
+              }
+            } catch (e) {
+              if (mounted) {
+                final msg = e.toString().contains('INVALID_SESSION')
+                    ? 'Sesión inválida. Inicia sesión nuevamente.'
+                    : e.toString();
+                snackbar_service.SnackbarService.showNotification(
+                  title: localizations.error,
+                  message: '${localizations.errorCreatingEvent}: $msg',
+                );
+              }
             }
-          } catch (e) {
-            if (mounted) {
-              snackbar_service.SnackbarService.showNotification(
-                title: localizations.error,
-                message: '${localizations.errorCreatingEvent}: $e',
-              );
-            }
-          }
-        },
+          },
+        ),
       ),
     );
   }
 
   void _editEvent(Event event) {
     final localizations = AppLocalizations.of(context)!;
-    
-    showDialog(
-      context: context,
-      builder: (context) => EventFormDialog(
-        initialEvent: event,
-        onSave: (name, description, startDate, endDate, address, lat, lon, image) async {
-          try {
-            await _eventsService.updateEvent(
-              eventName: event.name,
-              name: name != event.name ? name : null,
-              description: description != event.description ? description : null,
-              startDate: startDate.compareTo(event.startDate) != 0 ? startDate : null,
-              endDate: endDate.compareTo(event.endDate) != 0 ? endDate : null,
-              address: address,
-              lat: lat,
-              lon: lon,
-              image: image,
-            );
-            if (mounted) {
-              snackbar_service.SnackbarService.showNotification(
-                title: localizations.success,
-                message: localizations.eventUpdatedSuccess,
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EventFormPage(
+          initialEvent: event,
+          onSave: (name, description, startDate, endDate, address, lat, lon, image) async {
+            try {
+              await _eventsService.updateEvent(
+                eventName: event.name,
+                name: name != event.name ? name : null,
+                description: description != event.description ? description : null,
+                startDate: startDate.compareTo(event.startDate) != 0 ? startDate : null,
+                endDate: endDate.compareTo(event.endDate) != 0 ? endDate : null,
+                address: address,
+                lat: lat,
+                lon: lon,
+                image: image,
               );
-              _refreshEvents();
+              if (mounted) {
+                snackbar_service.SnackbarService.showNotification(
+                  title: localizations.success,
+                  message: localizations.eventUpdatedSuccess,
+                );
+                _refreshEvents();
+              }
+            } catch (e) {
+              if (mounted) {
+                final msg = e.toString().contains('INVALID_SESSION')
+                    ? 'Sesión inválida. Inicia sesión nuevamente.'
+                    : e.toString();
+                snackbar_service.SnackbarService.showNotification(
+                  title: localizations.error,
+                  message: '${localizations.errorUpdatingEvent}: $msg',
+                );
+              }
             }
-          } catch (e) {
-            if (mounted) {
-              snackbar_service.SnackbarService.showNotification(
-                title: localizations.error,
-                message: '${localizations.errorUpdatingEvent}: $e',
-              );
-            }
-          }
-        },
+          },
+        ),
       ),
     );
   }
@@ -126,7 +136,7 @@ class _AdminEventsScreenState extends State<AdminEventsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(localizations.confirmDeletion),
-        content: Text(localizations.confirmDeleteEvent({})),
+        content: Text(localizations.confirmDeleteEvent(event.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -146,19 +156,52 @@ class _AdminEventsScreenState extends State<AdminEventsScreen> {
                 }
               } catch (e) {
                 if (mounted) {
+                  final msg = e.toString().contains('INVALID_SESSION')
+                      ? 'Sesión inválida. Inicia sesión nuevamente.'
+                      : e.toString();
                   snackbar_service.SnackbarService.showNotification(
                     title: localizations.error,
-                    message: '${localizations.errorDeletingEvent}: $e',
+                    message: '${localizations.errorDeletingEvent}: $msg',
                   );
                 }
               }
             },
-            child: Text(localizations.deleteEvent, style: const TextStyle(color: Colors.red)),
+            child: Text(localizations.delete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
     );
   }
+  /////////////////////Eliminar//////////////////
+
+  Future<void> _diagnoseRole() async {
+    try {
+      final me = await _userService.getMe();
+      final role = me['role'] ?? me['type'] ?? me['user_type'] ?? 'desconocido';
+      final extra = me.keys
+          .where((k) => ['role', 'type', 'user_type', 'email', 'username', 'id', 'uid'].contains(k))
+          .map((k) => '$k: ${me[k]}')
+          .join('\n');
+      if (!mounted) return;
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text('Diagnóstico de rol'),
+          content: Text('Rol (backend): $role\n$extra'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cerrar')),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Diagnóstico falló: $e')),
+      );
+    }
+  }
+
+  ///////////////////Eliminar////////////////////
 
   @override
   Widget build(BuildContext context) {
@@ -205,13 +248,24 @@ class _AdminEventsScreenState extends State<AdminEventsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 16),
-                Text(
-                  localizations.eventManagement,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        localizations.eventManagement,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Diagnóstico',
+                      icon: const Icon(Icons.info_outline, color: Colors.white),
+                      onPressed: _diagnoseRole,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
                 // Search bar
