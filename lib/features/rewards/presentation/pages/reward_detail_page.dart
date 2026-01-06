@@ -31,6 +31,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
   late AppLocalizations _l10n;
   bool _isAuthor = false;
   String? _currentUserId;
+  late bool _isAvailable;
 
   @override
   void initState() {
@@ -38,6 +39,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
     _pageController = PageController();
     _updateLocalizations();
     _checkIfAuthor();
+    _isAvailable = widget.reward.available;
   }
 
   Future<void> _checkIfAuthor() async {
@@ -140,6 +142,12 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(_l10n.rewardDeleted)),
           );
+        } else if (state is RewardAvailabilityUpdated &&
+            state.reward.id == widget.reward.id) {
+          // Actualizar el estado local cuando cambie la disponibilidad
+          setState(() {
+            _isAvailable = state.reward.available;
+          });
         } else if (state is RewardsError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message)),
@@ -311,7 +319,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                                     ),
                                     decoration: BoxDecoration(
                                       color:
-                                          (widget.reward.available
+                                          (_isAvailable
                                                   ? const Color(0xFF38A83F)
                                                   : Colors.red)
                                               .withOpacity(0.12),
@@ -320,23 +328,23 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                                     child: Row(
                                       children: [
                                         Icon(
-                                          widget.reward.available
+                                          _isAvailable
                                               ? Icons.check_circle
                                               : Icons.cancel,
                                           size: 16,
-                                          color: widget.reward.available
+                                          color: _isAvailable
                                               ? const Color(0xFF38A83F)
                                               : Colors.red,
                                         ),
                                         const SizedBox(width: 6),
                                         Text(
-                                          widget.reward.available
+                                          _isAvailable
                                               ? _l10n.available
                                               : _l10n.notAvailable,
                                           style: GoogleFonts.montserrat(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
-                                            color: widget.reward.available
+                                            color: _isAvailable
                                                 ? const Color(0xFF38A83F)
                                                 : Colors.red,
                                           ),
@@ -463,45 +471,31 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                               const SizedBox(height: 30),
                               // Widget para cambiar disponibilidad (solo para autores)
                               if (_isAuthor)
-                                BlocListener<RewardsBloc, RewardsState>(
-                                  listener: (context, state) {
-                                    if (state is RewardAvailabilityUpdated) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            state.reward.available
-                                                ? 'Reward activado'
-                                                : 'Reward desactivado',
-                                            style: GoogleFonts.montserrat(),
-                                          ),
-                                          backgroundColor:
-                                              const Color(0xFF38A83F),
+                                RewardAvailabilityToggleWidget(
+                                  rewardId: widget.reward.id,
+                                  currentAvailability: _isAvailable,
+                                  onSuccess: () {
+                                    // El widget ya maneja la actualización interna
+                                    // Solo mostramos un mensaje de confirmación
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Estado actualizado',
+                                          style: GoogleFonts.montserrat(),
                                         ),
-                                      );
-                                      // Actualizar el estado del reward
-                                      Future.delayed(
-                                        const Duration(milliseconds: 500),
-                                        () {
-                                          Navigator.pop(context, true);
-                                        },
-                                      );
-                                    }
+                                        backgroundColor: const Color(0xFF38A83F),
+                                        duration: const Duration(seconds: 1),
+                                      ),
+                                    );
                                   },
-                                  child: RewardAvailabilityToggleWidget(
-                                    rewardId: widget.reward.id,
-                                    currentAvailability:
-                                        widget.reward.available,
-                                    onError: (error) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(error),
-                                          backgroundColor: Colors.red,
-                                        ),
-                                      );
-                                    },
-                                  ),
+                                  onError: (error) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(error),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                  },
                                 ),
                               const SizedBox(height: 30),
                               Container(
@@ -555,21 +549,27 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton(
-                                  onPressed: () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          _l10n.redeemComingSoon,
-                                          style: GoogleFonts.montserrat(),
-                                        ),
-                                        backgroundColor: const Color(
-                                          0xFF38A83F,
-                                        ),
-                                      ),
-                                    );
-                                  },
+                                  onPressed: _isAvailable
+                                      ? () {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                _l10n.redeemComingSoon,
+                                                style: GoogleFonts.montserrat(),
+                                              ),
+                                              backgroundColor: const Color(
+                                                0xFF38A83F,
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      : null,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF38A83F),
+                                    backgroundColor: _isAvailable
+                                        ? const Color(0xFF38A83F)
+                                        : Colors.grey[400],
+                                    disabledBackgroundColor: Colors.grey[400],
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 16,
                                     ),
@@ -582,7 +582,9 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                                     style: GoogleFonts.montserrat(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
-                                      color: Colors.white,
+                                      color: _isAvailable
+                                          ? Colors.white
+                                          : Colors.grey[600],
                                     ),
                                   ),
                                 ),
