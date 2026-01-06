@@ -412,4 +412,4 @@
   "tradeStatusCancelledDescription": "The product is no longer available",
   "confirmStatusChange": "Change status?",
   "confirmStatusChangeMessage": "Are you sure you want to change the status to {status}?"
-}
+,  "events": "Events",  "searchEvents": "Search events...",  "noEventsAvailable": "No events available",  "eventManagement": "Event Management",  "createEvent": "Create event",  "editEvent": "Edit event",  "deleteEvent": "Delete",  "confirmDeletion": "Confirm deletion",  "confirmDeleteEvent": "Are you sure you want to delete the event \"{eventName}\"?",  "success": "Success",  "eventCreatedSuccess": "Event created successfully",  "eventUpdatedSuccess": "Event updated successfully",  "eventDeletedSuccess": "Event deleted successfully",  "errorCreatingEvent": "Error creating event",  "errorUpdatingEvent": "Error updating event",  "errorDeletingEvent": "Error deleting event",  "noPermission": "You don't have permission to access this screen",  "goBack": "Go back"}

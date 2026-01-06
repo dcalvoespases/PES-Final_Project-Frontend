@@ -1152,4 +1152,60 @@ class AppLocalizationsCa extends AppLocalizations {
   String confirmStatusChangeMessage(Object status) {
     return 'Estàs segur que vols canviar l\'estat a $status?';
   }
+
+  @override
+  String get events => 'Esdeveniments';
+
+  @override
+  String get searchEvents => 'Cercar esdeveniments';
+
+  @override
+  String get noEventsAvailable => 'No hi ha esdeveniments disponibles';
+
+  @override
+  String get eventManagement => 'Gestió d\'esdeveniments';
+
+  @override
+  String get createEvent => 'Crear esdeveniment';
+
+  @override
+  String get editEvent => 'Editar esdeveniment';
+
+  @override
+  String get deleteEvent => 'Eliminar esdeveniment';
+
+  @override
+  String get confirmDeletion => 'Confirmar eliminació';
+
+  @override
+  String confirmDeleteEvent(Object eventName) {
+    return 'Estàs segur que vols eliminar aquest esdeveniment?';
+  }
+
+  @override
+  String get success => 'Èxit';
+
+  @override
+  String get eventCreatedSuccess => 'Esdeveniment creat correctament';
+
+  @override
+  String get eventUpdatedSuccess => 'Esdeveniment actualitzat correctament';
+
+  @override
+  String get eventDeletedSuccess => 'Esdeveniment eliminat correctament';
+
+  @override
+  String get errorCreatingEvent => 'Error en crear l\'esdeveniment';
+
+  @override
+  String get errorUpdatingEvent => 'Error en actualitzar l\'esdeveniment';
+
+  @override
+  String get errorDeletingEvent => 'Error en eliminar l\'esdeveniment';
+
+  @override
+  String get noPermission => 'No tens permís per a aquesta acció';
+
+  @override
+  String get goBack => 'Tornar enrere';
 }

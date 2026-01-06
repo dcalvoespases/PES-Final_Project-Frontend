@@ -2271,6 +2271,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to change the status to {status}?'**
   String confirmStatusChangeMessage(Object status);
+
+  /// No description provided for @events.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get events;
+
+  /// No description provided for @searchEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Search events...'**
+  String get searchEvents;
+
+  /// No description provided for @noEventsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No events available'**
+  String get noEventsAvailable;
+
+  /// No description provided for @eventManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Event Management'**
+  String get eventManagement;
+
+  /// No description provided for @createEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Create event'**
+  String get createEvent;
+
+  /// No description provided for @editEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit event'**
+  String get editEvent;
+
+  /// No description provided for @deleteEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteEvent;
+
+  /// No description provided for @confirmDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm deletion'**
+  String get confirmDeletion;
+
+  /// No description provided for @confirmDeleteEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete the event \"{eventName}\"?'**
+  String confirmDeleteEvent(Object eventName);
+
+  /// No description provided for @success.
+  ///
+  /// In en, this message translates to:
+  /// **'Success'**
+  String get success;
+
+  /// No description provided for @eventCreatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Event created successfully'**
+  String get eventCreatedSuccess;
+
+  /// No description provided for @eventUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Event updated successfully'**
+  String get eventUpdatedSuccess;
+
+  /// No description provided for @eventDeletedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Event deleted successfully'**
+  String get eventDeletedSuccess;
+
+  /// No description provided for @errorCreatingEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Error creating event'**
+  String get errorCreatingEvent;
+
+  /// No description provided for @errorUpdatingEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Error updating event'**
+  String get errorUpdatingEvent;
+
+  /// No description provided for @errorDeletingEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Error deleting event'**
+  String get errorDeletingEvent;
+
+  /// No description provided for @noPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to access this screen'**
+  String get noPermission;
+
+  /// No description provided for @goBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get goBack;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:peskaos_front/nav_bar.dart';
 import 'package:peskaos_front/search_bar.dart';
+import 'package:peskaos_front/features/events/presentation/pages/client_events_screen.dart';
+import 'package:peskaos_front/features/events/presentation/pages/institution_events_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:peskaos_front/features/authentication/presentation/bloc/auth_bloc.dart';
+import 'package:peskaos_front/features/authentication/presentation/bloc/auth_state.dart';
 
 import 'home_controller.dart';
 import 'widgets/eco_site_panel.dart';
@@ -32,7 +37,7 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
         children: [
           // Barra superior
           _buildTopBar(),
-          
+
           // Contenido principal (mapa o lista)
           Expanded(
             child: Stack(
@@ -141,9 +146,9 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
               ],
             ),
           ),
-          
+
           const Spacer(),
-          
+
           // Botón de búsqueda
           IconButton(
             onPressed: _toggleSearchBar,
@@ -152,21 +157,44 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
               color: Colors.white,
             ),
             style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withOpacity(0.2),
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
             ),
           ),
-          
+
           const SizedBox(width: 8),
-          
+
+          // Botón de eventos
+          IconButton(
+            onPressed: () {
+              final authState = context.read<AuthBloc>().state;
+              final userRole = authState is Authenticated
+                  ? authState.user.role
+                  : null;
+              final isInstitution = userRole == 'institution';
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => isInstitution
+                      ? const InstitutionEventsScreen()
+                      : const ClientEventsScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.event, color: Colors.white),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+            ),
+          ),
+
+          const SizedBox(width: 8),
+
           // Botón de filtros
           IconButton(
             onPressed: () => openFilterPanel(context),
-            icon: const Icon(
-              Icons.filter_list,
-              color: Colors.white,
-            ),
+            icon: const Icon(Icons.filter_list, color: Colors.white),
             style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withOpacity(0.2),
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
             ),
           ),
         ],

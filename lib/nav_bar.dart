@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:peskaos_front/features/eco_scanner/presentation/pages/eco_scanner_screen.dart';
 import 'package:peskaos_front/features/profile/presentation/pages/no_log_profile_screen.dart';
 import 'package:peskaos_front/features/profile/presentation/pages/profile_screen.dart';
+import 'package:peskaos_front/features/events/presentation/pages/admin_events_screen.dart';
+import 'package:peskaos_front/features/events/presentation/pages/institution_events_screen.dart';
 
 import 'Chats/screens/chats_screen.dart';
 import 'Home/home_screen.dart';
@@ -22,6 +24,8 @@ class NavBar extends StatelessWidget {
     double size = 26,
   }) {
     final bool isSelected = currentScreen == screen;
+    final authState = context.read<AuthBloc>().state;
+    final userRole = authState is Authenticated ? authState.user.role : null;
 
     return GestureDetector(
       onTap: () {
@@ -39,11 +43,17 @@ class NavBar extends StatelessWidget {
           case 'home':
             targetScreen = const HomeScreen();
             break;
+          case 'events':
+            if (userRole == 'institution') {
+              targetScreen = const InstitutionEventsScreen();
+            } else {
+              targetScreen = const AdminEventsScreen();
+            }
+            break;
           case 'chats':
             targetScreen = const ChatsScreen();
             break;
           case 'profile':
-            final authState = context.read<AuthBloc>().state;
             if (authState is Authenticated) {
               targetScreen = const ProfileScreen();
             } else {
@@ -99,25 +109,32 @@ class NavBar extends StatelessWidget {
 
     final authState = context.watch<AuthBloc>().state;
     final userRole = authState is Authenticated ? authState.user.role : null;
+    final bool isAdmin = userRole == 'admin';
     final bool isInstitution = userRole == 'institution';
 
-    final destinations = isInstitution
-        ? [
-            {'icon': Icons.storefront, 'screen': 'trader', 'size': 28.0},
-            {'icon': Icons.map, 'screen': 'home', 'size': 30.0},
-            {'icon': Icons.person_outline, 'screen': 'profile', 'size': 26.0},
-          ]
-        : [
-            {'icon': Icons.qr_code_scanner, 'screen': 'scanner', 'size': 26.0},
-            {'icon': Icons.storefront, 'screen': 'trader', 'size': 26.0},
-            {'icon': Icons.map, 'screen': 'home', 'size': 30.0},
-            {
-              'icon': Icons.chat_bubble_outline,
-              'screen': 'chats',
-              'size': 26.0,
-            },
-            {'icon': Icons.person_outline, 'screen': 'profile', 'size': 26.0},
-          ];
+    final List<Map<String, dynamic>> destinations;
+
+    if (isAdmin) {
+      destinations = [
+        {'icon': Icons.event, 'screen': 'events', 'size': 26.0},
+        {'icon': Icons.map, 'screen': 'home', 'size': 30.0},
+        {'icon': Icons.person_outline, 'screen': 'profile', 'size': 26.0},
+      ];
+    } else if (isInstitution) {
+      destinations = [
+        {'icon': Icons.storefront, 'screen': 'trader', 'size': 26.0},
+        {'icon': Icons.map, 'screen': 'home', 'size': 30.0},
+        {'icon': Icons.person_outline, 'screen': 'profile', 'size': 26.0},
+      ];
+    } else {
+      destinations = [
+        {'icon': Icons.qr_code_scanner, 'screen': 'scanner', 'size': 26.0},
+        {'icon': Icons.storefront, 'screen': 'trader', 'size': 26.0},
+        {'icon': Icons.map, 'screen': 'home', 'size': 30.0},
+        {'icon': Icons.chat_bubble_outline, 'screen': 'chats', 'size': 26.0},
+        {'icon': Icons.person_outline, 'screen': 'profile', 'size': 26.0},
+      ];
+    }
 
     return Container(
       padding: EdgeInsets.only(

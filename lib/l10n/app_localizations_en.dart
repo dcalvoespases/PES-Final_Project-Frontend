@@ -1143,4 +1143,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String confirmStatusChangeMessage(Object status) {
     return 'Are you sure you want to change the status to $status?';
   }
+
+  @override
+  String get events => 'Events';
+
+  @override
+  String get searchEvents => 'Search events...';
+
+  @override
+  String get noEventsAvailable => 'No events available';
+
+  @override
+  String get eventManagement => 'Event Management';
+
+  @override
+  String get createEvent => 'Create event';
+
+  @override
+  String get editEvent => 'Edit event';
+
+  @override
+  String get deleteEvent => 'Delete';
+
+  @override
+  String get confirmDeletion => 'Confirm deletion';
+
+  @override
+  String confirmDeleteEvent(Object eventName) {
+    return 'Are you sure you want to delete the event \"$eventName\"?';
+  }
+
+  @override
+  String get success => 'Success';
+
+  @override
+  String get eventCreatedSuccess => 'Event created successfully';
+
+  @override
+  String get eventUpdatedSuccess => 'Event updated successfully';
+
+  @override
+  String get eventDeletedSuccess => 'Event deleted successfully';
+
+  @override
+  String get errorCreatingEvent => 'Error creating event';
+
+  @override
+  String get errorUpdatingEvent => 'Error updating event';
+
+  @override
+  String get errorDeletingEvent => 'Error deleting event';
+
+  @override
+  String get noPermission => 'You don\'t have permission to access this screen';
+
+  @override
+  String get goBack => 'Go back';
 }
