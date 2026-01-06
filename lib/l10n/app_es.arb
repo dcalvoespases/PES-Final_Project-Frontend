@@ -111,6 +111,7 @@
   "clear": "Limpiar",
   "loginRequired": "Necesitas iniciar sesión",
   "loginToCreateProduct": "Solo los usuarios registrados pueden crear productos.",
+  "loginToTradeProduct": "Solo los usuarios registrados pueden intercambiar productos.",
   "productCreated": "Producto creado",
   "createProd": "Crear producto",
   "createReward": "Crear recompensa",
@@ -426,5 +427,9 @@
   "tradeStatusCompletedDescription": "El intercambio se ha realizado",
   "tradeStatusCancelledDescription": "El producto ya no está disponible",
   "confirmStatusChange": "¿Cambiar estado?",
-  "confirmStatusChangeMessage": "¿Estás seguro de que quieres cambiar el estado a {status}?"
+  "confirmStatusChangeMessage": "¿Estás seguro de que quieres cambiar el estado a {status}?",
+
+  "tradeButton": "Intercambiar",
+  "notEnoughEcoPoints": "No tienes suficientes EcoPoints para este producto.",
+  "reservationSuccess": "Producto reservado correctamente."
 }

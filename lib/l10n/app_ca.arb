@@ -111,6 +111,7 @@
   "clear": "Netejar",
   "loginRequired": "Necessites iniciar sessió",
   "loginToCreateProduct": "Només usuaris registrats poden crear productes.",
+  "loginToTradeProduct": "Només usuaris registrats poden intercanviar productes.",
   "productCreated": "Producte creat",
   "createProd": "Crear producte",
   "createReward": "Crear recompensa",
@@ -425,5 +426,9 @@
   "tradeStatusCompletedDescription": "L'intercanvi s'ha realitzat",
   "tradeStatusCancelledDescription": "El producte ja no està disponible",
   "confirmStatusChange": "Canviar estat?",
-  "confirmStatusChangeMessage": "Estàs segur que vols canviar l'estat a {status}?"
+  "confirmStatusChangeMessage": "Estàs segur que vols canviar l'estat a {status}?",
+
+  "tradeButton": "Intercanviar",
+  "notEnoughEcoPoints": "No tens prou EcoPoints per a aquest producte.",
+  "reservationSuccess": "Producte reservat correctament."
 }

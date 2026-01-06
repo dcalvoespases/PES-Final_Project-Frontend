@@ -766,6 +766,12 @@ abstract class AppLocalizations {
   /// **'Only logged users can create products.'**
   String get loginToCreateProduct;
 
+  /// No description provided for @loginToTradeProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Only logged users can trade products.'**
+  String get loginToTradeProduct;
+
   /// No description provided for @productCreated.
   ///
   /// In en, this message translates to:
@@ -2349,6 +2355,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to change the status to {status}?'**
   String confirmStatusChangeMessage(Object status);
+
+  /// No description provided for @tradeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade'**
+  String get tradeButton;
+
+  /// No description provided for @notEnoughEcoPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have enough EcoPoints for this product.'**
+  String get notEnoughEcoPoints;
+
+  /// No description provided for @reservationSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Product reserved successfully.'**
+  String get reservationSuccess;
 }
 
 class _AppLocalizationsDelegate

@@ -350,6 +350,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginToCreateProduct => 'Only logged users can create products.';
 
   @override
+  String get loginToTradeProduct => 'Only logged users can trade products.';
+
+  @override
   String get productCreated => 'Created product';
 
   @override
@@ -1182,4 +1185,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String confirmStatusChangeMessage(Object status) {
     return 'Are you sure you want to change the status to $status?';
   }
+
+  @override
+  String get tradeButton => 'Trade';
+
+  @override
+  String get notEnoughEcoPoints =>
+      'You don\'t have enough EcoPoints for this product.';
+
+  @override
+  String get reservationSuccess => 'Product reserved successfully.';
 }
