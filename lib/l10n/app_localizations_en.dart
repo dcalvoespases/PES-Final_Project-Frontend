@@ -1226,4 +1226,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelReservation => 'Cancel';
+  String get confirmRedeem => 'Confirm Redeem';
+
+  @override
+  String get cost => 'Cost';
+
+  @override
+  String get yourPointsLabel => 'Your points';
+
+  @override
+  String get notEnoughPoints => 'Not enough points';
+
+  @override
+  String get redeemSuccess => 'Redeem successful!';
+
+  @override
+  String redeemSuccessMessage(Object rewardName) {
+    return 'You have successfully redeemed the reward:\n\"$rewardName\"';
+  }
+
+  @override
+  String get viewMyHistory => 'View my history';
+
+  @override
+  String get redeem => 'Redeem';
+
+  @override
+  String get costInEcoPoints => 'Cost in EcoPoints';
+
+  @override
+  String get redeemSuccessSnackBar => 'Reward redeemed successfully!';
+
+  @override
+  String get errorLoadingRewards => 'Error loading rewards';
+
+
+  @override
+  String get redeemIntro => 'Redeem your EcoPoints for amazing rewards';
+
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get redeemReward => 'Redeem Reward';
+
+  @override
+  String get alreadyRedeemed => 'Already redeemed';
+
+  @override
+  String get transactionTypeEarn => 'Earned';
+
+  @override
+  String get transactionTypeSpend => 'Spent';
+
+  @override
+  String get transactionSourceSale => 'Sale';
+
+  @override
+  String get transactionSourceRecycle => 'Recycling';
+
+  @override
+  String get transactionSourceRedeem => 'Redeem';
+
+  @override
+  String get transactionSourceReward => 'Reward';
+
+  @override
+  String get rewardPrefix => 'Reward: ';
 }

@@ -12,18 +12,6 @@ class RewardsBloc extends Bloc<RewardsEvent, RewardsState> {
   final GetRewardDetailUseCase getRewardDetailUseCase;
   final UpdateRewardAvailabilityUseCase updateRewardAvailabilityUseCase;
   final RewardsPublishService rewardsPublishService;
-
-  RewardsBloc({
-    required this.getRewardsUseCase,
-    required this.getRewardDetailUseCase,
-    required this.updateRewardAvailabilityUseCase,
-    required this.rewardsPublishService,
-  }) : super(const RewardsInitial()) {
-    on<GetRewardsEvent>(_onGetRewards);
-    on<GetRewardDetailEvent>(_onGetRewardDetail);
-    on<UpdateRewardEvent>(_onUpdateReward);
-    on<DeleteRewardEvent>(_onDeleteReward);
-    on<UpdateRewardAvailabilityEvent>(_onUpdateRewardAvailability);
   }
 
   Future<void> _onGetRewards(
@@ -31,10 +19,26 @@ class RewardsBloc extends Bloc<RewardsEvent, RewardsState> {
     Emitter<RewardsState> emit,
   ) async {
     emit(const RewardsLoading());
-    final result = await getRewardsUseCase(NoParams());
-    result.fold(
+
+    // 1. Obtener todas las recompensas disponibles
+    final rewardsResult = await getRewardsUseCase(NoParams());
+
+    // 2. Obtener recompensas ya canjeadas por el usuario
+    final user = await authLocalDataSource.getCachedUser();
+    final userId = user?.uid ?? '';
+    final boughtResult = await getBoughtRewardsUseCase(userId);
+
+    rewardsResult.fold(
       (failure) => emit(RewardsError(failure.message)),
-      (rewards) => emit(RewardsLoaded(rewards)),
+      (allRewards) {
+        boughtResult.fold(
+          (failure) => emit(RewardsLoaded(allRewards)), // Si falla el filtro, mostramos todas
+          (boughtRewards) {
+            final boughtIds = boughtRewards.map((r) => r.id).toSet();
+            emit(RewardsLoaded(allRewards, boughtRewardIds: boughtIds));
+          },
+        );
+      },
     );
   }
 

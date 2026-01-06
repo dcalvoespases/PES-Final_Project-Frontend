@@ -34,7 +34,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
         backgroundColor: backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black, size: 30),
+          icon: const Icon(Icons.arrow_back, color: Color(0xFF4E8138), size: 30),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -149,6 +149,39 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
     final prefix = isEarn ? '+' : '-';
     final points = transaction.points.abs();
 
+    // Traducir descripción si es un texto estático conocido
+    String displayDescription = transaction.description;
+    final l10n = AppLocalizations.of(context)!;
+    
+    final descUpper = transaction.description.toUpperCase();
+    if (descUpper.contains('SALE') || descUpper.contains('VENDA') || descUpper.contains('VENTA')) {
+      displayDescription = l10n.transactionSourceSale;
+    } else if (descUpper.contains('RECYCLE') || descUpper.contains('RECICLATGE') || descUpper.contains('RECICLAJE')) {
+      displayDescription = l10n.transactionSourceRecycle;
+    } else if (descUpper.contains('REWARD') || descUpper.contains('RECOMPENSA') || descUpper.contains('CANJE') || descUpper.contains('BESCANVI')) {
+      // Intentar extraer el nombre de la recompensa si viene en formatos comunes
+      String rawDesc = transaction.description;
+      String? rewardName;
+      
+      if (rawDesc.contains(':')) {
+        final parts = rawDesc.split(':');
+        if (parts.length > 1) rewardName = parts[1].trim();
+      } else {
+        // Por si viene como "REWARD Nombre" o "RECOMPENSA Nombre"
+        final parts = rawDesc.split(' ');
+        if (parts.length > 1) {
+          // Si el primer término es la palabra clave, el resto es el nombre
+          rewardName = rawDesc.substring(parts[0].length).trim();
+        }
+      }
+
+      if (rewardName != null && rewardName.isNotEmpty) {
+        displayDescription = '${l10n.rewardPrefix}$rewardName';
+      } else {
+        displayDescription = l10n.transactionSourceReward;
+      }
+    }
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -183,7 +216,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  transaction.description,
+                  displayDescription,
                   style: GoogleFonts.montserrat(
                     color: Colors.black87,
                     fontSize: 16,
@@ -192,11 +225,13 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  DateFormat('dd/MM/yyyy HH:mm').format(transaction.date),
+                  DateFormat.yMd(Localizations.localeOf(context).languageCode)
+                      .add_Hm()
+                      .format(transaction.date),
                   style: GoogleFonts.montserrat(
                     color: Colors.grey[600],
                     fontSize: 13,
-                    fontWeight: FontWeight.w600
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],

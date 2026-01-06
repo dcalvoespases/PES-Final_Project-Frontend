@@ -68,6 +68,8 @@ import '../../features/rewards/data/datasources/rewards_remote_data_source.dart'
 import '../../features/rewards/data/rewards_publish_service.dart';
 import '../../features/rewards/data/repositories/rewards_repository_impl.dart';
 import '../../features/rewards/domain/repositories/rewards_repository.dart';
+import '../../features/rewards/domain/usecases/buy_reward_usecase.dart';
+import '../../features/rewards/domain/usecases/get_bought_rewards_usecase.dart';
 import '../../features/rewards/domain/usecases/get_reward_detail_usecase.dart';
 import '../../features/rewards/domain/usecases/get_rewards_usecase.dart';
 import '../../features/rewards/domain/usecases/update_reward_availability_usecase.dart';
@@ -389,6 +391,12 @@ Future<void> init() async {
   sl.registerSingleton<RewardsPublishService>(
     RewardsPublishService(authLocalDataSource: sl()),
   );
+  sl.registerSingleton<BuyRewardUseCase>(
+    BuyRewardUseCase(sl()),
+  );
+  sl.registerSingleton<GetBoughtRewardsUseCase>(
+    GetBoughtRewardsUseCase(sl()),
+  );
 
   // BLoC
   sl.registerSingleton<RewardsBloc>(
@@ -397,6 +405,9 @@ Future<void> init() async {
       getRewardDetailUseCase: sl(),
       updateRewardAvailabilityUseCase: sl(),
       rewardsPublishService: sl(),
+      buyRewardUseCase: sl(),
+      getBoughtRewardsUseCase: sl(),
+      authLocalDataSource: sl(),
     ),
   );
 
@@ -433,6 +444,8 @@ Future<void> init() async {
     () => EcoPointsBloc(
       getCurrentPoints: sl(),
       getTransactionHistory: sl(),
+      getBoughtRewards: sl(),
+      authLocalDataSource: sl(),
     ),
   );
 

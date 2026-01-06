@@ -5,15 +5,12 @@ import 'reward_card_widget.dart';
 
 class RewardGridWidget extends StatelessWidget {
   final List<Reward> rewards;
-  final Function(Reward) onRewardTap;
+  final Set<String> boughtRewardIds;
+  final Function(Reward, bool) onRewardTap;
 
   const RewardGridWidget({
     required this.rewards,
     required this.onRewardTap,
-    super.key,
-  });
-
-  @override
   Widget build(BuildContext context) {
     if (rewards.isEmpty) {
       return Center(
@@ -42,9 +39,11 @@ class RewardGridWidget extends StatelessWidget {
       itemCount: rewards.length,
       itemBuilder: (context, index) {
         final reward = rewards[index];
+        final isRedeemed = boughtRewardIds.contains(reward.id);
         return RewardCardWidget(
           reward: reward,
-          onTap: () => onRewardTap(reward),
+          isRedeemed: isRedeemed,
+          onTap: () => onRewardTap(reward, isRedeemed),
         );
       },
     );

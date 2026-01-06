@@ -64,6 +64,10 @@ class RewardModel extends Reward {
       publishedAt = DateTime.tryParse(json['date'].toString());
     }
 
+    // Fecha de compra
+    final dateStr = json['purchase_date'] ?? json['created_at'] ?? json['date'];
+    final purchaseDate = dateStr != null ? DateTime.tryParse(dateStr.toString()) : null;
+
     return RewardModel(
       id: (json['publication_id'] ?? json['id'] ?? '').toString(),
       name: (json['title'] ?? json['name'] ?? '').toString(),

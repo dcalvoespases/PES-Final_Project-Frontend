@@ -192,6 +192,26 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             fontSize: 28,
             fontWeight: FontWeight.bold,
           ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.search, color: Colors.black),
+              onPressed: () => _showSearchDialog(context),
+            ),
+            IconButton(
+              icon: const Icon(Icons.card_giftcard, color: Colors.black),
+              tooltip: AppLocalizations.of(context)!.rewards,
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => BlocProvider.value(
+                      value: di.sl<RewardsBloc>(),
+                      child: const RewardsListPage(),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
         ),
         actions: [
           IconButton(

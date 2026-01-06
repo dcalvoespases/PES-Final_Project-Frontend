@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../l10n/app_localizations.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'package:peskaos_front/features/authentication/presentation/bloc/auth_bloc.dart';
+import 'package:peskaos_front/features/authentication/presentation/bloc/auth_state.dart';
 import '../bloc/rewards_bloc.dart';
 import '../bloc/rewards_event.dart';
 import '../bloc/rewards_state.dart';
@@ -241,6 +243,32 @@ class _RewardsListPageState extends State<RewardsListPage> {
             ),
           ],
         ),
+      ),
+      floatingActionButton: BlocBuilder<AuthBloc, AuthState>(
+        builder: (context, state) {
+          if (state is Authenticated && state.user.role == 'institution') {
+            return FloatingActionButton.extended(
+              onPressed: () {
+                // TODO: Navegar a la página de creación de recompensa
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                      content: Text(
+                          '${AppLocalizations.of(context)!.createReward} (${AppLocalizations.of(context)!.comingSoon})')),
+                );
+              },
+              backgroundColor: const Color(0xFF4E8138),
+              icon: const Icon(Icons.add, color: Colors.white),
+              label: Text(
+                AppLocalizations.of(context)!.createReward,
+                style: GoogleFonts.montserrat(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            );
+          }
+          return const SizedBox.shrink();
+        },
       ),
     );
   }

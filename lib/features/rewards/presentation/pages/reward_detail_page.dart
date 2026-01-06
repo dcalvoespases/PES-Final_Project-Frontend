@@ -19,6 +19,7 @@ import '../widgets/reward_availability_toggle_widget.dart';
 
 class RewardDetailPage extends StatefulWidget {
   final Reward reward;
+  final bool isRedeemed;
 
   const RewardDetailPage({required this.reward, super.key});
 
@@ -600,6 +601,8 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
           );
         },
       ),
-    );
-  }
+    ),
+  ),
+);
+}
 }

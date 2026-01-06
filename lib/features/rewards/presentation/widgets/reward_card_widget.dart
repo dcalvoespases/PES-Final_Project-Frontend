@@ -6,15 +6,12 @@ import '../../domain/entities/reward.dart';
 
 class RewardCardWidget extends StatelessWidget {
   final Reward reward;
+  final bool isRedeemed;
   final VoidCallback onTap;
 
   const RewardCardWidget({
     required this.reward,
     required this.onTap,
-    super.key,
-  });
-
-  @override
   Widget build(BuildContext context) {
     final String? heroImage = reward.imageUrls.isNotEmpty
         ? reward.imageUrls.first
