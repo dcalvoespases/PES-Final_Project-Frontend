@@ -19,11 +19,16 @@ class RewardsLoading extends RewardsState {
 class RewardsLoaded extends RewardsState {
   final List<Reward> rewards;
   final Set<String> boughtRewardIds;
+  final List<Reward> boughtRewards;
 
-  const RewardsLoaded(this.rewards, {this.boughtRewardIds = const {}});
+  const RewardsLoaded(
+    this.rewards, {
+    this.boughtRewardIds = const {},
+    this.boughtRewards = const [],
+  });
 
   @override
-  List<Object> get props => [rewards, boughtRewardIds];
+  List<Object> get props => [rewards, boughtRewardIds, boughtRewards];
 }
 
 class RewardDetailLoaded extends RewardsState {

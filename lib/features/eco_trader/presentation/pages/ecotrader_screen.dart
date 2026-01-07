@@ -192,8 +192,9 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             fontSize: 28,
             fontWeight: FontWeight.bold,
           ),
-          actions: [
-            IconButton(
+        ),
+        actions: [
+          IconButton(
               icon: const Icon(Icons.search, color: Colors.black),
               onPressed: () => _showSearchDialog(context),
             ),
@@ -744,7 +745,7 @@ class _ProductCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 6,
                 offset: const Offset(0, 3),
               ),
@@ -787,7 +788,7 @@ class _ProductCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: _itemStateColor(
                             product.itemState,
-                          ).withOpacity(0.12),
+                          ).withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(

@@ -793,7 +793,7 @@ abstract class AppLocalizations {
   /// No description provided for @createReward.
   ///
   /// In en, this message translates to:
-  /// **'Create reward'**
+  /// **'Create Reward'**
   String get createReward;
 
   /// No description provided for @rewardInfoDescription.
@@ -2504,7 +2504,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Redeem your EcoPoints for amazing rewards'**
   String get redeemIntro;
-  
+
   /// No description provided for @comingSoon.
   ///
   /// In en, this message translates to:
@@ -2558,6 +2558,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reward'**
   String get transactionSourceReward;
+
+  /// No description provided for @showToInstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this code to the institution to receive your reward'**
+  String get showToInstitution;
 
   /// No description provided for @rewardPrefix.
   ///

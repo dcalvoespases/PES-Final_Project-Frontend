@@ -9,4 +9,6 @@ abstract class RewardsRepository {
     String rewardId,
     bool available,
   );
+  Future<Either<Failure, void>> buyReward(String rewardId);
+  Future<Either<Failure, List<Reward>>> getBoughtRewards(String userId);
 }

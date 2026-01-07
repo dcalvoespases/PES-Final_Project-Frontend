@@ -368,7 +368,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get createProd => 'Crear producte';
 
   @override
-  String get createReward => 'Crear recompensa';
+  String get createReward => 'Crear Recompensa';
 
   @override
   String get rewardInfoDescription =>
@@ -1300,6 +1300,10 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get transactionSourceReward => 'Recompensa';
+
+  @override
+  String get showToInstitution =>
+      'Mostra aquest codi a la institució per rebre la teva recompensa';
 
   @override
   String get rewardPrefix => 'Recompensa: ';

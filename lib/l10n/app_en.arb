@@ -467,5 +467,6 @@
   "transactionSourceRecycle": "Recycling",
   "transactionSourceRedeem": "Redeem",
   "transactionSourceReward": "Reward",
+  "showToInstitution": "Show this code to the institution to receive your reward",
   "rewardPrefix": "Reward: "
 }

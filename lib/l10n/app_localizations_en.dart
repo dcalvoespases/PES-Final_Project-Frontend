@@ -363,7 +363,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createProd => 'Create product';
 
   @override
-  String get createReward => 'Create reward';
+  String get createReward => 'Create Reward';
 
   @override
   String get rewardInfoDescription =>
@@ -1260,10 +1260,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorLoadingRewards => 'Error loading rewards';
 
-
   @override
   String get redeemIntro => 'Redeem your EcoPoints for amazing rewards';
-
 
   @override
   String get comingSoon => 'Coming soon';
@@ -1291,6 +1289,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionSourceReward => 'Reward';
+
+  @override
+  String get showToInstitution =>
+      'Show this code to the institution to receive your reward';
 
   @override
   String get rewardPrefix => 'Reward: ';

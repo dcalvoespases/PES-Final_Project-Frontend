@@ -470,5 +470,6 @@
   "transactionSourceRecycle": "Reciclatge",
   "transactionSourceRedeem": "Bescanvi",
   "transactionSourceReward": "Recompensa",
+  "showToInstitution": "Mostra aquest codi a la institució per rebre la teva recompensa",
   "rewardPrefix": "Recompensa: "
 }

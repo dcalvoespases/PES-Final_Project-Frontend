@@ -10,7 +10,12 @@ class RewardGridWidget extends StatelessWidget {
 
   const RewardGridWidget({
     required this.rewards,
+    required this.boughtRewardIds,
     required this.onRewardTap,
+    super.key,
+  });
+
+  @override
   Widget build(BuildContext context) {
     if (rewards.isEmpty) {
       return Center(

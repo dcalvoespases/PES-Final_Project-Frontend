@@ -81,7 +81,6 @@ import '../../features/product_catalog/domain/repositories/product_catalog_repos
 import '../../features/product_catalog/domain/usecases/get_categories.dart';
 import '../../features/product_catalog/domain/usecases/search_products.dart';
 import '../../features/product_catalog/presentation/bloc/product_catalog_bloc.dart';
-import '../network/network_info.dart';
 
 final sl = GetIt.instance;
 

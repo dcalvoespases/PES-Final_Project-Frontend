@@ -1,6 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../data/rewards_publish_service.dart';
+import '../../../authentication/data/datasources/auth_local_data_source.dart';
+import '../../domain/usecases/buy_reward_usecase.dart';
+import '../../domain/usecases/get_bought_rewards_usecase.dart';
 import '../../domain/usecases/get_reward_detail_usecase.dart';
 import '../../domain/usecases/get_rewards_usecase.dart';
 import '../../domain/usecases/update_reward_availability_usecase.dart';
@@ -12,6 +15,26 @@ class RewardsBloc extends Bloc<RewardsEvent, RewardsState> {
   final GetRewardDetailUseCase getRewardDetailUseCase;
   final UpdateRewardAvailabilityUseCase updateRewardAvailabilityUseCase;
   final RewardsPublishService rewardsPublishService;
+  final BuyRewardUseCase buyRewardUseCase;
+  final GetBoughtRewardsUseCase getBoughtRewardsUseCase;
+  final AuthLocalDataSource authLocalDataSource;
+
+  RewardsBloc({
+    required this.getRewardsUseCase,
+    required this.getRewardDetailUseCase,
+    required this.updateRewardAvailabilityUseCase,
+    required this.rewardsPublishService,
+    required this.buyRewardUseCase,
+    required this.getBoughtRewardsUseCase,
+    required this.authLocalDataSource,
+  }) : super(const RewardsInitial()) {
+    on<GetRewardsEvent>(_onGetRewards);
+    on<GetRewardDetailEvent>(_onGetRewardDetail);
+    on<UpdateRewardEvent>(_onUpdateReward);
+    on<DeleteRewardEvent>(_onDeleteReward);
+    on<UpdateRewardAvailabilityEvent>(_onUpdateRewardAvailability);
+    on<BuyRewardEvent>(_onBuyReward);
+    on<GetBoughtRewardsEvent>(_onGetBoughtRewards);
   }
 
   Future<void> _onGetRewards(
@@ -35,7 +58,11 @@ class RewardsBloc extends Bloc<RewardsEvent, RewardsState> {
           (failure) => emit(RewardsLoaded(allRewards)), // Si falla el filtro, mostramos todas
           (boughtRewards) {
             final boughtIds = boughtRewards.map((r) => r.id).toSet();
-            emit(RewardsLoaded(allRewards, boughtRewardIds: boughtIds));
+            emit(RewardsLoaded(
+              allRewards,
+              boughtRewardIds: boughtIds,
+              boughtRewards: boughtRewards,
+            ));
           },
         );
       },
@@ -101,6 +128,34 @@ class RewardsBloc extends Bloc<RewardsEvent, RewardsState> {
     result.fold(
       (failure) => emit(RewardsError(failure.message)),
       (reward) => emit(RewardAvailabilityUpdated(reward)),
+    );
+  }
+
+  Future<void> _onBuyReward(
+    BuyRewardEvent event,
+    Emitter<RewardsState> emit,
+  ) async {
+    emit(const RewardsLoading());
+    final result = await buyRewardUseCase(event.rewardId);
+    result.fold(
+      (failure) => emit(RewardsError(failure.message)),
+      (_) {
+        emit(const RewardBoughtSuccess());
+        // Recargar la lista para actualizar el estado de "canjeado"
+        add(const GetRewardsEvent());
+      },
+    );
+  }
+
+  Future<void> _onGetBoughtRewards(
+    GetBoughtRewardsEvent event,
+    Emitter<RewardsState> emit,
+  ) async {
+    emit(const RewardsLoading());
+    final result = await getBoughtRewardsUseCase(event.userId);
+    result.fold(
+      (failure) => emit(RewardsError(failure.message)),
+      (rewards) => emit(BoughtRewardsLoaded(rewards)),
     );
   }
 }

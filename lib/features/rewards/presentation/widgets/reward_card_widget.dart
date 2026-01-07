@@ -11,7 +11,12 @@ class RewardCardWidget extends StatelessWidget {
 
   const RewardCardWidget({
     required this.reward,
+    required this.isRedeemed,
     required this.onTap,
+    super.key,
+  });
+
+  @override
   Widget build(BuildContext context) {
     final String? heroImage = reward.imageUrls.isNotEmpty
         ? reward.imageUrls.first
@@ -30,7 +35,7 @@ class RewardCardWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withValues(alpha: 0.1),
                   blurRadius: 6,
                   offset: const Offset(0, 3),
                 ),
@@ -91,26 +96,32 @@ class RewardCardWidget extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color:
-                                  (reward.available ? Colors.green : Colors.red)
-                                      .withOpacity(0.9),
+                              color: (reward.available && !isRedeemed
+                                      ? const Color(0xFF4E8138)
+                                      : Colors.red)
+                                  .withValues(alpha: 0.9),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  reward.available ? Icons.check : Icons.cancel,
+                                  (reward.available && !isRedeemed)
+                                      ? Icons.check
+                                      : Icons.cancel,
                                   size: 12,
                                   color: Colors.white,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  reward.available
-                                      ? AppLocalizations.of(context)!.available
-                                      : AppLocalizations.of(
-                                          context,
-                                        )!.outOfStock,
+                                  isRedeemed
+                                      ? AppLocalizations.of(context)!
+                                          .alreadyRedeemed
+                                      : (reward.available
+                                          ? AppLocalizations.of(context)!
+                                              .available
+                                          : AppLocalizations.of(context)!
+                                              .notAvailable),
                                   style: GoogleFonts.montserrat(
                                     color: Colors.white,
                                     fontSize: 10,

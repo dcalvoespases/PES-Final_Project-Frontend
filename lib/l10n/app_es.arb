@@ -473,5 +473,6 @@
   "transactionSourceRecycle": "Reciclaje",
   "transactionSourceRedeem": "Canje",
   "transactionSourceReward": "Recompensa",
+  "showToInstitution": "Muestra este código en la institución para recibir tu recompensa",
   "rewardPrefix": "Recompensa: "
 }

@@ -10,6 +10,8 @@ abstract class RewardsRemoteDataSource {
     String rewardId,
     bool available,
   );
+  Future<void> buyReward(String rewardId);
+  Future<List<RewardModel>> getBoughtRewards(String userId);
 }
 
 class RewardsRemoteDataSourceImpl implements RewardsRemoteDataSource {
@@ -133,6 +135,42 @@ class RewardsRemoteDataSourceImpl implements RewardsRemoteDataSource {
       throw Exception(
         'Error al actualizar disponibilidad (${response.statusCode}): ${response.body}',
       );
+    }
+  }
+
+  @override
+  Future<void> buyReward(String rewardId) async {
+    final response = await client.post(
+      Uri.parse('$baseUrl/api/publications/rewards/$rewardId/buy'),
+      headers: await _getHeaders(),
+    );
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      final errorData = jsonDecode(response.body);
+      throw Exception(errorData['message'] ?? 'Error al canjear la recompensa');
+    }
+  }
+
+  @override
+  Future<List<RewardModel>> getBoughtRewards(String userId) async {
+    final response = await client.get(
+      Uri.parse('$baseUrl/api/publications/rewards/user/$userId/bought'),
+      headers: await _getHeaders(),
+    );
+
+    if (response.statusCode == 200) {
+      final dynamic payload = jsonDecode(response.body);
+      final List<dynamic> data = payload; // La API devuelve una lista directamente o en 'data'
+      
+      return data.map((item) {
+        // La API devuelve un objeto con {reward: {...}, user: {...}}
+        if (item is Map && item.containsKey('reward')) {
+          return RewardModel.fromJson(item['reward'] as Map<String, dynamic>);
+        }
+        return RewardModel.fromJson(item as Map<String, dynamic>);
+      }).toList();
+    } else {
+      throw Exception('Error al obtener recompensas canjeadas');
     }
   }
 }

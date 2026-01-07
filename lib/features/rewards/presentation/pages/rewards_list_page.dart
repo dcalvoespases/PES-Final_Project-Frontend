@@ -20,6 +20,7 @@ class RewardsListPage extends StatefulWidget {
 class _RewardsListPageState extends State<RewardsListPage> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  String _selectedStatus = 'all';
 
   @override
   void initState() {
@@ -59,6 +60,58 @@ class _RewardsListPageState extends State<RewardsListPage> {
   void _clearSearch() {
     _searchController.clear();
     _applySearch('');
+  }
+
+  Widget _buildFilterChips() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          _filterChip('all', AppLocalizations.of(context)!.allProducts, Icons.apps),
+          const SizedBox(width: 8),
+          _filterChip('available', AppLocalizations.of(context)!.available, Icons.check_circle_outline),
+          const SizedBox(width: 8),
+          _filterChip('redeemed', AppLocalizations.of(context)!.tradeStatusCompleted, Icons.card_giftcard),
+        ],
+      ),
+    );
+  }
+
+  Widget _filterChip(String status, String label, IconData icon) {
+    final bool isSelected = _selectedStatus == status;
+    const Color accentColor = Color(0xFF4E8138);
+
+    return FilterChip(
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: isSelected ? Colors.white : Colors.black87),
+          const SizedBox(width: 6),
+          Text(label),
+        ],
+      ),
+      selected: isSelected,
+      onSelected: (selected) {
+        setState(() {
+          _selectedStatus = status;
+        });
+      },
+      backgroundColor: Colors.white,
+      selectedColor: accentColor,
+      checkmarkColor: Colors.white,
+      labelStyle: GoogleFonts.montserrat(
+        color: isSelected ? Colors.white : Colors.black87,
+        fontWeight: FontWeight.w600,
+        fontSize: 12,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: isSelected ? accentColor : Colors.grey[300]!,
+        ),
+      ),
+    );
   }
 
   void _showSearchDialog() {
@@ -130,6 +183,7 @@ class _RewardsListPageState extends State<RewardsListPage> {
       body: SafeArea(
         child: Column(
           children: [
+            _buildFilterChips(),
             if (_searchQuery.isNotEmpty)
               Container(
                 width: double.infinity,
@@ -168,22 +222,36 @@ class _RewardsListPageState extends State<RewardsListPage> {
                     );
                   } else if (state is RewardsLoaded) {
                     final q = _searchQuery.toLowerCase();
-                    final filteredRewards = q.isEmpty
-                        ? state.rewards
-                        : state.rewards.where((reward) {
-                            final owner = reward.institutionName ?? '';
-                            final ownerMatch = owner.toLowerCase().contains(q);
-                            final titleMatch = reward.name.toLowerCase().contains(q);
-                            return ownerMatch || titleMatch;
-                          }).toList();
+                    
+                    // 1. Filtrar por búsqueda
+                    var filteredRewards = state.rewards.where((reward) {
+                      final owner = reward.institutionName ?? '';
+                      final ownerMatch = owner.toLowerCase().contains(q);
+                      final titleMatch = reward.name.toLowerCase().contains(q);
+                      return ownerMatch || titleMatch;
+                    }).toList();
+
+                    // 2. Filtrar por Tab (Estado de canje)
+                    if (_selectedStatus == 'available') {
+                      // No canjeados
+                      filteredRewards = filteredRewards.where(
+                        (r) => !state.boughtRewardIds.contains(r.id)
+                      ).toList();
+                    } else if (_selectedStatus == 'redeemed') {
+                      // Ya canjeados
+                      filteredRewards = filteredRewards.where(
+                        (r) => state.boughtRewardIds.contains(r.id)
+                      ).toList();
+                    }
 
                     return RewardGridWidget(
                       rewards: filteredRewards,
-                      onRewardTap: (reward) {
+                      boughtRewardIds: state.boughtRewardIds,
+                      onRewardTap: (reward, isRedeemed) {
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) =>
-                                RewardDetailPage(reward: reward),
+                                RewardDetailPage(reward: reward, isRedeemed: isRedeemed),
                           ),
                         );
                       },
