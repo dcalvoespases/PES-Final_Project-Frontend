@@ -27,6 +27,7 @@ class TraderUserModel extends TraderUser {
       username: (json['username'] ?? json['user_name'] ?? '').toString(),
       town: (json['town'] ?? json['city'] ?? '').toString(),
       avatarUrl:
+          json['profile_picture']?.toString() ??
           json['avatar_url']?.toString() ??
           json['avatarUrl']?.toString() ??
           json['picture']?.toString() ??

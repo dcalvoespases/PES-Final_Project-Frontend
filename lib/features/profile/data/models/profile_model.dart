@@ -11,6 +11,7 @@ class ProfileModel extends Profile {
     super.description,
     super.language,
     super.role,
+    super.profilePicture,
   });
 
   /// Desde JSON (API response)
@@ -30,6 +31,7 @@ class ProfileModel extends Profile {
       description: json['description'],
       language: json['language'],
       role: json['role'],
+      profilePicture: json['profile_picture']?.toString(),
     );
   }
 
@@ -48,6 +50,7 @@ class ProfileModel extends Profile {
       'description': description,
       'language': language,
       'role': role,
+      'profile_picture': profilePicture,
     };
   }
 }

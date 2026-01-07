@@ -11,8 +11,8 @@ class Product extends Equatable {
   final String id;
   final String title;
   final String description;
-  final String imageUrl;
-  final int? price;
+  final String? imageUrl; // Nullable para soportar eliminación de imagen
+  final int? price; // coste en ecopoints o precio
   final String traderId;
   final String? tradeId;
   final String status;
@@ -23,8 +23,8 @@ class Product extends Equatable {
     required this.id,
     required this.title,
     required this.description,
-    required this.imageUrl,
-    required this.traderId,
+    this.imageUrl, // Ahora es opcional
+    required this.traderId, 
     this.price,
     this.tradeId,
     this.status = 'pending',

@@ -1233,35 +1233,26 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Botón de contacto
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            AppLocalizations.of(
-                              context,
-                            )!.contactTraderPlaceholder,
-                          ),
+                  // Botón de contacto (solo si no es el propietario)
+                  if (!_isOwner)
+                    ElevatedButton.icon(
+                      onPressed: _contactTrader,
+                      icon: const Icon(Icons.chat_outlined),
+                      label: Text(
+                        AppLocalizations.of(context)!.contactTraderButton,
+                        style: GoogleFonts.montserrat(
+                          fontWeight: FontWeight.w600,
                         ),
-                      );
-                    },
-                    icon: const Icon(Icons.chat_outlined),
-                    label: Text(
-                      AppLocalizations.of(context)!.contactTraderButton,
-                      style: GoogleFonts.montserrat(
-                        fontWeight: FontWeight.w600,
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF4E8138),
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                     ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4E8138),
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -1309,10 +1300,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     const double imageHeight = 250.0;
     final product = widget.product;
 
-    // Si es un asset o placeholder local
-    if (product.imageUrl.startsWith('assets/') ||
-        product.imageUrl.isEmpty ||
-        product.imageUrl.contains('via.placeholder.com')) {
+    // Si imageUrl es null, vacío, es un asset o placeholder local
+    if (product.imageUrl == null ||
+        product.imageUrl!.isEmpty ||
+        product.imageUrl!.startsWith('assets/') ||
+        product.imageUrl!.contains('via.placeholder.com')) {
       return Image.asset(
         'assets/images/ecomap_logo.png',
         width: double.infinity,
@@ -1324,7 +1316,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     // Las imágenes del backend vienen como URLs de S3
     return Image.network(
-      product.imageUrl,
+      product.imageUrl!,
       width: double.infinity,
       height: imageHeight,
       fit: BoxFit.cover,

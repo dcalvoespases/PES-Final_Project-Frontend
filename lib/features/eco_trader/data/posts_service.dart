@@ -242,8 +242,7 @@ class PostsService {
 
     final status = _parseStatus(item);
     final itemState = _parseItemState(item);
-    final finalImageUrl =
-        imageUrl.isNotEmpty ? imageUrl : 'assets/images/ecomap_logo.png';
+    final finalImageUrl = imageUrl.isNotEmpty ? imageUrl : null;
 
     return Product(
       id: id.toString(),
@@ -545,7 +544,7 @@ class PostsService {
 
           final finalImageUrl = imageUrl.toString().isNotEmpty
               ? imageUrl.toString()
-              : 'assets/images/ecomap_logo.png';
+              : null;
 
           final status = _parseStatus(item);
 
@@ -765,7 +764,7 @@ class PostsService {
 
                 final finalImageUrl = imageUrl.toString().isNotEmpty
                     ? imageUrl.toString()
-                    : 'assets/images/ecomap_logo.png';
+                    : null;
 
                 final status = _parseStatus(item);
                 final itemState = _parseItemState(item);
@@ -964,7 +963,7 @@ class PostsService {
 
         final finalImageUrl = imageUrl.toString().isNotEmpty
             ? imageUrl.toString()
-            : 'assets/images/ecomap_logo.png';
+            : null;
 
         final status = _parseStatus(item);
 
@@ -1029,10 +1028,10 @@ class PostsService {
   }) async {
     final url = '${_baseUrl()}/publications/trades';
 
-    // Ensure token is available for SessionManager.postWithAuth
+    // Ensure token is available for authenticated requests
     var token = await SessionManager.getToken();
     if (token == null) {
-      // Try to read directly from secure storage (fallback)
+      // 1) Try secure storage fallback
       try {
         const storage = FlutterSecureStorage();
         final t = await storage.read(key: 'jwt_token');
@@ -1040,8 +1039,18 @@ class PostsService {
           await SessionManager.saveToken(t);
           token = t;
         }
-      } catch (e) {
-        // ignore fallback errors, will throw below if still null
+      } catch (_) {}
+
+      // 2) Try DI AuthLocalDataSource cache as last resort
+      if (token == null) {
+        try {
+          final authLocal = di.sl<AuthLocalDataSource>();
+          final tokenModel = await authLocal.getCachedToken();
+          if (tokenModel != null) {
+            token = tokenModel.token;
+            await SessionManager.saveToken(token);
+          }
+        } catch (_) {}
       }
     }
 
@@ -1272,7 +1281,7 @@ class PostsService {
           description: descriptionR.toString(),
           imageUrl: imageUrlR.toString().isNotEmpty
               ? imageUrlR.toString()
-              : 'assets/images/ecomap_logo.png',
+              : null,
           price: priceR,
           traderId: traderId.toString(),
           status: status,
@@ -1433,7 +1442,7 @@ class PostsService {
 
             final finalImageUrl = imageUrl.toString().isNotEmpty
                 ? imageUrl.toString()
-                : 'assets/images/ecomap_logo.png';
+                : null;
             final itemState = _parseItemState(item);
 
             return Product(
@@ -1506,19 +1515,47 @@ class PostsService {
     required String description,
     int? pointsPrice,
     File? imageFile,
+    bool removeImage = false,
   }) async {
     try {
       final url = Uri.parse('${_baseUrl()}/publications/trades/$tradeId/body');
-      final token = await SessionManager.getToken();
-
+      var token = await SessionManager.getToken();
       if (token == null) {
-        throw Exception('No hay token de autenticación');
+        // secure storage fallback
+        try {
+          const storage = FlutterSecureStorage();
+          final t = await storage.read(key: 'jwt_token');
+          if (t != null) {
+            await SessionManager.saveToken(t);
+            token = t;
+          }
+        } catch (_) {}
+        // DI cache fallback
+        if (token == null) {
+          try {
+            final authLocal = di.sl<AuthLocalDataSource>();
+            final tokenModel = await authLocal.getCachedToken();
+            if (tokenModel != null) {
+              token = tokenModel.token;
+              await SessionManager.saveToken(token);
+            }
+          } catch (_) {}
+        }
+        if (token == null) {
+          throw Exception('No hay token de autenticación');
+        }
       }
 
       var request = http.MultipartRequest('PATCH', url);
       request.headers['Authorization'] = 'Bearer $token';
       request.fields['title'] = title;
       request.fields['description'] = description;
+
+      // Enviar flag de eliminación si no hay imagen nueva
+      if (imageFile == null && removeImage) {
+        request.fields['removeImage'] = 'true';
+        debugPrint('   removeImage=true (sin nueva imagen)');
+      }
 
       // Añadir pointsPrice si se proporciona
       if (pointsPrice != null) {
@@ -1593,17 +1630,22 @@ class PostsService {
         final descriptionR = item['description'] ?? description;
 
         // Extraer imageUrl de publication_media
-        String imageUrlR = '';
+        String? imageUrlR;
         if (item is Map) {
           if (item['publication_media'] != null) {
             if (item['publication_media'] is Map) {
-              imageUrlR = item['publication_media']['media_url'] ?? '';
+              imageUrlR = item['publication_media']['media_url']?.toString();
             } else if (item['publication_media'] is List &&
                 item['publication_media'].isNotEmpty) {
-              imageUrlR = item['publication_media'][0]['media_url'] ?? '';
+              imageUrlR = item['publication_media'][0]['media_url']?.toString();
             }
           }
         }
+        
+        // Si la respuesta no tiene publication_media y se marcó removeImage, imagen es null
+        // Si no se proporcionó imagen y no se marcó removeImage, mantener placeholder
+        final finalImageUrl = imageUrlR ?? 
+            (removeImage && imageFile == null ? null : 'assets/images/ecomap_logo.png');
 
         // Extraer price de trade.points_price
         int? priceR;
@@ -1621,15 +1663,13 @@ class PostsService {
         final statusR = _parseStatus(item);
         final itemStateR = _parseItemState(item);
 
-        debugPrint('   Parsed - ID: $id, Price: $priceR, ImageURL: $imageUrlR');
+        debugPrint('   Parsed - ID: $id, Price: $priceR, ImageURL: $finalImageUrl, RemoveImage: $removeImage');
 
         return Product(
           id: id.toString(),
           title: titleR.toString(),
           description: descriptionR.toString(),
-          imageUrl: imageUrlR.isNotEmpty
-              ? imageUrlR
-              : 'assets/images/ecomap_logo.png',
+          imageUrl: finalImageUrl,
           price: priceR,
           traderId: traderId.toString(),
           status: statusR,
@@ -1654,10 +1694,29 @@ class PostsService {
     try {
       // Para trades, el backend expone PATCH /api/publications/trades/{id}/state
       final url = Uri.parse('${_baseUrl()}/publications/trades/$tradeId/state');
-      final token = await SessionManager.getToken();
-
+      var token = await SessionManager.getToken();
       if (token == null) {
-        throw Exception('No hay token de autenticación');
+        try {
+          const storage = FlutterSecureStorage();
+          final t = await storage.read(key: 'jwt_token');
+          if (t != null) {
+            await SessionManager.saveToken(t);
+            token = t;
+          }
+        } catch (_) {}
+        if (token == null) {
+          try {
+            final authLocal = di.sl<AuthLocalDataSource>();
+            final tokenModel = await authLocal.getCachedToken();
+            if (tokenModel != null) {
+              token = tokenModel.token;
+              await SessionManager.saveToken(token);
+            }
+          } catch (_) {}
+        }
+        if (token == null) {
+          throw Exception('No hay token de autenticación');
+        }
       }
 
       final normalized = _normalizeTradeState(status);

@@ -22,7 +22,6 @@ import '../bloc/traders_state.dart';
 import 'institution_rewards_screen.dart';
 import 'product_create_screen.dart';
 import 'product_detail_screen.dart';
-import 'reservations_screen.dart';
 
 class EcoTraderScreen extends StatefulWidget {
   const EcoTraderScreen({super.key});
@@ -141,6 +140,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
       // Extraer avatarUrl de múltiples posibles campos
       String? avatarUrl =
+          data['profile_picture']?.toString() ??
           data['avatar_url']?.toString() ??
           data['avatarUrl']?.toString() ??
           data['picture']?.toString() ??
@@ -168,7 +168,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
   @override
   Widget build(BuildContext context) {
     const Color pageBackground = Color(0xFFF5F5F5);
-    const Color accentColor = Color(0xFF4E8138);
+    const Color accentColor = Color(0xFF1B5E20);
 
     final authState = context.watch<AuthBloc>().state;
     final bool isInstitution =
@@ -204,22 +204,11 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => BlocProvider.value(
-                    value: di.sl<RewardsBloc>(),
+                  builder: (_) => BlocProvider(
+                    create: (_) => di.sl<RewardsBloc>(),
                     child: const RewardsListPage(),
                   ),
                 ),
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.bookmark, color: Colors.black),
-            tooltip: AppLocalizations.of(
-              context,
-            )!.reservations, // Añadir texto en localizations
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ReservationsScreen()),
               );
             },
           ),
@@ -588,7 +577,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
   }
 
   Widget _buildFilterButton(String status, String label, IconData icon) {
-    const Color accentColor = Color(0xFF4E8138);
+    const Color accentColor = Color(0xFF1B5E20);
     final bool isSelected = _selectedStatus == status;
 
     return FilterChip(
@@ -608,11 +597,11 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             _postsFuture = PostsService()
                 .fetchPostsByUser(_currentSearchUser!)
                 .then((products) {
-                  if (status == 'all') return products;
-                  return products
-                      .where((p) => p.status.toLowerCase() == status)
-                      .toList();
-                });
+              if (status == 'all') return products;
+              return products
+                  .where((p) => p.status.toLowerCase() == status)
+                  .toList();
+            });
           } else if (status == 'all') {
             _postsFuture = PostsService().fetchPosts();
           } else {
@@ -724,7 +713,7 @@ class _ProductCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
+                color: Colors.black.withOpacity(0.1),
                 blurRadius: 6,
                 offset: const Offset(0, 3),
               ),
@@ -767,7 +756,7 @@ class _ProductCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: _itemStateColor(
                             product.itemState,
-                          ).withValues(alpha: 0.12),
+                          ).withOpacity(0.12),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -812,13 +801,13 @@ class _ProductCard extends StatelessWidget {
                           const Icon(
                             Icons.eco,
                             size: 14,
-                            color: Color(0xFF4E8138),
+                            color: Color(0xFF1B5E20),
                           ),
                           const SizedBox(width: 2),
                           Text(
                             '${product.price}',
                             style: GoogleFonts.montserrat(
-                              color: const Color(0xFF4E8138),
+                              color: const Color(0xFF1B5E20),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -839,9 +828,9 @@ class _ProductCard extends StatelessWidget {
   Widget _buildProductImage() {
     debugPrint('🖼️ _ProductCard - Cargando imagen: ${product.imageUrl}');
 
-    // Si es un asset local
-    if (product.imageUrl.startsWith('assets/')) {
-      debugPrint('📁 Usando asset local para: ${product.title}');
+    // Si imageUrl es null o vacío, usar placeholder
+    if (product.imageUrl == null || product.imageUrl!.isEmpty) {
+      debugPrint('📁 Sin imagen, usando placeholder para: ${product.title}');
       return Image.asset(
         'assets/images/ecomap_logo.png',
         width: double.infinity,
@@ -849,9 +838,9 @@ class _ProductCard extends StatelessWidget {
       );
     }
 
-    // Si está vacío
-    if (product.imageUrl.isEmpty) {
-      debugPrint('📁 URL vacía, usando asset local para: ${product.title}');
+    // Si es un asset local
+    if (product.imageUrl!.startsWith('assets/')) {
+      debugPrint('📁 Usando asset local para: ${product.title}');
       return Image.asset(
         'assets/images/ecomap_logo.png',
         width: double.infinity,
@@ -862,7 +851,7 @@ class _ProductCard extends StatelessWidget {
     // Las imágenes del backend vienen como URLs de S3 o URLs externas
     debugPrint('🌐 Cargando desde red: ${product.imageUrl}');
     return Image.network(
-      product.imageUrl,
+      product.imageUrl!,
       width: double.infinity,
       fit: BoxFit.cover,
       loadingBuilder: (context, child, loadingProgress) {
@@ -929,7 +918,7 @@ class _ProductCard extends StatelessWidget {
   static Color _itemStateColor(String itemState) {
     switch (itemState.toLowerCase()) {
       case 'new':
-        return const Color(0xFF4E8138);
+        return const Color(0xFF38A83F);
       case 'little_used':
         return Colors.blueGrey[700] ?? Colors.blueGrey;
       case 'widely_used':
@@ -937,7 +926,7 @@ class _ProductCard extends StatelessWidget {
       case 'bad_condition':
         return Colors.red[700] ?? Colors.red;
       default:
-        return const Color(0xFF4E8138);
+        return const Color(0xFF38A83F);
     }
   }
 

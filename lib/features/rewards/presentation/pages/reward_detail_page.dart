@@ -31,7 +31,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
   late PageController _pageController;
   bool _isAuthor = false;
   String? _currentUserId;
-  bool _isRedeemedLocally = false;
+  late bool _isAvailable;
 
   @override
   void initState() {
@@ -39,6 +39,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
     _pageController = PageController();
     _isRedeemedLocally = widget.isRedeemed;
     _checkIfAuthor();
+    _isAvailable = widget.reward.available;
   }
 
   Future<void> _checkIfAuthor() async {
@@ -186,22 +187,32 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider.value(value: di.sl<RewardsBloc>()),
-        BlocProvider(
-          create: (context) =>
-              di.sl<EcoPointsBloc>()..add(LoadCurrentPoints()),
-        ),
-      ],
-      child: BlocListener<RewardsBloc, RewardsState>(
-        listener: (context, state) {
-          if (state is RewardBoughtSuccess) {
-            setState(() {
-              _isRedeemedLocally = true;
-            });
-            context.read<EcoPointsBloc>().add(LoadCurrentPoints());
-            context.read<ProfileBloc>().add(const RevalidateProfileRequested());
+    return BlocListener<RewardsBloc, RewardsState>(
+      listener: (context, state) {
+        if (state is RewardDeleted) {
+          Navigator.pop(context, true);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(_l10n.rewardDeleted)),
+          );
+        } else if (state is RewardAvailabilityUpdated &&
+            state.reward.id == widget.reward.id) {
+          // Actualizar el estado local cuando cambie la disponibilidad
+          setState(() {
+            _isAvailable = state.reward.available;
+          });
+        } else if (state is RewardsError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.message)),
+          );
+        }
+      },
+      child: ValueListenableBuilder<Locale>(
+        valueListenable: LocaleController.localeNotifier,
+        builder: (context, locale, _) {
+          debugPrint(
+            '🌍 RewardDetailPage - Reconstruyendo con idioma: ${locale.languageCode}',
+          );
+          _updateLocalizations();
 
             showDialog(
               context: context,
@@ -509,24 +520,35 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                                   child: Container(
                                     padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
-                                      color: Colors.amber.withValues(alpha: 0.1),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: Colors.amber.withValues(alpha: 0.5),
-                                      ),
+                                      color:
+                                          (_isAvailable
+                                                  ? const Color(0xFF38A83F)
+                                                  : Colors.red)
+                                              .withOpacity(0.12),
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Row(
                                       children: [
-                                        const Icon(Icons.info_outline, color: Colors.amber, size: 20),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Text(
-                                            AppLocalizations.of(context)!.alreadyRedeemed,
-                                            style: GoogleFonts.montserrat(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                              color: Colors.amber[900],
-                                            ),
+                                        Icon(
+                                          _isAvailable
+                                              ? Icons.check_circle
+                                              : Icons.cancel,
+                                          size: 16,
+                                          color: _isAvailable
+                                              ? const Color(0xFF38A83F)
+                                              : Colors.red,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          _isAvailable
+                                              ? _l10n.available
+                                              : _l10n.notAvailable,
+                                          style: GoogleFonts.montserrat(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: _isAvailable
+                                                ? const Color(0xFF38A83F)
+                                                : Colors.red,
                                           ),
                                         ),
                                       ],
@@ -566,36 +588,115 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                                               color: const Color(0xFF4E8138),
                                             ),
                                           ),
-                                          const SizedBox(height: 12),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 16,
-                                              vertical: 12,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Colors.grey[50],
-                                              borderRadius: BorderRadius.circular(8),
-                                              border: Border.all(color: Colors.grey[200]!),
-                                            ),
-                                            child: Text(
-                                              couponContent,
-                                              textAlign: TextAlign.center,
-                                              style: GoogleFonts.firaCode(
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.bold,
-                                                color: Colors.black87,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 12),
-                                          Text(
-                                            AppLocalizations.of(context)!.showToInstitution,
-                                            textAlign: TextAlign.center,
-                                            style: GoogleFonts.montserrat(
-                                              fontSize: 11,
-                                              color: Colors.grey[600],
-                                              fontStyle: FontStyle.italic,
-                                            ),
+                                        ),
+                                      ],
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 20),
+                              Text(
+                                _l10n.rewardDetails,
+                                style: GoogleFonts.montserrat(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.grey[800],
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                widget.reward.content ??
+                                    widget.reward.description,
+                                style: GoogleFonts.montserrat(
+                                  fontSize: 14,
+                                  color: Colors.grey[600],
+                                  height: 1.6,
+                                ),
+                              ),
+                              if (widget.reward.content != null &&
+                                  widget.reward.description.isNotEmpty &&
+                                  widget.reward.content !=
+                                      widget.reward.description)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: Text(
+                                    widget.reward.description,
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 13,
+                                      color: Colors.grey[600],
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                              const SizedBox(height: 30),
+                              // Widget para cambiar disponibilidad (solo para autores)
+                              if (_isAuthor)
+                                RewardAvailabilityToggleWidget(
+                                  rewardId: widget.reward.id,
+                                  currentAvailability: _isAvailable,
+                                  onSuccess: () {
+                                    // El widget ya maneja la actualización interna
+                                    // Solo mostramos un mensaje de confirmación
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Estado actualizado',
+                                          style: GoogleFonts.montserrat(),
+                                        ),
+                                        backgroundColor: const Color(0xFF38A83F),
+                                        duration: const Duration(seconds: 1),
+                                      ),
+                                    );
+                                  },
+                                  onError: (error) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(error),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              const SizedBox(height: 30),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(20),
+                                decoration: BoxDecoration(
+                                  color: const Color(
+                                    0xFF38A83F,
+                                  ).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: const Color(
+                                      0xFF38A83F,
+                                    ).withOpacity(0.3),
+                                  ),
+                                ),
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      _l10n.priceInEcopoints,
+                                      style: GoogleFonts.montserrat(
+                                        fontSize: 14,
+                                        color: Colors.grey[700],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(
+                                          Icons.eco,
+                                          size: 32,
+                                          color: Color(0xFF38A83F),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          '${widget.reward.ecoPoints}',
+                                          style: GoogleFonts.montserrat(
+                                            fontSize: 32,
+                                            fontWeight: FontWeight.bold,
+                                            color: const Color(0xFF38A83F),
                                           ),
                                         ],
                                       ),
@@ -605,36 +706,44 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton(
-                                  onPressed: (isLoading || isRedeemed || !widget.reward.available)
-                                      ? null
-                                      : () => _showRedeemConfirmation(context, currentPoints),
+                                  onPressed: _isAvailable
+                                      ? () {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                _l10n.redeemComingSoon,
+                                                style: GoogleFonts.montserrat(),
+                                              ),
+                                              backgroundColor: const Color(
+                                                0xFF38A83F,
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      : null,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: (isRedeemed || !widget.reward.available) 
-                                        ? Colors.grey 
-                                        : const Color(0xFF4E8138),
-                                    padding: const EdgeInsets.symmetric(vertical: 16),
+                                    backgroundColor: _isAvailable
+                                        ? const Color(0xFF38A83F)
+                                        : Colors.grey[400],
+                                    disabledBackgroundColor: Colors.grey[400],
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 16,
+                                    ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                   ),
-                                  child: isLoading
-                                      ? const SizedBox(
-                                          height: 20,
-                                          width: 20,
-                                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                                        )
-                                      : Text(
-                                          isRedeemed 
-                                              ? AppLocalizations.of(context)!.alreadyRedeemed
-                                              : (!widget.reward.available 
-                                                  ? AppLocalizations.of(context)!.notAvailable
-                                                  : AppLocalizations.of(context)!.redeem),
-                                          style: GoogleFonts.montserrat(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.white,
-                                          ),
-                                        ),
+                                  child: Text(
+                                    _l10n.redeemButton,
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: _isAvailable
+                                          ? Colors.white
+                                          : Colors.grey[600],
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
