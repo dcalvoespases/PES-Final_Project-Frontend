@@ -373,6 +373,8 @@ class ReservationsService {
     }
   }
 
+  /// ✅ CONFIRMAR RESERVA (transferir puntos + marcar publicación completada)
+  /// Endpoint: PATCH /api/reservations/{reservationId}
   Future<void> confirmReservation({required String reservationId}) async {
     debugPrint('');
     debugPrint('═══════════════════════════════════════════════════════════');
@@ -384,27 +386,38 @@ class ReservationsService {
       final response = await http.patch(
         url,
         headers: await _getHeaders(),
-        body: jsonEncode({'confirmed': true}),
+        body: jsonEncode({'confirmed': true}), // ✅ Body requerido por el backend
       );
 
       debugPrint('   Status: ${response.statusCode}');
 
-      if (response.statusCode == 200 || response.statusCode == 204) {
-        debugPrint('   ✅ Reserva confirmada');
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        debugPrint('   ✅ Reserva confirmada exitosamente');
+        debugPrint('   📦 Respuesta:');
+        debugPrint('      - Puntos transferidos: ${decoded['data']?['points_transferred']}');
+        debugPrint('      - Publicación marcada como: Completed');
+        debugPrint('   ℹ️ La reserva pasa a estado "Completed"');
       } else {
         debugPrint('   ❌ Error: ${response.statusCode}');
+        debugPrint('   Body: ${response.body}');
+        throw Exception('Error al confirmar reserva: ${response.statusCode}');
       }
       debugPrint('═══════════════════════════════════════════════════════════');
     } catch (e, st) {
       debugPrint('   ❌ Excepción: $e');
+      debugPrint('   Stack: $st');
       debugPrint('═══════════════════════════════════════════════════════════');
+      rethrow;
     }
   }
 
+  /// ❌ CANCELAR/RECHAZAR RESERVA
+  /// Endpoint: DELETE /api/reservations/{reservationId}/cancel
   Future<void> cancelReservation({required String reservationId}) async {
     debugPrint('');
     debugPrint('═══════════════════════════════════════════════════════════');
-    debugPrint('❌ CANCELANDO RESERVA: $reservationId');
+    debugPrint('❌ RECHAZANDO/CANCELANDO RESERVA: $reservationId');
 
     final url = Uri.parse('${_baseUrl()}/reservations/$reservationId/cancel');
 
@@ -413,15 +426,110 @@ class ReservationsService {
 
       debugPrint('   Status: ${response.statusCode}');
 
-      if (response.statusCode == 200 || response.statusCode == 204) {
-        debugPrint('   ✅ Reserva cancelada');
+      if (response.statusCode == 200) {
+        debugPrint('   ✅ Reserva cancelada exitosamente');
+        debugPrint('   ℹ️ La reserva se elimina del sistema');
+        debugPrint('   ℹ️ El solicitante ya no verá esta reserva');
       } else {
         debugPrint('   ❌ Error: ${response.statusCode}');
+        debugPrint('   Body: ${response.body}');
+        throw Exception('Error al cancelar reserva: ${response.statusCode}');
       }
       debugPrint('═══════════════════════════════════════════════════════════');
     } catch (e, st) {
       debugPrint('   ❌ Excepción: $e');
+      debugPrint('   Stack: $st');
       debugPrint('═══════════════════════════════════════════════════════════');
+      rethrow;
+    }
+  }
+
+  /// 🆕 Obtener mis reservas como CLIENTE (productos que he solicitado)
+  /// Endpoint: GET /api/reservations/user/{userId}
+  Future<List<Reservation>> getMyClientReservations() async {
+    debugPrint('');
+    debugPrint('═══════════════════════════════════════════════════════════');
+    debugPrint('🔍 OBTENIENDO MIS SOLICITUDES (como cliente)');
+    debugPrint('═══════════════════════════════════════════════════════════');
+
+    try {
+      // Obtener mi ID de usuario
+      final userProfile = await SessionManager.getUserProfile();
+      final myUserId = userProfile['uid'] ?? '';
+
+      if (myUserId.isEmpty) {
+        debugPrint('❌ No se pudo obtener el ID de usuario');
+        return [];
+      }
+
+      final url = Uri.parse('${_baseUrl()}/reservations/user/$myUserId');
+      debugPrint('🌐 URL: $url');
+      debugPrint('👤 Mi User ID: $myUserId');
+
+      final response = await http.get(url, headers: await _getHeaders());
+      debugPrint('📥 Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+
+        dynamic listData;
+        if (decoded is Map<String, dynamic>) {
+          listData = decoded['data'] ?? decoded['reservations'] ?? [];
+        } else if (decoded is List) {
+          listData = decoded;
+        } else {
+          listData = [];
+        }
+
+        if (listData is! List) {
+          debugPrint('⚠️ La respuesta no contiene una lista');
+          return [];
+        }
+
+        debugPrint('✅ Solicitudes encontradas: ${listData.length}');
+
+        final reservations = <Reservation>[];
+
+        for (var i = 0; i < listData.length; i++) {
+          try {
+            final json = listData[i];
+            if (json is! Map<String, dynamic>) continue;
+
+            debugPrint('   📌 Solicitud $i:');
+            
+            // Enriquecer con información de la publicación
+            final pubId = json['publication_id']?.toString() ?? '';
+            if (pubId.isNotEmpty) {
+              final pubDetails = await _getPublicationDetails(pubId);
+              json['publicationTitle'] = pubDetails['title'];
+              json['ecoPoints'] = pubDetails['points_price'];
+            }
+
+            final reservation = Reservation.fromJson(json);
+            reservations.add(reservation);
+
+            debugPrint('      Estado: ${reservation.status}');
+            debugPrint('      Producto: ${reservation.publicationTitle}');
+            debugPrint('      Puntos: ${reservation.ecoPoints}');
+          } catch (e) {
+            debugPrint('   ⚠️ Error parseando solicitud $i: $e');
+          }
+        }
+
+        debugPrint('');
+        debugPrint('═══════════════════════════════════════════════════════════');
+        debugPrint('✅ TOTAL SOLICITUDES: ${reservations.length}');
+        debugPrint('═══════════════════════════════════════════════════════════');
+
+        return reservations;
+      } else {
+        debugPrint('❌ Error HTTP: ${response.statusCode}');
+        return [];
+      }
+    } catch (e, st) {
+      debugPrint('❌ Excepción: $e');
+      debugPrint('   Stack: $st');
+      return [];
     }
   }
 }
