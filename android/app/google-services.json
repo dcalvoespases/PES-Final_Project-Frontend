@@ -30,6 +30,14 @@
           }
         },
         {
+          "client_id": "750962020509-gi3qtsmd38c68otgvquf0om7p9001q0u.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.peskaos_front",
+            "certificate_hash": "10b4079aff9e1b9b0ee5e09cc0fe8ad6a89e8956"
+          }
+        },
+        {
           "client_id": "750962020509-totga2chv0gclk302c6s7i67osk9bvh4.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

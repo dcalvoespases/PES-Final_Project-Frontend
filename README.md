@@ -108,3 +108,14 @@ Flutter generará en `app_localizations.dart`:
 String get login_title;
 String get welcome_message;
 ```
+
+## GENERAR EL APK
+
+1. Pon los archivos keystore.jks y key.properties en android/app/ y android/ respectivamente
+
+2. Ejecuta en terminal los siguientes comandos:
+- flutter clean
+- flutter pub get
+- flutter build apk ---release
+
+3. El apk se generará en la carpeta build/app/outputs/flutter-apk/app-release.apk
