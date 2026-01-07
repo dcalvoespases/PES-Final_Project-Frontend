@@ -47,7 +47,10 @@ class ProductCatalogBloc extends Bloc<ProductCatalogEvent, ProductCatalogState> 
     
     emit(ProductCatalogLoading());
 
-    final result = await searchProducts(SearchParams(query: event.query));
+    final result = await searchProducts(SearchParams(
+      query: event.query,
+      languageCode: currentLanguageCode,
+    ));
 
     result.fold(
       (failure) => emit(const ProductCatalogError('Error en la búsqueda')),
