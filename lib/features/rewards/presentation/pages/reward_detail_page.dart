@@ -10,7 +10,7 @@ import '../../../../l10n/app_localizations_es.dart';
 import '../../../../locale_controller.dart';
 import '../../../../session_manager.dart';
 import '../../../../perfil_usuari/screen/institution_profile_screen.dart';
-import '../../../eco_trader/presentation/pages/reward_edit_screen.dart';
+import '../pages/reward_edit_page.dart';  // ✅ Cambiar esta importación
 import '../../domain/entities/reward.dart';
 import '../bloc/rewards_bloc.dart';
 import '../bloc/rewards_event.dart';
@@ -119,15 +119,14 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
     final result = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => BlocProvider.value(
-          value: context.read<RewardsBloc>(),
-          child: RewardEditScreen(reward: widget.reward),
+        builder: (_) => RewardEditPage(
+          reward: widget.reward,  // ✅ Pasar el Reward entity directamente
         ),
       ),
     );
 
     if (result == true && mounted) {
-      Navigator.pop(context, true); // Retornar a la pantalla anterior
+      Navigator.pop(context, true);
     }
   }
 

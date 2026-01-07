@@ -64,7 +64,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get acceptTermsRequired => 'Debes aceptar los términos y condiciones.';
 
   @override
-  String get userRegistered => 'Usuario registrado correctamente!';
+  String get userRegistered => '¡Usuario registrado correctamente!';
 
   @override
   String get profile => 'Perfil';
@@ -173,7 +173,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get siteContenedor => 'Contenedor';
 
   @override
-  String get siteDeixalleria => 'Deixalleria';
+  String get siteDeixalleria => 'Centro de reciclaje';
 
   @override
   String get sitePuntoLimpio => 'Punto limpio';
@@ -289,7 +289,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notSpecified => 'No especificado';
 
   @override
-  String get cannotConnectServer => 'No se ha podido conectar con el servidor.';
+  String get cannotConnectServer => 'No se puede conectar con el servidor.';
 
   @override
   String get loginRequiredMessage =>
@@ -297,7 +297,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get serverProblemTryAgain =>
-      'Ha habido un problema con el servidor. Inténtalo de nuevo más tarde.';
+      'Hubo un problema con el servidor. Por favor, inténtalo más tarde.';
 
   @override
   String get retry => 'Reintentar';
@@ -315,7 +315,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get yourPoints => 'Tus puntos';
 
   @override
-  String get registerErrorPrefix => 'Error al registrar usuario:';
+  String get registerErrorPrefix => 'Error registrando usuario:';
 
   @override
   String get errorLogin => 'Error al iniciar sesión:';
@@ -337,10 +337,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get createYourFirstRewardPrompt =>
-      'Crea tu primer recompensa para que los clientes puedan canjearlo con EcoPoints';
+      'Crea tu primera recompensa para que los clientes la canjeen con EcoPoints';
 
   @override
-  String get seeAll => 'Ver todos';
+  String get seeAll => 'Ver todo';
 
   @override
   String get clear => 'Limpiar';
@@ -353,7 +353,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo los usuarios registrados pueden crear productos.';
 
   @override
-  String get productCreated => 'Producto creado';
+  String get productCreated => 'Created product';
 
   @override
   String get createProd => 'Crear producto';
@@ -402,7 +402,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get name => 'Nombre';
 
   @override
-  String get confirmPassword => 'Confirma la contraseña';
+  String get confirmPassword => 'Confirmar contraseña';
 
   @override
   String get haveAccount => '¿Ya tienes cuenta? ';
@@ -466,7 +466,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get description => 'Descripción';
 
   @override
-  String get contactTraderPlaceholder => 'Contactar al vendedor';
+  String get contactTraderPlaceholder =>
+      'Marcador de posición de contacto comercial';
 
   @override
   String get contactTraderButton => 'Contactar';
@@ -481,7 +482,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get newReward => 'Nueva recompensa';
 
   @override
-  String get rewardDetails => 'Detalles de la recompensa';
+  String get rewardDetails => 'Detalles';
 
   @override
   String get redeemButton => 'Canjear recompensa';
@@ -621,13 +622,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get containerMetal => 'Metal';
 
   @override
-  String get noProductsOwner => 'Este usuario no tiene productos disponibles';
+  String get noProductsOwner => 'Este usuario no tiene productos publicados';
 
   @override
-  String get noReviewsYet => 'Este usuario todavía no tiene reseñas';
+  String get noReviewsYet => 'Sin valoraciones aún';
 
   @override
-  String get userProfileTitle => 'Perfil del usuario';
+  String get userProfileTitle => 'Perfil de usuario';
 
   @override
   String get confirm => 'Confirmar';
@@ -637,7 +638,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reportUserConfirmationMessage =>
-      '¿Seguro que deseas reportar a este usuario?';
+      '¿Estás seguro de que quieres reportar a este usuario?';
 
   @override
   String get reportUserButton => 'Reportar';
@@ -651,7 +652,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get blockUserConfirmationMessage =>
-      '¿Seguro que deseas bloquear a este usuario?';
+      '¿Estás seguro de que quieres bloquear a este usuario?';
 
   @override
   String get blockUserButton => 'Bloquear';
@@ -738,11 +739,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get blockReasonRequired =>
-      'Debes seleccionar un motivo para bloquear al usuario.';
+      'Debes seleccionar un motivo para bloquear a este usuario.';
 
   @override
   String get blockLegalNotice =>
-      'Al bloquear a este usuario no podrás ver su contenido ni comunicarte con él. Podrás desbloquearlo más adelante desde la configuración.';
+      'Al bloquear a este usuario no podrás ver su contenido ni comunicarte con él. Podrás desbloquearlo más tarde desde la configuración.';
 
   @override
   String get blockFinalConfirmationMessage =>
@@ -822,44 +823,44 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seeMoreInfo => 'Ver más información';
 
   @override
-  String get rewards => 'Recompensas';
+  String get rewards => 'Rewards';
 
   @override
-  String get reward => 'Recompensa';
+  String get reward => 'Reward';
 
   @override
   String noPointsFoundWithFilters(String query) {
-    return 'No se han encontrado puntos con el nombre \'$query\' que cumplan los filtros';
+    return 'No points found with the name \'$query\' matching the filters';
   }
 
   @override
   String noPointsFoundWithName(String query) {
-    return 'No se han encontrado puntos de reciclaje con el nombre \'$query\'';
+    return 'No recycling points found with the name \'$query\'';
   }
 
   @override
-  String get availablePoints => 'Puntos disponibles';
+  String get availablePoints => 'Available points';
 
   @override
-  String get available => 'Disponible';
+  String get available => 'Available';
 
   @override
-  String get notAvailable => 'No disponible';
+  String get notAvailable => 'Not available';
 
   @override
-  String get outOfStock => 'Agotado';
+  String get outOfStock => 'Out of stock';
 
   @override
-  String get redeemComingSoon => '¡Función de canje próximamente!';
+  String get redeemComingSoon => 'Redeem feature coming soon!';
 
   @override
-  String get howToEarnPoints => '¿Cómo ganar puntos?';
+  String get howToEarnPoints => 'How to earn points?';
 
   @override
-  String get recycleAtCleanPoints => 'Recicla en puntos limpios';
+  String get recycleAtCleanPoints => 'Recycle at clean points';
 
   @override
-  String get useEcoScanner => 'Usa el EcoScanner';
+  String get useEcoScanner => 'Use EcoScanner';
 
   @override
   String get participateInEcoTrader => 'Participa en EcoTrader';
@@ -993,10 +994,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get faqRegisterA =>
-      'Pulsa \'Registrarse\', rellena tus datos y confirma tu cuenta por email.';
+      'Pulsa \'Registrarse\', rellena tus datos y confirma tu cuenta por correo electrónico.';
 
   @override
-  String get faqLoginQ => '¿Cómo puedo iniciar sesión?';
+  String get faqLoginQ => '¿Cómo inicio sesión?';
 
   @override
   String get faqLoginA =>
@@ -1035,7 +1036,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get faqRedeemPointsA =>
-      'Ve al EcoTrader, selecciona un artículo y confirma la operación.';
+      'Ve a \'EcoTrader\', selecciona un artículo y confirma la operación.';
 
   @override
   String get faqTransferPointsQ => '¿Puedo transferir puntos a otro usuario?';
@@ -1049,35 +1050,35 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get faqContactSupportA =>
-      'Pulsa \'Soporte\' en la app o envía un email a soporte@peskaos.com.';
+      'Pulsa \'Soporte\' en la app o envía un correo a support@peskaos.com.';
 
   @override
-  String get faqAppUpdatesQ => '¿Cómo se actualiza la app?';
+  String get faqAppUpdatesQ => '¿Cómo actualizo la app?';
 
   @override
   String get faqAppUpdatesA =>
-      'La app se actualiza automáticamente si tienes activadas las actualizaciones automáticas en tu tienda de apps.';
+      'La app se actualiza automáticamente si tienes habilitadas las actualizaciones automáticas en tu tienda de apps.';
 
   @override
   String get faqBlockUserQ => '¿Puedo bloquear a alguien?';
 
   @override
   String get faqBlockUserA =>
-      'Sí, entra al perfil de ese usuario desde chats o EcoTrader y haz clic en \'Bloquear\'.';
+      'Sí, ve al perfil de ese usuario desde chats o EcoTrader y pulsa \'Bloquear\'.';
 
   @override
   String get faqReportUserQ => '¿Puedo reportar a alguien?';
 
   @override
   String get faqReportUserA =>
-      'Sí, se puede reportar un usuario por contenido inapropiado desde la aplicación.';
+      'Sí, puedes reportar a un usuario por contenido inapropiado directamente en la app.';
 
   @override
   String get faqHowToEarnEcoPointsQ => '¿Cómo puedo ganar EcoPoints?';
 
   @override
   String get faqHowToEarnEcoPointsA =>
-      'Gana EcoPoints vendiendo en EcoTrader, realizando acciones de reciclaje verificadas, asistiendo a eventos o adquiriendo recompensas con coste de EcoPoints.';
+      'Recicla con nosotros, participa en eventos y comparte con otros usuarios para ganar puntos.';
 
   @override
   String get faqEcoPointsLimitQ =>
@@ -1207,4 +1208,58 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goBack => 'Volver';
+
+  @override
+  String get rewardTitle => 'Título de la recompensa';
+
+  @override
+  String get rewardTitleHint => 'Ej: Bolsa reutilizable';
+
+  @override
+  String get rewardDescription => 'Descripción de la recompensa';
+
+  @override
+  String get rewardDescriptionHint => 'Describe brevemente la recompensa';
+
+  @override
+  String get rewardDetailsHint =>
+      'Detalles adicionales (cómo usarla, condiciones, etc.)';
+
+  @override
+  String get rewardEcoPoints => 'EcoPoints requeridos';
+
+  @override
+  String get rewardEcoPointsHint => 'Cantidad de EcoPoints';
+
+  @override
+  String get rewardImage => 'Imagen de recompensa';
+
+  @override
+  String get rewardInformation => 'Información de la recompensa';
+
+  @override
+  String get create => 'Crear';
+
+  @override
+  String get selectImagePlaceholder => 'Toca para seleccionar imagen';
+
+  @override
+  String get errorServiceNotInitialized =>
+      'Servicio no inicializado, espera un momento';
+
+  @override
+  String get errorCompletFields => 'Por favor completa todos los campos';
+
+  @override
+  String get errorInvalidEcoPoints =>
+      'Los EcoPoints deben ser: 500, 1000, 2000 o 5000';
+
+  @override
+  String get errorSelectImage => 'Debes seleccionar una imagen';
+
+  @override
+  String get rewardUpdatedSuccess => 'Recompensa actualizada correctamente';
+
+  @override
+  String get rewardCreatedSuccess => 'Recompensa creada correctamente';
 }

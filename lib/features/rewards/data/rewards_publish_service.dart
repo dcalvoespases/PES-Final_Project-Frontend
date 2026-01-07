@@ -28,7 +28,7 @@ class RewardsPublishService {
   }) async {
     final token = await _getToken();
     if (token == null) {
-      throw Exception('No authenticated session found');
+      throw Exception('No hay token de autenticación');
     }
 
     final url = Uri.parse('${ApiConfig.baseUrl}/api/publications/rewards');
@@ -41,33 +41,13 @@ class RewardsPublishService {
 
     if (imageFile != null) {
       final bytes = await imageFile.readAsBytes();
-      if (bytes.length < 4) {
-        throw Exception('La imagen seleccionada no es válida');
-      }
-
-      final isJpeg = bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF;
-      final isPng =
-          bytes[0] == 0x89 &&
-          bytes[1] == 0x50 &&
-          bytes[2] == 0x4E &&
-          bytes[3] == 0x47;
-      if (!isJpeg && !isPng) {
-        throw Exception('Solo se permiten imágenes JPEG o PNG');
-      }
-
-      final fileName = imageFile.path
-          .split(Platform.isWindows ? '\\' : '/')
-          .last;
-      final mediaType = isJpeg
-          ? MediaType('image', 'jpeg')
-          : MediaType('image', 'png');
-
+      final filename = imageFile.path.split('/').last;
       request.files.add(
         http.MultipartFile.fromBytes(
           'file',
           bytes,
-          filename: fileName,
-          contentType: mediaType,
+          filename: filename,
+          contentType: MediaType('image', 'jpeg'),
         ),
       );
     }
@@ -89,6 +69,7 @@ class RewardsPublishService {
     );
   }
 
+  /// Actualizar información del reward (título, descripción, contenido, imagen)
   Future<RewardModel> updateReward({
     required String rewardId,
     required String title,
@@ -100,7 +81,7 @@ class RewardsPublishService {
   }) async {
     final token = await _getToken();
     if (token == null) {
-      throw Exception('No authenticated session found');
+      throw Exception('No hay token de autenticación');
     }
 
     final url = Uri.parse(
@@ -113,15 +94,7 @@ class RewardsPublishService {
     debugPrint('   description: $description');
     debugPrint('   content: $content');
     debugPrint('   pointsPrice: $pointsPrice');
-    if (existingImageUrl != null) {
-      debugPrint('   existingImageUrl (se conserva si no hay nueva imagen): $existingImageUrl');
-    }
 
-    // Siempre enviar multipart (el middleware está en la ruta y lo requiere)
-    // Si no hay imagen nueva: NO adjuntar campo 'file' (solo campos)
-    // Si hay imagen nueva: adjuntar 'file' con la imagen
-    debugPrint('   -> Enviando multipart');
-    
     final request = http.MultipartRequest('PATCH', url)
       ..headers['Authorization'] = 'Bearer $token'
       ..fields['title'] = title
@@ -132,26 +105,23 @@ class RewardsPublishService {
     if (imageFile != null) {
       debugPrint('   adjuntando imagen: ${imageFile.path}');
       final bytes = await imageFile.readAsBytes();
+      
       if (bytes.length < 4) {
         throw Exception('La imagen seleccionada no es válida');
       }
 
       final isJpeg = bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF;
-      final isPng =
-          bytes[0] == 0x89 &&
+      final isPng = bytes[0] == 0x89 &&
           bytes[1] == 0x50 &&
           bytes[2] == 0x4E &&
           bytes[3] == 0x47;
+
       if (!isJpeg && !isPng) {
         throw Exception('Solo se permiten imágenes JPEG o PNG');
       }
 
-      final filename = imageFile.path
-          .split(Platform.isWindows ? '\\' : '/')
-          .last;
-      final mediaType = isJpeg
-          ? MediaType('image', 'jpeg')
-          : MediaType('image', 'png');
+      final filename = imageFile.path.split(Platform.isWindows ? '\\' : '/').last;
+      final mediaType = isJpeg ? MediaType('image', 'jpeg') : MediaType('image', 'png');
 
       request.files.add(
         http.MultipartFile.fromBytes(
@@ -185,25 +155,61 @@ class RewardsPublishService {
     );
   }
 
-  Future<void> deleteReward(String rewardId) async {
+  /// Cambiar disponibilidad del reward
+  Future<void> updateRewardAvailability({
+    required String rewardId,
+    required bool available,
+  }) async {
     final token = await _getToken();
     if (token == null) {
-      throw Exception('No authenticated session found');
+      throw Exception('No hay token de autenticación');
     }
 
-    final url = Uri.parse('${ApiConfig.baseUrl}/api/publications/$rewardId');
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}/api/publications/rewards/$rewardId/availability',
+    );
 
-    final response = await http.delete(
+    debugPrint('🔵 updateRewardAvailability');
+    debugPrint('   URL: $url');
+    debugPrint('   available: $available');
+
+    final response = await http.patch(
       url,
       headers: {
         'Authorization': 'Bearer $token',
         'Content-Type': 'application/json',
       },
+      body: jsonEncode({'available': available}),
     );
 
-    if (response.statusCode != 200 && response.statusCode != 204) {
+    debugPrint('   <- status: ${response.statusCode}');
+    debugPrint('   <- body: ${response.body}');
+
+    if (response.statusCode != 200) {
       throw Exception(
-        'Error al eliminar reward: ${response.statusCode} ${response.body}',
+        'Error al actualizar disponibilidad: ${response.statusCode}',
+      );
+    }
+  }
+
+  Future<void> deleteReward(String rewardId) async {
+    final token = await _getToken();
+    if (token == null) {
+      throw Exception('No hay token de autenticación');
+    }
+
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}/api/publications/rewards/$rewardId',
+    );
+
+    final response = await http.delete(
+      url,
+      headers: {'Authorization': 'Bearer $token'},
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Error al eliminar reward: ${response.statusCode}',
       );
     }
   }
