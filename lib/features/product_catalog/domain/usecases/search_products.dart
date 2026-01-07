@@ -13,15 +13,16 @@ class SearchProducts implements UseCase<List<ProductCategory>, SearchParams> {
 
   @override
   Future<Either<Failure, List<ProductCategory>>> call(SearchParams params) async {
-    return await repository.searchProducts(params.query);
+    return await repository.searchProducts(params.query, params.languageCode);
   }
 }
 
 class SearchParams extends Equatable {
   final String query;
+  final String languageCode;
 
-  const SearchParams({required this.query});
+  const SearchParams({required this.query, this.languageCode = 'es'});
 
   @override
-  List<Object> get props => [query];
+  List<Object> get props => [query, languageCode];
 }

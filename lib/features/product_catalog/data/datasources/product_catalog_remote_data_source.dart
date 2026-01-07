@@ -7,7 +7,7 @@ import '../models/product_category_model.dart';
 
 abstract class ProductCatalogRemoteDataSource {
   Future<List<ProductCategoryModel>> getAllProducts(String languageCode);
-  Future<List<ProductCategoryModel>> searchProducts(String query);
+  Future<List<ProductCategoryModel>> searchProducts(String query, String languageCode);
 }
 
 class ProductCatalogRemoteDataSourceImpl implements ProductCatalogRemoteDataSource {
@@ -59,11 +59,11 @@ class ProductCatalogRemoteDataSourceImpl implements ProductCatalogRemoteDataSour
   }
 
   @override
-  Future<List<ProductCategoryModel>> searchProducts(String query) async {
+  Future<List<ProductCategoryModel>> searchProducts(String query, String languageCode) async {
     try {
       final uri = query.isEmpty
-          ? Uri.parse('$baseUrl/api/recycling-guide/search')
-          : Uri.parse('$baseUrl/api/recycling-guide/search?q=$query');
+          ? Uri.parse('$baseUrl/api/recycling-guide/search?lang=$languageCode')
+          : Uri.parse('$baseUrl/api/recycling-guide/search?q=$query&lang=$languageCode');
       
       final response = await client.get(
         uri,
