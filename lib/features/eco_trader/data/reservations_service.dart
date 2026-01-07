@@ -17,6 +17,252 @@ Future<Map<String, String>> _getHeaders() async {
 }
 
 class ReservationsService {
+  
+  /// ✅ NUEVO: Obtener detalles completos de una publicación
+  /// Endpoint: GET /api/publications/{publicationId}
+  Future<Map<String, dynamic>> _getPublicationDetails(String publicationId) async {
+    try {
+      final url = Uri.parse('${_baseUrl()}/publications/$publicationId');
+      debugPrint('      🌐 GET: $url');
+
+      final response = await http.get(url, headers: await _getHeaders());
+
+      debugPrint('      📥 Status: ${response.statusCode}');
+      
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        
+        debugPrint('      📋 Response body completo:');
+        debugPrint('      $decoded');
+        
+        if (decoded is Map<String, dynamic>) {
+          final data = decoded['data'] ?? decoded;
+          
+          debugPrint('      🔍 Data extraída:');
+          debugPrint('      $data');
+          
+          // ✅ Buscar points_price en todas las rutas posibles
+          int? pointsPrice;
+          
+          // Ruta 1: data.trade.points_price
+          if (data['trade'] is Map<String, dynamic>) {
+            pointsPrice = _parseToInt(data['trade']['points_price']);
+            debugPrint('      ✅ Encontrado en trade.points_price: $pointsPrice');
+          }
+          
+          // Ruta 2: data.points_price (nivel superior)
+          if (pointsPrice == null) {
+            pointsPrice = _parseToInt(data['points_price']);
+            if (pointsPrice != null) {
+              debugPrint('      ✅ Encontrado en points_price: $pointsPrice');
+            }
+          }
+          
+          // Ruta 3: data.ecoPoints
+          if (pointsPrice == null) {
+            pointsPrice = _parseToInt(data['ecoPoints']);
+            if (pointsPrice != null) {
+              debugPrint('      ✅ Encontrado en ecoPoints: $pointsPrice');
+            }
+          }
+          
+          // Ruta 4: buscar en todas las keys
+          if (pointsPrice == null) {
+            debugPrint('      🔎 Buscando en todas las keys...');
+            data.forEach((key, value) {
+              debugPrint('         - $key: $value (tipo: ${value.runtimeType})');
+            });
+          }
+          
+          // Retornar con el points_price al nivel superior para facilitar acceso
+          return {
+            ...data,
+            'points_price': pointsPrice,
+          };
+        }
+      } else {
+        debugPrint('      ❌ Error HTTP ${response.statusCode}');
+        debugPrint('      Body: ${response.body}');
+      }
+
+      return {};
+    } catch (e, st) {
+      debugPrint('      ❌ Exception: $e');
+      debugPrint('      Stack: $st');
+      return {};
+    }
+  }
+
+  /// Obtener todas mis reservas (de mis publicaciones) con info del producto
+  Future<List<Reservation>> getMyTradeReservations() async {
+    debugPrint('');
+    debugPrint('═══════════════════════════════════════════════════════════');
+    debugPrint('🔍 OBTENIENDO TODAS MIS RESERVAS');
+    debugPrint('═══════════════════════════════════════════════════════════');
+
+    try {
+      // Obtener todas mis publicaciones Trade
+      final myPublications = await _getMyTradePublications();
+      debugPrint('📦 Mis publicaciones Trade: ${myPublications.length}');
+
+      if (myPublications.isEmpty) {
+        debugPrint('⚠️ No tengo publicaciones Trade');
+        return [];
+      }
+
+      // ✅ Crear mapa de publicationId -> ecoPoints (price)
+      // La estructura real es: pub['price'] (es el points_price del trade)
+      final Map<String, int> publicationEcoPoints = {};
+      for (var pub in myPublications) {
+        final pubId = (pub['publication_id'] ?? pub['id'] ?? '').toString();
+        if (pubId.isNotEmpty) {
+          // ✅ El precio/points_price está en pub['price']
+          final ecoPoints = _parseToInt(pub['price']);
+          
+          if (ecoPoints != null && ecoPoints > 0) {
+            publicationEcoPoints[pubId] = ecoPoints;
+            debugPrint('   ✅ $pubId → $ecoPoints pts');
+          } else {
+            debugPrint('   ⚠️ $pubId → Sin price válido');
+          }
+        }
+      }
+
+      List<Reservation> allReservations = [];
+
+      for (var i = 0; i < myPublications.length; i++) {
+        final pub = myPublications[i];
+        final publicationId = (pub['publication_id'] ?? pub['id'] ?? '').toString();
+        final title = (pub['title'] ?? 'Sin título').toString();
+        final ecoPoints = publicationEcoPoints[publicationId] ?? 0;
+
+        if (publicationId.isEmpty) {
+          debugPrint('   ⚠️ [$i] Publicación sin ID, saltando');
+          continue;
+        }
+
+        debugPrint('');
+        debugPrint('   [$i] Consultando: "$title"');
+        debugPrint('       Publication ID: $publicationId');
+        debugPrint('       EcoPoints: $ecoPoints pts');
+
+        try {
+          var reservations = await getReservationsForTrade(publicationId);
+          
+          // ✅ Enriquecer reservas con info del producto
+          reservations = reservations.map((res) {
+            return Reservation(
+              reservationId: res.reservationId,
+              tradeId: res.tradeId,
+              publicationId: res.publicationId,
+              status: res.status,
+              createdAt: res.createdAt,
+              publicationTitle: title,
+              ecoPoints: ecoPoints,
+              clientId: res.clientId,
+              clientUsername: res.clientUsername,
+              clientName: res.clientName,
+              clientEmail: res.clientEmail,
+              clientProfilePicture: res.clientProfilePicture,
+              clientPoints: res.clientPoints,
+            );
+          }).toList();
+          
+          debugPrint('       ✅ Encontradas ${reservations.length} reservas');
+          debugPrint('       📝 Enriquecidas con: "$title" ($ecoPoints pts)');
+          allReservations.addAll(reservations);
+        } catch (e) {
+          debugPrint('       ⚠️ Error: $e');
+        }
+      }
+
+      debugPrint('');
+      debugPrint('═══════════════════════════════════════════════════════════');
+      debugPrint('✅ TOTAL DE RESERVAS: ${allReservations.length}');
+      debugPrint('═══════════════════════════════════════════════════════════');
+
+      return allReservations;
+    } catch (e, st) {
+      debugPrint('❌ Error: $e');
+      debugPrint('   Stack: $st');
+      return [];
+    }
+  }
+
+  /// Helper para parsear a int
+  static int? _parseToInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+
+  /// Obtener mis publicaciones Trade con información completa
+  Future<List<Map<String, dynamic>>> _getMyTradePublications() async {
+    try {
+      final url = Uri.parse('${_baseUrl()}/publications/trades');
+      debugPrint('🌐 GET: $url');
+
+      final response = await http.get(url, headers: await _getHeaders());
+      debugPrint('📥 Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+
+        dynamic listData;
+        if (decoded is Map<String, dynamic>) {
+          listData = decoded['data'] ?? decoded['publications'] ?? [];
+        } else if (decoded is List) {
+          listData = decoded;
+        } else {
+          listData = [];
+        }
+
+        if (listData is! List) return [];
+
+        // Obtener mi username
+        final userProfile = await SessionManager.getUserProfile();
+        final myUsername = userProfile['username'] ?? '';
+
+        if (myUsername.isEmpty) {
+          debugPrint('❌ No se pudo obtener mi username');
+          return [];
+        }
+
+        debugPrint('👤 Mi username: $myUsername');
+
+        // Filtrar por author y extraer info completa
+        final myPubs = <Map<String, dynamic>>[];
+        for (var pub in listData) {
+          if (pub is! Map<String, dynamic>) continue;
+
+          final author = (pub['author'] ?? '').toString();
+          if (author.toLowerCase() == myUsername.toLowerCase()) {
+            final pubId = pub['publication_id'] ?? pub['id'];
+            final title = pub['title'];
+            final price = pub['price']; // ✅ EcoPoints está en price
+            
+            debugPrint('   📌 Publicación encontrada:');
+            debugPrint('      ID: $pubId');
+            debugPrint('      Título: $title');
+            debugPrint('      EcoPoints (price): $price');
+            
+            myPubs.add(pub);
+          }
+        }
+
+        debugPrint('📊 Total filtradas: ${myPubs.length}');
+        return myPubs;
+      }
+
+      return [];
+    } catch (e, st) {
+      debugPrint('❌ Error obteniendo publicaciones: $e');
+      debugPrint('   Stack: $st');
+      return [];
+    }
+  }
+
   /// Obtener reservas de una publicación específica (para el propietario)
   /// Endpoint: GET /api/reservations/trade/{publicationId}
   Future<List<Reservation>> getReservationsForTrade(String publicationId) async {
@@ -45,7 +291,6 @@ class ReservationsService {
           final decoded = jsonDecode(response.body);
           debugPrint('📦 Response body parseado correctamente');
 
-          // Extraer la lista de datos según la estructura del backend
           dynamic listData;
           if (decoded is Map<String, dynamic>) {
             listData = decoded['data'] ?? decoded['reservations'] ?? [];
@@ -123,118 +368,6 @@ class ReservationsService {
       }
     } catch (e, st) {
       debugPrint('❌ Excepción: $e');
-      debugPrint('   Stack: $st');
-      return [];
-    }
-  }
-
-  /// Obtener todas mis reservas (de mis publicaciones)
-  Future<List<Reservation>> getMyTradeReservations() async {
-    debugPrint('');
-    debugPrint('═══════════════════════════════════════════════════════════');
-    debugPrint('🔍 OBTENIENDO TODAS MIS RESERVAS');
-    debugPrint('═══════════════════════════════════════════════════════════');
-
-    try {
-      // Obtener todas mis publicaciones Trade
-      final myPublications = await _getMyTradePublications();
-      debugPrint('📦 Mis publicaciones Trade: ${myPublications.length}');
-
-      if (myPublications.isEmpty) {
-        debugPrint('⚠️ No tengo publicaciones Trade');
-        return [];
-      }
-
-      List<Reservation> allReservations = [];
-
-      for (var i = 0; i < myPublications.length; i++) {
-        final pub = myPublications[i];
-        final publicationId = pub['publication_id'] ?? pub['id'] ?? '';
-        final title = pub['title'] ?? 'Sin título';
-
-        if (publicationId.isEmpty) {
-          debugPrint('   ⚠️ [$i] Publicación sin ID, saltando');
-          continue;
-        }
-
-        debugPrint('');
-        debugPrint('   [$i] Consultando: "$title"');
-        debugPrint('       Publication ID: $publicationId');
-
-        try {
-          final reservations = await getReservationsForTrade(publicationId);
-          debugPrint('       ✅ Encontradas ${reservations.length} reservas');
-          allReservations.addAll(reservations);
-        } catch (e) {
-          debugPrint('       ⚠️ Error: $e');
-        }
-      }
-
-      debugPrint('');
-      debugPrint('═══════════════════════════════════════════════════════════');
-      debugPrint('✅ TOTAL DE RESERVAS: ${allReservations.length}');
-      debugPrint('═══════════════════════════════════════════════════════════');
-
-      return allReservations;
-    } catch (e, st) {
-      debugPrint('❌ Error: $e');
-      debugPrint('   Stack: $st');
-      return [];
-    }
-  }
-
-  /// Obtener mis publicaciones Trade
-  Future<List<Map<String, dynamic>>> _getMyTradePublications() async {
-    try {
-      final url = Uri.parse('${_baseUrl()}/publications/trades');
-      debugPrint('🌐 GET: $url');
-
-      final response = await http.get(url, headers: await _getHeaders());
-      debugPrint('📥 Status: ${response.statusCode}');
-
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(response.body);
-
-        dynamic listData;
-        if (decoded is Map<String, dynamic>) {
-          listData = decoded['data'] ?? decoded['publications'] ?? [];
-        } else if (decoded is List) {
-          listData = decoded;
-        } else {
-          listData = [];
-        }
-
-        if (listData is! List) return [];
-
-        // Obtener mi username
-        final userProfile = await SessionManager.getUserProfile();
-        final myUsername = userProfile['username'] ?? '';
-
-        if (myUsername.isEmpty) {
-          debugPrint('❌ No se pudo obtener mi username');
-          return [];
-        }
-
-        debugPrint('👤 Mi username: $myUsername');
-
-        // Filtrar por author
-        final myPubs = <Map<String, dynamic>>[];
-        for (var pub in listData) {
-          if (pub is! Map<String, dynamic>) continue;
-
-          final author = (pub['author'] ?? '').toString();
-          if (author.toLowerCase() == myUsername.toLowerCase()) {
-            myPubs.add(pub);
-          }
-        }
-
-        debugPrint('📊 Total filtradas: ${myPubs.length}');
-        return myPubs;
-      }
-
-      return [];
-    } catch (e, st) {
-      debugPrint('❌ Error obteniendo publicaciones: $e');
       debugPrint('   Stack: $st');
       return [];
     }
