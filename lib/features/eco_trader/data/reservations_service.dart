@@ -9,7 +9,6 @@ String _baseUrl() => '${ApiConfig.baseUrl}/api';
 
 Future<Map<String, String>> _getHeaders() async {
   final token = await SessionManager.getToken();
-  debugPrint('🔐 Token para headers: ${token?.substring(0, 20)}...');
   return {
     'Authorization': 'Bearer $token',
     'Content-Type': 'application/json',
@@ -18,228 +17,278 @@ Future<Map<String, String>> _getHeaders() async {
 }
 
 class ReservationsService {
-  Future<List<Reservation>> getUserReservations({required String userId}) async {
+  /// Obtener reservas de una publicación específica (para el propietario)
+  /// Endpoint: GET /api/reservations/trade/{publicationId}
+  Future<List<Reservation>> getReservationsForTrade(String publicationId) async {
     debugPrint('');
     debugPrint('═══════════════════════════════════════════════════════════');
-    debugPrint('🔍 OBTENIENDO RESERVAS DEL USUARIO');
+    debugPrint('🔍 OBTENIENDO RESERVAS DE UN TRADE');
     debugPrint('═══════════════════════════════════════════════════════════');
-    debugPrint('📱 User ID solicitado: $userId');
-    debugPrint('📱 Longitud del userId: ${userId.length}');
-    debugPrint('📱 userId isEmpty: ${userId.isEmpty}');
-    
-    if (userId.isEmpty) {
-      debugPrint('❌ ERROR: userId está vacío, no se puede consultar');
-      throw Exception('userId no puede estar vacío');
+    debugPrint('📋 Publication ID: $publicationId');
+
+    if (publicationId.isEmpty) {
+      debugPrint('❌ ERROR: publicationId está vacío');
+      return [];
     }
-    
-    final url = Uri.parse('${_baseUrl()}/reservations/user/$userId');
-    debugPrint('🌐 URL completa: $url');
-    debugPrint('🌐 Base URL: ${_baseUrl()}');
-    debugPrint('🌐 ApiConfig.baseUrl: ${ApiConfig.baseUrl}');
 
-    final headers = await _getHeaders();
-    debugPrint('📋 Headers enviados:');
-    headers.forEach((key, value) {
-      if (key == 'Authorization') {
-        debugPrint('   $key: ${value.substring(0, 30)}...');
-      } else {
-        debugPrint('   $key: $value');
-      }
-    });
+    final url = Uri.parse('${_baseUrl()}/reservations/trade/$publicationId');
+    debugPrint('🌐 URL: $url');
 
-    debugPrint('');
-    debugPrint('📤 Enviando GET request...');
-    
-    final response = await http.get(url, headers: headers);
-    
-    debugPrint('');
-    debugPrint('📥 RESPUESTA RECIBIDA:');
-    debugPrint('   Status Code: ${response.statusCode}');
-    debugPrint('   Status: ${response.statusCode == 200 ? "✅ OK" : "❌ ERROR"}');
-    debugPrint('   Body Length: ${response.body.length} caracteres');
-    debugPrint('   Body: ${response.body}');
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(url, headers: headers);
 
-    if (response.statusCode == 200) {
-      debugPrint('');
-      debugPrint('🔄 Parseando respuesta JSON...');
-      
-      try {
-        final decoded = jsonDecode(response.body);
-        debugPrint('✅ JSON parseado exitosamente');
-        debugPrint('📦 Estructura del JSON:');
-        debugPrint('   Tipo: ${decoded.runtimeType}');
-        
-        if (decoded is Map<String, dynamic>) {
-          debugPrint('   Keys disponibles: ${decoded.keys.toList()}');
-          decoded.forEach((key, value) {
-            debugPrint('   - $key: ${value.runtimeType} ${value is List ? "(${value.length} items)" : ""}');
-          });
-        }
+      debugPrint('📥 Status: ${response.statusCode}');
 
-        dynamic listData;
-        if (decoded is Map<String, dynamic>) {
-          if (decoded.containsKey('data')) {
-            listData = decoded['data'];
-            debugPrint('✅ Datos encontrados en decoded["data"]');
-          } else if (decoded.containsKey('reservations')) {
-            listData = decoded['reservations'];
-            debugPrint('✅ Datos encontrados en decoded["reservations"]');
-          } else {
-            debugPrint('⚠️ No se encontró "data" ni "reservations" en el JSON');
+      if (response.statusCode == 200) {
+        try {
+          final decoded = jsonDecode(response.body);
+          debugPrint('📦 Response body parseado correctamente');
+
+          // Extraer la lista de datos según la estructura del backend
+          dynamic listData;
+          if (decoded is Map<String, dynamic>) {
+            listData = decoded['data'] ?? decoded['reservations'] ?? [];
+          } else if (decoded is List) {
             listData = decoded;
+          } else {
+            listData = [];
           }
-        } else {
-          listData = decoded;
-        }
 
-        debugPrint('');
-        debugPrint('📊 Procesando listData:');
-        debugPrint('   Tipo de listData: ${listData.runtimeType}');
+          if (listData is! List) {
+            debugPrint('⚠️ La respuesta no contiene una lista de reservas');
+            return [];
+          }
 
-        if (listData is List) {
-          debugPrint('   ✅ listData es una Lista con ${listData.length} elementos');
-          
+          debugPrint('✅ Reservas encontradas: ${listData.length}');
+
           if (listData.isEmpty) {
-            debugPrint('');
-            debugPrint('⚠️⚠️⚠️ LA LISTA ESTÁ VACÍA - NO HAY RESERVAS ⚠️⚠️⚠️');
-            debugPrint('');
-            debugPrint('🔍 DIAGNÓSTICO:');
-            debugPrint('   1. El endpoint respondió correctamente (200 OK)');
-            debugPrint('   2. El backend dice que el usuario tiene 0 reservas');
-            debugPrint('   3. Posibles causas:');
-            debugPrint('      a) El userId no coincide con el propietario del trade');
-            debugPrint('      b) Las reservas se crearon con otro userId');
-            debugPrint('      c) El backend filtra por client_id en lugar de owner');
-            debugPrint('');
-            debugPrint('💡 VERIFICACIONES NECESARIAS:');
-            debugPrint('   - User ID usado: $userId');
-            debugPrint('   - ¿Este ID es del PROPIETARIO (aut1)?');
-            debugPrint('   - Propietario esperado: Dm22yDRfXHOEsNCS4hIVXoErEo83 (aut1)');
-            debugPrint('   - Solicitante: cCdiZzTyoPe7p7pJHGzoQDGe0zP2 (albareb004)');
-            debugPrint('');
-            debugPrint('🔧 ACCIÓN REQUERIDA:');
-            debugPrint('   Verifica en el backend que el endpoint filtre por:');
-            debugPrint('   - El PROPIETARIO del trade (owner_id/client_id del trade)');
-            debugPrint('   - NO por el client_id de la reserva (el solicitante)');
+            debugPrint('ℹ️ Esta publicación no tiene reservas');
             debugPrint('═══════════════════════════════════════════════════════════');
             return [];
           }
 
-          debugPrint('   🔍 Inspeccionando elementos de la lista:');
-          for (int i = 0; i < listData.length; i++) {
-            final item = listData[i];
-            debugPrint('');
-            debugPrint('   📋 Elemento [$i]:');
-            debugPrint('      Tipo: ${item.runtimeType}');
-            if (item is Map<String, dynamic>) {
-              debugPrint('      Keys: ${item.keys.toList()}');
-              debugPrint('      reservation_id: ${item['reservation_id'] ?? item['reservationId']}');
-              debugPrint('      trade_id: ${item['trade_id'] ?? item['tradeId']}');
-              debugPrint('      client_id: ${item['client_id'] ?? item['clientId']}');
-              debugPrint('      confirmed: ${item['confirmed']}');
-            } else {
-              debugPrint('      ⚠️ El elemento NO es un Map');
+          debugPrint('');
+          debugPrint('🔍 Parseando ${listData.length} reservas:');
+          
+          final reservations = <Reservation>[];
+
+          for (var i = 0; i < listData.length; i++) {
+            try {
+              final json = listData[i];
+
+              if (json is! Map<String, dynamic>) {
+                debugPrint('   ⚠️ [$i] Elemento no es Map, saltando');
+                continue;
+              }
+
+              debugPrint('');
+              debugPrint('   📌 Reserva $i:');
+              
+              final reservation = Reservation.fromJson(json);
+              reservations.add(reservation);
+              
+            } catch (error, st) {
+              debugPrint('   ❌ Error parseando reserva $i: $error');
+              debugPrint('      Stack: $st');
             }
           }
 
           debugPrint('');
-          debugPrint('🏗️ Convirtiendo a objetos Reservation...');
-          final reservations = listData
-              .whereType<Map<String, dynamic>>()
-              .map((e) {
-                try {
-                  final reservation = Reservation.fromJson(e);
-                  debugPrint('   ✅ Reservation creada: ${reservation.reservationId}');
-                  return reservation;
-                } catch (error) {
-                  debugPrint('   ❌ Error creando Reservation: $error');
-                  debugPrint('      JSON problemático: $e');
-                  rethrow;
-                }
-              })
-              .toList();
+          debugPrint('═══════════════════════════════════════════════════════════');
+          debugPrint('✅ TOTAL RESERVAS PARSEADAS: ${reservations.length}');
+          debugPrint('═══════════════════════════════════════════════════════════');
 
-          debugPrint('');
-          debugPrint('═══════════════════════════════════════════════════════════');
-          debugPrint('✅ RESERVAS OBTENIDAS EXITOSAMENTE');
-          debugPrint('   Total de reservas: ${reservations.length}');
-          debugPrint('═══════════════════════════════════════════════════════════');
-          debugPrint('');
-          
           return reservations;
+          
+        } catch (e, st) {
+          debugPrint('❌ Error parseando respuesta: $e');
+          debugPrint('   Stack: $st');
+          debugPrint('   Body: ${response.body}');
+          return [];
+        }
+      } else if (response.statusCode == 403) {
+        debugPrint('❌ 403 Forbidden: No eres el propietario de esta publicación');
+        return [];
+      } else if (response.statusCode == 404) {
+        debugPrint('⚠️ 404 Not Found: Publicación no encontrada');
+        return [];
+      } else if (response.statusCode == 400) {
+        debugPrint('❌ 400 Bad Request: La publicación no es un Trade');
+        return [];
+      } else {
+        debugPrint('❌ Error HTTP: ${response.statusCode}');
+        debugPrint('   Body: ${response.body}');
+        return [];
+      }
+    } catch (e, st) {
+      debugPrint('❌ Excepción: $e');
+      debugPrint('   Stack: $st');
+      return [];
+    }
+  }
+
+  /// Obtener todas mis reservas (de mis publicaciones)
+  Future<List<Reservation>> getMyTradeReservations() async {
+    debugPrint('');
+    debugPrint('═══════════════════════════════════════════════════════════');
+    debugPrint('🔍 OBTENIENDO TODAS MIS RESERVAS');
+    debugPrint('═══════════════════════════════════════════════════════════');
+
+    try {
+      // Obtener todas mis publicaciones Trade
+      final myPublications = await _getMyTradePublications();
+      debugPrint('📦 Mis publicaciones Trade: ${myPublications.length}');
+
+      if (myPublications.isEmpty) {
+        debugPrint('⚠️ No tengo publicaciones Trade');
+        return [];
+      }
+
+      List<Reservation> allReservations = [];
+
+      for (var i = 0; i < myPublications.length; i++) {
+        final pub = myPublications[i];
+        final publicationId = pub['publication_id'] ?? pub['id'] ?? '';
+        final title = pub['title'] ?? 'Sin título';
+
+        if (publicationId.isEmpty) {
+          debugPrint('   ⚠️ [$i] Publicación sin ID, saltando');
+          continue;
         }
 
-        if (listData is Map<String, dynamic>) {
-          debugPrint('   ℹ️ listData es un Map (objeto único)');
-          try {
-            final reservation = Reservation.fromJson(listData);
-            debugPrint('   ✅ Reservation única creada: ${reservation.reservationId}');
-            debugPrint('═══════════════════════════════════════════════════════════');
-            return [reservation];
-          } catch (error) {
-            debugPrint('   ❌ Error creando Reservation desde Map: $error');
-            rethrow;
+        debugPrint('');
+        debugPrint('   [$i] Consultando: "$title"');
+        debugPrint('       Publication ID: $publicationId');
+
+        try {
+          final reservations = await getReservationsForTrade(publicationId);
+          debugPrint('       ✅ Encontradas ${reservations.length} reservas');
+          allReservations.addAll(reservations);
+        } catch (e) {
+          debugPrint('       ⚠️ Error: $e');
+        }
+      }
+
+      debugPrint('');
+      debugPrint('═══════════════════════════════════════════════════════════');
+      debugPrint('✅ TOTAL DE RESERVAS: ${allReservations.length}');
+      debugPrint('═══════════════════════════════════════════════════════════');
+
+      return allReservations;
+    } catch (e, st) {
+      debugPrint('❌ Error: $e');
+      debugPrint('   Stack: $st');
+      return [];
+    }
+  }
+
+  /// Obtener mis publicaciones Trade
+  Future<List<Map<String, dynamic>>> _getMyTradePublications() async {
+    try {
+      final url = Uri.parse('${_baseUrl()}/publications/trades');
+      debugPrint('🌐 GET: $url');
+
+      final response = await http.get(url, headers: await _getHeaders());
+      debugPrint('📥 Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+
+        dynamic listData;
+        if (decoded is Map<String, dynamic>) {
+          listData = decoded['data'] ?? decoded['publications'] ?? [];
+        } else if (decoded is List) {
+          listData = decoded;
+        } else {
+          listData = [];
+        }
+
+        if (listData is! List) return [];
+
+        // Obtener mi username
+        final userProfile = await SessionManager.getUserProfile();
+        final myUsername = userProfile['username'] ?? '';
+
+        if (myUsername.isEmpty) {
+          debugPrint('❌ No se pudo obtener mi username');
+          return [];
+        }
+
+        debugPrint('👤 Mi username: $myUsername');
+
+        // Filtrar por author
+        final myPubs = <Map<String, dynamic>>[];
+        for (var pub in listData) {
+          if (pub is! Map<String, dynamic>) continue;
+
+          final author = (pub['author'] ?? '').toString();
+          if (author.toLowerCase() == myUsername.toLowerCase()) {
+            myPubs.add(pub);
           }
         }
 
-        debugPrint('   ⚠️ listData no es ni List ni Map');
-        debugPrint('   Tipo inesperado: ${listData.runtimeType}');
-        debugPrint('═══════════════════════════════════════════════════════════');
-        return [];
-
-      } catch (e, stackTrace) {
-        debugPrint('');
-        debugPrint('❌ ERROR AL PARSEAR JSON:');
-        debugPrint('   Error: $e');
-        debugPrint('   StackTrace: $stackTrace');
-        debugPrint('═══════════════════════════════════════════════════════════');
-        rethrow;
+        debugPrint('📊 Total filtradas: ${myPubs.length}');
+        return myPubs;
       }
-    } else {
-      debugPrint('');
-      debugPrint('❌ ERROR EN LA PETICIÓN HTTP');
-      debugPrint('   Status: ${response.statusCode}');
-      debugPrint('   Body: ${response.body}');
-      debugPrint('═══════════════════════════════════════════════════════════');
-      throw Exception('Error al obtener reservas: ${response.statusCode}');
+
+      return [];
+    } catch (e, st) {
+      debugPrint('❌ Error obteniendo publicaciones: $e');
+      debugPrint('   Stack: $st');
+      return [];
     }
   }
 
   Future<void> confirmReservation({required String reservationId}) async {
     debugPrint('');
     debugPrint('═══════════════════════════════════════════════════════════');
-    debugPrint('✅ CONFIRMANDO RESERVA');
-    debugPrint('   Reservation ID: $reservationId');
-    
-    final url = Uri.parse('${_baseUrl()}/reservations/$reservationId/confirm');
-    debugPrint('   URL: $url');
+    debugPrint('✅ CONFIRMANDO RESERVA: $reservationId');
 
-    final response = await http.post(url, headers: await _getHeaders());
-    debugPrint('   Status: ${response.statusCode}');
-    debugPrint('   Body: ${response.body}');
-    debugPrint('═══════════════════════════════════════════════════════════');
+    final url = Uri.parse('${_baseUrl()}/reservations/$reservationId');
 
-    if (response.statusCode != 200 && response.statusCode != 204) {
-      throw Exception('Error confirmando reserva: ${response.statusCode}');
+    try {
+      final response = await http.patch(
+        url,
+        headers: await _getHeaders(),
+        body: jsonEncode({'confirmed': true}),
+      );
+
+      debugPrint('   Status: ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        debugPrint('   ✅ Reserva confirmada');
+      } else {
+        debugPrint('   ❌ Error: ${response.statusCode}');
+      }
+      debugPrint('═══════════════════════════════════════════════════════════');
+    } catch (e, st) {
+      debugPrint('   ❌ Excepción: $e');
+      debugPrint('═══════════════════════════════════════════════════════════');
     }
   }
 
   Future<void> cancelReservation({required String reservationId}) async {
     debugPrint('');
     debugPrint('═══════════════════════════════════════════════════════════');
-    debugPrint('❌ CANCELANDO RESERVA');
-    debugPrint('   Reservation ID: $reservationId');
-    
+    debugPrint('❌ CANCELANDO RESERVA: $reservationId');
+
     final url = Uri.parse('${_baseUrl()}/reservations/$reservationId/cancel');
-    debugPrint('   URL: $url');
 
-    final response = await http.post(url, headers: await _getHeaders());
-    debugPrint('   Status: ${response.statusCode}');
-    debugPrint('   Body: ${response.body}');
-    debugPrint('═══════════════════════════════════════════════════════════');
+    try {
+      final response = await http.delete(url, headers: await _getHeaders());
 
-    if (response.statusCode != 200 && response.statusCode != 204) {
-      throw Exception('Error cancelando reserva: ${response.statusCode}');
+      debugPrint('   Status: ${response.statusCode}');
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        debugPrint('   ✅ Reserva cancelada');
+      } else {
+        debugPrint('   ❌ Error: ${response.statusCode}');
+      }
+      debugPrint('═══════════════════════════════════════════════════════════');
+    } catch (e, st) {
+      debugPrint('   ❌ Excepción: $e');
+      debugPrint('═══════════════════════════════════════════════════════════');
     }
   }
 }
