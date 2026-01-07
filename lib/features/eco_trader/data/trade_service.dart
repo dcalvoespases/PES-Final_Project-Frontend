@@ -39,44 +39,52 @@ class TradeService {
   }
 
   /// Obtener el trade_id de una publicación
-  Future<String> getTradeIdFromPublication(String publicationId) async {
-    final token = await SessionManager.getToken();
-    if (token == null) {
-      throw Exception('No hay token de autenticación');
-    }
-
-    final url = Uri.parse('${_baseUrl()}/publications/trades/$publicationId');
-    final headers = {
-      'Authorization': 'Bearer $token',
-      'Accept': 'application/json',
-    };
-
+  Future<String?> getTradeIdFromPublication(String publicationId) async {
     try {
-      final response = await http.get(url, headers: headers);
+      final url = Uri.parse('${_baseUrl()}/publications/trades/$publicationId');
+      debugPrint('🌐 GET Request to: $url');
+      
+      final response = await http.get(
+        url,
+        headers: await _getHeaders(),
+      );
+
+      debugPrint('📥 Response Status: ${response.statusCode}');
+      debugPrint('📥 Response Body: ${response.body}');
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        if (data['success'] == true && data['data'] != null) {
-          final publicationData = data['data'];
-          // Extraer trade_id del objeto trade
-          if (publicationData['trade'] != null) {
-            final tradeId = publicationData['trade']['trade_id'];
-            if (tradeId != null) {
-              _logger.i('Trade ID obtenido: $tradeId');
-              return tradeId.toString();
+        final data = json.decode(response.body);
+        debugPrint('📦 Parsed Data: $data');
+        
+        String? tradeId;
+        
+        if (data is Map<String, dynamic>) {
+          // La estructura real es: { success: true, data: { trade: { trade_id: "..." } } }
+          if (data['data'] != null) {
+            final innerData = data['data'];
+            if (innerData is Map<String, dynamic> && innerData['trade'] != null) {
+              final trade = innerData['trade'];
+              if (trade is Map<String, dynamic>) {
+                tradeId = trade['trade_id'] ?? trade['tradeId'];
+              }
             }
           }
-          throw Exception('La publicación no tiene un trade asociado');
-        } else {
-          throw Exception('Respuesta inesperada del backend');
+          
+          // Fallback: intentar otras estructuras
+          if (tradeId == null) {
+            tradeId = data['tradeId'] ?? data['trade_id'];
+          }
         }
+        
+        debugPrint('🎯 Trade ID extraído: $tradeId');
+        return tradeId;
       } else {
-        _logger.e('HTTP ${response.statusCode}: ${response.body}');
-        throw Exception('Error obteniendo trade: ${response.statusCode}');
+        debugPrint('❌ Error status: ${response.statusCode}');
+        return null;
       }
-    } catch (e, st) {
-      _logger.e('Error obteniendo trade_id: $e\n$st');
-      rethrow;
+    } catch (e) {
+      debugPrint('❌ Error getting trade ID: $e');
+      return null;
     }
   }
 
@@ -173,55 +181,6 @@ class TradeService {
       }
     } catch (e) {
       throw Exception('Error al obtener EcoPoints: $e');
-    }
-  }
-
-  Future<String?> getTradeIdFromPublication(String publicationId) async {
-    try {
-      final url = Uri.parse('${_baseUrl()}/publications/trades/$publicationId');
-      debugPrint('🌐 GET Request to: $url');
-      
-      final response = await http.get(
-        url,
-        headers: await _getHeaders(),
-      );
-
-      debugPrint('📥 Response Status: ${response.statusCode}');
-      debugPrint('📥 Response Body: ${response.body}');
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        debugPrint('📦 Parsed Data: $data');
-        
-        String? tradeId;
-        
-        if (data is Map<String, dynamic>) {
-          // La estructura real es: { success: true, data: { trade: { trade_id: "..." } } }
-          if (data['data'] != null) {
-            final innerData = data['data'];
-            if (innerData is Map<String, dynamic> && innerData['trade'] != null) {
-              final trade = innerData['trade'];
-              if (trade is Map<String, dynamic>) {
-                tradeId = trade['trade_id'] ?? trade['tradeId'];
-              }
-            }
-          }
-          
-          // Fallback: intentar otras estructuras
-          if (tradeId == null) {
-            tradeId = data['tradeId'] ?? data['trade_id'];
-          }
-        }
-        
-        debugPrint('🎯 Trade ID extraído: $tradeId');
-        return tradeId;
-      } else {
-        debugPrint('❌ Error status: ${response.statusCode}');
-        return null;
-      }
-    } catch (e) {
-      debugPrint('❌ Error getting trade ID: $e');
-      return null;
     }
   }
 
