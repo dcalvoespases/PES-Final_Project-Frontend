@@ -485,7 +485,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newReward => 'New reward';
 
   @override
-  String get rewardDetails => 'Reward details';
+  String get rewardDetails => 'Details';
 
   @override
   String get redeemButton => 'Redeen reward';
@@ -1301,4 +1301,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rewardPrefix => 'Reward: ';
+
+  @override
+  String get rewardTitle => 'Reward title';
+
+  @override
+  String get rewardTitleHint => 'E.g., Reusable bag';
+
+  @override
+  String get rewardDescription => 'Reward description';
+
+  @override
+  String get rewardDescriptionHint => 'Briefly describe the reward';
+
+  @override
+  String get rewardDetailsHint =>
+      'Additional details (how to use it, conditions, etc.)';
+
+  @override
+  String get rewardEcoPoints => 'EcoPoints required';
+
+  @override
+  String get rewardEcoPointsHint => 'Amount of EcoPoints';
+
+  @override
+  String get rewardImage => 'Reward image';
+
+  @override
+  String get rewardInformation => 'Reward information';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get selectImagePlaceholder => 'Tap to select image';
+
+  @override
+  String get errorServiceNotInitialized =>
+      'Service not initialized, please wait a moment';
+
+  @override
+  String get errorCompletFields => 'Please fill all the fields';
+
+  @override
+  String get errorInvalidEcoPoints =>
+      'EcoPoints must be: 500, 1000, 2000 or 5000';
+
+  @override
+  String get errorSelectImage => 'You must select an image';
+
+  @override
+  String get rewardUpdatedSuccess => 'Reward updated successfully';
+
+  @override
+  String get rewardCreatedSuccess => 'Reward created successfully';
 }

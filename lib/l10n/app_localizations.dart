@@ -1033,7 +1033,7 @@ abstract class AppLocalizations {
   /// No description provided for @rewardDetails.
   ///
   /// In en, this message translates to:
-  /// **'Reward details'**
+  /// **'Details'**
   String get rewardDetails;
 
   /// No description provided for @redeemButton.
@@ -2577,6 +2577,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reward: '**
   String get rewardPrefix;
+
+  /// No description provided for @rewardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward title'**
+  String get rewardTitle;
+
+  /// No description provided for @rewardTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g., Reusable bag'**
+  String get rewardTitleHint;
+
+  /// No description provided for @rewardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward description'**
+  String get rewardDescription;
+
+  /// No description provided for @rewardDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Briefly describe the reward'**
+  String get rewardDescriptionHint;
+
+  /// No description provided for @rewardDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional details (how to use it, conditions, etc.)'**
+  String get rewardDetailsHint;
+
+  /// No description provided for @rewardEcoPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'EcoPoints required'**
+  String get rewardEcoPoints;
+
+  /// No description provided for @rewardEcoPointsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount of EcoPoints'**
+  String get rewardEcoPointsHint;
+
+  /// No description provided for @rewardImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward image'**
+  String get rewardImage;
+
+  /// No description provided for @rewardInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward information'**
+  String get rewardInformation;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @selectImagePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to select image'**
+  String get selectImagePlaceholder;
+
+  /// No description provided for @errorServiceNotInitialized.
+  ///
+  /// In en, this message translates to:
+  /// **'Service not initialized, please wait a moment'**
+  String get errorServiceNotInitialized;
+
+  /// No description provided for @errorCompletFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill all the fields'**
+  String get errorCompletFields;
+
+  /// No description provided for @errorInvalidEcoPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'EcoPoints must be: 500, 1000, 2000 or 5000'**
+  String get errorInvalidEcoPoints;
+
+  /// No description provided for @errorSelectImage.
+  ///
+  /// In en, this message translates to:
+  /// **'You must select an image'**
+  String get errorSelectImage;
+
+  /// No description provided for @rewardUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward updated successfully'**
+  String get rewardUpdatedSuccess;
+
+  /// No description provided for @rewardCreatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward created successfully'**
+  String get rewardCreatedSuccess;
 }
 
 class _AppLocalizationsDelegate

@@ -475,5 +475,24 @@
   "transactionSourceRedeem": "Canje",
   "transactionSourceReward": "Recompensa",
   "showToInstitution": "Muestra este código en la institución para recibir tu recompensa",
-  "rewardPrefix": "Recompensa: "
+  "rewardPrefix": "Recompensa: ",
+
+  "rewardTitle": "Título de la recompensa",
+  "rewardTitleHint": "Ej: Bolsa reutilizable",
+  "rewardDescription": "Descripción de la recompensa",
+  "rewardDescriptionHint": "Describe brevemente la recompensa",
+  "rewardDetails": "Detalles",
+  "rewardDetailsHint": "Detalles adicionales (cómo usarla, condiciones, etc.)",
+  "rewardEcoPoints": "EcoPoints requeridos",
+  "rewardEcoPointsHint": "Cantidad de EcoPoints",
+  "rewardImage": "Imagen de recompensa",
+  "rewardInformation": "Información de la recompensa",
+  "create": "Crear",
+  "selectImagePlaceholder": "Toca para seleccionar imagen",
+  "errorServiceNotInitialized": "Servicio no inicializado, espera un momento",
+  "errorCompletFields": "Por favor completa todos los campos",
+  "errorInvalidEcoPoints": "Los EcoPoints deben ser: 500, 1000, 2000 o 5000",
+  "errorSelectImage": "Debes seleccionar una imagen",
+  "rewardUpdatedSuccess": "Recompensa actualizada correctamente",
+  "rewardCreatedSuccess": "Recompensa creada correctamente"
 }
