@@ -88,7 +88,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
             ElevatedButton.icon(
               onPressed: _loadReservations,
               icon: const Icon(Icons.refresh),
-              label: const Text('Reintentar'),
+              label: Text(AppLocalizations.of(context)!.retry),
             ),
           ],
         ),
@@ -129,7 +129,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    reservation.publicationTitle ?? 'Sin título',
+                    reservation.publicationTitle ?? 'No ${AppLocalizations.of(context)!.title}',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -190,7 +190,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        reservation.clientUsername ?? 'Usuario desconocido',
+                        reservation.clientUsername ?? AppLocalizations.of(context)!.unknownStatus,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -276,17 +276,18 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                     style: TextButton.styleFrom(foregroundColor: Colors.red),
                   ),
                   const SizedBox(width: 8),
-                  ElevatedButton.icon(
+                    ElevatedButton.icon(
                     onPressed: () async {
                       await _service.confirmReservation(
-                        reservationId: reservation.reservationId,
+                      reservationId: reservation.reservationId,
                       );
                       _loadReservations();
                     },
                     icon: const Icon(Icons.check),
                     label: const Text('Confirmar'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2D6A4F),
+                      backgroundColor: const Color(0xFF4E8138),
+                      foregroundColor: Colors.white,
                     ),
                   ),
                 ],

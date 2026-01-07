@@ -490,7 +490,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get newReward => 'Nova recompensa';
 
   @override
-  String get rewardDetails => 'Detalls de la recompensa';
+  String get rewardDetails => 'Detalls';
 
   @override
   String get redeemButton => 'Bescanviar recompensa';
@@ -1312,4 +1312,58 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get rewardPrefix => 'Recompensa: ';
+
+  @override
+  String get rewardTitle => 'Títol de la recompensa';
+
+  @override
+  String get rewardTitleHint => 'Ex: Bossa reutilitzable';
+
+  @override
+  String get rewardDescription => 'Descripció de la recompensa';
+
+  @override
+  String get rewardDescriptionHint => 'Descriu breument la recompensa';
+
+  @override
+  String get rewardDetailsHint =>
+      'Detalls addicionals (com usar-la, condicions, etc.)';
+
+  @override
+  String get rewardEcoPoints => 'EcoPoints requerits';
+
+  @override
+  String get rewardEcoPointsHint => 'Quantitat d\'EcoPoints';
+
+  @override
+  String get rewardImage => 'Imatge de recompensa';
+
+  @override
+  String get rewardInformation => 'Informació de la recompensa';
+
+  @override
+  String get create => 'Crear';
+
+  @override
+  String get selectImagePlaceholder => 'Toca per seleccionar imatge';
+
+  @override
+  String get errorServiceNotInitialized =>
+      'Servei no inicialitzat, espera un moment';
+
+  @override
+  String get errorCompletFields => 'Completa tots els camps';
+
+  @override
+  String get errorInvalidEcoPoints =>
+      'Els EcoPoints han de ser: 500, 1000, 2000 o 5000';
+
+  @override
+  String get errorSelectImage => 'Has de seleccionar una imatge';
+
+  @override
+  String get rewardUpdatedSuccess => 'Recompensa actualitzada correctament';
+
+  @override
+  String get rewardCreatedSuccess => 'Recompensa creada correctament';
 }
