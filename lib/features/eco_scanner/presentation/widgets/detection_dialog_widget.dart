@@ -70,7 +70,7 @@ class DetectionDialogWidget extends StatelessWidget {
                   children: [
                     Icon(
                       hasWaste ? Icons.warning_rounded : Icons.check_circle,
-                      color: hasWaste ? Colors.orange[800] : const Color(0xFF1B5E20),
+                      color: hasWaste ? Colors.orange[800] : const Color(0xFF4E8138),
                       size: 28,
                     ),
                     const SizedBox(width: 12),
@@ -84,7 +84,7 @@ class DetectionDialogWidget extends StatelessWidget {
                           fontSize: 16,
                           color: hasWaste
                               ? Colors.orange[900]
-                              : const Color(0xFF1B5E20),
+                              : const Color(0xFF4E8138),
                         ),
                       ),
                     ),
@@ -176,7 +176,7 @@ class DetectionDialogWidget extends StatelessWidget {
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1B5E20),
+                    backgroundColor: const Color(0xFF4E8138),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(

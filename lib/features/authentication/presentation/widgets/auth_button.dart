@@ -25,7 +25,7 @@ class AuthButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? const Color(0xFF1B5E20),
+          backgroundColor: backgroundColor ?? const Color(0xFF4E8138),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

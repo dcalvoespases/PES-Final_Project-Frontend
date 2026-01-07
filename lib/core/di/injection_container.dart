@@ -68,8 +68,11 @@ import '../../features/rewards/data/datasources/rewards_remote_data_source.dart'
 import '../../features/rewards/data/rewards_publish_service.dart';
 import '../../features/rewards/data/repositories/rewards_repository_impl.dart';
 import '../../features/rewards/domain/repositories/rewards_repository.dart';
+import '../../features/rewards/domain/usecases/buy_reward_usecase.dart';
+import '../../features/rewards/domain/usecases/get_bought_rewards_usecase.dart';
 import '../../features/rewards/domain/usecases/get_reward_detail_usecase.dart';
 import '../../features/rewards/domain/usecases/get_rewards_usecase.dart';
+import '../../features/rewards/domain/usecases/update_reward_availability_usecase.dart';
 import '../../features/rewards/presentation/bloc/rewards_bloc.dart';
 // Product Catalog Feature
 import '../../features/product_catalog/data/datasources/product_catalog_remote_data_source.dart';
@@ -78,7 +81,6 @@ import '../../features/product_catalog/domain/repositories/product_catalog_repos
 import '../../features/product_catalog/domain/usecases/get_categories.dart';
 import '../../features/product_catalog/domain/usecases/search_products.dart';
 import '../../features/product_catalog/presentation/bloc/product_catalog_bloc.dart';
-import '../network/network_info.dart';
 
 final sl = GetIt.instance;
 
@@ -380,10 +382,19 @@ Future<void> init() async {
   sl.registerSingleton<GetRewardDetailUseCase>(
     GetRewardDetailUseCase(sl()),
   );
+  sl.registerSingleton<UpdateRewardAvailabilityUseCase>(
+    UpdateRewardAvailabilityUseCase(sl()),
+  );
 
   // Services
   sl.registerSingleton<RewardsPublishService>(
     RewardsPublishService(authLocalDataSource: sl()),
+  );
+  sl.registerSingleton<BuyRewardUseCase>(
+    BuyRewardUseCase(sl()),
+  );
+  sl.registerSingleton<GetBoughtRewardsUseCase>(
+    GetBoughtRewardsUseCase(sl()),
   );
 
   // BLoC
@@ -391,7 +402,11 @@ Future<void> init() async {
     RewardsBloc(
       getRewardsUseCase: sl(),
       getRewardDetailUseCase: sl(),
+      updateRewardAvailabilityUseCase: sl(),
       rewardsPublishService: sl(),
+      buyRewardUseCase: sl(),
+      getBoughtRewardsUseCase: sl(),
+      authLocalDataSource: sl(),
     ),
   );
 
@@ -428,6 +443,8 @@ Future<void> init() async {
     () => EcoPointsBloc(
       getCurrentPoints: sl(),
       getTransactionHistory: sl(),
+      getBoughtRewards: sl(),
+      authLocalDataSource: sl(),
     ),
   );
 

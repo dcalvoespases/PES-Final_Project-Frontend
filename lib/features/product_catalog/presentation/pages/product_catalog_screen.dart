@@ -14,8 +14,17 @@ class ProductCatalogScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Obtener el código de idioma actual
+    final locale = Localizations.localeOf(context);
+    String languageCode = locale.languageCode;
+    
+    // Mapear el código de idioma a los valores esperados por la API
+    if (languageCode != 'es' && languageCode != 'en' && languageCode != 'ca') {
+      languageCode = 'es'; // Default a español si no es uno de los soportados
+    }
+    
     return BlocProvider(
-      create: (_) => sl<ProductCatalogBloc>()..add(LoadCategories()),
+      create: (_) => sl<ProductCatalogBloc>()..add(LoadCategories(languageCode: languageCode)),
       child: const _ProductCatalogView(),
     );
   }
@@ -63,7 +72,7 @@ class _ProductCatalogViewState extends State<_ProductCatalogView> {
   @override
   Widget build(BuildContext context) {
     const Color pageBackground = Color(0xFFF5F5F5);
-    const Color accentColor = Color(0xFF1B5E20);
+    const Color accentColor = Color(0xFF4E8138);
 
     return Scaffold(
       backgroundColor: pageBackground,
@@ -197,7 +206,12 @@ class _ProductCatalogViewState extends State<_ProductCatalogView> {
                         const SizedBox(height: 16),
                         ElevatedButton(
                           onPressed: () {
-                            context.read<ProductCatalogBloc>().add(LoadCategories());
+                            final locale = Localizations.localeOf(context);
+                            String languageCode = locale.languageCode;
+                            if (languageCode != 'es' && languageCode != 'en' && languageCode != 'ca') {
+                              languageCode = 'es';
+                            }
+                            context.read<ProductCatalogBloc>().add(LoadCategories(languageCode: languageCode));
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: accentColor,
@@ -329,9 +343,10 @@ class _CategoryCard extends StatelessWidget {
           ),
         ),
         children: [
+          // Descripción
           if (category.description != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
@@ -350,6 +365,46 @@ class _CategoryCard extends StatelessWidget {
                     color: Colors.grey[800],
                     height: 1.5,
                   ),
+                ),
+              ),
+            ),
+          // Imagen del producto
+          if (category.imageUrl != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.network(
+                  category.imageUrl!,
+                  height: 200,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      height: 200,
+                      color: Colors.grey[200],
+                      child: Icon(
+                        Icons.image_not_supported,
+                        size: 48,
+                        color: Colors.grey[400],
+                      ),
+                    );
+                  },
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Container(
+                      height: 200,
+                      color: Colors.grey[100],
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          value: loadingProgress.expectedTotalBytes != null
+                              ? loadingProgress.cumulativeBytesLoaded /
+                                  loadingProgress.expectedTotalBytes!
+                              : null,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),

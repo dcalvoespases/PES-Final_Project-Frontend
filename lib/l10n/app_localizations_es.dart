@@ -300,6 +300,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ha habido un problema con el servidor. Inténtalo de nuevo más tarde.';
 
   @override
+  String get productNoLongerAvailable =>
+      'Este artículo ya no está disponible para reservas.';
+
+  @override
   String get retry => 'Reintentar';
 
   @override
@@ -363,7 +367,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createProd => 'Crear producto';
 
   @override
-  String get createReward => 'Crear recompensa';
+  String get createReward => 'Crear Recompensa';
 
   @override
   String get rewardInfoDescription =>
@@ -670,6 +674,45 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activeProductsSectionTitle => 'Productos activos';
 
   @override
+  String get tradeHistoryTitle => 'Historial de Intercambios';
+
+  @override
+  String get noCompletedTrades => 'No hay trades completados';
+
+  @override
+  String get noPendingTrades => 'No hay trades pendientes';
+
+  @override
+  String get noCancelledTrades => 'No hay trades cancelados';
+
+  @override
+  String get noTrades => 'No hay trades';
+
+  @override
+  String get unknownStatus => 'Desconocido';
+
+  @override
+  String get rateTransaction => 'Valorar intercambio';
+
+  @override
+  String get rateUser => 'Valorar usuario';
+
+  @override
+  String get rating => 'Puntuación';
+
+  @override
+  String get comment => 'Comentario';
+
+  @override
+  String get writeYourComment => 'Escribe tu comentario...';
+
+  @override
+  String get submit => 'Enviar';
+
+  @override
+  String get valorationCreated => 'Valoración enviada correctamente';
+
+  @override
   String get errorLabel => 'Error';
 
   @override
@@ -827,6 +870,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rewards => 'Recompensas';
+
+  @override
+  String get redeemedTab => 'Canjeado';
 
   @override
   String get reward => 'Recompensa';
@@ -1192,4 +1238,76 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cancelReservation => 'Cancelar';
+
+  @override
+  String get confirmRedeem => 'Confirmar Canje';
+
+  @override
+  String get cost => 'Coste';
+
+  @override
+  String get yourPointsLabel => 'Tus puntos';
+
+  @override
+  String get notEnoughPoints => 'No tienes suficientes puntos';
+
+  @override
+  String get redeemSuccess => '¡Canje realizado!';
+
+  @override
+  String redeemSuccessMessage(Object rewardName) {
+    return 'Has canjeado correctamente la recompensa:\n\"$rewardName\"';
+  }
+
+  @override
+  String get viewMyHistory => 'Ver mi historial';
+
+  @override
+  String get redeem => 'Canjear';
+
+  @override
+  String get costInEcoPoints => 'Coste en EcoPoints';
+
+  @override
+  String get redeemSuccessSnackBar => '¡Recompensa canjeada correctamente!';
+
+  @override
+  String get errorLoadingRewards => 'Error cargando recompensas';
+
+  @override
+  String get redeemIntro => 'Canjea tus EcoPoints por recompensas increíbles';
+
+  @override
+  String get comingSoon => 'Próximamente';
+
+  @override
+  String get redeemReward => 'Canjear Recompensa';
+
+  @override
+  String get alreadyRedeemed => 'Ya canjeado';
+
+  @override
+  String get transactionTypeEarn => 'Ganado';
+
+  @override
+  String get transactionTypeSpend => 'Gastado';
+
+  @override
+  String get transactionSourceSale => 'Venta';
+
+  @override
+  String get transactionSourceRecycle => 'Reciclaje';
+
+  @override
+  String get transactionSourceRedeem => 'Canje';
+
+  @override
+  String get transactionSourceReward => 'Recompensa';
+
+  @override
+  String get showToInstitution =>
+      'Muestra este código en la institución para recibir tu recompensa';
+
+  @override
+  String get rewardPrefix => 'Recompensa: ';
 }

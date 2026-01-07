@@ -16,10 +16,15 @@ import 'package:peskaos_front/features/profile/presentation/bloc/profile_event.d
 import 'package:peskaos_front/features/profile/presentation/bloc/profile_state.dart';
 import 'package:peskaos_front/features/profile/presentation/pages/edit_profile_screen.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
 
+import '../../../../core/network/api_config.dart';
 import '../../../../nav_bar.dart';
 import '../../../../session_manager.dart';
 import '../../../../locale_controller.dart';
+import '../../../../perfil_usuari/controllers/user_trade_history_controller.dart';
+import '../../../../perfil_usuari/services/user_trade_history_service.dart';
+import '../../../../perfil_usuari/widgets/user_trade_history_section.dart';
 import 'faq_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -36,11 +41,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
   static  const Color logoColor = Color(0xFF4E8138);
   static const Color boxColor = Color(0xFF639D4A);
 
+  late UserTradeHistoryController _tradeHistoryController;
+
   @override
   void initState() {
     super.initState();
     // Cargar perfil cuando se abra la pantalla
     context.read<ProfileBloc>().add(const LoadProfileFromClaimsRequested());
+    
+    // Inicializar controlador de historial de trades
+    _tradeHistoryController = UserTradeHistoryController(
+      UserTradeHistoryService(ApiConfig.baseUrl),
+    );
+    // Cargar historial de trades
+    _tradeHistoryController.loadTradeHistory();
+  }
+
+  @override
+  void dispose() {
+    _tradeHistoryController.dispose();
+    super.dispose();
   }
 
   /// Convierte DateTime a formato DD-MM-YYYY
@@ -199,9 +219,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   /// Contenido del perfil
   Widget _buildProfileContent(dynamic profile) {
+    // Verificar si el usuario es un cliente (solo los clientes tienen historial de trades)
+    final isClient = profile.role?.toString().toLowerCase() == 'client';
+
     return RefreshIndicator(
       onRefresh: () async {
         context.read<ProfileBloc>().add(const LoadProfileFromClaimsRequested());
+        if (isClient) {
+          await _tradeHistoryController.refresh();
+        }
       },
       color: darkGreen,
       child: SingleChildScrollView(
@@ -217,6 +243,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _buildPointsCard(profile.points ?? 0),
               const SizedBox(height: 20),
               _buildInfoSection(profile),
+              
+              // Historial de trades (solo para clientes)
+              if (isClient) ...[
+                const SizedBox(height: 30),
+                Text(
+                  AppLocalizations.of(context)!.tradeHistoryTitle,
+                  style: GoogleFonts.montserrat(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: logoColor,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ChangeNotifierProvider<UserTradeHistoryController>.value(
+                  value: _tradeHistoryController,
+                  child: Consumer<UserTradeHistoryController>(
+                    builder: (context, controller, _) {
+                      if (controller.isLoading) {
+                        return const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(20.0),
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      }
+
+                      if (controller.error != null) {
+                        return Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.red[50],
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.red[200]!),
+                          ),
+                          child: Text(
+                            '${AppLocalizations.of(context)!.errorLabel}: ${controller.error}',
+                            style: const TextStyle(color: Colors.red),
+                          ),
+                        );
+                      }
+
+                      return UserTradeHistorySection(
+                        completedTrades: controller.completedTrades,
+                        pendingTrades: controller.pendingTrades,
+                        cancelledTrades: controller.cancelledTrades,
+                      );
+                    },
+                  ),
+                ),
+              ],
+              
               const SizedBox(height: 30),
               _buildLogoutButton(),
 

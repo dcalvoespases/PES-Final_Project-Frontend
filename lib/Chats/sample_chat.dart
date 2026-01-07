@@ -61,7 +61,7 @@ class _ChatScreenMockState extends State<ChatScreenMock> {
 
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
+    const Color backgroundColor = Color(0xFF4E8138);
 
     return Scaffold(
       backgroundColor: backgroundColor,

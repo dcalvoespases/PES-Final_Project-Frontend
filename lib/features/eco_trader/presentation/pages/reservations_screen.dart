@@ -45,16 +45,27 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const Color darkGreen = Color(0xFF1B5E20);
+    const Color backgroundColor = Color(0xFFF5F5F5);
+    const Color darkGreen = Color(0xFF4E8138);
+    const Color cardColor = Colors.white;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        title: Text(
-          'Mis Reservas',
-          style: GoogleFonts.montserrat(fontWeight: FontWeight.w700),
+        centerTitle: true,
+        backgroundColor: backgroundColor,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: darkGreen),
+          onPressed: () => Navigator.of(context).pop(),
         ),
-        backgroundColor: darkGreen,
+        title: Text(
+          AppLocalizations.of(context)!.reservationsHeader,
+          style: GoogleFonts.montserrat(
+            color: Colors.black,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
       body: _buildBody(),
     );

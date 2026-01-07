@@ -95,7 +95,7 @@ class PointsListView extends StatelessWidget {
                           style: GoogleFonts.montserrat(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF14240F),
+                            color: const Color(0xFF4E8138),
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
