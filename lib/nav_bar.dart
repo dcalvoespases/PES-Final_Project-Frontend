@@ -86,7 +86,7 @@ class NavBar extends StatelessWidget {
         child: Icon(
           icon,
           size: isSelected ? size + 4 : size,
-          color: isSelected ? Colors.green[800] : Colors.white,
+          color: isSelected ? const Color(0xFF4E8138) : Colors.white,
         ),
       ),
     );
@@ -104,13 +104,13 @@ class NavBar extends StatelessWidget {
     final destinations = isInstitution
         ? [
             {'icon': Icons.storefront, 'screen': 'trader', 'size': 28.0},
-            {'icon': Icons.map, 'screen': 'home', 'size': 30.0},
+            {'icon': Icons.map, 'screen': 'home', 'size': 26.0},
             {'icon': Icons.person_outline, 'screen': 'profile', 'size': 26.0},
           ]
         : [
             {'icon': Icons.qr_code_scanner, 'screen': 'scanner', 'size': 26.0},
             {'icon': Icons.storefront, 'screen': 'trader', 'size': 26.0},
-            {'icon': Icons.map, 'screen': 'home', 'size': 30.0},
+            {'icon': Icons.map, 'screen': 'home', 'size': 26.0},
             {
               'icon': Icons.chat_bubble_outline,
               'screen': 'chats',

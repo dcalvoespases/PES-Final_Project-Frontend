@@ -16,10 +16,10 @@ class ProductCatalogRepositoryImpl implements ProductCatalogRepository {
   });
 
   @override
-  Future<Either<Failure, List<ProductCategory>>> getAllProducts() async {
+  Future<Either<Failure, List<ProductCategory>>> getAllProducts(String languageCode) async {
     if (await networkInfo.isConnected) {
       try {
-        final categories = await remoteDataSource.getAllProducts();
+        final categories = await remoteDataSource.getAllProducts(languageCode);
         return Right(categories);
       } catch (e) {
         return Left(ServerFailure('Error al obtener productos: $e'));

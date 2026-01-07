@@ -38,6 +38,48 @@ class TradeService {
     return '${ApiConfig.baseUrl}/api';
   }
 
+  /// Obtener el trade_id de una publicación
+  Future<String> getTradeIdFromPublication(String publicationId) async {
+    final token = await SessionManager.getToken();
+    if (token == null) {
+      throw Exception('No hay token de autenticación');
+    }
+
+    final url = Uri.parse('${_baseUrl()}/publications/trades/$publicationId');
+    final headers = {
+      'Authorization': 'Bearer $token',
+      'Accept': 'application/json',
+    };
+
+    try {
+      final response = await http.get(url, headers: headers);
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['success'] == true && data['data'] != null) {
+          final publicationData = data['data'];
+          // Extraer trade_id del objeto trade
+          if (publicationData['trade'] != null) {
+            final tradeId = publicationData['trade']['trade_id'];
+            if (tradeId != null) {
+              _logger.i('Trade ID obtenido: $tradeId');
+              return tradeId.toString();
+            }
+          }
+          throw Exception('La publicación no tiene un trade asociado');
+        } else {
+          throw Exception('Respuesta inesperada del backend');
+        }
+      } else {
+        _logger.e('HTTP ${response.statusCode}: ${response.body}');
+        throw Exception('Error obteniendo trade: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      _logger.e('Error obteniendo trade_id: $e\n$st');
+      rethrow;
+    }
+  }
+
   /// Crear una nueva reserva para un trade
   Future<void> createReservation(String tradeId) async {
     debugPrint('');

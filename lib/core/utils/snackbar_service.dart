@@ -38,7 +38,7 @@ class SnackbarService {
                 offset: const Offset(0, 4),
               ),
             ],
-            border: Border.all(color: Colors.green.withOpacity(0.3)),
+            border: Border.all(color: const Color(0xFF4E8138).withOpacity(0.3)),
           ),
           child: InkWell(
             onTap: () {
@@ -50,7 +50,7 @@ class SnackbarService {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: const BoxDecoration(
-                    color: Color(0xFF38A83F),
+                    color: Color(0xFF4E8138),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.chat_bubble, color: Colors.white, size: 20),
