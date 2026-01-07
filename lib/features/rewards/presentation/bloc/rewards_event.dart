@@ -69,3 +69,25 @@ class UpdateRewardAvailabilityEvent extends RewardsEvent {
   @override
   List<Object> get props => [rewardId, available];
 }
+
+class BuyRewardEvent extends RewardsEvent {
+  final String rewardId;
+
+  const BuyRewardEvent(this.rewardId);
+
+  @override
+  List<Object> get props => [rewardId];
+}
+
+class GetBoughtRewardsEvent extends RewardsEvent {
+  final String userId;
+
+  const GetBoughtRewardsEvent(this.userId);
+
+  @override
+  List<Object> get props => [userId];
+}
+
+class ResetRewardsMemoryEvent extends RewardsEvent {
+  const ResetRewardsMemoryEvent();
+}

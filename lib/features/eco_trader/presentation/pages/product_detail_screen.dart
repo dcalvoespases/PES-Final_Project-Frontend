@@ -240,7 +240,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       case 'bad_condition':
         return Colors.red[700] ?? Colors.red;
       default:
-        return const Color(0xFF38A83F);
+        return const Color(0xFF4E8138);
     }
   }
 
@@ -916,7 +916,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             ),
             // Botón editar
             IconButton(
-              icon: const Icon(Icons.edit, color: Color(0xFF38A83F)),
+              icon: const Icon(Icons.edit, color: Color(0xFF4E8138)),
               onPressed: () => _editProduct(),
               tooltip: 'Editar',
             ),

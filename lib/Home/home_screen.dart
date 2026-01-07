@@ -27,7 +27,6 @@ class _HomeScreenState extends State<HomeScreen> with HomeController {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBody: true,
       body: Column(
         children: [
           // Barra superior

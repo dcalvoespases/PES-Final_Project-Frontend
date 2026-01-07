@@ -72,7 +72,7 @@ class _ProductCatalogViewState extends State<_ProductCatalogView> {
   @override
   Widget build(BuildContext context) {
     const Color pageBackground = Color(0xFFF5F5F5);
-    const Color accentColor = Color(0xFF1B5E20);
+    const Color accentColor = Color(0xFF4E8138);
 
     return Scaffold(
       backgroundColor: pageBackground,

@@ -82,7 +82,7 @@ class _RewardAvailabilityToggleWidgetState
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                         color: _isAvailable
-                            ? const Color(0xFF38A83F)
+                            ? const Color(0xFF4E8138)
                             : Colors.red,
                       ),
                     ),
@@ -102,7 +102,7 @@ class _RewardAvailabilityToggleWidgetState
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _isAvailable
                       ? Colors.red[50]
-                      : const Color(0xFF38A83F).withOpacity(0.1),
+                      : const Color(0xFF4E8138).withOpacity(0.1),
                   foregroundColor: _isAvailable ? Colors.red : Colors.green,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

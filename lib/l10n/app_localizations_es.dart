@@ -367,7 +367,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createProd => 'Crear producto';
 
   @override
-  String get createReward => 'Crear recompensa';
+  String get createReward => 'Crear Recompensa';
 
   @override
   String get rewardInfoDescription =>
@@ -872,6 +872,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rewards => 'Recompensas';
 
   @override
+  String get redeemedTab => 'Canjeado';
+
+  @override
   String get reward => 'Recompensa';
 
   @override
@@ -1235,4 +1238,76 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cancelReservation => 'Cancelar';
+
+  @override
+  String get confirmRedeem => 'Confirmar Canje';
+
+  @override
+  String get cost => 'Coste';
+
+  @override
+  String get yourPointsLabel => 'Tus puntos';
+
+  @override
+  String get notEnoughPoints => 'No tienes suficientes puntos';
+
+  @override
+  String get redeemSuccess => '¡Canje realizado!';
+
+  @override
+  String redeemSuccessMessage(Object rewardName) {
+    return 'Has canjeado correctamente la recompensa:\n\"$rewardName\"';
+  }
+
+  @override
+  String get viewMyHistory => 'Ver mi historial';
+
+  @override
+  String get redeem => 'Canjear';
+
+  @override
+  String get costInEcoPoints => 'Coste en EcoPoints';
+
+  @override
+  String get redeemSuccessSnackBar => '¡Recompensa canjeada correctamente!';
+
+  @override
+  String get errorLoadingRewards => 'Error cargando recompensas';
+
+  @override
+  String get redeemIntro => 'Canjea tus EcoPoints por recompensas increíbles';
+
+  @override
+  String get comingSoon => 'Próximamente';
+
+  @override
+  String get redeemReward => 'Canjear Recompensa';
+
+  @override
+  String get alreadyRedeemed => 'Ya canjeado';
+
+  @override
+  String get transactionTypeEarn => 'Ganado';
+
+  @override
+  String get transactionTypeSpend => 'Gastado';
+
+  @override
+  String get transactionSourceSale => 'Venta';
+
+  @override
+  String get transactionSourceRecycle => 'Reciclaje';
+
+  @override
+  String get transactionSourceRedeem => 'Canje';
+
+  @override
+  String get transactionSourceReward => 'Recompensa';
+
+  @override
+  String get showToInstitution =>
+      'Muestra este código en la institución para recibir tu recompensa';
+
+  @override
+  String get rewardPrefix => 'Recompensa: ';
 }

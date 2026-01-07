@@ -793,7 +793,7 @@ abstract class AppLocalizations {
   /// No description provided for @createReward.
   ///
   /// In en, this message translates to:
-  /// **'Create reward'**
+  /// **'Create Reward'**
   String get createReward;
 
   /// No description provided for @rewardInfoDescription.
@@ -1768,6 +1768,12 @@ abstract class AppLocalizations {
   /// **'Rewards'**
   String get rewards;
 
+  /// No description provided for @redeemedTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeemed'**
+  String get redeemedTab;
+
   /// No description provided for @reward.
   ///
   /// In en, this message translates to:
@@ -2433,6 +2439,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancelReservation;
+
+  /// No description provided for @confirmRedeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Redeem'**
+  String get confirmRedeem;
+
+  /// No description provided for @cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get cost;
+
+  /// No description provided for @yourPointsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your points'**
+  String get yourPointsLabel;
+
+  /// No description provided for @notEnoughPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough points'**
+  String get notEnoughPoints;
+
+  /// No description provided for @redeemSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem successful!'**
+  String get redeemSuccess;
+
+  /// No description provided for @redeemSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have successfully redeemed the reward:\n\"{rewardName}\"'**
+  String redeemSuccessMessage(Object rewardName);
+
+  /// No description provided for @viewMyHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'View my history'**
+  String get viewMyHistory;
+
+  /// No description provided for @redeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem'**
+  String get redeem;
+
+  /// No description provided for @costInEcoPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost in EcoPoints'**
+  String get costInEcoPoints;
+
+  /// No description provided for @redeemSuccessSnackBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward redeemed successfully!'**
+  String get redeemSuccessSnackBar;
+
+  /// No description provided for @errorLoadingRewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading rewards'**
+  String get errorLoadingRewards;
+
+  /// No description provided for @redeemIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem your EcoPoints for amazing rewards'**
+  String get redeemIntro;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// No description provided for @redeemReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem Reward'**
+  String get redeemReward;
+
+  /// No description provided for @alreadyRedeemed.
+  ///
+  /// In en, this message translates to:
+  /// **'Already redeemed'**
+  String get alreadyRedeemed;
+
+  /// No description provided for @transactionTypeEarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get transactionTypeEarn;
+
+  /// No description provided for @transactionTypeSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get transactionTypeSpend;
+
+  /// No description provided for @transactionSourceSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get transactionSourceSale;
+
+  /// No description provided for @transactionSourceRecycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recycling'**
+  String get transactionSourceRecycle;
+
+  /// No description provided for @transactionSourceRedeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem'**
+  String get transactionSourceRedeem;
+
+  /// No description provided for @transactionSourceReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward'**
+  String get transactionSourceReward;
+
+  /// No description provided for @showToInstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this code to the institution to receive your reward'**
+  String get showToInstitution;
+
+  /// No description provided for @rewardPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward: '**
+  String get rewardPrefix;
 }
 
 class _AppLocalizationsDelegate
