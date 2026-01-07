@@ -1,5 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/usecases/usecase.dart';
+import 'package:peskaos_front/core/usecases/usecase.dart';
+import 'package:peskaos_front/features/authentication/data/datasources/auth_local_data_source.dart';
+import 'package:peskaos_front/features/rewards/domain/usecases/get_bought_rewards_usecase.dart';
+import '../../domain/entities/ecopoint_transaction.dart';
 import '../../domain/usecases/get_current_points.dart';
 import '../../domain/usecases/get_transaction_history.dart';
 import 'ecopoints_event.dart';
@@ -8,10 +11,14 @@ import 'ecopoints_state.dart';
 class EcoPointsBloc extends Bloc<EcoPointsEvent, EcoPointsState> {
   final GetCurrentPoints getCurrentPoints;
   final GetTransactionHistory getTransactionHistory;
+  final GetBoughtRewardsUseCase getBoughtRewards;
+  final AuthLocalDataSource authLocalDataSource;
 
   EcoPointsBloc({
     required this.getCurrentPoints,
     required this.getTransactionHistory,
+    required this.getBoughtRewards,
+    required this.authLocalDataSource,
   }) : super(EcoPointsInitial()) {
     on<LoadCurrentPoints>(_onLoadCurrentPoints);
     on<LoadTransactionHistory>(_onLoadTransactionHistory);
@@ -37,11 +44,23 @@ class EcoPointsBloc extends Bloc<EcoPointsEvent, EcoPointsState> {
   ) async {
     emit(EcoPointsLoading());
 
-    final result = await getTransactionHistory(NoParams());
+    // 1. Obtener puntos actuales (para mantener el estado en la pantalla principal)
+    final pointsResult = await getCurrentPoints(NoParams());
+    int currentPoints = 0;
+    pointsResult.fold((_) => null, (p) => currentPoints = p);
 
-    result.fold(
+    // 2. Obtener historial de transacciones
+    final historyResult = await getTransactionHistory(NoParams());
+
+    historyResult.fold(
       (failure) => emit(EcoPointsError(failure.message)),
-      (transactions) => emit(TransactionHistoryLoaded(transactions)),
+      (transactions) {
+        // Ordenar por fecha (descendente)
+        final sortedTransactions = List<EcoPointTransaction>.from(transactions);
+        sortedTransactions.sort((a, b) => b.date.compareTo(a.date));
+
+        emit(TransactionHistoryLoaded(sortedTransactions, currentPoints));
+      },
     );
   }
 }

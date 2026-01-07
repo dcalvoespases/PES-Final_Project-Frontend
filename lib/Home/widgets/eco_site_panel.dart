@@ -211,7 +211,7 @@ class EcoSitePanel extends StatelessWidget {
                           children: [
                             const Icon(
                               Icons.access_time,
-                              color: Color(0xFF38A83F),
+                              color: Color(0xFF4E8138),
                               size: 20,
                             ),
                             const SizedBox(width: 8),
@@ -236,7 +236,7 @@ class EcoSitePanel extends StatelessWidget {
                                   width: 24,
                                   height: 24,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF38A83F).withValues(alpha: 0.1),
+                                    color: const Color(0xFF4E8138).withValues(alpha: 0.1),
                                     shape: BoxShape.circle,
                                   ),
                                   child: Center(
@@ -245,7 +245,7 @@ class EcoSitePanel extends StatelessWidget {
                                       style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
-                                        color: Color(0xFF38A83F),
+                                        color: Color(0xFF4E8138),
                                       ),
                                     ),
                                   ),
@@ -255,7 +255,7 @@ class EcoSitePanel extends StatelessWidget {
                                   '${_formatTime(schedule.open_time)} - ${_formatTime(schedule.end_time)}',
                                   style: const TextStyle(
                                     fontSize: 14,
-                                    color: Color(0xFF14240F),
+                                    color: Color(0xFF4E8138),
                                     fontWeight: FontWeight.w600
                                   ),
                                 ),
@@ -310,7 +310,7 @@ class EcoSitePanel extends StatelessWidget {
       children: [
         Icon(
           icon,
-          color: const Color(0xFF38A83F),
+          color: const Color(0xFF4E8138),
           size: 20,
         ),
         const SizedBox(width: 8),
@@ -323,7 +323,7 @@ class EcoSitePanel extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  color:Color(0xFF14240F),
+                  color:Color(0xFF4E8138),
                 ),
               ),
               const SizedBox(height: 2),

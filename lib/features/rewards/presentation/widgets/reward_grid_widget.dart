@@ -5,10 +5,12 @@ import 'reward_card_widget.dart';
 
 class RewardGridWidget extends StatelessWidget {
   final List<Reward> rewards;
-  final Function(Reward) onRewardTap;
+  final Set<String> boughtRewardIds;
+  final Function(Reward, bool) onRewardTap;
 
   const RewardGridWidget({
     required this.rewards,
+    required this.boughtRewardIds,
     required this.onRewardTap,
     super.key,
   });
@@ -42,9 +44,17 @@ class RewardGridWidget extends StatelessWidget {
       itemCount: rewards.length,
       itemBuilder: (context, index) {
         final reward = rewards[index];
+        final isRedeemed = boughtRewardIds.contains(reward.id) || 
+                          (reward.backendRewardId != null && boughtRewardIds.contains(reward.backendRewardId));
+        
+        if (isRedeemed) {
+           print('🎁 Grid: Recompensa ${reward.name} MARCADA como canjeada (ID: ${reward.id})');
+        }
+        
         return RewardCardWidget(
           reward: reward,
-          onTap: () => onRewardTap(reward),
+          isRedeemed: isRedeemed,
+          onTap: () => onRewardTap(reward, isRedeemed),
         );
       },
     );

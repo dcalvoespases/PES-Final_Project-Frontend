@@ -301,6 +301,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'Hi ha hagut un problema amb el servidor. Torna-ho a intentar més tard.';
 
   @override
+  String get productNoLongerAvailable =>
+      'Aquest article ja no està disponible per a reserves.';
+
+  @override
   String get retry => 'Reintentar';
 
   @override
@@ -354,13 +358,17 @@ class AppLocalizationsCa extends AppLocalizations {
       'Només usuaris registrats poden crear productes.';
 
   @override
+  String get loginToTradeProduct =>
+      'Només usuaris registrats poden intercanviar productes.';
+
+  @override
   String get productCreated => 'Producte creat';
 
   @override
   String get createProd => 'Crear producte';
 
   @override
-  String get createReward => 'Crear recompensa';
+  String get createReward => 'Crear Recompensa';
 
   @override
   String get rewardInfoDescription =>
@@ -865,6 +873,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get rewards => 'Recompenses';
 
   @override
+  String get redeemedTab => 'Bescanviat';
+
+  @override
   String get reward => 'Recompensa';
 
   @override
@@ -1191,4 +1202,114 @@ class AppLocalizationsCa extends AppLocalizations {
   String confirmStatusChangeMessage(Object status) {
     return 'Estàs segur que vols canviar l\'estat a $status?';
   }
+
+  @override
+  String get tradeButton => 'Intercanviar';
+
+  @override
+  String get notEnoughEcoPoints =>
+      'No tens prou EcoPoints per a aquest producte.';
+
+  @override
+  String get reservationSuccess => 'Producte reservat correctament.';
+
+  @override
+  String get reservations => 'Reserves';
+
+  @override
+  String get reservationsHeader => 'Reserves';
+
+  @override
+  String get errorLoadingReservations => 'Error carregant les reserves';
+
+  @override
+  String get noReservations => 'No tens reserves';
+
+  @override
+  String get unknownProduct => 'Producte desconegut';
+
+  @override
+  String get unknownUser => 'Usuari desconegut';
+
+  @override
+  String get goToProduct => 'Anar al producte';
+
+  @override
+  String get confirmReservation => 'Confirmar';
+
+  @override
+  String get cancelReservation => 'Cancel·lar';
+
+  @override
+  String get confirmRedeem => 'Confirmar Canje';
+
+  @override
+  String get cost => 'Coste';
+
+  @override
+  String get yourPointsLabel => 'Teus punts';
+
+  @override
+  String get notEnoughPoints => 'No tens prou punts';
+
+  @override
+  String get redeemSuccess => 'Bescanvi realitzat!';
+
+  @override
+  String redeemSuccessMessage(Object rewardName) {
+    return 'Has bescanviat correctament la recompensa:\n\"$rewardName\"';
+  }
+
+  @override
+  String get viewMyHistory => 'Veure el meu historial';
+
+  @override
+  String get redeem => 'Bescanviar';
+
+  @override
+  String get costInEcoPoints => 'Cost en EcoPoints';
+
+  @override
+  String get redeemSuccessSnackBar => 'Recompensa bescanviada correctament!';
+
+  @override
+  String get errorLoadingRewards => 'Error carregant recompenses';
+
+  @override
+  String get redeemIntro =>
+      'Bescanvia els teus EcoPoints per recompenses increïbles';
+
+  @override
+  String get comingSoon => 'Pròximament';
+
+  @override
+  String get redeemReward => 'Bescanviar Recompensa';
+
+  @override
+  String get alreadyRedeemed => 'Ja bescanviat';
+
+  @override
+  String get transactionTypeEarn => 'Guanyat';
+
+  @override
+  String get transactionTypeSpend => 'Gastat';
+
+  @override
+  String get transactionSourceSale => 'Venda';
+
+  @override
+  String get transactionSourceRecycle => 'Reciclatge';
+
+  @override
+  String get transactionSourceRedeem => 'Bescanvi';
+
+  @override
+  String get transactionSourceReward => 'Recompensa';
+
+  @override
+  String get showToInstitution =>
+      'Mostra aquest codi a la institució per rebre la teva recompensa';
+
+  @override
+  String get rewardPrefix => 'Recompensa: ';
 }

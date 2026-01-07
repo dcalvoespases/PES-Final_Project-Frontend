@@ -175,7 +175,7 @@ class _EcoScannerScreenState extends State<EcoScannerScreen>
   @override
   Widget build(BuildContext context) {
     const Color pageBackground = Color(0xFFF5F5F5);
-    const Color accentColor = Color(0xFF1B5E20);
+    const Color accentColor = Color(0xFF4E8138);
 
     return BlocProvider<DetectBloc>.value(
       value: _detectBloc!,
@@ -307,7 +307,7 @@ class _EcoScannerScreenState extends State<EcoScannerScreen>
               ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1B5E20),
+                  backgroundColor: const Color(0xFF4E8138),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),

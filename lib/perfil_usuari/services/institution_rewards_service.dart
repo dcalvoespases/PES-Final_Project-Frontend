@@ -49,6 +49,7 @@ class InstitutionRewardsService {
     return data.map((item) {
       return Reward(
         id: item["publication_id"] ?? '',
+        backendRewardId: (item["reward_id"] ?? item["reward"]?["reward_id"] ?? item["reward"]?["id"])?.toString(),
         name: item["title"] ?? '',
         description: item["description"] ?? '',
         content: item["reward"]?["content"] ?? '',

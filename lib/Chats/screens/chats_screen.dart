@@ -20,7 +20,7 @@ class ChatsScreen extends StatefulWidget {
 
 class _ChatsScreenState extends State<ChatsScreen> {
   static const Color pageBackground = Color(0xFFF5F5F5);
-  static const Color accentColor = Color(0xFF1B5E20);
+  static const Color accentColor = Color(0xFF4E8138);
 
   late ChatsController _controller;
   bool _initialized = false;

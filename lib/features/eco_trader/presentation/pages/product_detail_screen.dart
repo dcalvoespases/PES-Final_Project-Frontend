@@ -1,27 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
-
+import 'package:logger/logger.dart';
 import 'package:peskaos_front/Chats/controllers/chat_controller.dart';
+import 'package:peskaos_front/Chats/controllers/chats_controller.dart';
+import 'package:peskaos_front/Chats/entities/chat.dart';
 import 'package:peskaos_front/Chats/screens/chat_screen.dart';
 import 'package:peskaos_front/Chats/services/chat_service.dart';
-import 'package:peskaos_front/Chats/entities/chat.dart';
-import 'package:peskaos_front/Chats/controllers/chats_controller.dart';
-import 'package:peskaos_front/l10n/app_localizations.dart';
-import 'package:peskaos_front/session_manager.dart';
 import 'package:peskaos_front/core/services/connectivity_controller.dart';
+import 'package:peskaos_front/features/authentication/presentation/pages/login_page.dart';
+import 'package:peskaos_front/features/eco_trader/data/trade_service.dart';
+import 'package:peskaos_front/l10n/app_localizations.dart';
 import 'package:peskaos_front/perfil_usuari/screen/perfil_usuari.dart';
+import 'package:peskaos_front/session_manager.dart';
+import 'package:provider/provider.dart';
+
 import '../../data/posts_service.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/trader_user.dart';
 import 'product_create_screen.dart';
+
 
 /// Pantalla de detalle de producto (placeholder)
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
   final TraderUser trader;
 
-  const ProductDetailScreen({
+  ProductDetailScreen({
     required this.product,
     required this.trader,
     super.key,
@@ -36,11 +40,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   bool _deleting = false;
   String _currentUserId = '';
   String _itemState = 'new';
+  late Product _product;
 
   @override
   void initState() {
     super.initState();
     _itemState = widget.product.itemState;
+    _product = widget.product;
     debugPrint('📱 ProductDetailScreen.initState:');
     debugPrint('   - Product ID: ${widget.product.id}');
     debugPrint('   - Product Title: ${widget.product.title}');
@@ -53,6 +59,179 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     _checkOwnership();
   }
 
+  Future<void> _onTradePressed() async {
+    debugPrint('');
+    debugPrint('════════════════════════════════════════════════════════════════');
+    debugPrint('🔵 INICIANDO PROCESO DE TRADE/RESERVA');
+    debugPrint('════════════════════════════════════════════════════════════════');
+    debugPrint('📱 Usuario solicitante: $_currentUserId');
+    debugPrint('📦 Producto ID: ${widget.product.id}');
+    debugPrint('📋 Producto título: ${widget.product.title}');
+    debugPrint('💰 Precio del producto: ${widget.product.price} EcoPoints');
+    debugPrint('👤 Propietario del producto: ${widget.trader.id} (${widget.trader.name})');
+    
+    try {
+      // ════════════════════════════════════════════════════════════════
+      // PASO 1: VERIFICAR ECOPOINTS
+      // ════════════════════════════════════════════════════════════════
+      debugPrint('');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      debugPrint('PASO 1: Verificando EcoPoints del usuario solicitante');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      
+      final hasEnough = await _hasEnoughEcoPoints(widget.product.price ?? 0);
+      debugPrint('✓ Verificación completada');
+      debugPrint('  Resultado: ${hasEnough ? "✅ TIENE SUFICIENTES" : "❌ NO TIENE SUFICIENTES"}');
+      
+      if (!hasEnough) {
+        debugPrint('');
+        debugPrint('❌ PROCESO ABORTADO: Fondos insuficientes');
+        debugPrint('════════════════════════════════════════════════════════════════');
+        debugPrint('');
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('No tienes suficientes EcoPoints para esta reserva'),
+              backgroundColor: Colors.red,
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+        return;
+      }
+      
+      debugPrint('✅ PASO 1 EXITOSO: El usuario tiene EcoPoints suficientes');
+
+      // ════════════════════════════════════════════════════════════════
+      // PASO 2: OBTENER TRADE_ID
+      // ════════════════════════════════════════════════════════════════
+      debugPrint('');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      debugPrint('PASO 2: Obteniendo Trade ID desde el backend');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      
+      String? tradeIdToUse;
+      
+      if (widget.product.tradeId != null && widget.product.tradeId!.isNotEmpty) {
+        debugPrint('ℹ️  Trade ID ya existe en el producto: ${widget.product.tradeId}');
+        tradeIdToUse = widget.product.tradeId;
+      } else {
+        debugPrint('ℹ️  Trade ID no está en el producto, consultando backend...');
+        debugPrint('   Consultando: /api/publications/trades/${widget.product.id}');
+        
+        tradeIdToUse = await TradeService().getTradeIdFromPublication(widget.product.id);
+        
+        debugPrint('✓ Trade ID obtenido del backend: $tradeIdToUse');
+      }
+      
+      if (tradeIdToUse == null || tradeIdToUse.isEmpty) {
+        throw Exception('No se pudo obtener el Trade ID');
+      }
+      
+      debugPrint('✅ PASO 2 EXITOSO: Trade ID = $tradeIdToUse');
+
+      // ════════════════════════════════════════════════════════════════
+      // PASO 3: CREAR RESERVA EN EL BACKEND
+      // ════════════════════════════════════════════════════════════════
+      debugPrint('');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      debugPrint('PASO 3: Creando reserva en el backend');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      debugPrint('Enviando POST a: /api/reservations/create');
+      debugPrint('Con Trade ID: $tradeIdToUse');
+      
+      await TradeService().createReservation(tradeIdToUse);
+      
+      debugPrint('✓ Respuesta recibida del servidor');
+      debugPrint('✅ PASO 3 EXITOSO: Reserva creada exitosamente');
+
+      // ════════════════════════════════════════════════════════════════
+      // PASO 4: NOTIFICAR AL USUARIO Y VOLVER
+      // ════════════════════════════════════════════════════════════════
+      debugPrint('');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      debugPrint('PASO 4: Notificando al usuario');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '✅ ¡Solicitud de reserva enviada!\n'
+              'El propietario debe aceptarla para completar el intercambio'
+            ),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 4),
+          ),
+        );
+        
+        debugPrint('✓ SnackBar mostrado al usuario');
+        debugPrint('✓ Volviendo a la pantalla anterior en 3 segundos...');
+        
+        Future.delayed(Duration(seconds: 3), () {
+          if (mounted) {
+            Navigator.pop(context);
+            debugPrint('✓ Usuario redirigido');
+          }
+        });
+      }
+
+      debugPrint('');
+      debugPrint('════════════════════════════════════════════════════════════════');
+      debugPrint('✅ ✅ ✅ PROCESO COMPLETADO EXITOSAMENTE ✅ ✅ ✅');
+      debugPrint('════════════════════════════════════════════════════════════════');
+      debugPrint('');
+      
+    } on Exception catch (e) {
+      debugPrint('');
+      debugPrint('════════════════════════════════════════════════════════════════');
+      debugPrint('❌ ❌ ❌ ERROR EN EL PROCESO ❌ ❌ ❌');
+      debugPrint('════════════════════════════════════════════════════════════════');
+      debugPrint('Tipo de error: ${e.runtimeType}');
+      debugPrint('Mensaje: $e');
+      debugPrint('════════════════════════════════════════════════════════════════');
+      debugPrint('');
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('❌ Error: ${e.toString()}'),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
+    }
+  }
+
+  /// Validación de EcoPoints
+  Future<bool> _hasEnoughEcoPoints(int price) async {
+    debugPrint('   🔍 Obteniendo balance de EcoPoints...');
+    
+    try {
+      final ecoPoints = await TradeService().getUserEcoPoints();
+      
+      debugPrint('   📊 EcoPoints del usuario: $ecoPoints');
+      debugPrint('   💰 Precio requerido: $price');
+      debugPrint('   ➖ Balance después de reservar: ${ecoPoints - price}');
+      
+      final hasEnough = ecoPoints >= price;
+      
+      if (hasEnough) {
+        debugPrint('   ✅ Usuario tiene suficientes fondos');
+      } else {
+        debugPrint('   ❌ Fondos insuficientes (faltan ${price - ecoPoints} EcoPoints)');
+      }
+      
+      return hasEnough;
+    } catch (e) {
+      debugPrint('   ❌ Error obteniendo EcoPoints: $e');
+      rethrow;
+    }
+  }
+
+  
   Color _itemStateColor(String state) {
     switch (state) {
       case 'little_used':
@@ -62,7 +241,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       case 'bad_condition':
         return Colors.red[700] ?? Colors.red;
       default:
-        return const Color(0xFF38A83F);
+        return const Color(0xFF4E8138);
     }
   }
 
@@ -738,7 +917,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             ),
             // Botón editar
             IconButton(
-              icon: const Icon(Icons.edit, color: Color(0xFF38A83F)),
+              icon: const Icon(Icons.edit, color: Color(0xFF4E8138)),
               onPressed: () => _editProduct(),
               tooltip: 'Editar',
             ),
@@ -790,7 +969,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             ),
             // 📝 Contenido
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 100),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1080,6 +1259,40 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ],
         ),
       ),
+      bottomNavigationBar: (!_isOwner &&
+          widget.product.status.toLowerCase() == 'pending')
+      ? Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 10,
+                offset: const Offset(0, -4),
+              ),
+            ],
+          ),
+          child: ElevatedButton(
+            onPressed: _onTradePressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF4E8138),
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(56),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: Text(
+              'Trade',
+              style: GoogleFonts.montserrat(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        )
+      : null,
     );
   }
 

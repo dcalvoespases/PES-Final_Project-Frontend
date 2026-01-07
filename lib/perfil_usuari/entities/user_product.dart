@@ -9,6 +9,8 @@ class UserProduct {
   final bool? confirmed;
   final String? reservationId;
   final String? reservationDate;
+  final String? clientName;
+  final String? clientId;
 
   UserProduct({
     required this.id,
@@ -21,5 +23,7 @@ class UserProduct {
     this.confirmed,
     this.reservationId,
     this.reservationDate,
+    this.clientName,
+    this.clientId,
   });
 }

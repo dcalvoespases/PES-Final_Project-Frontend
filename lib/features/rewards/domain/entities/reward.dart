@@ -1,5 +1,6 @@
 class Reward {
   final String id;
+  final String? backendRewardId; // ID real de la recompensa en la tabla 'Reward'
   final String name;
   final String description;
   final String? content; // Texto largo específico del reward
@@ -15,6 +16,7 @@ class Reward {
 
   Reward({
     required this.id,
+    this.backendRewardId,
     required this.name,
     required this.description,
     required this.ecoPoints,
