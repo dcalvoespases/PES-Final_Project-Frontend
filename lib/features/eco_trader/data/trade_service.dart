@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
+import 'package:flutter/foundation.dart';
 import '../../../../session_manager.dart';
 import '../../../../core/network/api_config.dart';
 
@@ -38,50 +39,77 @@ class TradeService {
   }
 
   /// Crear una nueva reserva para un trade
-  Future<Reservation> createReservation({required String tradeId}) async {
-    final token = await SessionManager.getToken();
-    if (token == null) {
-      throw Exception('No hay token de autenticación');
-    }
-
-    final url = Uri.parse('$_baseUrl/reservations/create');
-    final headers = {
-      'Authorization': 'Bearer $token',
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-    final body = jsonEncode({'tradeId': tradeId});
-
+  Future<void> createReservation(String tradeId) async {
+    debugPrint('');
+    debugPrint('═══════════════════════════════════════════════════════════');
+    debugPrint('📝 CREANDO RESERVA EN EL BACKEND');
+    debugPrint('═══════════════════════════════════════════════════════════');
+    debugPrint('🎯 Trade ID: $tradeId');
+    
     try {
-      final response = await http.post(url, headers: headers, body: body);
-
-      if (response.statusCode == 201 || response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        if (data['success'] == true && data['data'] != null) {
-          final reservation = Reservation.fromJson(Map<String, dynamic>.from(data['data']));
-          _logger.i('Reserva creada: ${reservation.reservationId}');
-          return reservation;
+      final url = Uri.parse('${_baseUrl()}/reservations/create');
+      debugPrint('🌐 URL: $url');
+      
+      final body = json.encode({'tradeId': tradeId, 'trade_id': tradeId});
+      debugPrint('📤 Body enviado: $body');
+      
+      final headers = await _getHeaders();
+      debugPrint('📋 Headers enviados:');
+      headers.forEach((key, value) {
+        if (key == 'Authorization') {
+          debugPrint('   $key: ${value.substring(0, 30)}...');
         } else {
-          _logger.w('Respuesta inesperada del backend: ${response.body}');
-          throw Exception('Error creando reserva: ${data['message'] ?? 'Unknown error'}');
+          debugPrint('   $key: $value');
         }
-      } else {
-        _logger.e('HTTP ${response.statusCode}: ${response.body}');
-        throw Exception('Error en backend: ${response.statusCode}');
+      });
+      
+      final response = await http.post(
+        url,
+        headers: headers,
+        body: body,
+      );
+
+      debugPrint('');
+      debugPrint('📥 RESPUESTA DEL SERVIDOR:');
+      debugPrint('   Status Code: ${response.statusCode}');
+      debugPrint('   Body: ${response.body}');
+      debugPrint('═══════════════════════════════════════════════════════════');
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception('Failed to create reservation: ${response.statusCode}');
       }
-    } catch (e, st) {
-      _logger.e('Excepción en createReservation: $e\n$st');
+      
+      // Parsear la respuesta para ver qué devuelve el backend
+      if (response.body.isNotEmpty) {
+        try {
+          final data = json.decode(response.body);
+          debugPrint('');
+          debugPrint('📦 DATOS DE LA RESERVA CREADA:');
+          if (data is Map<String, dynamic>) {
+            data.forEach((key, value) {
+              debugPrint('   $key: $value');
+            });
+          }
+          debugPrint('═══════════════════════════════════════════════════════════');
+        } catch (e) {
+          debugPrint('⚠️ No se pudo parsear la respuesta como JSON');
+        }
+      }
+      
+    } catch (e) {
+      debugPrint('');
+      debugPrint('❌ ERROR AL CREAR RESERVA: $e');
+      debugPrint('═══════════════════════════════════════════════════════════');
       rethrow;
     }
   }
-
 
   /// Obtener EcoPoints del usuario actual
   Future<int> getUserEcoPoints() async {
     final token = await SessionManager.getToken();
     if (token == null) throw Exception('No hay token de autenticación');
 
-    final url = Uri.parse('$_baseUrl/users/me');
+    final url = Uri.parse('${_baseUrl()}/users/me');
     final headers = {
       'Authorization': 'Bearer $token',
       'Accept': 'application/json',
@@ -106,4 +134,61 @@ class TradeService {
     }
   }
 
+  Future<String?> getTradeIdFromPublication(String publicationId) async {
+    try {
+      final url = Uri.parse('${_baseUrl()}/publications/trades/$publicationId');
+      debugPrint('🌐 GET Request to: $url');
+      
+      final response = await http.get(
+        url,
+        headers: await _getHeaders(),
+      );
+
+      debugPrint('📥 Response Status: ${response.statusCode}');
+      debugPrint('📥 Response Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        debugPrint('📦 Parsed Data: $data');
+        
+        String? tradeId;
+        
+        if (data is Map<String, dynamic>) {
+          // La estructura real es: { success: true, data: { trade: { trade_id: "..." } } }
+          if (data['data'] != null) {
+            final innerData = data['data'];
+            if (innerData is Map<String, dynamic> && innerData['trade'] != null) {
+              final trade = innerData['trade'];
+              if (trade is Map<String, dynamic>) {
+                tradeId = trade['trade_id'] ?? trade['tradeId'];
+              }
+            }
+          }
+          
+          // Fallback: intentar otras estructuras
+          if (tradeId == null) {
+            tradeId = data['tradeId'] ?? data['trade_id'];
+          }
+        }
+        
+        debugPrint('🎯 Trade ID extraído: $tradeId');
+        return tradeId;
+      } else {
+        debugPrint('❌ Error status: ${response.statusCode}');
+        return null;
+      }
+    } catch (e) {
+      debugPrint('❌ Error getting trade ID: $e');
+      return null;
+    }
+  }
+
+  Future<Map<String, String>> _getHeaders() async {
+    final token = await SessionManager.getToken();
+    return {
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    };
+  }
 }

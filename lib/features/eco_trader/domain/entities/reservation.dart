@@ -1,66 +1,43 @@
+import 'package:equatable/equatable.dart';
 import 'package:peskaos_front/features/eco_trader/domain/entities/trade.dart';
-import 'package:peskaos_front/features/eco_trader/domain/entities/trader_user.dart';
 
-class Reservation {
+class Reservation extends Equatable {
   final String reservationId;
+  final String tradeId;
+  final String clientId;
+  final DateTime reservationDate;
+  final bool confirmed;
   final Trade? trade;
-  final TraderUser? traderUser;
-  final String status;
-  final DateTime createdAt;
 
   const Reservation({
     required this.reservationId,
-    required this.trade,
-    required this.traderUser,
-    required this.status,
-    required this.createdAt,
+    required this.tradeId,
+    required this.clientId,
+    required this.reservationDate,
+    required this.confirmed,
+    this.trade,
   });
 
   factory Reservation.fromJson(Map<String, dynamic> json) {
     return Reservation(
       reservationId: json['reservation_id']?.toString() ?? '',
-      trade: json['trade'] != null
-          ? Trade.fromJson(json['trade'] as Map<String, dynamic>)
-          : null,
-      traderUser: json['client'] != null
-          ? TraderUser(
-              id: json['client']['uid']?.toString() ?? '',
-              name: json['client']['name']?.toString() ?? '',
-              username: json['client']['username']?.toString() ?? '',
-              town: json['client']['address']?.toString() ?? '',
-              avatarUrl: json['client']['profile_picture']?.toString(),
-              description: json['client']['description']?.toString(),
-              ecoPoints: json['client']['points'] is int
-                  ? json['client']['points']
-                  : int.tryParse(json['client']['points']?.toString() ?? ''),
-              productsCount: null,
-            )
-          : null,
-      status: json['confirmed'] == true ? 'confirmed' : 'pending',
-      createdAt: DateTime.tryParse(
-            json['reservation_date']?.toString() ?? '',
-          ) ??
-          DateTime.now(),
+      tradeId: json['trade_id']?.toString() ?? '',
+      clientId: json['client_id']?.toString() ?? '',
+      reservationDate: json['reservation_date'] != null
+          ? DateTime.parse(json['reservation_date'].toString())
+          : DateTime.now(),
+      confirmed: json['confirmed'] == true,
+      trade: json['trade'] != null ? Trade.fromJson(json['trade']) : null,
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'reservation_id': reservationId,
-      'trade': trade?.toJson(),
-      'client': traderUser != null
-          ? {
-              'uid': traderUser!.id,
-              'name': traderUser!.name,
-              'username': traderUser!.username,
-              'address': traderUser!.town,
-              'profile_picture': traderUser!.avatarUrl,
-              'description': traderUser!.description,
-              'points': traderUser!.ecoPoints,
-            }
-          : null,
-      'status': status,
-      'created_at': createdAt.toIso8601String(),
-    };
-  }
+  @override
+  List<Object?> get props => [
+        reservationId,
+        tradeId,
+        clientId,
+        reservationDate,
+        confirmed,
+        trade,
+      ];
 }
