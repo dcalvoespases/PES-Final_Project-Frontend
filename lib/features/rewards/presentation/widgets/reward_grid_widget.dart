@@ -44,7 +44,13 @@ class RewardGridWidget extends StatelessWidget {
       itemCount: rewards.length,
       itemBuilder: (context, index) {
         final reward = rewards[index];
-        final isRedeemed = boughtRewardIds.contains(reward.id);
+        final isRedeemed = boughtRewardIds.contains(reward.id) || 
+                          (reward.backendRewardId != null && boughtRewardIds.contains(reward.backendRewardId));
+        
+        if (isRedeemed) {
+           print('🎁 Grid: Recompensa ${reward.name} MARCADA como canjeada (ID: ${reward.id})');
+        }
+        
         return RewardCardWidget(
           reward: reward,
           isRedeemed: isRedeemed,

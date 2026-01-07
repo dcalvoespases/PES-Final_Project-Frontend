@@ -1768,6 +1768,12 @@ abstract class AppLocalizations {
   /// **'Rewards'**
   String get rewards;
 
+  /// No description provided for @redeemedTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeemed'**
+  String get redeemedTab;
+
   /// No description provided for @reward.
   ///
   /// In en, this message translates to:
@@ -2433,6 +2439,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancelReservation;
+
   /// No description provided for @confirmRedeem.
   ///
   /// In en, this message translates to:

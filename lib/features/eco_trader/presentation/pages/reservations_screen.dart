@@ -72,23 +72,32 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
   @override
   Widget build(BuildContext context) {
     const Color backgroundColor = Color(0xFFF5F5F5);
-    const Color darkGreen = Color(0xFF1B5E20);
+    const Color darkGreen = Color(0xFF4E8138);
     const Color cardColor = Colors.white;
 
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
+        centerTitle: true,
+        backgroundColor: backgroundColor,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: darkGreen),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         title: Text(
           AppLocalizations.of(context)!.reservationsHeader,
-          style: GoogleFonts.montserrat(fontWeight: FontWeight.w700),
+          style: GoogleFonts.montserrat(
+            color: Colors.black,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-        backgroundColor: darkGreen,
       ),
       body: FutureBuilder<List<Reservation>>(
         future: _reservationsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator(color: darkGreen));
           }
 
           if (snapshot.hasError) {
@@ -132,7 +141,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                   borderRadius: BorderRadius.circular(18),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha: 0.05),
                       blurRadius: 6,
                       offset: const Offset(0, 3),
                     ),
@@ -166,28 +175,41 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                         children: [
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green,
+                              backgroundColor: darkGreen,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                             onPressed: () =>
                                 _confirmReservation(res.reservationId),
-                            child: Text(AppLocalizations.of(context)!
-                                .confirmReservation),
+                            child: Text(
+                              AppLocalizations.of(context)!.confirmReservation,
+                              style: GoogleFonts.montserrat(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
                           ),
                           const SizedBox(width: 12),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.red,
+                          OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Colors.red),
+                              foregroundColor: Colors.red,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                             onPressed: () =>
                                 _cancelReservation(res.reservationId),
-                            child: Text(AppLocalizations.of(context)!
-                                .cancelReservation),
+                            child: Text(
+                              AppLocalizations.of(context)!.cancelReservation,
+                              style: GoogleFonts.montserrat(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
                           ),
                         ],
                       ),

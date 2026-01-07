@@ -292,6 +292,7 @@
   "productHazardous": "Peligroso",
   "seeMoreInfo": "Ver más información",
   "rewards": "Recompensas",
+  "redeemedTab": "Canjeado",
   "reward": "Recompensa",
   "noPointsFoundWithFilters": "No se han encontrado puntos con el nombre '{query}' que cumplan los filtros",
   "@noPointsFoundWithFilters": {

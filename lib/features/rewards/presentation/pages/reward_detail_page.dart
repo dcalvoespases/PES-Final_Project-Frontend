@@ -31,11 +31,13 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
   late PageController _pageController;
   bool _isAuthor = false;
   String? _currentUserId;
+  bool _isRedeemedLocally = false;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
+    _isRedeemedLocally = widget.isRedeemed;
     _checkIfAuthor();
   }
 
@@ -67,6 +69,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -194,6 +197,9 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
       child: BlocListener<RewardsBloc, RewardsState>(
         listener: (context, state) {
           if (state is RewardBoughtSuccess) {
+            setState(() {
+              _isRedeemedLocally = true;
+            });
             context.read<EcoPointsBloc>().add(LoadCurrentPoints());
             context.read<ProfileBloc>().add(const RevalidateProfileRequested());
 
@@ -462,16 +468,22 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                   BlocBuilder<RewardsBloc, RewardsState>(
                     builder: (context, rewardsState) {
                       final isLoading = rewardsState is RewardsLoading;
-                      bool isRedeemed = widget.isRedeemed;
+                      final isSuccess = rewardsState is RewardBoughtSuccess;
+                      bool isRedeemed = widget.isRedeemed || isSuccess || _isRedeemedLocally;
                       String? couponContent;
                       
                       if (rewardsState is RewardsLoaded) {
-                        isRedeemed = rewardsState.boughtRewardIds.contains(widget.reward.id);
+                        final isBoughtInSet = rewardsState.boughtRewardIds.contains(widget.reward.id) || 
+                                             (widget.reward.backendRewardId != null && 
+                                              rewardsState.boughtRewardIds.contains(widget.reward.backendRewardId));
+                        
+                        isRedeemed = isBoughtInSet || _isRedeemedLocally;
                         if (isRedeemed) {
                           // Intentar obtener el contenido del reward comprado
                           try {
                             final boughtReward = rewardsState.boughtRewards.firstWhere(
-                              (r) => r.id == widget.reward.id
+                              (r) => r.id == widget.reward.id || 
+                                     (r.backendRewardId != null && r.backendRewardId == widget.reward.backendRewardId)
                             );
                             couponContent = boughtReward.content;
                           } catch (_) {
@@ -593,11 +605,13 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton(
-                                  onPressed: (isLoading || isRedeemed)
+                                  onPressed: (isLoading || isRedeemed || !widget.reward.available)
                                       ? null
                                       : () => _showRedeemConfirmation(context, currentPoints),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: isRedeemed ? Colors.grey : const Color(0xFF4E8138),
+                                    backgroundColor: (isRedeemed || !widget.reward.available) 
+                                        ? Colors.grey 
+                                        : const Color(0xFF4E8138),
                                     padding: const EdgeInsets.symmetric(vertical: 16),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(10),
@@ -612,7 +626,9 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                                       : Text(
                                           isRedeemed 
                                               ? AppLocalizations.of(context)!.alreadyRedeemed
-                                              : AppLocalizations.of(context)!.redeem,
+                                              : (!widget.reward.available 
+                                                  ? AppLocalizations.of(context)!.notAvailable
+                                                  : AppLocalizations.of(context)!.redeem),
                                           style: GoogleFonts.montserrat(
                                             fontSize: 16,
                                             fontWeight: FontWeight.bold,

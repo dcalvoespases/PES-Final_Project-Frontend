@@ -864,6 +864,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rewards => 'Rewards';
 
   @override
+  String get redeemedTab => 'Redeemed';
+
+  @override
   String get reward => 'Reward';
 
   @override
@@ -1226,6 +1229,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelReservation => 'Cancel';
+
+  @override
   String get confirmRedeem => 'Confirm Redeem';
 
   @override

@@ -26,7 +26,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     const Color backgroundColor = Color(0xFFF5F5F5);
-    const Color darkGreen = Color(0xFF1B5E20);
+    const Color darkGreen = Color(0xFF4E8138);
 
     return Scaffold(
       backgroundColor: backgroundColor,

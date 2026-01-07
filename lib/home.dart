@@ -39,9 +39,7 @@ Future<Position> _getUserLocation() async {
   }
 
   // Retorna la ubicación actual
-  return Geolocator.getCurrentPosition(
-    desiredAccuracy: LocationAccuracy.high,
-  );
+  return Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
 }
 
 class EcoMapWidget extends StatefulWidget {
@@ -75,34 +73,40 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
 
   Future<void> _onMapCreated(GoogleMapController controller) async {
     mapController = controller;
-    
+
     // Aplicar estilo al mapa
     mapController.setMapStyle(_mapStyle);
-    
+
     // Cargar markers de puntos de reciclaje
     try {
       final points = await locations.getRecyclingPoints('barcelona');
       points.addAll(await locations.getRecyclingPoints('navarra'));
       setState(() {
-        _markers = points.map((p) => Marker(
-          markerId: MarkerId(p.recycling_point_id),
-          position: LatLng(p.latitude, p.longitude),
-          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
-          consumeTapEvents: true,
-          onTap: () {
-            setState(() {
-              _selectedPoint = p;
-              mapController.animateCamera(
-                CameraUpdate.newCameraPosition(
-                  CameraPosition(
-                    target: LatLng(p.latitude, p.longitude),
-                    zoom: 16,
-          ),
-        ),
-      );
-            });
-          },
-        )).toSet();
+        _markers = points
+            .map(
+              (p) => Marker(
+                markerId: MarkerId(p.recycling_point_id),
+                position: LatLng(p.latitude, p.longitude),
+                icon: BitmapDescriptor.defaultMarkerWithHue(
+                  BitmapDescriptor.hueGreen,
+                ),
+                consumeTapEvents: true,
+                onTap: () {
+                  setState(() {
+                    _selectedPoint = p;
+                    mapController.animateCamera(
+                      CameraUpdate.newCameraPosition(
+                        CameraPosition(
+                          target: LatLng(p.latitude, p.longitude),
+                          zoom: 16,
+                        ),
+                      ),
+                    );
+                  });
+                },
+              ),
+            )
+            .toSet();
       });
     } catch (e) {
       // ignorar error por ahora
@@ -141,17 +145,16 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
-    final cardBottomPosition = bottomPadding > 0 ? 25.0 + bottomPadding + 6.0 : 135.0;
+    final cardBottomPosition = bottomPadding > 0
+        ? 25.0 + bottomPadding + 6.0
+        : 135.0;
     final mapBottomPadding = bottomPadding > 0 ? bottomPadding : 80.0;
-    
+
     return Stack(
       children: [
         GoogleMap(
           onMapCreated: _onMapCreated,
-          initialCameraPosition: CameraPosition(
-            target: _center,
-            zoom: 14.0,
-          ),
+          initialCameraPosition: CameraPosition(target: _center, zoom: 14.0),
           markers: _markers,
           myLocationEnabled: true,
           myLocationButtonEnabled: true,
@@ -185,7 +188,7 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF38A83F),
+                            color: const Color(0xFF4E8138),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Icon(
@@ -210,7 +213,8 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                _selectedPoint!.equipment_type ?? 'Tipo desconocido',
+                                _selectedPoint!.equipment_type ??
+                                    'Tipo desconocido',
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: Colors.grey[600],
@@ -243,7 +247,7 @@ class _EcoMapWidgetState extends State<EcoMapWidget> {
                         icon: const Icon(Icons.info_outline),
                         label: const Text('Ver más información'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF38A83F),
+                          backgroundColor: const Color(0xFF4E8138),
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
@@ -286,8 +290,16 @@ class _HomeScreenState extends State<HomeScreen> {
   List<String> selectedProductTypes = [];
   List<String> filteredPoints = [];
 
-  List<String> siteTypes = ['site_contenedor', 'site_deixalleria', 'site_punto_limpio'];
-  List<String> productTypes = ['product_plastico', 'product_vidrio', 'product_papel'];
+  List<String> siteTypes = [
+    'site_contenedor',
+    'site_deixalleria',
+    'site_punto_limpio',
+  ];
+  List<String> productTypes = [
+    'product_plastico',
+    'product_vidrio',
+    'product_papel',
+  ];
 
   double _panelDragDelta = 0.0;
   bool _panelDragHandled = false;
@@ -326,12 +338,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFF38A83F);
+    const Color backgroundColor = Color(0xFF4E8138);
     const Color lightGreen = Color(0xFF6CCB6E);
 
     return Scaffold(
       backgroundColor: backgroundColor,
-      extendBody: true,
       appBar: AppBar(
         backgroundColor: backgroundColor,
         elevation: 0,
@@ -350,14 +361,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         hintStyle: const TextStyle(color: Colors.white70),
                         filled: true,
                         fillColor: Colors.white,
-                        prefixIcon: const Icon(Icons.search, color: Color(0xFF38A83F)),
+                        prefixIcon: const Icon(
+                          Icons.search,
+                          color: Color(0xFF4E8138),
+                        ),
                         contentPadding: const EdgeInsets.symmetric(vertical: 0),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(30),
                           borderSide: BorderSide.none,
                         ),
                       ),
-                      style: const TextStyle(color: Color(0xFF256D2D)),
+                      style: const TextStyle(color: Color(0xFF4E8138)),
                       onChanged: (text) {},
                     ),
                   ),
@@ -400,15 +414,22 @@ class _HomeScreenState extends State<HomeScreen> {
                         GestureDetector(
                           onTap: () => setState(() => isMapSelected = true),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
-                              color: isMapSelected ? Colors.white : Colors.transparent,
+                              color: isMapSelected
+                                  ? Colors.white
+                                  : Colors.transparent,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
                               AppLocalizations.of(context)!.map,
                               style: TextStyle(
-                                color: isMapSelected ? backgroundColor : Colors.white,
+                                color: isMapSelected
+                                    ? backgroundColor
+                                    : Colors.white,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                               ),
@@ -418,15 +439,22 @@ class _HomeScreenState extends State<HomeScreen> {
                         GestureDetector(
                           onTap: () => setState(() => isMapSelected = false),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
-                              color: !isMapSelected ? Colors.white : Colors.transparent,
+                              color: !isMapSelected
+                                  ? Colors.white
+                                  : Colors.transparent,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
                               AppLocalizations.of(context)!.list,
                               style: TextStyle(
-                                color: !isMapSelected ? backgroundColor : Colors.white,
+                                color: !isMapSelected
+                                    ? backgroundColor
+                                    : Colors.white,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                               ),
@@ -564,7 +592,8 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       if (currentPanel == 'small') {
         currentPanel = 'medium';
-      } else if (currentPanel == 'medium') currentPanel = 'large';
+      } else if (currentPanel == 'medium')
+        currentPanel = 'large';
     });
   }
 
@@ -572,7 +601,8 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       if (currentPanel == 'large') {
         currentPanel = 'medium';
-      } else if (currentPanel == 'medium') currentPanel = 'small';
+      } else if (currentPanel == 'medium')
+        currentPanel = 'small';
     });
   }
 
@@ -580,8 +610,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final double fontSizeTitle = sizeLabel == 'small'
         ? 18
         : sizeLabel == 'medium'
-            ? 20
-            : 22;
+        ? 20
+        : 22;
 
     final bool isSmall = sizeLabel == 'small';
     final bool isMedium = sizeLabel == 'medium';
@@ -597,14 +627,26 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-                  AppLocalizations.of(context)!.siteNameLabel,
-              style: TextStyle(fontSize: fontSizeTitle, fontWeight: FontWeight.bold),
+              AppLocalizations.of(context)!.siteNameLabel,
+              style: TextStyle(
+                fontSize: fontSizeTitle,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             Row(
               children: [
-                IconButton(icon: const Icon(Icons.arrow_upward), onPressed: _increasePanel),
-                IconButton(icon: const Icon(Icons.arrow_downward), onPressed: _decreasePanel),
-                IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => isSiteSelected = false)),
+                IconButton(
+                  icon: const Icon(Icons.arrow_upward),
+                  onPressed: _increasePanel,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_downward),
+                  onPressed: _decreasePanel,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => setState(() => isSiteSelected = false),
+                ),
               ],
             ),
           ],
@@ -613,8 +655,11 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-                Text(AppLocalizations.of(context)!.recyclingPoint),
-                Text(AppLocalizations.of(context)!.openNow, style: const TextStyle(color: Colors.green)),
+            Text(AppLocalizations.of(context)!.recyclingPoint),
+            Text(
+              AppLocalizations.of(context)!.openNow,
+              style: const TextStyle(color: Colors.green),
+            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -622,21 +667,24 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             ElevatedButton.icon(
-                onPressed: () {
-                  openGoogleMapsDirections(41.389297, 2.113311);
-                },
-                icon: const Icon(Icons.directions),
-                    label: Text(AppLocalizations.of(context)!.howToGetThere)),
+              onPressed: () {
+                openGoogleMapsDirections(41.389297, 2.113311);
+              },
+              icon: const Icon(Icons.directions),
+              label: Text(AppLocalizations.of(context)!.howToGetThere),
+            ),
             const SizedBox(width: 8),
             ElevatedButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.phone),
-                    label: Text(AppLocalizations.of(context)!.callLabel)),
+              onPressed: () {},
+              icon: const Icon(Icons.phone),
+              label: Text(AppLocalizations.of(context)!.callLabel),
+            ),
             const SizedBox(width: 8),
             ElevatedButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.language),
-                    label: Text(AppLocalizations.of(context)!.websiteLabel)),
+              onPressed: () {},
+              icon: const Icon(Icons.language),
+              label: Text(AppLocalizations.of(context)!.websiteLabel),
+            ),
           ],
         ),
       ],
@@ -646,7 +694,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onVerticalDragUpdate: (details) {
-        final atTop = scrollController.hasClients ? scrollController.offset <= 0 : true;
+        final atTop = scrollController.hasClients
+            ? scrollController.offset <= 0
+            : true;
         if (!atTop) return;
 
         if (details.primaryDelta != null) {
@@ -677,16 +727,25 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         child: isSmall
             ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: content,
               )
             : ListView(
                 controller: scrollController,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 children: [
                   // Cabecera del panel
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 8,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -700,7 +759,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               selectedTime = null;
                             });
                           },
-                             child: Text(AppLocalizations.of(context)!.resetFilters, style: const TextStyle(color: Colors.green)),
+                          child: Text(
+                            AppLocalizations.of(context)!.resetFilters,
+                            style: const TextStyle(color: Colors.green),
+                          ),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close, color: Colors.green),
@@ -713,30 +775,52 @@ class _HomeScreenState extends State<HomeScreen> {
                   // Contenido del panel
                   content,
                   const SizedBox(height: 20),
-                       Wrap(
-                         spacing: 8,
-                         runSpacing: 4,
-                         children: [
-                           Chip(label: Text(AppLocalizations.of(context)!.productPlastico)),
-                           Chip(label: Text(AppLocalizations.of(context)!.productPlastico)),
-                           Chip(label: Text(AppLocalizations.of(context)!.productVidrio)),
-                           Chip(label: Text(AppLocalizations.of(context)!.productPapel)),
-                         ],
-                       ),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      Chip(
+                        label: Text(
+                          AppLocalizations.of(context)!.productPlastico,
+                        ),
+                      ),
+                      Chip(
+                        label: Text(
+                          AppLocalizations.of(context)!.productPlastico,
+                        ),
+                      ),
+                      Chip(
+                        label: Text(
+                          AppLocalizations.of(context)!.productVidrio,
+                        ),
+                      ),
+                      Chip(
+                        label: Text(AppLocalizations.of(context)!.productPapel),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 20),
 
                   if (isMedium) ...[
                     const Row(
                       children: [
-                        Text('Horario', style: TextStyle(fontWeight: FontWeight.bold)),
+                        Text(
+                          'Horario',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         SizedBox(width: 8),
                         Text('Lun-Vie: 9-18, Sab: 10:30-15:30'),
                       ],
                     ),
                   ] else if (isLarge) ...[
-                    const Text('Horario', style: TextStyle(fontWeight: FontWeight.bold)),
+                    const Text(
+                      'Horario',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     const SizedBox(height: 4),
-                    const Text('Lunes a Viernes: 09:00 - 18:00\nSábados: 10:00 - 14:00'),
+                    const Text(
+                      'Lunes a Viernes: 09:00 - 18:00\nSábados: 10:00 - 14:00',
+                    ),
                     const SizedBox(height: 300),
                   ],
                 ],
@@ -756,13 +840,16 @@ class _HomeScreenState extends State<HomeScreen> {
             return Container(
               height: MediaQuery.of(context).size.height * 0.6,
               decoration: const BoxDecoration(
-                color: Color(0xFF256D2D),
+                color: Color(0xFF4E8138),
                 borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
               ),
               child: Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -776,7 +863,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               selectedTime = null;
                             });
                           },
-                          child: const Text('Restablecer filtros', style: TextStyle(color: Colors.white)),
+                          child: const Text(
+                            'Restablecer filtros',
+                            style: TextStyle(color: Colors.white),
+                          ),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close, color: Colors.white),
@@ -788,22 +878,37 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Divider(color: Colors.white54, height: 1),
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 10),
-                          Text(AppLocalizations.of(context)!.typeSite, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
+                          Text(
+                            AppLocalizations.of(context)!.typeSite,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                              fontSize: 16,
+                            ),
+                          ),
                           const SizedBox(height: 10),
                           Wrap(
                             spacing: 8,
                             children: siteTypes.map((type) {
-                              final isSelected = selectedSiteTypes.contains(type);
+                              final isSelected = selectedSiteTypes.contains(
+                                type,
+                              );
                               return ChoiceChip(
-                                label: Text(translateKey(context, type), style: const TextStyle(color: Colors.white)),
+                                label: Text(
+                                  translateKey(context, type),
+                                  style: const TextStyle(color: Colors.white),
+                                ),
                                 selected: isSelected,
-                                selectedColor: const Color.fromARGB(255, 48, 143, 55),
-                                backgroundColor: const Color(0xFF38A83F),
+                                selectedColor: const Color(0xFF4E8138),
+                                backgroundColor: const Color(0xFF4E8138),
                                 onSelected: (selected) {
                                   setModalState(() {
                                     if (selected) {
@@ -817,17 +922,29 @@ class _HomeScreenState extends State<HomeScreen> {
                             }).toList(),
                           ),
                           const SizedBox(height: 20),
-                          Text(AppLocalizations.of(context)!.typeProduct, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
+                          Text(
+                            AppLocalizations.of(context)!.typeProduct,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                              fontSize: 16,
+                            ),
+                          ),
                           const SizedBox(height: 10),
                           Wrap(
                             spacing: 8,
                             children: productTypes.map((type) {
-                              final isSelected = selectedProductTypes.contains(type);
+                              final isSelected = selectedProductTypes.contains(
+                                type,
+                              );
                               return ChoiceChip(
-                                label: Text(translateKey(context, type), style: const TextStyle(color: Colors.white)),
+                                label: Text(
+                                  translateKey(context, type),
+                                  style: const TextStyle(color: Colors.white),
+                                ),
                                 selected: isSelected,
-                                selectedColor: const Color.fromARGB(255, 48, 143, 55),
-                                backgroundColor: const Color(0xFF38A83F),
+                                selectedColor: const Color(0xFF4E8138),
+                                backgroundColor: const Color(0xFF4E8138),
                                 onSelected: (selected) {
                                   setModalState(() {
                                     if (selected) {
@@ -841,15 +958,26 @@ class _HomeScreenState extends State<HomeScreen> {
                             }).toList(),
                           ),
                           const SizedBox(height: 20),
-                          Text(AppLocalizations.of(context)!.schedule, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16)),
+                          Text(
+                            AppLocalizations.of(context)!.schedule,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                              fontSize: 16,
+                            ),
+                          ),
                           const SizedBox(height: 10),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(AppLocalizations.of(context)!.openNow, style: const TextStyle(color: Colors.white)),
+                              Text(
+                                AppLocalizations.of(context)!.openNow,
+                                style: const TextStyle(color: Colors.white),
+                              ),
                               Switch(
                                 value: openNow,
-                                onChanged: (val) => setModalState(() => openNow = val),
+                                onChanged: (val) =>
+                                    setModalState(() => openNow = val),
                                 activeThumbColor: Colors.white,
                               ),
                             ],
@@ -857,39 +985,77 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: 10),
                           Row(
                             children: [
-                              Text(AppLocalizations.of(context)!.openOn, style: const TextStyle(color: Colors.white)),
+                              Text(
+                                AppLocalizations.of(context)!.openOn,
+                                style: const TextStyle(color: Colors.white),
+                              ),
                               const SizedBox(width: 12),
                               DropdownButton<String>(
-                                dropdownColor: const Color(0xFF2E7D32),
+                                dropdownColor: const Color(0xFF4E8138),
                                 value: selectedDay,
-                                hint: Text(AppLocalizations.of(context)!.dayHint, style: const TextStyle(color: Colors.white70)),
-                                items: [
-                                  AppLocalizations.of(context)!.monday,
-                                  AppLocalizations.of(context)!.tuesday,
-                                  AppLocalizations.of(context)!.wednesday,
-                                  AppLocalizations.of(context)!.thursday,
-                                  AppLocalizations.of(context)!.friday,
-                                  AppLocalizations.of(context)!.saturday,
-                                  AppLocalizations.of(context)!.sunday,
-                                ].map((day) => DropdownMenuItem(
-                                      value: day,
-                                      child: Text(day, style: const TextStyle(color: Colors.white)),
-                                    ))
-                                    .toList(),
-                                onChanged: (val) => setModalState(() => selectedDay = val),
+                                hint: Text(
+                                  AppLocalizations.of(context)!.dayHint,
+                                  style: const TextStyle(color: Colors.white70),
+                                ),
+                                items:
+                                    [
+                                          AppLocalizations.of(context)!.monday,
+                                          AppLocalizations.of(context)!.tuesday,
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.wednesday,
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.thursday,
+                                          AppLocalizations.of(context)!.friday,
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.saturday,
+                                          AppLocalizations.of(context)!.sunday,
+                                        ]
+                                        .map(
+                                          (day) => DropdownMenuItem(
+                                            value: day,
+                                            child: Text(
+                                              day,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                        .toList(),
+                                onChanged: (val) =>
+                                    setModalState(() => selectedDay = val),
                               ),
                               const SizedBox(width: 8),
                               DropdownButton<String>(
-                                dropdownColor: const Color(0xFF2E7D32),
+                                dropdownColor: const Color(0xFF4E8138),
                                 value: selectedTime,
-                                hint: Text(AppLocalizations.of(context)!.timeHint, style: const TextStyle(color: Colors.white70)),
-                                items: List.generate(24, (i) => "${i.toString().padLeft(2, '0')}:00")
-                                    .map((time) => DropdownMenuItem(
-                                          value: time,
-                                          child: Text(time, style: const TextStyle(color: Colors.white)),
-                                        ))
-                                    .toList(),
-                                onChanged: (val) => setModalState(() => selectedTime = val),
+                                hint: Text(
+                                  AppLocalizations.of(context)!.timeHint,
+                                  style: const TextStyle(color: Colors.white70),
+                                ),
+                                items:
+                                    List.generate(
+                                          24,
+                                          (i) =>
+                                              "${i.toString().padLeft(2, '0')}:00",
+                                        )
+                                        .map(
+                                          (time) => DropdownMenuItem(
+                                            value: time,
+                                            child: Text(
+                                              time,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                        .toList(),
+                                onChanged: (val) =>
+                                    setModalState(() => selectedTime = val),
                               ),
                             ],
                           ),
@@ -925,16 +1091,27 @@ class _HomeScreenState extends State<HomeScreen> {
                   await LocaleController.changeLocale(const Locale('es'));
                   // Dispatch language update via ProfileBloc (handles auth/token internally)
                   try {
-                    context.read<ProfileBloc>().add(const UpdateLanguageRequested(language: 'es'));
-                    debugPrint('Language dialog: dispatched UpdateLanguageRequested(es)');
+                    context.read<ProfileBloc>().add(
+                      const UpdateLanguageRequested(language: 'es'),
+                    );
+                    debugPrint(
+                      'Language dialog: dispatched UpdateLanguageRequested(es)',
+                    );
                   } catch (e) {
-                    debugPrint('Language dialog: error dispatching language update: $e');
+                    debugPrint(
+                      'Language dialog: error dispatching language update: $e',
+                    );
                   }
                   if (context.mounted) {
-                    debugPrint('Language dialog: closing dialog and navigating to Home (root navigator)');
+                    debugPrint(
+                      'Language dialog: closing dialog and navigating to Home (root navigator)',
+                    );
                     Navigator.of(context).pop();
                     // Use root navigator to ensure we clear the app routes
-                    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                    Navigator.of(
+                      context,
+                      rootNavigator: true,
+                    ).pushAndRemoveUntil(
                       MaterialPageRoute(builder: (_) => const HomeScreen()),
                       (route) => false,
                     );
@@ -948,15 +1125,26 @@ class _HomeScreenState extends State<HomeScreen> {
                   print('Language dialog: user tapped Catalan');
                   await LocaleController.changeLocale(const Locale('ca'));
                   try {
-                    context.read<ProfileBloc>().add(const UpdateLanguageRequested(language: 'ca'));
-                    print('Language dialog: dispatched UpdateLanguageRequested(ca)');
+                    context.read<ProfileBloc>().add(
+                      const UpdateLanguageRequested(language: 'ca'),
+                    );
+                    print(
+                      'Language dialog: dispatched UpdateLanguageRequested(ca)',
+                    );
                   } catch (e) {
-                    print('Language dialog: error dispatching language update: $e');
+                    print(
+                      'Language dialog: error dispatching language update: $e',
+                    );
                   }
                   if (context.mounted) {
-                    print('Language dialog: closing dialog and navigating to Home (root navigator)');
+                    print(
+                      'Language dialog: closing dialog and navigating to Home (root navigator)',
+                    );
                     Navigator.of(context).pop();
-                    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                    Navigator.of(
+                      context,
+                      rootNavigator: true,
+                    ).pushAndRemoveUntil(
                       MaterialPageRoute(builder: (_) => const HomeScreen()),
                       (route) => false,
                     );
@@ -970,15 +1158,26 @@ class _HomeScreenState extends State<HomeScreen> {
                   print('Language dialog: user tapped English');
                   await LocaleController.changeLocale(const Locale('en'));
                   try {
-                    context.read<ProfileBloc>().add(const UpdateLanguageRequested(language: 'en'));
-                    print('Language dialog: dispatched UpdateLanguageRequested(en)');
+                    context.read<ProfileBloc>().add(
+                      const UpdateLanguageRequested(language: 'en'),
+                    );
+                    print(
+                      'Language dialog: dispatched UpdateLanguageRequested(en)',
+                    );
                   } catch (e) {
-                    print('Language dialog: error dispatching language update: $e');
+                    print(
+                      'Language dialog: error dispatching language update: $e',
+                    );
                   }
                   if (context.mounted) {
-                    print('Language dialog: closing dialog and navigating to Home (root navigator)');
+                    print(
+                      'Language dialog: closing dialog and navigating to Home (root navigator)',
+                    );
                     Navigator.of(context).pop();
-                    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                    Navigator.of(
+                      context,
+                      rootNavigator: true,
+                    ).pushAndRemoveUntil(
                       MaterialPageRoute(builder: (_) => const HomeScreen()),
                       (route) => false,
                     );
@@ -993,18 +1192,20 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> openGoogleMapsDirections(double destLat, double destLng) async {
-//  try {
+    //  try {
     // Obtener ubicación actual del usuario
-    final Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+    final Position position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
     final double userLat = position.latitude;
     final double userLng = position.longitude;
 
     // Construir URL de Google Maps
     // ignore: unused_local_variable
     final url = Uri.parse(
-      'https://www.google.com/maps/dir/?api=1&origin=$userLat,$userLng&destination=$destLat,$destLng&travelmode=driving'
+      'https://www.google.com/maps/dir/?api=1&origin=$userLat,$userLng&destination=$destLat,$destLng&travelmode=driving',
     );
-/*
+    /*
     // Abrir enlace en navegador o app
     if (await canLaunchUrl(url)) {
       await launchUrl(url);
@@ -1016,5 +1217,3 @@ class _HomeScreenState extends State<HomeScreen> {
     */
   }
 }
-
-

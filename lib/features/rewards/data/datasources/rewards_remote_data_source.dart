@@ -21,8 +21,20 @@ class RewardsRemoteDataSourceImpl implements RewardsRemoteDataSource {
 
   List<dynamic> _extractList(dynamic payload) {
     if (payload is List) return payload;
-    if (payload is Map && payload['data'] is List) return payload['data'];
-    if (payload is Map && payload['docs'] is List) return payload['docs'];
+    if (payload is! Map) return [];
+    
+    // Lista de keys comunes donde el backend podría envolver la lista
+    final keys = ['data', 'docs', 'purchases', 'rewards', 'items', 'results', 'publications'];
+    for (var key in keys) {
+      if (payload[key] is List) return payload[key];
+    }
+    
+    // Si no encontramos ninguna key pero el objeto en sí tiene valores que son listas
+    // (Caso raro donde la key es dinámica)
+    for (var value in payload.values) {
+      if (value is List) return value;
+    }
+    
     return [];
   }
 
@@ -146,8 +158,17 @@ class RewardsRemoteDataSourceImpl implements RewardsRemoteDataSource {
     );
 
     if (response.statusCode != 200 && response.statusCode != 201) {
-      final errorData = jsonDecode(response.body);
-      throw Exception(errorData['message'] ?? 'Error al canjear la recompensa');
+      try {
+        final errorData = jsonDecode(response.body);
+        throw Exception(
+          errorData['message'] ??
+          errorData['error'] ??
+          'Error al canjear la recompensa',
+        );
+      } catch (e) {
+        if (e is Exception) rethrow;
+        throw Exception('Error del servidor (${response.statusCode})');
+      }
     }
   }
 
@@ -160,13 +181,21 @@ class RewardsRemoteDataSourceImpl implements RewardsRemoteDataSource {
 
     if (response.statusCode == 200) {
       final dynamic payload = jsonDecode(response.body);
-      final List<dynamic> data = payload; // La API devuelve una lista directamente o en 'data'
       
-      return data.map((item) {
-        // La API devuelve un objeto con {reward: {...}, user: {...}}
-        if (item is Map && item.containsKey('reward')) {
-          return RewardModel.fromJson(item['reward'] as Map<String, dynamic>);
-        }
+      // Impresión formateada para diagnóstico profundo
+      print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      print('🔍 DEBUG: API RESPONSE (Bought Rewards)');
+      print('📦 Body: ${response.body}');
+      print('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      
+      final dynamic data = (payload is Map && payload.containsKey('data'))
+          ? payload['data']
+          : payload;
+
+      final boughtJson = _extractList(data);
+      print('🔍 DEBUG: Recibidos ${boughtJson.length} elementos de compra.');
+      
+      return boughtJson.map((item) {
         return RewardModel.fromJson(item as Map<String, dynamic>);
       }).toList();
     } else {

@@ -87,3 +87,7 @@ class GetBoughtRewardsEvent extends RewardsEvent {
   @override
   List<Object> get props => [userId];
 }
+
+class ResetRewardsMemoryEvent extends RewardsEvent {
+  const ResetRewardsMemoryEvent();
+}

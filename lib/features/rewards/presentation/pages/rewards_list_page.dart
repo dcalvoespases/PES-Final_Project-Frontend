@@ -72,7 +72,7 @@ class _RewardsListPageState extends State<RewardsListPage> {
           const SizedBox(width: 8),
           _filterChip('available', AppLocalizations.of(context)!.available, Icons.check_circle_outline),
           const SizedBox(width: 8),
-          _filterChip('redeemed', AppLocalizations.of(context)!.tradeStatusCompleted, Icons.card_giftcard),
+          _filterChip('redeemed', AppLocalizations.of(context)!.redeemedTab, Icons.card_giftcard),
         ],
       ),
     );
@@ -235,12 +235,14 @@ class _RewardsListPageState extends State<RewardsListPage> {
                     if (_selectedStatus == 'available') {
                       // No canjeados
                       filteredRewards = filteredRewards.where(
-                        (r) => !state.boughtRewardIds.contains(r.id)
+                        (r) => !state.boughtRewardIds.contains(r.id) && 
+                               (r.backendRewardId == null || !state.boughtRewardIds.contains(r.backendRewardId))
                       ).toList();
                     } else if (_selectedStatus == 'redeemed') {
                       // Ya canjeados
                       filteredRewards = filteredRewards.where(
-                        (r) => state.boughtRewardIds.contains(r.id)
+                        (r) => state.boughtRewardIds.contains(r.id) || 
+                               (r.backendRewardId != null && state.boughtRewardIds.contains(r.backendRewardId))
                       ).toList();
                     }
 
@@ -304,7 +306,12 @@ class _RewardsListPageState extends State<RewardsListPage> {
                       ),
                     );
                   } else {
-                    return const SizedBox.shrink();
+                    // Estado inicial o éxito transitorio (RewardBoughtSuccess)
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF4E8138),
+                      ),
+                    );
                   }
                 },
               ),

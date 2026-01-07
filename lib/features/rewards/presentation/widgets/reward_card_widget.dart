@@ -221,13 +221,13 @@ class RewardCardWidget extends StatelessWidget {
                           const Icon(
                             Icons.eco,
                             size: 14,
-                            color: Color(0xFF1B5E20),
+                            color: Color(0xFF4E8138),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             '${reward.ecoPoints}',
                             style: GoogleFonts.montserrat(
-                              color: const Color(0xFF1B5E20),
+                              color: const Color(0xFF4E8138),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),

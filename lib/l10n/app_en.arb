@@ -292,6 +292,7 @@
   "productHazardous": "Hazardous",
   "seeMoreInfo": "See more information",
   "rewards": "Rewards",
+  "redeemedTab": "Redeemed",
   "reward": "Reward",
   "noPointsFoundWithFilters": "No points found with the name '{query}' matching the filters",
   "@noPointsFoundWithFilters": {

@@ -168,7 +168,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
   @override
   Widget build(BuildContext context) {
     const Color pageBackground = Color(0xFFF5F5F5);
-    const Color accentColor = Color(0xFF1B5E20);
+    const Color accentColor = Color(0xFF4E8138);
 
     final authState = context.watch<AuthBloc>().state;
     final bool isInstitution =
@@ -195,27 +195,6 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
         ),
         actions: [
           IconButton(
-              icon: const Icon(Icons.search, color: Colors.black),
-              onPressed: () => _showSearchDialog(context),
-            ),
-            IconButton(
-              icon: const Icon(Icons.card_giftcard, color: Colors.black),
-              tooltip: AppLocalizations.of(context)!.rewards,
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => BlocProvider.value(
-                      value: di.sl<RewardsBloc>(),
-                      child: const RewardsListPage(),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
             icon: const Icon(Icons.search, color: Colors.black),
             onPressed: () => _showSearchDialog(context),
           ),
@@ -225,8 +204,8 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => BlocProvider(
-                    create: (_) => di.sl<RewardsBloc>(),
+                  builder: (_) => BlocProvider.value(
+                    value: di.sl<RewardsBloc>(),
                     child: const RewardsListPage(),
                   ),
                 ),
@@ -235,12 +214,12 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.bookmark, color: Colors.black),
-            tooltip: AppLocalizations.of(context)!.reservations, // Añadir texto en localizations
+            tooltip: AppLocalizations.of(
+              context,
+            )!.reservations, // Añadir texto en localizations
             onPressed: () {
               Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const ReservationsScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const ReservationsScreen()),
               );
             },
           ),
@@ -609,7 +588,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
   }
 
   Widget _buildFilterButton(String status, String label, IconData icon) {
-    const Color accentColor = Color(0xFF1B5E20);
+    const Color accentColor = Color(0xFF4E8138);
     final bool isSelected = _selectedStatus == status;
 
     return FilterChip(
@@ -629,11 +608,11 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             _postsFuture = PostsService()
                 .fetchPostsByUser(_currentSearchUser!)
                 .then((products) {
-              if (status == 'all') return products;
-              return products
-                  .where((p) => p.status.toLowerCase() == status)
-                  .toList();
-            });
+                  if (status == 'all') return products;
+                  return products
+                      .where((p) => p.status.toLowerCase() == status)
+                      .toList();
+                });
           } else if (status == 'all') {
             _postsFuture = PostsService().fetchPosts();
           } else {
@@ -833,13 +812,13 @@ class _ProductCard extends StatelessWidget {
                           const Icon(
                             Icons.eco,
                             size: 14,
-                            color: Color(0xFF1B5E20),
+                            color: Color(0xFF4E8138),
                           ),
                           const SizedBox(width: 2),
                           Text(
                             '${product.price}',
                             style: GoogleFonts.montserrat(
-                              color: const Color(0xFF1B5E20),
+                              color: const Color(0xFF4E8138),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -950,7 +929,7 @@ class _ProductCard extends StatelessWidget {
   static Color _itemStateColor(String itemState) {
     switch (itemState.toLowerCase()) {
       case 'new':
-        return const Color(0xFF38A83F);
+        return const Color(0xFF4E8138);
       case 'little_used':
         return Colors.blueGrey[700] ?? Colors.blueGrey;
       case 'widely_used':
@@ -958,7 +937,7 @@ class _ProductCard extends StatelessWidget {
       case 'bad_condition':
         return Colors.red[700] ?? Colors.red;
       default:
-        return const Color(0xFF38A83F);
+        return const Color(0xFF4E8138);
     }
   }
 
