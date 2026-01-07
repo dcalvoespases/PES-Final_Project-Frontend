@@ -116,6 +116,6 @@ String get welcome_message;
 2. Ejecuta en terminal los siguientes comandos:
 - flutter clean
 - flutter pub get
-- flutter build apk ---release
+- flutter build apk --release
 
 3. El apk se generará en la carpeta build/app/outputs/flutter-apk/app-release.apk
