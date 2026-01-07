@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
-import 'package:peskaos_front/session_manager.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
 import '../../core/network/api_config.dart';
+import '../../core/di/injection_container.dart';
+import '../../features/authentication/data/datasources/auth_local_data_source.dart';
 
 /// Diálogo para crear una valoración
 class CreateValorationDialog extends StatefulWidget {
@@ -45,8 +46,10 @@ class _CreateValorationDialogState extends State<CreateValorationDialog> {
     });
 
     try {
-      final token = await SessionManager.getToken();
-      if (token == null) {
+      final authLocalDataSource = sl<AuthLocalDataSource>();
+      final tokenModel = await authLocalDataSource.getCachedToken();
+      
+      if (tokenModel == null) {
         throw Exception('No hay token disponible');
       }
 
@@ -58,7 +61,7 @@ class _CreateValorationDialogState extends State<CreateValorationDialog> {
         url,
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
+          'Authorization': 'Bearer ${tokenModel.token}',
         },
         body: json.encode({
           'score': _rating.toInt(),
@@ -106,13 +109,14 @@ class _CreateValorationDialogState extends State<CreateValorationDialog> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      child: SingleChildScrollView(
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             // Título
             Text(
               l10n.rateTransaction,
@@ -144,30 +148,62 @@ class _CreateValorationDialogState extends State<CreateValorationDialog> {
             ),
             const SizedBox(height: 12),
             Center(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(10, (index) {
-                  final starValue = index + 1;
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _rating = starValue.toDouble();
-                      });
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Icon(
-                        starValue <= _rating
-                            ? Icons.star
-                            : Icons.star_border,
-                        color: starValue <= _rating
-                            ? Colors.amber
-                            : Colors.grey[400],
-                        size: 32,
-                      ),
-                    ),
-                  );
-                }),
+              child: Column(
+                children: [
+                  // Primera fila: estrellas 1-5
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (index) {
+                      final starValue = index + 1;
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _rating = starValue.toDouble();
+                          });
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Icon(
+                            starValue <= _rating
+                                ? Icons.star
+                                : Icons.star_border,
+                            color: starValue <= _rating
+                                ? Colors.amber
+                                : Colors.grey[400],
+                            size: 32,
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 8),
+                  // Segunda fila: estrellas 6-10
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (index) {
+                      final starValue = index + 6;
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _rating = starValue.toDouble();
+                          });
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Icon(
+                            starValue <= _rating
+                                ? Icons.star
+                                : Icons.star_border,
+                            color: starValue <= _rating
+                                ? Colors.amber
+                                : Colors.grey[400],
+                            size: 32,
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 8),
@@ -266,6 +302,7 @@ class _CreateValorationDialogState extends State<CreateValorationDialog> {
               ],
             ),
           ],
+          ),
         ),
       ),
     );
