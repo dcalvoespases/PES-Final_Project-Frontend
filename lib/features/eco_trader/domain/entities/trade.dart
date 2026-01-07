@@ -1,42 +1,91 @@
-import 'package:peskaos_front/features/eco_trader/domain/entities/product.dart';
+import 'package:equatable/equatable.dart';
 
-class Trade {
+class Trade extends Equatable {
   final String tradeId;
-  final Product? product;
-  final int pointsPrice;
+  final String publicationId;
   final String itemState;
+  final int pointsPrice;
   final DateTime createdAt;
+  final Publication? publication;
 
-  Trade({
+  const Trade({
     required this.tradeId,
-    required this.product,
-    required this.pointsPrice,
+    required this.publicationId,
     required this.itemState,
+    required this.pointsPrice,
     required this.createdAt,
+    this.publication,
   });
 
   factory Trade.fromJson(Map<String, dynamic> json) {
     return Trade(
       tradeId: json['trade_id']?.toString() ?? '',
-      product: json['publication'] != null
-          ? Product.fromJson(json['publication'] as Map<String, dynamic>)
-          : null,
+      publicationId: json['publication_id']?.toString() ?? '',
+      itemState: json['item_state']?.toString() ?? '',
       pointsPrice: json['points_price'] is int
           ? json['points_price']
           : int.tryParse(json['points_price']?.toString() ?? '') ?? 0,
-      itemState: json['item_state']?.toString() ?? '',
-      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ??
-          DateTime.now(),
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'].toString())
+          : DateTime.now(),
+      publication: json['publication'] != null
+          ? Publication.fromJson(json['publication'])
+          : null,
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'trade_id': tradeId,
-      'publication': product?.toJson(),
-      'points_price': pointsPrice,
-      'item_state': itemState,
-      'created_at': createdAt.toIso8601String(),
-    };
+  @override
+  List<Object?> get props => [
+    tradeId,
+    publicationId,
+    itemState,
+    pointsPrice,
+    createdAt,
+    publication,
+  ];
+}
+
+class Publication extends Equatable {
+  final String publicationId;
+  final String title;
+  final String description;
+  final DateTime date;
+  final String publicationState;
+  final String clientId;
+  final String? institutionId;
+
+  const Publication({
+    required this.publicationId,
+    required this.title,
+    required this.description,
+    required this.date,
+    required this.publicationState,
+    required this.clientId,
+    this.institutionId,
+  });
+
+  factory Publication.fromJson(Map<String, dynamic> json) {
+    return Publication(
+      publicationId: json['publication_id']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      date: json['date'] != null
+          ? DateTime.parse(json['date'].toString())
+          : DateTime.now(),
+      publicationState: json['publication_state']?.toString() ?? '',
+      clientId: json['client_id']?.toString() ?? '',
+      institutionId: json['institution_id']?.toString(),
+    );
   }
+
+  @override
+  List<Object?> get props => [
+    publicationId,
+    title,
+    description,
+    date,
+    publicationState,
+    clientId,
+    institutionId,
+  ];
 }

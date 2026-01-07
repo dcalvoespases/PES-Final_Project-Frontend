@@ -60,173 +60,174 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   Future<void> _onTradePressed() async {
-    // 0️⃣ Si ya está reservado, no mostrar nada
-    if (_product.isReserved) return;
-
-    // 1️⃣ Comprobar login
-    if (!SessionManager.isLoggedIn) {
-      if (!mounted) return;
-
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(AppLocalizations.of(ctx)!.loginRequired),
-          content: Text(AppLocalizations.of(ctx)!.loginToTradeProduct),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(AppLocalizations.of(ctx)!.cancel),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
-                );
-              },
-              child: Text(AppLocalizations.of(ctx)!.login),
-            ),
-          ],
-        ),
-      );
-      return;
-    }
-
-    // 2️⃣ Comprobar EcoPoints
+    debugPrint('');
+    debugPrint('════════════════════════════════════════════════════════════════');
+    debugPrint('🔵 INICIANDO PROCESO DE TRADE/RESERVA');
+    debugPrint('════════════════════════════════════════════════════════════════');
+    debugPrint('📱 Usuario solicitante: $_currentUserId');
+    debugPrint('📦 Producto ID: ${widget.product.id}');
+    debugPrint('📋 Producto título: ${widget.product.title}');
+    debugPrint('💰 Precio del producto: ${widget.product.price} EcoPoints');
+    debugPrint('👤 Propietario del producto: ${widget.trader.id} (${widget.trader.name})');
+    
     try {
-      final hasPoints = await _hasEnoughEcoPoints(_product.price ?? 0);
-
-      if (!hasPoints) {
-        if (!mounted) return;
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.notEnoughEcoPoints),
-          ),
-        );
+      // ════════════════════════════════════════════════════════════════
+      // PASO 1: VERIFICAR ECOPOINTS
+      // ════════════════════════════════════════════════════════════════
+      debugPrint('');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      debugPrint('PASO 1: Verificando EcoPoints del usuario solicitante');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      
+      final hasEnough = await _hasEnoughEcoPoints(widget.product.price ?? 0);
+      debugPrint('✓ Verificación completada');
+      debugPrint('  Resultado: ${hasEnough ? "✅ TIENE SUFICIENTES" : "❌ NO TIENE SUFICIENTES"}');
+      
+      if (!hasEnough) {
+        debugPrint('');
+        debugPrint('❌ PROCESO ABORTADO: Fondos insuficientes');
+        debugPrint('════════════════════════════════════════════════════════════════');
+        debugPrint('');
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('No tienes suficientes EcoPoints para esta reserva'),
+              backgroundColor: Colors.red,
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
         return;
       }
-    } on Exception catch (e) {
-      if (!mounted) return;
-
-      String message;
-
-      final errorMsg = e.toString().toLowerCase();
-
-      if (errorMsg.contains('no hay token') || errorMsg.contains('authentication')) {
-        message = AppLocalizations.of(context)!.loginRequired;
-      } else if (errorMsg.contains('unknown_error') || errorMsg.contains('http') || errorMsg.contains('server')) {
-        message = AppLocalizations.of(context)!.serverProblemTryAgain;
-      } else {
-        message = AppLocalizations.of(context)!.notEnoughEcoPoints;
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
-
-      return;
-    }
-
-
-    // 3️⃣ Mostrar loading
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator()),
-    );
-
-    try {
-      // 4️⃣ Llamada al backend
-      final tradeService = TradeService();
       
-      debugPrint('🔵 Obteniendo trade_id desde la publicación:');
-      debugPrint('   - Publication ID: ${widget.product.id}');
+      debugPrint('✅ PASO 1 EXITOSO: El usuario tiene EcoPoints suficientes');
+
+      // ════════════════════════════════════════════════════════════════
+      // PASO 2: OBTENER TRADE_ID
+      // ════════════════════════════════════════════════════════════════
+      debugPrint('');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      debugPrint('PASO 2: Obteniendo Trade ID desde el backend');
+      debugPrint('─────────────────────────────────────────────────────────────');
       
-      // Primero obtener el trade_id real desde la publicación
-      String tradeIdToUse;
+      String? tradeIdToUse;
+      
       if (widget.product.tradeId != null && widget.product.tradeId!.isNotEmpty) {
-        tradeIdToUse = widget.product.tradeId!;
-        debugPrint('   - Usando tradeId del producto: $tradeIdToUse');
+        debugPrint('ℹ️  Trade ID ya existe en el producto: ${widget.product.tradeId}');
+        tradeIdToUse = widget.product.tradeId;
       } else {
-        // Si no tiene tradeId, obtenerlo desde el backend
-        tradeIdToUse = await tradeService.getTradeIdFromPublication(widget.product.id);
-        debugPrint('   - TradeId obtenido del backend: $tradeIdToUse');
+        debugPrint('ℹ️  Trade ID no está en el producto, consultando backend...');
+        debugPrint('   Consultando: /api/publications/trades/${widget.product.id}');
+        
+        tradeIdToUse = await TradeService().getTradeIdFromPublication(widget.product.id);
+        
+        debugPrint('✓ Trade ID obtenido del backend: $tradeIdToUse');
       }
       
-      debugPrint('🟢 Creando reserva con trade_id: $tradeIdToUse');
-      final reservation = await tradeService.createReservation(tradeId: tradeIdToUse);
-
-      if (!mounted) return;
-      Navigator.of(context).pop(); // cerrar loading
-
-      // 5️⃣ Marcar producto como reservado
-      setState(() {
-          _product = _product.copyWith(isReserved: true);
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.reservationSuccess)),
-      );
-
-      // 6️⃣ Volver a la pantalla anterior
-      Navigator.of(context).pop(true);
-    } catch (e, st) {
-      if (!mounted) return;
-      Navigator.of(context).pop(); // cerrar loading
-      
-      // Determinar el mensaje de error específico
-      String errorMessage;
-      final errorString = e.toString().toLowerCase();
-      
-      if (errorString.contains('ya no está disponible') || 
-          errorString.contains('item_not_available') ||
-          errorString.contains('409')) {
-        errorMessage = AppLocalizations.of(context)!.productNoLongerAvailable;
-      } else if (errorString.contains('no hay token') || 
-                 errorString.contains('authentication')) {
-        errorMessage = AppLocalizations.of(context)!.loginRequired;
-      } else {
-        errorMessage = AppLocalizations.of(context)!.serverProblemTryAgain;
+      if (tradeIdToUse == null || tradeIdToUse.isEmpty) {
+        throw Exception('No se pudo obtener el Trade ID');
       }
       
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMessage),
-          backgroundColor: Colors.red,
-        ),
-      );
+      debugPrint('✅ PASO 2 EXITOSO: Trade ID = $tradeIdToUse');
+
+      // ════════════════════════════════════════════════════════════════
+      // PASO 3: CREAR RESERVA EN EL BACKEND
+      // ════════════════════════════════════════════════════════════════
+      debugPrint('');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      debugPrint('PASO 3: Creando reserva en el backend');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      debugPrint('Enviando POST a: /api/reservations/create');
+      debugPrint('Con Trade ID: $tradeIdToUse');
       
-      final Logger _logger = Logger();
-      _logger.e(
-        'Error en createReservation', 
-        error: e, 
-        stackTrace: st,
-      );
+      await TradeService().createReservation(tradeIdToUse);
+      
+      debugPrint('✓ Respuesta recibida del servidor');
+      debugPrint('✅ PASO 3 EXITOSO: Reserva creada exitosamente');
+
+      // ════════════════════════════════════════════════════════════════
+      // PASO 4: NOTIFICAR AL USUARIO Y VOLVER
+      // ════════════════════════════════════════════════════════════════
+      debugPrint('');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      debugPrint('PASO 4: Notificando al usuario');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '✅ ¡Solicitud de reserva enviada!\n'
+              'El propietario debe aceptarla para completar el intercambio'
+            ),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 4),
+          ),
+        );
+        
+        debugPrint('✓ SnackBar mostrado al usuario');
+        debugPrint('✓ Volviendo a la pantalla anterior en 3 segundos...');
+        
+        Future.delayed(Duration(seconds: 3), () {
+          if (mounted) {
+            Navigator.pop(context);
+            debugPrint('✓ Usuario redirigido');
+          }
+        });
+      }
+
+      debugPrint('');
+      debugPrint('════════════════════════════════════════════════════════════════');
+      debugPrint('✅ ✅ ✅ PROCESO COMPLETADO EXITOSAMENTE ✅ ✅ ✅');
+      debugPrint('════════════════════════════════════════════════════════════════');
+      debugPrint('');
+      
+    } on Exception catch (e) {
+      debugPrint('');
+      debugPrint('════════════════════════════════════════════════════════════════');
+      debugPrint('❌ ❌ ❌ ERROR EN EL PROCESO ❌ ❌ ❌');
+      debugPrint('════════════════════════════════════════════════════════════════');
+      debugPrint('Tipo de error: ${e.runtimeType}');
+      debugPrint('Mensaje: $e');
+      debugPrint('════════════════════════════════════════════════════════════════');
+      debugPrint('');
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('❌ Error: ${e.toString()}'),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
     }
   }
 
   /// Validación de EcoPoints
   Future<bool> _hasEnoughEcoPoints(int price) async {
+    debugPrint('   🔍 Obteniendo balance de EcoPoints...');
+    
     try {
-      final points = await TradeService().getUserEcoPoints();
-      return points >= price;
-    } catch (e) {
-      // Aquí puedes diferenciar errores según el mensaje
-      if (e.toString().contains('No hay token')) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Debes iniciar sesión')),
-        );
-      } else if (e.toString().contains('backend')) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Problema con el servidor, inténtalo más tarde')),
-        );
+      final ecoPoints = await TradeService().getUserEcoPoints();
+      
+      debugPrint('   📊 EcoPoints del usuario: $ecoPoints');
+      debugPrint('   💰 Precio requerido: $price');
+      debugPrint('   ➖ Balance después de reservar: ${ecoPoints - price}');
+      
+      final hasEnough = ecoPoints >= price;
+      
+      if (hasEnough) {
+        debugPrint('   ✅ Usuario tiene suficientes fondos');
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Error obteniendo EcoPoints')),
-        );
+        debugPrint('   ❌ Fondos insuficientes (faltan ${price - ecoPoints} EcoPoints)');
       }
-      return false;
+      
+      return hasEnough;
+    } catch (e) {
+      debugPrint('   ❌ Error obteniendo EcoPoints: $e');
+      rethrow;
     }
   }
 

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:logger/logger.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/features/eco_trader/data/reservations_service.dart';
 import 'package:peskaos_front/features/eco_trader/domain/entities/reservation.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
-import 'package:peskaos_front/session_manager.dart';
 
 class ReservationsScreen extends StatefulWidget {
   const ReservationsScreen({super.key});
@@ -14,58 +12,34 @@ class ReservationsScreen extends StatefulWidget {
 }
 
 class _ReservationsScreenState extends State<ReservationsScreen> {
-  late Future<List<Reservation>> _reservationsFuture;
   final ReservationsService _service = ReservationsService();
-  final Logger _logger = Logger();
+  List<Reservation> _reservations = [];
+  bool _isLoading = false;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _reservationsFuture = _loadReservations();
+    _loadReservations();
   }
 
-  Future<List<Reservation>> _loadReservations() async {
-    try {
-      final userProfile = await SessionManager.getUserProfile();
-      final userId = userProfile['uid'] ?? '';
-      return _service.getUserReservations(userId: userId);
-    } catch (e, st) {
-      _logger.e('Error loading reservations: $e\n$st');
-      rethrow;
-    }
-  }
+  Future<void> _loadReservations() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
 
-  Future<void> _confirmReservation(String reservationId) async {
     try {
-      await _service.confirmReservation(reservationId: reservationId);
+      final reservations = await _service.getMyTradeReservations();
       setState(() {
-        _reservationsFuture = _loadReservations();
+        _reservations = reservations;
+        _isLoading = false;
       });
     } catch (e) {
-      _logger.e('Error confirming reservation: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content:
-              Text(AppLocalizations.of(context)!.errorLoadingReservations),
-        ),
-      );
-    }
-  }
-
-  Future<void> _cancelReservation(String reservationId) async {
-    try {
-      await _service.cancelReservation(reservationId: reservationId);
       setState(() {
-        _reservationsFuture = _loadReservations();
+        _error = 'Error al cargar reservas: $e';
+        _isLoading = false;
       });
-    } catch (e) {
-      _logger.e('Error cancelling reservation: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content:
-              Text(AppLocalizations.of(context)!.errorLoadingReservations),
-        ),
-      );
     }
   }
 
@@ -76,7 +50,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
     const Color cardColor = Colors.white;
 
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
         centerTitle: true,
         backgroundColor: backgroundColor,
@@ -93,133 +67,233 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
           ),
         ),
       ),
-      body: FutureBuilder<List<Reservation>>(
-        future: _reservationsFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: darkGreen));
-          }
+      body: _buildBody(),
+    );
+  }
 
-          if (snapshot.hasError) {
-            return Center(
-              child: Text(
-                AppLocalizations.of(context)!.errorLoadingReservations,
-                style: GoogleFonts.montserrat(fontSize: 16),
-              ),
-            );
-          }
+  Widget _buildBody() {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-          final reservations = snapshot.data ?? [];
+    if (_error != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 48, color: Colors.red),
+            const SizedBox(height: 16),
+            Text(_error!, textAlign: TextAlign.center),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: _loadReservations,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Reintentar'),
+            ),
+          ],
+        ),
+      );
+    }
 
-          if (reservations.isEmpty) {
-            return Center(
-              child: Text(
-                AppLocalizations.of(context)!.noReservations,
-                style: GoogleFonts.montserrat(fontSize: 16),
-              ),
-            );
-          }
+    if (_reservations.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.inbox_outlined, size: 48, color: Colors.grey),
+            const SizedBox(height: 16),
+            Text(AppLocalizations.of(context)!.noReservations),
+          ],
+        ),
+      );
+    }
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: reservations.length,
-            itemBuilder: (context, index) {
-              final res = reservations[index];
+    return ListView.builder(
+      itemCount: _reservations.length,
+      itemBuilder: (context, index) => _buildReservationCard(_reservations[index]),
+    );
+  }
 
-              final productName =
-                  res.trade?.product?.title ??
-                      AppLocalizations.of(context)!.unknownProduct;
-
-              final clientName =
-                  res.traderUser?.name ??
-                      AppLocalizations.of(context)!.unknownUser;
-
-              return Container(
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: cardColor,
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 6,
-                      offset: const Offset(0, 3),
+  Widget _buildReservationCard(Reservation reservation) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Título del producto + EcoPoints
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    reservation.publicationTitle ?? 'Sin título',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2D6A4F),
                     ),
-                  ],
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                // EcoPoints badge
+                if (reservation.ecoPoints != null && reservation.ecoPoints! > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF52B788),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.eco, color: Colors.white, size: 16),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${reservation.ecoPoints}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            const Divider(height: 24),
+
+            // Usuario solicitante
+            Row(
+              children: [
+                // Avatar
+                if (reservation.clientProfilePicture != null &&
+                    reservation.clientProfilePicture!.isNotEmpty)
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundImage: NetworkImage(reservation.clientProfilePicture!),
+                  )
+                else
+                  const CircleAvatar(
+                    radius: 24,
+                    child: Icon(Icons.person),
+                  ),
+                const SizedBox(width: 12),
+
+                // Info usuario
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        productName,
-                        style: GoogleFonts.montserrat(
+                        reservation.clientUsername ?? 'Usuario desconocido',
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: darkGreen,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        clientName,
-                        style: GoogleFonts.montserrat(
-                          fontSize: 14,
-                          color: Colors.black87,
+                      if (reservation.clientName != null &&
+                          reservation.clientName!.isNotEmpty)
+                        Text(
+                          reservation.clientName!,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: darkGreen,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                      if (reservation.clientPoints != null)
+                        Row(
+                          children: [
+                            const Icon(Icons.star, size: 14, color: Colors.orange),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${reservation.clientPoints} pts',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
                               ),
                             ),
-                            onPressed: () =>
-                                _confirmReservation(res.reservationId),
-                            child: Text(
-                              AppLocalizations.of(context)!.confirmReservation,
-                              style: GoogleFonts.montserrat(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Colors.red),
-                              foregroundColor: Colors.red,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            onPressed: () =>
-                                _cancelReservation(res.reservationId),
-                            child: Text(
-                              AppLocalizations.of(context)!.cancelReservation,
-                              style: GoogleFonts.montserrat(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
                     ],
                   ),
                 ),
-              );
-            },
-          );
-        },
+
+                // Status
+                Chip(
+                  label: Text(
+                    reservation.status ?? 'Pending',
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                  ),
+                  backgroundColor: reservation.status == 'Completed'
+                      ? Colors.green
+                      : reservation.status == 'Cancelled'
+                          ? Colors.red
+                          : Colors.amber,
+                ),
+              ],
+            ),
+
+            // Email
+            if (reservation.clientEmail != null &&
+                reservation.clientEmail!.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Row(
+                  children: [
+                    const Icon(Icons.email, size: 16, color: Colors.grey),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        reservation.clientEmail!,
+                        style: const TextStyle(fontSize: 12, color: Colors.grey),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+            // Botones de acción
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton.icon(
+                    onPressed: () async {
+                      await _service.cancelReservation(
+                        reservationId: reservation.reservationId,
+                      );
+                      _loadReservations();
+                    },
+                    icon: const Icon(Icons.close),
+                    label: const Text('Rechazar'),
+                    style: TextButton.styleFrom(foregroundColor: Colors.red),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      await _service.confirmReservation(
+                        reservationId: reservation.reservationId,
+                      );
+                      _loadReservations();
+                    },
+                    icon: const Icon(Icons.check),
+                    label: const Text('Confirmar'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2D6A4F),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
