@@ -1,0 +1,78 @@
+{
+  "project_info": {
+    "project_number": "750962020509",
+    "project_id": "peskaos-5a5ce",
+    "storage_bucket": "peskaos-5a5ce.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:750962020509:android:1edc7ce05c8066ffa88474",
+        "android_client_info": {
+          "package_name": "com.example.peskaos_front"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "750962020509-11j535rpo64tb6b03mvgt9g2sgua0556.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.peskaos_front",
+            "certificate_hash": "6c5a4e0e6f842c6f3f85d090993d1c9be51a8bfc"
+          }
+        },
+        {
+          "client_id": "750962020509-4hrnkvhklrrpcv9arkrijh83n8n240o8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.peskaos_front",
+            "certificate_hash": "df7434bebd273ba6b1711543754f6aa9a367d303"
+          }
+        },
+        {
+          "client_id": "750962020509-totga2chv0gclk302c6s7i67osk9bvh4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.peskaos_front",
+            "certificate_hash": "5eed7e987eb71b6d88b1a6645f70ce898aa0062e"
+          }
+        },
+        {
+          "client_id": "750962020509-ubed335tjmgsnpjonfs2ufttetuniqt0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.peskaos_front",
+            "certificate_hash": "87707fac4241b6c11b555f14e720dd59197b2651"
+          }
+        },
+        {
+          "client_id": "750962020509-gn4mpsksui2vqqgcroa4labt4s1732em.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCEPHgJ6SEc4w4VQZeLFjDjlCb3RLPBpu0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "750962020509-gn4mpsksui2vqqgcroa4labt4s1732em.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "750962020509-t2jv7rg1ksq7i7dnnj3l8fls1lemb9os.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.peskaosFront"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

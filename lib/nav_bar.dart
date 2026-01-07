@@ -1,63 +1,72 @@
 import 'package:flutter/material.dart';
-import 'home.dart';
-import 'ecotrader_screen.dart';
-import 'ecoscanner_screen.dart';
-import 'chats_screen.dart';
-import 'profile_screen.dart';
-import 'session_manager.dart';
-import 'main.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:peskaos_front/features/eco_scanner/presentation/pages/eco_scanner_screen.dart';
+import 'package:peskaos_front/features/profile/presentation/pages/no_log_profile_screen.dart';
+import 'package:peskaos_front/features/profile/presentation/pages/profile_screen.dart';
+
+import 'Chats/screens/chats_screen.dart';
+import 'Home/home_screen.dart';
+import 'features/authentication/presentation/bloc/auth_bloc.dart';
+import 'features/authentication/presentation/bloc/auth_state.dart';
+import 'features/eco_trader/presentation/pages/ecotrader_screen.dart';
 
 class NavBar extends StatelessWidget {
   final String currentScreen;
 
-  const NavBar({super.key, required this.currentScreen});
+  const NavBar({required this.currentScreen, super.key});
 
-  Widget _navItem(BuildContext context, IconData icon, String screen, {double size = 26}) {
-    bool isSelected = currentScreen == screen;
+  Widget _navItem(
+    BuildContext context,
+    IconData icon,
+    String screen, {
+    double size = 26,
+  }) {
+    final bool isSelected = currentScreen == screen;
 
     return GestureDetector(
       onTap: () {
         if (isSelected) return;
 
+        Widget targetScreen;
+
         switch (screen) {
           case 'scanner':
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const EcoScannerScreen()),
-            );
+            targetScreen = const EcoScannerScreen();
             break;
           case 'trader':
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const EcoTraderScreen()),
-            );
+            targetScreen = const EcoTraderScreen();
             break;
           case 'home':
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const HomeScreen()),
-            );
+            targetScreen = const HomeScreen();
             break;
           case 'chats':
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const ChatsScreen()),
-            );
+            targetScreen = const ChatsScreen();
             break;
           case 'profile':
-            if (SessionManager.isLoggedIn) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const ProfileScreen()),
-              );
+            final authState = context.read<AuthBloc>().state;
+            if (authState is Authenticated) {
+              targetScreen = const ProfileScreen();
             } else {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const EcoMapApp()),
-              );
+              targetScreen = const NoLogProfileScreen();
             }
             break;
+          default:
+            targetScreen = const HomeScreen();
         }
+
+        Navigator.pushReplacement(
+          context,
+          PageRouteBuilder(
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                targetScreen,
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return child; // Sin animación
+                },
+            transitionDuration: Duration.zero,
+            reverseTransitionDuration: Duration.zero,
+          ),
+        );
       },
       child: Container(
         padding: const EdgeInsets.all(6),
@@ -67,7 +76,7 @@ class NavBar extends StatelessWidget {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: Colors.white.withOpacity(0.3),
+                    color: Colors.white.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -77,7 +86,7 @@ class NavBar extends StatelessWidget {
         child: Icon(
           icon,
           size: isSelected ? size + 4 : size,
-          color: isSelected ? Colors.green[800] : Colors.white,
+          color: isSelected ? const Color(0xFF4E8138) : Colors.white,
         ),
       ),
     );
@@ -85,33 +94,62 @@ class NavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color barColor = Color(0xFF2E7D32);
+    const Color barColor = Color(0xFF4E8138);
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+
+    final authState = context.watch<AuthBloc>().state;
+    final userRole = authState is Authenticated ? authState.user.role : null;
+    final bool isInstitution = userRole == 'institution';
+
+    final destinations = isInstitution
+        ? [
+            {'icon': Icons.storefront, 'screen': 'trader', 'size': 28.0},
+            {'icon': Icons.map, 'screen': 'home', 'size': 26.0},
+            {'icon': Icons.person_outline, 'screen': 'profile', 'size': 26.0},
+          ]
+        : [
+            {'icon': Icons.qr_code_scanner, 'screen': 'scanner', 'size': 26.0},
+            {'icon': Icons.storefront, 'screen': 'trader', 'size': 26.0},
+            {'icon': Icons.map, 'screen': 'home', 'size': 26.0},
+            {
+              'icon': Icons.chat_bubble_outline,
+              'screen': 'chats',
+              'size': 26.0,
+            },
+            {'icon': Icons.person_outline, 'screen': 'profile', 'size': 26.0},
+          ];
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(
+      padding: EdgeInsets.only(
+        top: 6,
+        bottom: bottomPadding > 0 ? bottomPadding + 6 : 6,
+      ),
+      decoration: const BoxDecoration(
         color: barColor,
-        borderRadius: const BorderRadius.only(
+        borderRadius: BorderRadius.only(
           topLeft: Radius.circular(18),
           topRight: Radius.circular(18),
         ),
         boxShadow: [
           BoxShadow(
             color: Colors.black26,
-            offset: const Offset(0, -2),
+            offset: Offset(0, -2),
             blurRadius: 6,
           ),
         ],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _navItem(context, Icons.qr_code_scanner, 'scanner'),
-          _navItem(context, Icons.storefront, 'trader'),
-          _navItem(context, Icons.map, 'home', size: 30),
-          _navItem(context, Icons.chat_bubble_outline, 'chats'),
-          _navItem(context, Icons.person_outline, 'profile'),
-        ],
+        children: destinations
+            .map(
+              (dest) => _navItem(
+                context,
+                dest['icon'] as IconData,
+                dest['screen'] as String,
+                size: (dest['size'] as double?) ?? 26,
+              ),
+            )
+            .toList(),
       ),
     );
   }
