@@ -12,6 +12,7 @@ import '../bloc/rewards_event.dart';
 import '../bloc/rewards_state.dart';
 import '../widgets/reward_grid_widget.dart';
 import 'reward_detail_page.dart';
+import 'reward_edit_page.dart';
 
 class RewardsListPage extends StatefulWidget {
   const RewardsListPage({super.key});
@@ -29,7 +30,6 @@ class _RewardsListPageState extends State<RewardsListPage> {
   void initState() {
     super.initState();
     // 🎯 Cargar recompensas cuando se abre la página
-    // Use a post-frame callback and guard against closed bloc instances
     WidgetsBinding.instance.addPostFrameCallback((_) {
       try {
         final bloc = context.read<RewardsBloc>();
@@ -324,31 +324,28 @@ class _RewardsListPageState extends State<RewardsListPage> {
           ],
         ),
       ),
-      floatingActionButton: BlocBuilder<AuthBloc, AuthState>(
-        builder: (context, state) {
-          if (state is Authenticated && state.user.role == 'institution') {
-            return FloatingActionButton.extended(
-              onPressed: () {
-                // TODO: Navegar a la página de creación de recompensa
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                      content: Text(
-                          '${AppLocalizations.of(context)!.createReward} (${AppLocalizations.of(context)!.comingSoon})')),
-                );
-              },
-              backgroundColor: const Color(0xFF4E8138),
-              icon: const Icon(Icons.add, color: Colors.white),
-              label: Text(
-                AppLocalizations.of(context)!.createReward,
-                style: GoogleFonts.montserrat(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            );
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () async {
+          debugPrint('🆕 Navegando a crear recompensa...');
+          final result = await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const RewardEditPage(), // ✅ Sin reward = CREAR
+            ),
+          );
+
+          if (result == true && mounted) {
+            debugPrint('✅ Recompensa creada, recargando lista...');
+            // ✅ CORREGIDO: Usar GetRewardsEvent en lugar de LoadRewardsEvent
+            context.read<RewardsBloc>().add(const GetRewardsEvent());
           }
-          return const SizedBox.shrink();
         },
+        backgroundColor: const Color(0xFF38A83F),
+        icon: const Icon(Icons.add),
+        label: Text(
+          AppLocalizations.of(context)!.createReward,
+          style: GoogleFonts.montserrat(fontWeight: FontWeight.w600),
+        ),
       ),
     );
   }

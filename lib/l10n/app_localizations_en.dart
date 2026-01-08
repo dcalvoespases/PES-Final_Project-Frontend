@@ -1194,6 +1194,116 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get events => 'Events';
+
+  @override
+  String get searchEvents => 'Search events...';
+
+  @override
+  String get noEventsAvailable => 'No events available';
+
+  @override
+  String get eventManagement => 'Event Management';
+
+  @override
+  String get createEvent => 'Create event';
+
+  @override
+  String get editEvent => 'Edit event';
+
+  @override
+  String get deleteEvent => 'Delete';
+
+  @override
+  String get confirmDeletion => 'Confirm deletion';
+
+  @override
+  String confirmDeleteEvent(Object eventName) {
+    return 'Are you sure you want to delete the event \"$eventName\"?';
+  }
+
+  @override
+  String get success => 'Success';
+
+  @override
+  String get eventCreatedSuccess => 'Event created successfully';
+
+  @override
+  String get eventUpdatedSuccess => 'Event updated successfully';
+
+  @override
+  String get eventDeletedSuccess => 'Event deleted successfully';
+
+  @override
+  String get errorCreatingEvent => 'Error creating event';
+
+  @override
+  String get errorUpdatingEvent => 'Error updating event';
+
+  @override
+  String get errorDeletingEvent => 'Error deleting event';
+
+  @override
+  String get noPermission => 'You don\'t have permission to access this screen';
+
+  @override
+  String get goBack => 'Go back';
+
+  @override
+  String get rewardTitle => 'Reward title';
+
+  @override
+  String get rewardTitleHint => 'E.g., Reusable bag';
+
+  @override
+  String get rewardDescription => 'Reward description';
+
+  @override
+  String get rewardDescriptionHint => 'Briefly describe the reward';
+
+  @override
+  String get rewardDetailsHint =>
+      'Additional details (how to use it, conditions, etc.)';
+
+  @override
+  String get rewardEcoPoints => 'EcoPoints required';
+
+  @override
+  String get rewardEcoPointsHint => 'Amount of EcoPoints';
+
+  @override
+  String get rewardImage => 'Reward image';
+
+  @override
+  String get rewardInformation => 'Reward information';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get selectImagePlaceholder => 'Tap to select image';
+
+  @override
+  String get errorServiceNotInitialized =>
+      'Service not initialized, please wait a moment';
+
+  @override
+  String get errorCompletFields => 'Please fill all the fields';
+
+  @override
+  String get errorInvalidEcoPoints =>
+      'EcoPoints must be: 500, 1000, 2000 or 5000';
+
+  @override
+  String get errorSelectImage => 'You must select an image';
+
+  @override
+  String get rewardUpdatedSuccess => 'Reward updated successfully';
+
+  @override
+  String get rewardCreatedSuccess => 'Reward created successfully';
+
+  @override
   String get tradeButton => 'Trade';
 
   @override
@@ -1301,58 +1411,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rewardPrefix => 'Reward: ';
-
-  @override
-  String get rewardTitle => 'Reward title';
-
-  @override
-  String get rewardTitleHint => 'E.g., Reusable bag';
-
-  @override
-  String get rewardDescription => 'Reward description';
-
-  @override
-  String get rewardDescriptionHint => 'Briefly describe the reward';
-
-  @override
-  String get rewardDetailsHint =>
-      'Additional details (how to use it, conditions, etc.)';
-
-  @override
-  String get rewardEcoPoints => 'EcoPoints required';
-
-  @override
-  String get rewardEcoPointsHint => 'Amount of EcoPoints';
-
-  @override
-  String get rewardImage => 'Reward image';
-
-  @override
-  String get rewardInformation => 'Reward information';
-
-  @override
-  String get create => 'Create';
-
-  @override
-  String get selectImagePlaceholder => 'Tap to select image';
-
-  @override
-  String get errorServiceNotInitialized =>
-      'Service not initialized, please wait a moment';
-
-  @override
-  String get errorCompletFields => 'Please fill all the fields';
-
-  @override
-  String get errorInvalidEcoPoints =>
-      'EcoPoints must be: 500, 1000, 2000 or 5000';
-
-  @override
-  String get errorSelectImage => 'You must select an image';
-
-  @override
-  String get rewardUpdatedSuccess => 'Reward updated successfully';
-
-  @override
-  String get rewardCreatedSuccess => 'Reward created successfully';
 }

@@ -1204,6 +1204,116 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get events => 'Esdeveniments';
+
+  @override
+  String get searchEvents => 'Cercar esdeveniments';
+
+  @override
+  String get noEventsAvailable => 'No hi ha esdeveniments disponibles';
+
+  @override
+  String get eventManagement => 'Gestió d\'esdeveniments';
+
+  @override
+  String get createEvent => 'Crear esdeveniment';
+
+  @override
+  String get editEvent => 'Editar esdeveniment';
+
+  @override
+  String get deleteEvent => 'Eliminar esdeveniment';
+
+  @override
+  String get confirmDeletion => 'Confirmar eliminació';
+
+  @override
+  String confirmDeleteEvent(Object eventName) {
+    return 'Estàs segur que vols eliminar aquest esdeveniment?';
+  }
+
+  @override
+  String get success => 'Èxit';
+
+  @override
+  String get eventCreatedSuccess => 'Esdeveniment creat correctament';
+
+  @override
+  String get eventUpdatedSuccess => 'Esdeveniment actualitzat correctament';
+
+  @override
+  String get eventDeletedSuccess => 'Esdeveniment eliminat correctament';
+
+  @override
+  String get errorCreatingEvent => 'Error en crear l\'esdeveniment';
+
+  @override
+  String get errorUpdatingEvent => 'Error en actualitzar l\'esdeveniment';
+
+  @override
+  String get errorDeletingEvent => 'Error en eliminar l\'esdeveniment';
+
+  @override
+  String get noPermission => 'No tens permís per a aquesta acció';
+
+  @override
+  String get goBack => 'Tornar enrere';
+
+  @override
+  String get rewardTitle => 'Títol de la recompensa';
+
+  @override
+  String get rewardTitleHint => 'Ex: Bossa reutilitzable';
+
+  @override
+  String get rewardDescription => 'Descripció de la recompensa';
+
+  @override
+  String get rewardDescriptionHint => 'Descriu breument la recompensa';
+
+  @override
+  String get rewardDetailsHint =>
+      'Detalls addicionals (com usar-la, condicions, etc.)';
+
+  @override
+  String get rewardEcoPoints => 'EcoPoints requerits';
+
+  @override
+  String get rewardEcoPointsHint => 'Quantitat d\'EcoPoints';
+
+  @override
+  String get rewardImage => 'Imatge de recompensa';
+
+  @override
+  String get rewardInformation => 'Informació de la recompensa';
+
+  @override
+  String get create => 'Crear';
+
+  @override
+  String get selectImagePlaceholder => 'Toca per seleccionar imatge';
+
+  @override
+  String get errorServiceNotInitialized =>
+      'Servei no inicialitzat, espera un moment';
+
+  @override
+  String get errorCompletFields => 'Completa tots els camps';
+
+  @override
+  String get errorInvalidEcoPoints =>
+      'Els EcoPoints han de ser: 500, 1000, 2000 o 5000';
+
+  @override
+  String get errorSelectImage => 'Has de seleccionar una imatge';
+
+  @override
+  String get rewardUpdatedSuccess => 'Recompensa actualitzada correctament';
+
+  @override
+  String get rewardCreatedSuccess => 'Recompensa creada correctament';
+
+  @override
   String get tradeButton => 'Intercanviar';
 
   @override
@@ -1312,58 +1422,4 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get rewardPrefix => 'Recompensa: ';
-
-  @override
-  String get rewardTitle => 'Títol de la recompensa';
-
-  @override
-  String get rewardTitleHint => 'Ex: Bossa reutilitzable';
-
-  @override
-  String get rewardDescription => 'Descripció de la recompensa';
-
-  @override
-  String get rewardDescriptionHint => 'Descriu breument la recompensa';
-
-  @override
-  String get rewardDetailsHint =>
-      'Detalls addicionals (com usar-la, condicions, etc.)';
-
-  @override
-  String get rewardEcoPoints => 'EcoPoints requerits';
-
-  @override
-  String get rewardEcoPointsHint => 'Quantitat d\'EcoPoints';
-
-  @override
-  String get rewardImage => 'Imatge de recompensa';
-
-  @override
-  String get rewardInformation => 'Informació de la recompensa';
-
-  @override
-  String get create => 'Crear';
-
-  @override
-  String get selectImagePlaceholder => 'Toca per seleccionar imatge';
-
-  @override
-  String get errorServiceNotInitialized =>
-      'Servei no inicialitzat, espera un moment';
-
-  @override
-  String get errorCompletFields => 'Completa tots els camps';
-
-  @override
-  String get errorInvalidEcoPoints =>
-      'Els EcoPoints han de ser: 500, 1000, 2000 o 5000';
-
-  @override
-  String get errorSelectImage => 'Has de seleccionar una imatge';
-
-  @override
-  String get rewardUpdatedSuccess => 'Recompensa actualitzada correctament';
-
-  @override
-  String get rewardCreatedSuccess => 'Recompensa creada correctament';
 }
