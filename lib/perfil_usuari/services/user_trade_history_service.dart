@@ -1,190 +1,108 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import '../../session_manager.dart';
+import 'package:flutter/foundation.dart';
+import 'package:peskaos_front/features/eco_trader/data/posts_service.dart';
+import 'package:peskaos_front/features/eco_trader/domain/entities/product.dart';
 import '../entities/user_product.dart';
 
 /// Servicio para obtener el historial de trades del usuario autenticado
+/// IMPORTANTE: Este servicio obtiene las RESERVAS que el usuario ha hecho,
+/// no los trades que ha publicado.
 class UserTradeHistoryService {
   final String baseUrl;
+  final PostsService _postsService = PostsService();
 
   UserTradeHistoryService(this.baseUrl);
 
-  /// Obtiene las reservas del usuario actual
-  /// Según el swagger: GET /api/reservations
-  Future<List<UserProduct>> getMyReservations() async {
-    try {
-      final url = Uri.parse('$baseUrl/api/reservations');
-      final response = await SessionManager.getWithAuth(url.toString());
-
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body);
-        final List data = body['data'] ?? [];
-        
-        return data.map<UserProduct>((item) => _parseReservation(item)).toList();
-      }
-      return [];
-    } catch (e) {
-      print('Error al obtener reservas: $e');
-      return [];
-    }
-  }
-
-  /// Obtiene las reservas confirmadas (completadas)
+  /// Obtiene los trades COMPLETADOS del usuario actual
+  /// Son las RESERVAS que el usuario hizo y fueron ACEPTADAS (confirmed: true)
+  /// Endpoint: GET /api/reservations (filtrado por confirmed=true)
   Future<List<UserProduct>> getCompletedTrades() async {
+    debugPrint(
+      '\n═══════════════════════════════════════════════════════════\n'
+      '🟢 UserTradeHistoryService.getCompletedTrades\n'
+      '═══════════════════════════════════════════════════════════',
+    );
+    
     try {
-      final reservations = await getMyReservations();
-      // Filtrar solo las confirmadas
-      return reservations.where((r) => r.confirmed == true).toList();
+      final products = await _postsService.fetchUserReservationsByStatus(isConfirmed: true);
+      debugPrint(
+        '✅ Reservas confirmadas obtenidas: ${products.length}',
+      );
+      return products.map((p) => _mapProductToUserProduct(p, 'completed')).toList();
     } catch (e) {
-      print('Error al obtener trades completados: $e');
+      debugPrint('❌ Error al obtener trades completados: $e');
       return [];
     }
   }
 
-  /// Obtiene las reservas pendientes (sin confirmar)
+  /// Obtiene los trades PENDIENTES del usuario actual
+  /// Son las RESERVAS que el usuario hizo pero AÚN NO FUERON CONFIRMADAS (confirmed: false)
+  /// Endpoint: GET /api/reservations (filtrado por confirmed=false)
   Future<List<UserProduct>> getPendingTrades() async {
+    debugPrint(
+      '\n═══════════════════════════════════════════════════════════\n'
+      '🟡 UserTradeHistoryService.getPendingTrades\n'
+      '═══════════════════════════════════════════════════════════',
+    );
+    
     try {
-      final reservations = await getMyReservations();
-      // Filtrar solo las no confirmadas
-      return reservations.where((r) => r.confirmed == false).toList();
-    } catch (e) {
-      print('Error al obtener trades pendientes: $e');
-      return [];
-    }
-  }
-
-  /// Obtiene las solicitudes recibidas en mis productos
-  /// Cuando alguien me solicita un producto mío, aparece aquí
-  /// Según swagger: GET /api/reservations (filtramos por trades donde soy el autor)
-  Future<List<UserProduct>> getReceivedRequests() async {
-    try {
-      final url = Uri.parse('$baseUrl/api/reservations');
-      final response = await SessionManager.getWithAuth(url.toString());
-
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body);
-        final List data = body['data'] ?? [];
-        
-        // Parseamos como reservas recibidas (donde yo soy el author del trade)
-        return data.map<UserProduct>((item) => _parseReceivedRequest(item)).toList();
+      debugPrint('1️⃣  Llamando a fetchUserReservationsByStatus(isConfirmed: false)...');
+      final products = await _postsService.fetchUserReservationsByStatus(isConfirmed: false);
+      debugPrint('2️⃣  Respuesta de PostsService: ${products.length} productos');
+      
+      for (int i = 0; i < products.length; i++) {
+        debugPrint('   [$i] ${products[i].title} (status: ${products[i].status})');
       }
-      return [];
+      
+      final result = products.map((p) => _mapProductToUserProduct(p, 'pending')).toList();
+      debugPrint('3️⃣  Mapeados a UserProduct: ${result.length} items');
+      
+      return result;
     } catch (e) {
-      print('Error al obtener solicitudes recibidas: $e');
+      debugPrint('❌ Error al obtener trades pendientes: $e');
       return [];
     }
   }
 
-  /// Obtiene los trades cancelados del usuario
-  /// Según swagger: GET /api/publications/trades/status/cancelled
+  /// Obtiene los trades CANCELADOS del usuario actual
+  /// Son las RESERVAS que el usuario hizo pero fueron RECHAZADAS
+  /// Endpoint: GET /api/reservations (filtrado por cancelled/rejected)
   Future<List<UserProduct>> getCancelledTrades() async {
+    debugPrint(
+      '\n═══════════════════════════════════════════════════════════\n'
+      '🔴 UserTradeHistoryService.getCancelledTrades\n'
+      '═══════════════════════════════════════════════════════════',
+    );
+    
     try {
-      final url = Uri.parse('$baseUrl/api/publications/trades/status/cancelled');
-      final response = await SessionManager.getWithAuth(url.toString());
-
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body);
-        final List data = body['data'] ?? [];
-        
-        // Filtramos solo los trades del usuario actual
-        // (el endpoint devuelve todos, debemos filtrar por el userId actual)
-        return data.map<UserProduct>((item) => _parseTrade(item)).toList();
-      }
-      return [];
+      final products = await _postsService.fetchUserCancelledReservations();
+      debugPrint(
+        '✅ Reservas canceladas obtenidas: ${products.length}',
+      );
+      return products.map((p) => _mapProductToUserProduct(p, 'cancelled')).toList();
     } catch (e) {
-      print('Error al obtener trades cancelados: $e');
+      debugPrint('❌ Error al obtener trades cancelados: $e');
       return [];
     }
   }
-
-  /// Parsea una solicitud recibida del backend a UserProduct
-  /// Una solicitud recibida es cuando alguien me solicita un producto mío
-  UserProduct _parseReceivedRequest(Map<String, dynamic> json) {
-    final trade = json['trade'] as Map<String, dynamic>? ?? {};
-    final publication = trade['publication'] as Map<String, dynamic>? ?? {};
-    final client = json['client'] as Map<String, dynamic>? ?? {};
-    
-    // Obtener imagen de publication_media
-    String imageUrl = 'assets/images/ecomap_logo.png';
-    try {
-      final media = publication['publication_media'];
-      if (media is List && media.isNotEmpty) {
-        imageUrl = media[0]['media_url'] ?? imageUrl;
-      } else if (media is Map) {
-        imageUrl = media['media_url'] ?? imageUrl;
-      }
-    } catch (_) {}
-
-    return UserProduct(
-      id: publication['publication_id']?.toString() ?? '',
-      title: publication['title']?.toString() ?? '',
-      description: publication['description']?.toString() ?? '',
-      imageUrl: imageUrl,
-      price: (trade['points_price'] ?? 0).toDouble(),
-      isActive: true,
-      state: _mapItemState(trade['item_state']?.toString() ?? 'new'),
-      confirmed: json['confirmed'] ?? false,
-      reservationId: json['reservation_id']?.toString(),
-      reservationDate: json['reservation_date']?.toString(),
-      clientName: client['name']?.toString() ?? 'Usuario',
-      clientId: client['uid']?.toString() ?? '',
+  
+  /// Mapea un Product a UserProduct para mostrar en el historial
+  UserProduct _mapProductToUserProduct(Product product, String status) {
+    debugPrint(
+      '   📦 Mapeando producto: ${product.title} '
+      '(ID: ${product.id}, Estado: $status)',
     );
-  }
-
-  /// Parsea una reserva del backend a UserProduct
-  UserProduct _parseReservation(Map<String, dynamic> json) {
-    final trade = json['trade'] as Map<String, dynamic>? ?? {};
-    final publication = trade['publication'] as Map<String, dynamic>? ?? {};
-    
-    // Obtener imagen de publication_media
-    String imageUrl = 'assets/images/ecomap_logo.png';
-    try {
-      final media = publication['publication_media'];
-      if (media is List && media.isNotEmpty) {
-        imageUrl = media[0]['media_url'] ?? imageUrl;
-      } else if (media is Map) {
-        imageUrl = media['media_url'] ?? imageUrl;
-      }
-    } catch (_) {}
 
     return UserProduct(
-      id: publication['publication_id']?.toString() ?? '',
-      title: publication['title']?.toString() ?? '',
-      description: publication['description']?.toString() ?? '',
-      imageUrl: imageUrl,
-      price: (trade['points_price'] ?? 0).toDouble(),
-      isActive: true,
-      state: _mapItemState(trade['item_state']?.toString() ?? 'new'),
-      confirmed: json['confirmed'] ?? false,
-      reservationId: json['reservation_id']?.toString(),
-      reservationDate: json['reservation_date']?.toString(),
-    );
-  }
-
-  /// Parsea un trade (publicación) del backend a UserProduct
-  UserProduct _parseTrade(Map<String, dynamic> json) {
-    // Obtener imagen de publication_media
-    String imageUrl = 'assets/images/ecomap_logo.png';
-    try {
-      final media = json['publication_media'];
-      if (media is List && media.isNotEmpty) {
-        imageUrl = media[0]['media_url'] ?? imageUrl;
-      } else if (media is Map) {
-        imageUrl = media['media_url'] ?? imageUrl;
-      }
-    } catch (_) {}
-
-    final trade = json['trade'] as Map<String, dynamic>? ?? {};
-    
-    return UserProduct(
-      id: json['publication_id']?.toString() ?? '',
-      title: json['title']?.toString() ?? '',
-      description: json['description']?.toString() ?? '',
-      imageUrl: imageUrl,
-      price: (trade['points_price'] ?? 0).toDouble(),
-      isActive: false,
-      state: _mapItemState(trade['item_state']?.toString() ?? 'new'),
-      confirmed: null, // Los cancelados no tienen confirmación
+      id: product.id,
+      title: product.title,
+      description: product.description,
+      imageUrl: product.imageUrl,
+      price: (product.price ?? 0).toDouble(),
+      isActive: status == 'completed',
+      state: _mapItemState(product.itemState),
+      confirmed: status == 'completed' ? true : (status == 'pending' ? false : null),
+      reservationId: product.tradeId,
+      reservationDate: null, // Puede ser null, el endpoint no lo proporciona
     );
   }
 
