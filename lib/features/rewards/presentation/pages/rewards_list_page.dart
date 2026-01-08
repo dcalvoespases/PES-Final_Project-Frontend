@@ -324,28 +324,40 @@ class _RewardsListPageState extends State<RewardsListPage> {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          debugPrint('🆕 Navegando a crear recompensa...');
-          final result = await Navigator.push<bool>(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const RewardEditPage(), // ✅ Sin reward = CREAR
+      floatingActionButton: BlocBuilder<AuthBloc, AuthState>(
+        builder: (context, authState) {
+          // Solo mostrar el botón si el usuario es de tipo institución
+          final isInstitution = authState is Authenticated &&
+              (authState.user.role.toLowerCase() == 'institution' ||
+               authState.user.role.toLowerCase() == 'institución');
+
+          if (!isInstitution) {
+            return SizedBox.shrink();
+          }
+
+          return FloatingActionButton.extended(
+            onPressed: () async {
+              debugPrint('🆕 Navegando a crear recompensa...');
+              final result = await Navigator.push<bool>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const RewardEditPage(),
+                ),
+              );
+
+              if (result == true && mounted) {
+                debugPrint('✅ Recompensa creada, recargando lista...');
+                context.read<RewardsBloc>().add(const GetRewardsEvent());
+              }
+            },
+            backgroundColor: const Color(0xFF38A83F),
+            icon: const Icon(Icons.add),
+            label: Text(
+              AppLocalizations.of(context)!.createReward,
+              style: GoogleFonts.montserrat(fontWeight: FontWeight.w600),
             ),
           );
-
-          if (result == true && mounted) {
-            debugPrint('✅ Recompensa creada, recargando lista...');
-            // ✅ CORREGIDO: Usar GetRewardsEvent en lugar de LoadRewardsEvent
-            context.read<RewardsBloc>().add(const GetRewardsEvent());
-          }
         },
-        backgroundColor: const Color(0xFF38A83F),
-        icon: const Icon(Icons.add),
-        label: Text(
-          AppLocalizations.of(context)!.createReward,
-          style: GoogleFonts.montserrat(fontWeight: FontWeight.w600),
-        ),
       ),
     );
   }

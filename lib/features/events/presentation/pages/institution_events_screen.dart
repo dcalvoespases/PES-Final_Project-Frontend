@@ -45,40 +45,6 @@ class _InstitutionEventsScreenState extends State<InstitutionEventsScreen> {
       _loadEvents();
     });
   }
-  /////////////////////Eliminar//////////////////
-
-  Future<void> _diagnoseRole() async {
-    try {
-      final me = await _userService.getMe();
-      // Intentar leer algunos campos útiles que el backend pueda exponer
-      final role = me['role'] ?? me['type'] ?? me['user_type'] ?? 'desconocido';
-      final email = me['email'] ?? me['username'] ?? '';
-      final extra = me.keys
-          .where((k) => ['role', 'type', 'user_type', 'email', 'username', 'id', 'uid'].contains(k))
-          .map((k) => '$k: ${me[k]}')
-          .join('\n');
-      if (!mounted) return;
-      showDialog(
-        context: context,
-        builder: (_) => AlertDialog(
-          title: const Text('Diagnóstico de rol'),
-          content: Text('Rol (backend): $role\n$extra'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cerrar'),
-            ),
-          ],
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Diagnóstico falló: $e')),
-      );
-    }
-  }
-  ///////////////////Eliminar////////////////////
 
   void _createEvent() {
     final localizations = AppLocalizations.of(context)!;
@@ -244,26 +210,6 @@ class _InstitutionEventsScreenState extends State<InstitutionEventsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        localizations.eventManagement,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Diagnóstico',
-                      icon: const Icon(Icons.info_outline, color: Colors.white),
-                      onPressed: _diagnoseRole,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
                 // Search bar
                 Container(
                   decoration: BoxDecoration(
@@ -363,6 +309,7 @@ class _InstitutionEventsScreenState extends State<InstitutionEventsScreen> {
                           label: Text(localizations.createEvent),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.green[800],
+                            foregroundColor: Colors.white,
                           ),
                         ),
                       ],
@@ -397,6 +344,7 @@ class _InstitutionEventsScreenState extends State<InstitutionEventsScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: _createEvent,
         backgroundColor: Colors.green[800],
+        foregroundColor: Colors.white,
         child: const Icon(Icons.add),
       ),
       bottomNavigationBar: NavBar(currentScreen: 'home'),
