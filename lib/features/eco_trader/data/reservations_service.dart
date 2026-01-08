@@ -166,7 +166,7 @@ class ReservationsService {
             return Reservation(
               reservationId: res.reservationId,
               tradeId: res.tradeId,
-              publicationId: res.publicationId,
+              publicationId: res.publicationId ?? publicationId,
               status: res.status,
               createdAt: res.createdAt,
               publicationTitle: title,
@@ -345,11 +345,19 @@ class ReservationsService {
               // ✅ FILTRAR: Solo mostrar reservas pendientes (confirmed == false)
               // El backend usa el campo 'confirmed' (boolean), no 'status'
               final confirmed = json['confirmed'] ?? false;
+              final reservationId = json['reservation_id'] ?? '';
+              final tradeTitle = json['trade']?['publication']?['title'] ?? 'sin título';
+              
+              debugPrint('   🔍 reservation_id: $reservationId');
+              debugPrint('   📦 trade title: $tradeTitle');
+              debugPrint('   ✅ confirmed: $confirmed (tipo: ${confirmed.runtimeType})');
+              
               if (confirmed == true) {
                 debugPrint('   ⏭️ Saltando reserva confirmada (confirmed=true)');
                 continue;
               }
               
+              debugPrint('   ✅ Reserva PENDIENTE - se incluirá en la lista');
               final reservation = Reservation.fromJson(json);
               
               reservations.add(reservation);
@@ -404,6 +412,9 @@ class ReservationsService {
     debugPrint('   Publication ID: $publicationId');
 
     final url = Uri.parse('${_baseUrl()}/reservations/$reservationId');
+    
+    debugPrint('🌐 URL: $url');
+    debugPrint('📤 Body: {"confirmed": true}');
 
     try {
       final response = await http.patch(
@@ -412,10 +423,28 @@ class ReservationsService {
         body: jsonEncode({'confirmed': true}),
       );
 
-      debugPrint('   Status: ${response.statusCode}');
+      debugPrint('   📥 Status: ${response.statusCode}');
+      debugPrint('   📥 Response body: ${response.body}');
 
       if (response.statusCode == 200 || response.statusCode == 204) {
-        debugPrint('   ✅ Reserva confirmada');
+        debugPrint('   ✅ Reserva confirmada exitosamente en el backend');
+        
+        // Parsear la respuesta para verificar
+        if (response.body.isNotEmpty && response.statusCode == 200) {
+          try {
+            final responseData = jsonDecode(response.body);
+            debugPrint('   📦 Respuesta parseada: $responseData');
+            
+            // Verificar si el campo confirmed está actualizado
+            if (responseData is Map) {
+              final confirmedInResponse = responseData['data']?['confirmed'] ?? 
+                                          responseData['confirmed'];
+              debugPrint('   🔍 Campo confirmed en respuesta: $confirmedInResponse');
+            }
+          } catch (e) {
+            debugPrint('   ⚠️ No se pudo parsear la respuesta: $e');
+          }
+        }
         
         // ════════════════════════════════════════════════════════════════
         // ACTUALIZAR ESTADO DEL PRODUCTO A COMPLETED
