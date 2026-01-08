@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
 import '../../features/rewards/domain/entities/reward.dart';
 import '../../features/rewards/presentation/pages/reward_detail_page.dart';
+import '../../core/di/injection_container.dart' as di;
+import '../../features/ecopoints/presentation/bloc/ecopoints_bloc.dart';
+import '../../features/ecopoints/presentation/bloc/ecopoints_event.dart';
 
 class InstitutionRewardsList extends StatelessWidget {
   final List<Reward> rewards;
@@ -25,7 +29,10 @@ class InstitutionRewardsList extends StatelessWidget {
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => RewardDetailPage(reward: reward),
+                  builder: (context) => BlocProvider<EcoPointsBloc>(
+                    create: (_) => di.sl<EcoPointsBloc>()..add(LoadCurrentPoints()),
+                    child: RewardDetailPage(reward: reward),
+                  ),
                 ),
               );
             },

@@ -208,7 +208,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                       if (reservation.clientPoints != null)
                         Row(
                           children: [
-                            const Icon(Icons.star, size: 14, color: Colors.orange),
+                            const Icon(Icons.eco, size: 14, color: Colors.orange),
                             const SizedBox(width: 4),
                             Text(
                               '${reservation.clientPoints} pts',

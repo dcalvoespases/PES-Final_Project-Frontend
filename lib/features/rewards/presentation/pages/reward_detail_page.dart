@@ -511,40 +511,6 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                                   },
                                 ),
                               const SizedBox(height: 30),
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF38A83F).withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: const Color(0xFF38A83F).withOpacity(0.3)),
-                                ),
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      _l10n.priceInEcopoints,
-                                      style: GoogleFonts.montserrat(fontSize: 14, color: Colors.grey[700]),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        const Icon(Icons.eco, size: 32, color: Color(0xFF38A83F)),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          '${widget.reward.ecoPoints}',
-                                          style: GoogleFonts.montserrat(
-                                            fontSize: 32,
-                                            fontWeight: FontWeight.bold,
-                                            color: const Color(0xFF38A83F),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 20),
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton(

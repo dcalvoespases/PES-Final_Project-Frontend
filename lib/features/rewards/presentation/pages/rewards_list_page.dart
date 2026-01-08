@@ -4,6 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_bloc.dart';
 import 'package:peskaos_front/features/authentication/presentation/bloc/auth_state.dart';
+import 'package:peskaos_front/core/di/injection_container.dart' as di;
+import 'package:peskaos_front/features/ecopoints/presentation/bloc/ecopoints_bloc.dart';
+import 'package:peskaos_front/features/ecopoints/presentation/bloc/ecopoints_event.dart';
 import '../bloc/rewards_bloc.dart';
 import '../bloc/rewards_event.dart';
 import '../bloc/rewards_state.dart';
@@ -252,8 +255,10 @@ class _RewardsListPageState extends State<RewardsListPage> {
                       onRewardTap: (reward, isRedeemed) {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) =>
-                                RewardDetailPage(reward: reward, isRedeemed: isRedeemed),
+                            builder: (context) => BlocProvider<EcoPointsBloc>(
+                              create: (_) => di.sl<EcoPointsBloc>()..add(LoadCurrentPoints()),
+                              child: RewardDetailPage(reward: reward, isRedeemed: isRedeemed),
+                            ),
                           ),
                         );
                       },
