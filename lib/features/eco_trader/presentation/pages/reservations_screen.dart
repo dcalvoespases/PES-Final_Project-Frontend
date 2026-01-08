@@ -280,6 +280,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                     onPressed: () async {
                       await _service.confirmReservation(
                       reservationId: reservation.reservationId,
+                      publicationId: reservation.publicationId,
                       );
                       _loadReservations();
                     },

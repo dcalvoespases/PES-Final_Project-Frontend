@@ -9,12 +9,14 @@ import 'package:peskaos_front/Chats/services/chat_service.dart';
 import 'package:peskaos_front/core/services/connectivity_controller.dart';
 import 'package:peskaos_front/features/authentication/presentation/pages/login_page.dart';
 import 'package:peskaos_front/features/eco_trader/data/trade_service.dart';
+import 'package:peskaos_front/features/eco_trader/data/reservations_service.dart';
 import 'package:peskaos_front/l10n/app_localizations.dart';
 import 'package:peskaos_front/perfil_usuari/screen/perfil_usuari.dart';
 import 'package:peskaos_front/session_manager.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/posts_service.dart';
+import '../../data/reservations_service.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/trader_user.dart';
 import 'product_create_screen.dart';
@@ -104,11 +106,43 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       debugPrint('✅ PASO 1 EXITOSO: El usuario tiene EcoPoints suficientes');
 
       // ════════════════════════════════════════════════════════════════
-      // PASO 2: OBTENER TRADE_ID
+      // PASO 2: VERIFICAR SI YA SOLICITÓ ESTE PRODUCTO
       // ════════════════════════════════════════════════════════════════
       debugPrint('');
       debugPrint('─────────────────────────────────────────────────────────────');
-      debugPrint('PASO 2: Obteniendo Trade ID desde el backend');
+      debugPrint('PASO 2: Verificando si ya solicitó este producto');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      
+      final alreadyRequested = await ReservationsService().userAlreadyRequestedProduct(widget.product.id);
+      debugPrint('✓ Verificación completada');
+      debugPrint('  Resultado: ${alreadyRequested ? "❌ YA SOLICITADO" : "✅ PUEDE SOLICITAR"}');
+      
+      if (alreadyRequested) {
+        debugPrint('');
+        debugPrint('❌ PROCESO ABORTADO: Ya existe una solicitud para este producto');
+        debugPrint('════════════════════════════════════════════════════════════════');
+        debugPrint('');
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Ya has solicitado este producto anteriormente'),
+              backgroundColor: Colors.orange,
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+        return;
+      }
+      
+      debugPrint('✅ PASO 2 EXITOSO: El usuario puede solicitar el producto');
+
+      // ════════════════════════════════════════════════════════════════
+      // PASO 3: OBTENER TRADE_ID
+      // ════════════════════════════════════════════════════════════════
+      debugPrint('');
+      debugPrint('─────────────────────────────────────────────────────────────');
+      debugPrint('PASO 3: Obteniendo Trade ID desde el backend');
       debugPrint('─────────────────────────────────────────────────────────────');
       
       String? tradeIdToUse;
@@ -129,29 +163,34 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         throw Exception('No se pudo obtener el Trade ID');
       }
       
-      debugPrint('✅ PASO 2 EXITOSO: Trade ID = $tradeIdToUse');
+      debugPrint('✅ PASO 3 EXITOSO: Trade ID = $tradeIdToUse');
 
       // ════════════════════════════════════════════════════════════════
-      // PASO 3: CREAR RESERVA EN EL BACKEND
+      // PASO 4: CREAR RESERVA EN EL BACKEND
       // ════════════════════════════════════════════════════════════════
       debugPrint('');
       debugPrint('─────────────────────────────────────────────────────────────');
-      debugPrint('PASO 3: Creando reserva en el backend');
+      debugPrint('PASO 4: Creando reserva en el backend');
       debugPrint('─────────────────────────────────────────────────────────────');
       debugPrint('Enviando POST a: /api/reservations/create');
       debugPrint('Con Trade ID: $tradeIdToUse');
       
-      await TradeService().createReservation(tradeIdToUse);
+      // Crear la reserva y obtener el publicationId (si está disponible)
+      final returnedPublicationId = await TradeService().createReservation(tradeIdToUse);
       
       debugPrint('✓ Respuesta recibida del servidor');
-      debugPrint('✅ PASO 3 EXITOSO: Reserva creada exitosamente');
+      debugPrint('✅ PASO 4 EXITOSO: Reserva creada exitosamente');
+      
+      // Marcar el producto como solicitado en la caché local
+      ReservationsService.markProductAsRequested(widget.product.id);
+      debugPrint('📝 Producto marcado en caché para prevenir solicitudes duplicadas');
 
       // ════════════════════════════════════════════════════════════════
-      // PASO 4: NOTIFICAR AL USUARIO Y VOLVER
+      // PASO 5: NOTIFICAR AL USUARIO Y VOLVER
       // ════════════════════════════════════════════════════════════════
       debugPrint('');
       debugPrint('─────────────────────────────────────────────────────────────');
-      debugPrint('PASO 4: Notificando al usuario');
+      debugPrint('PASO 5: Notificando al usuario');
       debugPrint('─────────────────────────────────────────────────────────────');
       
       if (mounted) {
