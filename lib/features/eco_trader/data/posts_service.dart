@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:convert' as convert_lib show utf8;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -1765,5 +1766,505 @@ class PostsService {
       print('Excepción en deletePost: $e');
       return false;
     }
+  }
+
+  /// Obtener los trades del usuario actual con un estado específico
+  /// Endpoints:
+  /// - GET /api/publications/trades/user/{username}/completed
+  /// - GET /api/publications/trades/user/{username}/pending
+  /// - GET /api/publications/trades/user/{username}/cancelled
+  ///
+  /// @param status: 'completed', 'pending', o 'cancelled'
+  /// @return Lista de productos del usuario filtrados por estado
+  Future<List<Product>> fetchUserTradesByStatus(String status) async {
+    debugPrint('\n' + '=' * 80);
+    debugPrint(
+      '🚀 PostsService.fetchUserTradesByStatus - OBTENIENDO TRADES DEL USUARIO',
+    );
+    debugPrint('   Status: $status');
+    debugPrint('=' * 80);
+
+    // Validar estado
+    const validStates = ['pending', 'completed', 'cancelled'];
+    final normalizedStatus = status.toLowerCase();
+    if (!validStates.contains(normalizedStatus)) {
+      debugPrint('❌ Estado inválido: $status');
+      return [];
+    }
+
+    try {
+      // Obtener usuario actual para usar su username/ID
+      final token = await SessionManager.getToken();
+      if (token == null) {
+        debugPrint('❌ No hay token de autenticación');
+        return [];
+      }
+
+      // Intentar obtener el usuario actual primero
+      final currentUser = await _getCurrentUserIdentifier();
+      if (currentUser == null) {
+        debugPrint('❌ No se pudo obtener el identificador del usuario actual');
+        return [];
+      }
+
+      final url = '${_baseUrl()}/publications/trades/user/$currentUser/$normalizedStatus';
+      debugPrint('🌐 URL: $url');
+
+      final response = await http.get(
+        Uri.parse(url),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      debugPrint('📥 Response Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body);
+        List items = [];
+
+        if (body is List) {
+          items = List.from(body);
+        } else if (body is Map) {
+          if (body['data'] != null) {
+            final d = body['data'];
+            if (d is List) {
+              items = List.from(d);
+            } else if (d is Map && d['docs'] != null) {
+              items = List.from(d['docs']);
+            }
+          } else if (body['posts'] != null) {
+            items = List.from(body['posts']);
+          } else if (body['docs'] != null) {
+            items = List.from(body['docs']);
+          }
+        }
+
+        debugPrint('📦 Parseando ${items.length} items con estado: $normalizedStatus');
+
+        return items.map<Product>((item) => _mapItemToProduct(item)).toList();
+      } else {
+        debugPrint('❌ Error HTTP ${response.statusCode}: ${response.body}');
+        return [];
+      }
+    } catch (e) {
+      debugPrint('❌ Error al obtener trades del usuario por estado: $e');
+      return [];
+    }
+  }
+
+  /// Obtener el identificador del usuario actual (username o ID)
+  /// Intenta primero mediante SessionManager, luego mediante el endpoint /api/users/me
+  Future<String?> _getCurrentUserIdentifier() async {
+    try {
+      final token = await SessionManager.getToken();
+      if (token == null) return null;
+
+      // Intentar obtener del endpoint /api/users/me
+      final url = Uri.parse('${_baseUrl()}/users/me');
+      final response = await http.get(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body);
+        
+        // Buscar el identificador en diferentes ubicaciones
+        String? identifier;
+        
+        if (body is Map) {
+          final data = body['data'] ?? body;
+          identifier = data['username'] ?? 
+                      data['user_id'] ?? 
+                      data['id'] ?? 
+                      data['uid'];
+        }
+
+        if (identifier != null) {
+          debugPrint('✅ Identificador del usuario obtenido: $identifier');
+          return identifier.toString();
+        }
+      }
+    } catch (e) {
+      debugPrint('⚠️ Error al obtener identificador del usuario: $e');
+    }
+
+    return null;
+  }
+
+  /// Obtener las RESERVAS del usuario actual filtradas por estado de confirmación
+  /// Esto obtiene ÚNICAMENTE las solicitudes que el usuario ha hecho como solicitante
+  ///
+  /// @param isConfirmed: true para completed, false para pending
+  /// @return Lista de productos mapeados desde las reservas del usuario actual
+  Future<List<Product>> fetchUserReservationsByStatus({
+    required bool isConfirmed,
+  }) async {
+    debugPrint('\n' + '=' * 80);
+    debugPrint(
+      '🚀 PostsService.fetchUserReservationsByStatus - OBTENIENDO RESERVAS DEL USUARIO',
+    );
+    debugPrint('   Estado: ${isConfirmed ? "COMPLETED (confirmed=true)" : "PENDING (confirmed=false)"}');
+    debugPrint('=' * 80);
+
+    try {
+      // Obtener el ID del usuario actual PRIMERO
+      final currentUserId = await _getCurrentUserId();
+      if (currentUserId == null) {
+        debugPrint('❌ No se pudo obtener el ID del usuario actual');
+        return [];
+      }
+      debugPrint('✅ Usuario actual ID: $currentUserId');
+
+      // Usar SessionManager.getWithAuth que maneja correctamente el token con reintentos
+      final url = '${_baseUrl()}/reservations';
+      debugPrint('🌐 URL: $url');
+
+      final response = await SessionManager.getWithAuth(url);
+
+      debugPrint('📥 Response Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body);
+        debugPrint('📦 Body decodificado (primeros 500 chars): ${response.body.substring(0, (response.body.length > 500 ? 500 : response.body.length))}');
+        
+        List items = [];
+
+        if (body is List) {
+          debugPrint('   Tipo: List');
+          items = List.from(body);
+        } else if (body is Map) {
+          debugPrint('   Tipo: Map');
+          debugPrint('   Keys disponibles: ${body.keys.toList()}');
+          
+          if (body['data'] != null) {
+            final d = body['data'];
+            debugPrint('   body[data] es: ${d.runtimeType}');
+            if (d is List) {
+              items = List.from(d);
+            } else if (d is Map && d['docs'] != null) {
+              items = List.from(d['docs']);
+            }
+          } else if (body['reservations'] != null) {
+            items = List.from(body['reservations']);
+          }
+        }
+
+        debugPrint('📦 Total de reservas obtenidas: ${items.length}');
+        
+        if (items.isEmpty) {
+          debugPrint('   ⚠️ RESPUESTA VACÍA - NO HAY RESERVAS EN EL ENDPOINT');
+          return [];
+        }
+
+        // Mostrar detalles de cada reserva
+        debugPrint('\n📋 DETALLES DE CADA RESERVA:');
+        for (int i = 0; i < items.length; i++) {
+          final item = items[i];
+          if (item is Map) {
+            debugPrint('   [\$i] Reserva ${i + 1}:');
+            debugPrint('       client_id: ${item['client_id']}');
+            debugPrint('       confirmed: ${item['confirmed']}');
+            debugPrint('       reservation_id: ${item['reservation_id']}');
+          }
+        }
+
+        // Filtrar por:
+        // 1. Ser del usuario actual (client_id == currentUserId)
+        // 2. Estado de confirmación (confirmed == isConfirmed)
+        debugPrint('\n🔍 APLICANDO FILTROS:');
+        debugPrint('   Filtro 1: client_id == $currentUserId');
+        debugPrint('   Filtro 2: confirmed == $isConfirmed');
+        
+        final filtered = items.where((item) {
+          if (item is Map) {
+            final clientId = item['client_id']?.toString() ?? '';
+            final confirmed = item['confirmed'] ?? false;
+            
+            debugPrint('\n   Evaluando reserva:');
+            debugPrint('      client_id: "$clientId" (esperado: "$currentUserId")');
+            debugPrint('      confirmed: $confirmed (esperado: $isConfirmed)');
+            debugPrint('      ¿client_id coincide?: ${clientId == currentUserId}');
+            debugPrint('      ¿confirmed coincide?: ${confirmed == isConfirmed}');
+            
+            final isCurrentUserRequest = clientId == currentUserId;
+            final hasCorrectStatus = confirmed == isConfirmed;
+            
+            final result = isCurrentUserRequest && hasCorrectStatus;
+            debugPrint('      ✅ RESULTADO: $result');
+            
+            return result;
+          }
+          return false;
+        }).toList();
+
+        debugPrint('\n' + '=' * 80);
+        debugPrint(
+          '✅ Reservas filtradas (confirmed=$isConfirmed, client=$currentUserId): ${filtered.length}',
+        );
+        debugPrint('=' * 80);
+
+        // Mapear reservas a productos
+        return filtered.map<Product>((reservation) {
+          return _mapReservationToProduct(reservation, isConfirmed);
+        }).toList();
+      } else {
+        debugPrint('❌ Error HTTP ${response.statusCode}');
+        debugPrint('   Body: ${response.body}');
+        return [];
+      }
+    } catch (e) {
+      debugPrint('❌ Excepción al obtener reservas: $e');
+      return [];
+    }
+  }
+
+  /// Obtener las reservas canceladas del usuario actual
+  /// Esto obtiene ÚNICAMENTE las solicitudes rechazadas hechas por el usuario
+  /// Nota: El backend debería tener un campo para indicar rechazo
+  Future<List<Product>> fetchUserCancelledReservations() async {
+    debugPrint('\n' + '=' * 80);
+    debugPrint(
+      '🚀 PostsService.fetchUserCancelledReservations - OBTENIENDO RESERVAS CANCELADAS',
+    );
+    debugPrint('=' * 80);
+
+    try {
+      // Obtener el ID del usuario actual PRIMERO
+      final currentUserId = await _getCurrentUserId();
+      if (currentUserId == null) {
+        debugPrint('❌ No se pudo obtener el ID del usuario actual');
+        return [];
+      }
+      debugPrint('👤 Usuario actual ID: $currentUserId');
+
+      // Usar SessionManager.getWithAuth que maneja correctamente el token
+      final url = '${_baseUrl()}/reservations';
+      debugPrint('🌐 URL: $url');
+
+      final response = await SessionManager.getWithAuth(url);
+
+      debugPrint('📥 Response Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body);
+        List items = [];
+
+        if (body is List) {
+          items = List.from(body);
+        } else if (body is Map) {
+          if (body['data'] != null) {
+            final d = body['data'];
+            if (d is List) {
+              items = List.from(d);
+            } else if (d is Map && d['docs'] != null) {
+              items = List.from(d['docs']);
+            }
+          } else if (body['reservations'] != null) {
+            items = List.from(body['reservations']);
+          }
+        }
+
+        debugPrint('📦 Total de reservas obtenidas: ${items.length}');
+
+        // Filtrar por:
+        // 1. Ser del usuario actual (client_id == currentUserId)
+        // 2. Estado de rechazo (rejected, cancelled, etc.)
+        final filtered = items.where((item) {
+          if (item is Map) {
+            final clientId = item['client_id']?.toString() ?? '';
+            
+            // IMPORTANTE: Solo mostrar reservas donde somos el solicitante
+            final isCurrentUserRequest = clientId == currentUserId;
+            
+            if (!isCurrentUserRequest) {
+              debugPrint('   ⏭️  Reserva NO del usuario actual: client_id=$clientId');
+              return false;
+            }
+            
+            // Buscar indicador de rechazo
+            final rejected =
+                item['rejected'] ?? item['cancelled'] ?? item['status'] == 'cancelled';
+            
+            if (rejected == true) {
+              debugPrint('   ✅ Reserva cancelada del usuario: client_id=$clientId');
+              return true;
+            }
+            
+            return false;
+          }
+          return false;
+        }).toList();
+
+        debugPrint(
+          '✅ Reservas canceladas del usuario actual: ${filtered.length}',
+        );
+
+        // Mapear a productos
+        return filtered.map<Product>((reservation) {
+          return _mapReservationToProduct(reservation, null);
+        }).toList();
+      } else {
+        debugPrint('❌ Error HTTP ${response.statusCode}: ${response.body}');
+        return [];
+      }
+    } catch (e) {
+      debugPrint('❌ Error al obtener reservas canceladas: $e');
+      return [];
+    }
+  }
+
+  /// Obtener el ID del usuario actual desde el JWT token
+  /// Extrae el UID de las claims del token sin hacer HTTP request
+  Future<String?> _getCurrentUserId() async {
+    try {
+      debugPrint('\n🔍 _getCurrentUserId - OBTENIENDO ID DEL USUARIO ACTUAL');
+      
+      // Intentar obtener el token con reintentos
+      String? token;
+      
+      // Primero intentar SessionManager.getToken()
+      token = await SessionManager.getToken();
+      debugPrint('   📋 Token desde SessionManager.getToken(): ${token != null ? "✅ Disponible" : "❌ NULL"}');
+      
+      // Si no está disponible, intentar desde AuthLocalDataSource
+      if (token == null) {
+        try {
+          final authDataSource = di.sl<AuthLocalDataSource>();
+          final tokenModel = await authDataSource.getCachedToken();
+          if (tokenModel != null && tokenModel.token.isNotEmpty) {
+            token = tokenModel.token;
+            debugPrint('   📋 Token desde AuthLocalDataSource: ✅ Disponible');
+          }
+        } catch (_) {
+          debugPrint('   📋 Token desde AuthLocalDataSource: ❌ No disponible');
+        }
+      }
+      
+      if (token == null) {
+        debugPrint('   ❌ No se pudo obtener el token de ninguna fuente');
+        return null;
+      }
+      
+      // Decodificar el token para extraer el UID
+      final uid = _extractUidFromToken(token);
+      if (uid != null) {
+        debugPrint('   ✅ UID extraído: $uid');
+        return uid;
+      }
+      
+      debugPrint('   ❌ No se pudo extraer el UID del token');
+      return null;
+    } catch (e) {
+      debugPrint('   ❌ Excepción: $e');
+      return null;
+    }
+  }
+
+  /// Extrae el UID del JWT token sin validar firma
+  String? _extractUidFromToken(String token) {
+    try {
+      // El JWT tiene 3 partes separadas por puntos
+      final parts = token.split('.');
+      if (parts.length != 3) {
+        debugPrint('   ⚠️ Token no tiene formato JWT válido');
+        return null;
+      }
+
+      // Decodificar el payload (parte 2)
+      final payload = parts[1];
+      
+      // Agregar padding si es necesario
+      String normalizedPayload = payload;
+      final remainder = payload.length % 4;
+      if (remainder != 0) {
+        normalizedPayload += '=' * (4 - remainder);
+      }
+
+      final decoded = convert_lib.utf8.decode(base64Url.decode(normalizedPayload));
+      debugPrint('   📦 Payload decodificado: $decoded');
+      
+      final claims = jsonDecode(decoded);
+      if (claims is Map<String, dynamic>) {
+        final uid = claims['uid']?.toString() ?? 
+                    claims['user_id']?.toString() ?? 
+                    claims['sub']?.toString();
+        
+        if (uid != null) {
+          debugPrint('   ✅ UID encontrado: $uid');
+          return uid;
+        }
+      }
+    } catch (e) {
+      debugPrint('   ⚠️ Error decodificando token: $e');
+    }
+
+    return null;
+  }
+
+  /// Mapea una reserva a un producto para mostrar en historial
+  Product _mapReservationToProduct(Map<String, dynamic> reservation, bool? confirmed) {
+    debugPrint('\n📦 _mapReservationToProduct - MAPEANDO RESERVA A PRODUCTO');
+    debugPrint('   Entrada: $reservation');
+    
+    final trade = reservation['trade'] as Map<String, dynamic>? ?? {};
+    final publication = trade['publication'] as Map<String, dynamic>? ?? {};
+
+    debugPrint('   trade: $trade');
+    debugPrint('   publication: $publication');
+
+    String imageUrl = '';
+    try {
+      if (publication['publication_media'] != null) {
+        if (publication['publication_media'] is Map) {
+          imageUrl = publication['publication_media']['media_url'] ?? '';
+        } else if (publication['publication_media'] is List &&
+            publication['publication_media'].isNotEmpty) {
+          imageUrl = publication['publication_media'][0]['media_url'] ?? '';
+        }
+      }
+    } catch (_) {}
+
+    debugPrint('   imageUrl: $imageUrl');
+
+    // Determinar el estado
+    String status = 'pending';
+    if (confirmed == true) {
+      status = 'completed';
+    } else if (confirmed == false) {
+      status = 'pending';
+    } else {
+      status = 'cancelled';
+    }
+
+    final itemState = _parseItemState(trade);
+
+    final product = Product(
+      id: publication['publication_id']?.toString() ?? reservation['reservation_id']?.toString() ?? '',
+      title: publication['title']?.toString() ?? '',
+      description: publication['description']?.toString() ?? '',
+      imageUrl: imageUrl.isNotEmpty ? imageUrl : null,
+      price: trade['points_price'] is int
+          ? trade['points_price']
+          : int.tryParse(trade['points_price']?.toString() ?? ''),
+      traderId: publication['client_id']?.toString() ?? '',
+      tradeId: trade['trade_id']?.toString(),
+      status: status,
+      itemState: itemState,
+      isReserved: true,
+    );
+
+    debugPrint('   📤 Product mapeado:');
+    debugPrint('      id: ${product.id}');
+    debugPrint('      title: ${product.title}');
+    debugPrint('      status: ${product.status}');
+    debugPrint('      price: ${product.price}');
+    
+    return product;
   }
 }
