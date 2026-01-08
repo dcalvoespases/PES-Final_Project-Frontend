@@ -602,6 +602,62 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                                     ),
                                   ),
                               ],
+                              const SizedBox(height: 20),
+                              Text(
+                                _l10n.rewardDetails,
+                                style: GoogleFonts.montserrat(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.grey[800],
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                widget.reward.content ?? widget.reward.description,
+                                style: GoogleFonts.montserrat(
+                                  fontSize: 14,
+                                  color: Colors.grey[600],
+                                  height: 1.6,
+                                ),
+                              ),
+                              if (widget.reward.content != null &&
+                                  widget.reward.description.isNotEmpty &&
+                                  widget.reward.content != widget.reward.description)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: Text(
+                                    widget.reward.description,
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 13,
+                                      color: Colors.grey[600],
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                              const SizedBox(height: 30),
+                              if (_isAuthor)
+                                RewardAvailabilityToggleWidget(
+                                  rewardId: widget.reward.id,
+                                  currentAvailability: _isAvailable,
+                                  onSuccess: () {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Estado actualizado', style: GoogleFonts.montserrat()),
+                                        backgroundColor: const Color(0xFF38A83F),
+                                        duration: const Duration(seconds: 1),
+                                      ),
+                                    );
+                                  },
+                                  onError: (error) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(error),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              const SizedBox(height: 30),
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton(

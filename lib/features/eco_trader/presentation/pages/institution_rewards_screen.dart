@@ -11,6 +11,9 @@ import '../../../rewards/presentation/bloc/rewards_state.dart';
 import '../../../rewards/presentation/pages/reward_detail_page.dart';
 import '../../../rewards/presentation/widgets/reward_grid_widget.dart';
 import 'reward_create_screen.dart';
+import '../../../ecopoints/presentation/bloc/ecopoints_bloc.dart';
+import '../../../ecopoints/presentation/bloc/ecopoints_event.dart';
+import '../../../../core/di/injection_container.dart' as di;
 
 class InstitutionRewardsScreen extends StatefulWidget {
   const InstitutionRewardsScreen({super.key});
@@ -44,8 +47,13 @@ class _InstitutionRewardsScreenState extends State<InstitutionRewardsScreen> {
   Future<void> _navigateToDetail(Reward reward, bool isRedeemed) async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (context) => BlocProvider.value(
-          value: context.read<RewardsBloc>(),
+        builder: (context) => MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: context.read<RewardsBloc>()),
+            BlocProvider<EcoPointsBloc>(
+              create: (_) => di.sl<EcoPointsBloc>()..add(LoadCurrentPoints()),
+            ),
+          ],
           child: RewardDetailPage(reward: reward, isRedeemed: isRedeemed),
         ),
       ),
