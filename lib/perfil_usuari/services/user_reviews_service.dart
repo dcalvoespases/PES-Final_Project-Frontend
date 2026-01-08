@@ -28,14 +28,39 @@ class UserReviewsService {
     final List data = jsonBody['data'] ?? [];
 
     final reviews = data.map((item) {
-      final author = item['author'];
+      print('DEBUG [UserReviewsService]: Processing review item: $item');
+      final author = item['author'] as Map<String, dynamic>?;
+      print('DEBUG [UserReviewsService]: Author data: $author');
+      print('DEBUG [UserReviewsService]: Author keys: ${author?.keys.toList()}');
+
+      // Construir el nombre del revisor
+      String reviewerName = 'Usuario anónimo';
+      if (author != null) {
+        final name = author['name']?.toString().trim() ?? '';
+        final surname = author['surname']?.toString().trim() ?? '';
+        final username = author['username']?.toString().trim() ?? '';
+        final uid = author['uid']?.toString() ?? '';
+        
+        print('DEBUG [UserReviewsService]: uid=$uid, name="$name", surname="$surname", username="$username"');
+        
+        // Intentar usar nombre completo, si no username, si no uid, si no anónimo
+        final fullName = '$name $surname'.trim();
+        if (fullName.isNotEmpty) {
+          reviewerName = fullName;
+        } else if (username.isNotEmpty) {
+          reviewerName = username;
+        } else if (uid.isNotEmpty) {
+          reviewerName = 'Usuario $uid';
+        }
+      }
+      
+      print('DEBUG [UserReviewsService]: Final reviewerName: "$reviewerName"');
 
       return UserReview(
-        reviewerId: author['uid'],
-        reviewerName:
-            '${author['name'] ?? ''} ${author['surname'] ?? ''}'.trim(),
-        comment: item['comment'] ?? '',
-        score: (item['score'] ?? 0).toDouble(),
+        reviewerId: author?['uid']?.toString() ?? '',
+        reviewerName: reviewerName,
+        comment: item['comment']?.toString() ?? '',
+        score: (item['score'] is num) ? (item['score'] as num).toDouble() : 0.0,
         // El backend no envía fecha
         date: DateTime.now(),
       );

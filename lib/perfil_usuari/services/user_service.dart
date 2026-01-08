@@ -66,13 +66,17 @@ class UserService {
 
     final data = jsonBody['data'];
     print('DEBUG [UserService]: Data received: $data');
+    print('DEBUG [UserService]: Checking for user_id in data...');
+    print('DEBUG [UserService]:   data["user_id"] = ${data['user_id']}');
+    print('DEBUG [UserService]:   data["uid"] = ${data['uid']}');
 
     // Extraer datos de registered_user si existen
     final registeredUser = data['registered_user'] ?? data;
     print('DEBUG [UserService]: Registered user data: $registeredUser');
+    print('DEBUG [UserService]:   registeredUser["user_id"] = ${registeredUser['user_id']}');
 
     final user = User(
-      uid: data['user_id'] ?? data['uid'] ?? userId,
+      uid: data['user_id'] ?? registeredUser['user_id'] ?? data['uid'] ?? userId,
       name: registeredUser['name'] ?? '',
       surname: registeredUser['surname'] ?? '',
       username: registeredUser['username'] ?? '',

@@ -64,7 +64,7 @@ class _CreateValorationDialogState extends State<CreateValorationDialog> {
           'Authorization': 'Bearer ${tokenModel.token}',
         },
         body: json.encode({
-          'score': _rating.toInt(),
+          'score': _rating,
           'comment': _commentController.text.trim(),
         }),
       );
@@ -81,7 +81,14 @@ class _CreateValorationDialogState extends State<CreateValorationDialog> {
           widget.onSuccess?.call();
         }
       } else {
-        throw Exception('Error al crear valoración: ${response.statusCode}');
+        // Imprimir respuesta detallada del error
+        debugPrint('❌ Error ${response.statusCode}: ${response.body}');
+        debugPrint('📤 Request URL: $url');
+        debugPrint('📤 Request body: ${json.encode({
+          'score': _rating,
+          'comment': _commentController.text.trim(),
+        })}');
+        throw Exception('Error al crear valoración: ${response.statusCode} - ${response.body}');
       }
     } catch (e) {
       if (mounted) {

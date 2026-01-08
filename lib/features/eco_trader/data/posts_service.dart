@@ -2253,7 +2253,7 @@ class PostsService {
           ? trade['points_price']
           : int.tryParse(trade['points_price']?.toString() ?? ''),
       traderId: publication['client_id']?.toString() ?? '',
-      tradeId: trade['trade_id']?.toString(),
+      tradeId: reservation['reservation_id']?.toString(),
       status: status,
       itemState: itemState,
       isReserved: true,
