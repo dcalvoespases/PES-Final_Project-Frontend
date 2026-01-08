@@ -85,10 +85,7 @@ class UserProductsService {
         id: item["publication_id"] ?? '',
         title: item["title"] ?? '',
         description: item["description"],
-        imageUrl: item["publication_media"] != null &&
-                item["publication_media"].isNotEmpty
-            ? item["publication_media"][0]["media_url"]
-            : null,
+        imageUrl: _extractImageUrl(item["publication_media"]),
         price: item["trade"]?["points_price"]?.toDouble() ?? 0.0,
         isActive: isActive,
         state: null,
@@ -100,5 +97,35 @@ class UserProductsService {
 
     print('DEBUG [UserProductsService]: Returning ${products.length} products');
     return products;
+  }
+
+  /// Extrae la URL de imagen de publication_media
+  /// Maneja tanto formato de array como de objeto simple
+  String? _extractImageUrl(dynamic media) {
+    if (media == null) return null;
+
+    // Si es un Map (objeto simple)
+    if (media is Map<String, dynamic>) {
+      final url = media["media_url"];
+      if (url != null) {
+        print('DEBUG [UserProductsService]: Extracted image URL from object: $url');
+        return url;
+      }
+    }
+
+    // Si es una List (array)
+    if (media is List && media.isNotEmpty) {
+      final firstItem = media[0];
+      if (firstItem is Map<String, dynamic>) {
+        final url = firstItem["media_url"];
+        if (url != null) {
+          print('DEBUG [UserProductsService]: Extracted image URL from array: $url');
+          return url;
+        }
+      }
+    }
+
+    print('DEBUG [UserProductsService]: No valid image URL found in media: $media');
+    return null;
   }
 }
