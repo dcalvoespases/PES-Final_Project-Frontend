@@ -24,6 +24,9 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
   }
 
   Future<void> _loadReservations() async {
+    debugPrint('');
+    debugPrint('🔄 ReservationsScreen._loadReservations() - INICIANDO');
+    
     setState(() {
       _isLoading = true;
       _error = null;
@@ -31,11 +34,20 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
 
     try {
       final reservations = await _service.getMyTradeReservations();
+      
+      debugPrint('📊 Reservas obtenidas: ${reservations.length}');
+      for (var i = 0; i < reservations.length; i++) {
+        debugPrint('   [$i] ${reservations[i].publicationTitle} (ID: ${reservations[i].reservationId})');
+      }
+      
       setState(() {
         _reservations = reservations;
         _isLoading = false;
       });
+      
+      debugPrint('✅ Estado actualizado con ${reservations.length} reservas');
     } catch (e) {
+      debugPrint('❌ Error al cargar reservas: $e');
       setState(() {
         _error = 'Error al cargar reservas: $e';
         _isLoading = false;
@@ -269,7 +281,16 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                       await _service.cancelReservation(
                         reservationId: reservation.reservationId,
                       );
-                      _loadReservations();
+                      await _loadReservations();
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Solicitud rechazada'),
+                            backgroundColor: Colors.red,
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                      }
                     },
                     icon: const Icon(Icons.close),
                     label: const Text('Rechazar'),
@@ -278,11 +299,43 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                   const SizedBox(width: 8),
                     ElevatedButton.icon(
                     onPressed: () async {
+                      debugPrint('');
+                      debugPrint('🔵 BOTÓN CONFIRMAR PRESIONADO');
+                      debugPrint('   Reservation ID: ${reservation.reservationId}');
+                      debugPrint('   Publication ID: ${reservation.publicationId}');
+                      
                       await _service.confirmReservation(
-                      reservationId: reservation.reservationId,
-                      publicationId: reservation.publicationId,
+                        reservationId: reservation.reservationId,
+                        publicationId: reservation.publicationId,
                       );
-                      _loadReservations();
+                      
+                      debugPrint('');
+                      debugPrint('⏳ Esperando 500ms antes de recargar...');
+                      await Future.delayed(const Duration(milliseconds: 500));
+                      
+                      debugPrint('🔄 Recargando lista de reservas...');
+                      
+                      // ✅ WORKAROUND: Eliminar la reserva de la lista localmente
+                      // Esto asegura que desaparezca inmediatamente mientras el backend se actualiza
+                      setState(() {
+                        _reservations.removeWhere((res) => 
+                          res.reservationId == reservation.reservationId
+                        );
+                        debugPrint('   ✅ Reserva eliminada de la lista local');
+                      });
+                      
+                      // Recargar desde el backend de todas formas
+                      await _loadReservations();
+                      
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Solicitud confirmada de ${reservation.clientUsername ?? "usuario"}'),
+                            backgroundColor: const Color(0xFF4E8138),
+                            duration: const Duration(seconds: 3),
+                          ),
+                        );
+                      }
                     },
                     icon: const Icon(Icons.check),
                     label: const Text('Confirmar'),
