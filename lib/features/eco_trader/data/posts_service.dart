@@ -585,7 +585,7 @@ class PostsService {
             status: status,
             itemState: itemState,
           );
-        }).toList();
+        }).where((product) => product.status.toLowerCase() == 'pending').toList();
       }
       // if authResponse not 200 continue to try unauthenticated
       if (authResponse.statusCode == 401 || authResponse.statusCode == 403) {
@@ -786,7 +786,7 @@ class PostsService {
                   status: status,
                   itemState: itemState,
                 );
-              }).toList();
+              }).where((product) => product.status.toLowerCase() == 'pending').toList();
             }
           } catch (e) {
             print('PostsService.fetchPosts - error on auth2 GET: $e');
@@ -1004,7 +1004,7 @@ class PostsService {
           status: status,
           itemState: itemState,
         );
-      }).toList();
+      }).where((product) => product.status.toLowerCase() == 'pending').toList();
     } else {
       if (response.statusCode == 401 || response.statusCode == 403) {
         throw Exception(

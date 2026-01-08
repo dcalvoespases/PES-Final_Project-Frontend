@@ -89,7 +89,8 @@ class TradeService {
   }
 
   /// Crear una nueva reserva para un trade
-  Future<void> createReservation(String tradeId) async {
+  /// Retorna el publicationId si la reserva se creó exitosamente
+  Future<String?> createReservation(String tradeId) async {
     debugPrint('');
     debugPrint('═══════════════════════════════════════════════════════════');
     debugPrint('📝 CREANDO RESERVA EN EL BACKEND');

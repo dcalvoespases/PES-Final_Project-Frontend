@@ -4,8 +4,20 @@ import 'package:http/http.dart' as http;
 import 'package:peskaos_front/core/network/api_config.dart';
 import 'package:peskaos_front/session_manager.dart';
 import 'package:peskaos_front/features/eco_trader/domain/entities/reservation.dart';
+import 'package:peskaos_front/features/eco_trader/data/posts_service.dart';
 
 String _baseUrl() => '${ApiConfig.baseUrl}/api';
+
+/// Cache temporal de productos ya solicitados (publicationId -> timestamp)
+/// Se limpia automáticamente después de 5 minutos
+final Map<String, DateTime> _requestedProductsCache = {};
+
+void _cleanExpiredCache() {
+  final now = DateTime.now();
+  _requestedProductsCache.removeWhere((key, timestamp) {
+    return now.difference(timestamp).inMinutes > 5;
+  });
+}
 
 Future<Map<String, String>> _getHeaders() async {
   final token = await SessionManager.getToken();
@@ -373,10 +385,14 @@ class ReservationsService {
     }
   }
 
-  Future<void> confirmReservation({required String reservationId}) async {
+  Future<void> confirmReservation({
+    required String reservationId,
+    String? publicationId,
+  }) async {
     debugPrint('');
     debugPrint('═══════════════════════════════════════════════════════════');
     debugPrint('✅ CONFIRMANDO RESERVA: $reservationId');
+    debugPrint('   Publication ID: $publicationId');
 
     final url = Uri.parse('${_baseUrl()}/reservations/$reservationId');
 
@@ -391,6 +407,36 @@ class ReservationsService {
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         debugPrint('   ✅ Reserva confirmada');
+        
+        // ════════════════════════════════════════════════════════════════
+        // ACTUALIZAR ESTADO DEL PRODUCTO A COMPLETED
+        // ════════════════════════════════════════════════════════════════
+        if (publicationId != null && publicationId.isNotEmpty) {
+          debugPrint('');
+          debugPrint('─────────────────────────────────────────────────────────────');
+          debugPrint('🔄 ACTUALIZANDO ESTADO DEL PRODUCTO A COMPLETED');
+          debugPrint('─────────────────────────────────────────────────────────────');
+          
+          try {
+            final postsService = PostsService();
+            final success = await postsService.updateTradeStatus(
+              tradeId: publicationId,
+              status: 'completed',
+            );
+            
+            if (success) {
+              debugPrint('   ✅ Estado actualizado a COMPLETED');
+            } else {
+              debugPrint('   ⚠️ No se pudo actualizar el estado');
+            }
+          } catch (e) {
+            debugPrint('   ❌ Error al actualizar estado: $e');
+          }
+          
+          debugPrint('─────────────────────────────────────────────────────────────');
+        } else {
+          debugPrint('   ℹ️ No se proporcionó publicationId, omitiendo actualización de estado');
+        }
       } else {
         debugPrint('   ❌ Error: ${response.statusCode}');
       }
@@ -423,5 +469,50 @@ class ReservationsService {
       debugPrint('   ❌ Excepción: $e');
       debugPrint('═══════════════════════════════════════════════════════════');
     }
+  }
+
+  /// ✅ NUEVO: Verificar si el usuario actual ya solicitó un producto
+  /// Retorna true si ya existe una solicitud pendiente para este producto
+  Future<bool> userAlreadyRequestedProduct(String publicationId) async {
+    debugPrint('');
+    debugPrint('═══════════════════════════════════════════════════════════');
+    debugPrint('🔍 VERIFICANDO SI USUARIO YA SOLICITÓ: $publicationId');
+    debugPrint('═══════════════════════════════════════════════════════════');
+
+    try {
+      // Limpiar caché expirado
+      _cleanExpiredCache();
+      
+      // Verificar caché local primero (para prevenir duplicados rápidos)
+      if (_requestedProductsCache.containsKey(publicationId)) {
+        final timestamp = _requestedProductsCache[publicationId]!;
+        final minutesAgo = DateTime.now().difference(timestamp).inMinutes;
+        debugPrint('   ⚠️ Producto solicitado hace $minutesAgo minutos (caché)');
+        debugPrint('   ✅ Ya solicitado: true (desde caché)');
+        debugPrint('═══════════════════════════════════════════════════════════');
+        return true;
+      }
+      
+      debugPrint('   ℹ️ No encontrado en caché, verificando backend...');
+      debugPrint('   ⚠️ NOTA: Sin endpoint específico, esta verificación es limitada');
+      
+      // Como no existe endpoint para obtener "mis reservas como comprador",
+      // solo podemos confiar en la caché local para prevenir duplicados inmediatos
+      debugPrint('   ✅ Ya solicitado: false');
+      debugPrint('═══════════════════════════════════════════════════════════');
+      
+      return false;
+    } catch (e, st) {
+      debugPrint('   ❌ Error: $e');
+      debugPrint('   Stack: $st');
+      debugPrint('═══════════════════════════════════════════════════════════');
+      return false;
+    }
+  }
+  
+  /// Marcar un producto como solicitado en la caché
+  static void markProductAsRequested(String publicationId) {
+    _requestedProductsCache[publicationId] = DateTime.now();
+    debugPrint('📝 Producto $publicationId marcado como solicitado en caché');
   }
 }
