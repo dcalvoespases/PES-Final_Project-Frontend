@@ -342,7 +342,16 @@ class ReservationsService {
               debugPrint('');
               debugPrint('   📌 Reserva $i:');
               
+              // ✅ FILTRAR: Solo mostrar reservas pendientes (confirmed == false)
+              // El backend usa el campo 'confirmed' (boolean), no 'status'
+              final confirmed = json['confirmed'] ?? false;
+              if (confirmed == true) {
+                debugPrint('   ⏭️ Saltando reserva confirmada (confirmed=true)');
+                continue;
+              }
+              
               final reservation = Reservation.fromJson(json);
+              
               reservations.add(reservation);
               
             } catch (error, st) {
@@ -353,7 +362,7 @@ class ReservationsService {
 
           debugPrint('');
           debugPrint('═══════════════════════════════════════════════════════════');
-          debugPrint('✅ TOTAL RESERVAS PARSEADAS: ${reservations.length}');
+          debugPrint('✅ TOTAL RESERVAS PENDIENTES: ${reservations.length}');
           debugPrint('═══════════════════════════════════════════════════════════');
 
           return reservations;

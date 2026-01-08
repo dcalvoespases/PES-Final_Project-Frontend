@@ -4,6 +4,10 @@ import 'package:peskaos_front/l10n/app_localizations.dart';
 
 import '../entities/user_product.dart';
 import 'create_valoration_dialog.dart';
+import '../../features/eco_trader/data/posts_service.dart';
+import '../../features/eco_trader/domain/entities/product.dart';
+import '../../features/eco_trader/domain/entities/trader_user.dart';
+import '../../features/eco_trader/presentation/pages/product_detail_screen.dart';
 
 /// Widget que muestra el historial de trades del usuario con filtros
 class UserTradeHistorySection extends StatefulWidget {
@@ -232,9 +236,7 @@ class _UserTradeHistorySectionState extends State<UserTradeHistorySection> {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () {
-          // TODO: Navegar al detalle del producto si es necesario
-        },
+        onTap: () => _navigateToProductDetail(trade),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
@@ -412,5 +414,70 @@ class _UserTradeHistorySectionState extends State<UserTradeHistorySection> {
         },
       ),
     );
+  }
+
+  /// Navega al detalle del producto
+  Future<void> _navigateToProductDetail(UserProduct userProduct) async {
+    try {
+      // Mostrar indicador de carga
+      if (!mounted) return;
+      
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(color: primaryColor),
+        ),
+      );
+
+      // Convertir UserProduct a Product y crear TraderUser
+      final product = Product(
+        id: userProduct.id,
+        title: userProduct.title,
+        description: userProduct.description ?? '',
+        imageUrl: userProduct.imageUrl,
+        price: userProduct.price.toInt(),
+        traderId: userProduct.clientId ?? '',
+        status: _selectedFilter,
+        itemState: userProduct.state ?? 'new',
+        isReserved: userProduct.confirmed ?? false,
+      );
+
+      // Crear un TraderUser básico (el propietario del producto)
+      final trader = TraderUser(
+        id: userProduct.clientId ?? '',
+        name: userProduct.clientName ?? 'Usuario',
+        username: userProduct.clientName ?? 'usuario',
+        town: '',
+      );
+
+      // Cerrar el diálogo de carga
+      if (mounted) Navigator.of(context).pop();
+
+      // Navegar a la pantalla de detalle
+      if (mounted) {
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => ProductDetailScreen(
+              product: product,
+              trader: trader,
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      // Cerrar el diálogo de carga si hubo error
+      if (mounted) Navigator.of(context).pop();
+      
+      // Mostrar error
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error al abrir el detalle: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 }

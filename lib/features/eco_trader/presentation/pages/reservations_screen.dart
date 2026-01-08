@@ -269,7 +269,16 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                       await _service.cancelReservation(
                         reservationId: reservation.reservationId,
                       );
-                      _loadReservations();
+                      await _loadReservations();
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Solicitud rechazada'),
+                            backgroundColor: Colors.red,
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                      }
                     },
                     icon: const Icon(Icons.close),
                     label: const Text('Rechazar'),
@@ -282,7 +291,16 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                       reservationId: reservation.reservationId,
                       publicationId: reservation.publicationId,
                       );
-                      _loadReservations();
+                      await _loadReservations();
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Solicitud confirmada de ${reservation.clientUsername ?? "usuario"}'),
+                            backgroundColor: const Color(0xFF4E8138),
+                            duration: const Duration(seconds: 3),
+                          ),
+                        );
+                      }
                     },
                     icon: const Icon(Icons.check),
                     label: const Text('Confirmar'),
