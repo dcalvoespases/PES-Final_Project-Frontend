@@ -32,12 +32,14 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
   bool _isAuthor = false;
   String? _currentUserId;
   bool _isRedeemedLocally = false;
+  late bool _isAvailable;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
     _isRedeemedLocally = widget.isRedeemed;
+    _isAvailable = widget.reward.available;
     _checkIfAuthor();
   }
 
@@ -604,7 +606,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                               ],
                               const SizedBox(height: 20),
                               Text(
-                                _l10n.rewardDetails,
+                                AppLocalizations.of(context)!.rewardDetails,
                                 style: GoogleFonts.montserrat(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
