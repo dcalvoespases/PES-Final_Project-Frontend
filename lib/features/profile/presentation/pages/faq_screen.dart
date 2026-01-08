@@ -88,7 +88,7 @@ class _FAQScreenState extends State<FAQScreen> with SingleTickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     const Color backgroundColor = Color(0xFFF5F5F5);
-    const Color darkGreen = Color(0xFF1B5E20);
+    const Color darkGreen = Color(0xFF4E8138);
     const Color logoColor = Color(0xFF4E8138);
     const Color cardColor = Colors.white;
 
@@ -101,7 +101,7 @@ class _FAQScreenState extends State<FAQScreen> with SingleTickerProviderStateMix
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF1B5E20), Color(0xFF4E8138)],
+                  colors: [Color(0xFF4E8138), Color(0xFF4E8138)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -120,12 +120,14 @@ class _FAQScreenState extends State<FAQScreen> with SingleTickerProviderStateMix
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    AppLocalizations.of(context)!.faqHeader,
-                    style: GoogleFonts.montserrat(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context)!.faqHeader,
+                      style: GoogleFonts.montserrat(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],

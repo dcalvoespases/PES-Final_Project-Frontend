@@ -74,6 +74,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         birthDate: claims['birth_date'],
         description: claims['description'],
         points: claims['points'] ?? 0,
+        role: claims['role'],
+        profilePicture: claims['profile_picture'],
       );
 
       print('✅ Perfil cargado desde claims (stale)');

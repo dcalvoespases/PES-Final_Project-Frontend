@@ -17,25 +17,29 @@ class ProductCatalogLoaded extends ProductCatalogState {
   final List<ProductCategory> categories;
   final String? searchQuery;
   final String? filterContainer;
+  final String languageCode;
 
   const ProductCatalogLoaded({
     required this.categories,
     this.searchQuery,
     this.filterContainer,
+    this.languageCode = 'es',
   });
 
   @override
-  List<Object?> get props => [categories, searchQuery, filterContainer];
+  List<Object?> get props => [categories, searchQuery, filterContainer, languageCode];
 
   ProductCatalogLoaded copyWith({
     List<ProductCategory>? categories,
     String? searchQuery,
     String? filterContainer,
+    String? languageCode,
   }) {
     return ProductCatalogLoaded(
       categories: categories ?? this.categories,
       searchQuery: searchQuery ?? this.searchQuery,
       filterContainer: filterContainer ?? this.filterContainer,
+      languageCode: languageCode ?? this.languageCode,
     );
   }
 }

@@ -96,7 +96,7 @@ class NavBar extends StatelessWidget {
         child: Icon(
           icon,
           size: isSelected ? size + 4 : size,
-          color: isSelected ? Colors.green[800] : Colors.white,
+          color: isSelected ? const Color(0xFF4E8138) : Colors.white,
         ),
       ),
     );

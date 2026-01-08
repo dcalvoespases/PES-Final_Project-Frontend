@@ -23,11 +23,12 @@ class EcoPointsLoaded extends EcoPointsState {
 
 class TransactionHistoryLoaded extends EcoPointsState {
   final List<EcoPointTransaction> transactions;
+  final int currentPoints;
 
-  const TransactionHistoryLoaded(this.transactions);
+  const TransactionHistoryLoaded(this.transactions, this.currentPoints);
 
   @override
-  List<Object> get props => [transactions];
+  List<Object> get props => [transactions, currentPoints];
 }
 
 class EcoPointsError extends EcoPointsState {

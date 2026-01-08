@@ -67,7 +67,7 @@ class UserHeaderInfo extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.montserrat(
                     fontSize: 16,
-                    color: user.username.isEmpty ? Colors.grey : const Color(0xFF14240F),
+                    color: user.username.isEmpty ? Colors.grey : const Color(0xFF4E8138),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -88,7 +88,7 @@ class UserHeaderInfo extends StatelessWidget {
                       style: GoogleFonts.montserrat(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF14240F),
+                        color: const Color(0xFF4E8138),
                       ),
                     ),
                   ],

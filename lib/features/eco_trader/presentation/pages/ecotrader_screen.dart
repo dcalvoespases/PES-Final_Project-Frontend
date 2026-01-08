@@ -22,6 +22,7 @@ import '../bloc/traders_state.dart';
 import 'institution_rewards_screen.dart';
 import 'product_create_screen.dart';
 import 'product_detail_screen.dart';
+import 'reservations_screen.dart';
 
 class EcoTraderScreen extends StatefulWidget {
   const EcoTraderScreen({super.key});
@@ -35,6 +36,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
   final Map<String, TraderUser> _fetchedTraders = {};
   String _selectedStatus =
       'all'; // Filtro seleccionado: all, pending, completed, cancelled
+  String? _currentSearchUser;
   String? _lastUserRole;
 
   @override
@@ -82,11 +84,35 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
     debugPrint('🔄 EcoTraderScreen._reloadPosts - Recargando publicaciones...');
     setState(() {
-      _postsFuture = PostsService().fetchPosts();
+      _postsFuture = _currentSearchUser != null
+          ? PostsService().fetchPostsByUser(_currentSearchUser!)
+          : PostsService().fetchPosts();
     });
     debugPrint(
       '✅ EcoTraderScreen._reloadPosts - setState llamado, _postsFuture actualizado',
     );
+  }
+
+  Future<void> _searchByUser(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return;
+
+    debugPrint('🔍 EcoTraderScreen._searchByUser - buscando "$trimmed"');
+    setState(() {
+      _currentSearchUser = trimmed;
+      _selectedStatus = 'all';
+      _postsFuture = PostsService().fetchPostsByUser(trimmed);
+    });
+  }
+
+  void _clearSearch() {
+    debugPrint('🧹 EcoTraderScreen._clearSearch - limpiando búsqueda');
+    setState(() {
+      _currentSearchUser = null;
+      _selectedStatus = 'all';
+      _postsFuture = PostsService().fetchPosts();
+    });
+    context.read<TradersBloc>().add(const ClearSearch());
   }
 
   Future<void> _ensureTraderLoaded(String id) async {
@@ -115,6 +141,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
       // Extraer avatarUrl de múltiples posibles campos
       String? avatarUrl =
+          data['profile_picture']?.toString() ??
           data['avatar_url']?.toString() ??
           data['avatarUrl']?.toString() ??
           data['picture']?.toString() ??
@@ -178,11 +205,22 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => BlocProvider(
-                    create: (_) => di.sl<RewardsBloc>(),
+                  builder: (_) => BlocProvider.value(
+                    value: di.sl<RewardsBloc>(),
                     child: const RewardsListPage(),
                   ),
                 ),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.bookmark, color: Colors.black),
+            tooltip: AppLocalizations.of(
+              context,
+            )!.reservations, // Añadir texto en localizations
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ReservationsScreen()),
               );
             },
           ),
@@ -240,7 +278,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
 
             return Column(
               children: [
-                if (state.isSearchResult)
+                if (_currentSearchUser != null)
                   Container(
                     width: double.infinity,
                     color: Colors.grey[100],
@@ -251,7 +289,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                     child: Row(
                       children: [
                         Text(
-                          '${state.traders.length} usuario(s) encontrado(s)',
+                          '${AppLocalizations.of(context)!.searchUsers}: "$_currentSearchUser"',
                           style: GoogleFonts.montserrat(
                             color: Colors.black,
                             fontSize: 14,
@@ -260,9 +298,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
                         const Spacer(),
                         TextButton(
                           onPressed: () {
-                            context.read<TradersBloc>().add(
-                              const ClearSearch(),
-                            );
+                            _clearSearch();
                           },
                           child: Text(
                             AppLocalizations.of(context)!.clear,
@@ -569,7 +605,16 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
       onSelected: (selected) {
         setState(() {
           _selectedStatus = status;
-          if (status == 'all') {
+          if (_currentSearchUser != null) {
+            _postsFuture = PostsService()
+                .fetchPostsByUser(_currentSearchUser!)
+                .then((products) {
+              if (status == 'all') return products;
+              return products
+                  .where((p) => p.status.toLowerCase() == status)
+                  .toList();
+            });
+          } else if (status == 'all') {
             _postsFuture = PostsService().fetchPosts();
           } else {
             _postsFuture = PostsService().fetchPostsByStatus(status);
@@ -604,7 +649,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
           textInputAction: TextInputAction.search,
           onSubmitted: (value) {
             if (value.isNotEmpty) {
-              context.read<TradersBloc>().add(SearchTraders(value));
+              _searchByUser(value);
               Navigator.pop(dialogContext);
             }
           },
@@ -617,9 +662,7 @@ class _EcoTraderScreenState extends State<EcoTraderScreen> {
           ElevatedButton(
             onPressed: () {
               if (controller.text.trim().isNotEmpty) {
-                context.read<TradersBloc>().add(
-                  SearchTraders(controller.text.trim()),
-                );
+                _searchByUser(controller.text.trim());
                 Navigator.pop(dialogContext);
               }
             },
@@ -797,9 +840,9 @@ class _ProductCard extends StatelessWidget {
   Widget _buildProductImage() {
     debugPrint('🖼️ _ProductCard - Cargando imagen: ${product.imageUrl}');
 
-    // Si es un asset local
-    if (product.imageUrl.startsWith('assets/')) {
-      debugPrint('📁 Usando asset local para: ${product.title}');
+    // Si imageUrl es null o vacío, usar placeholder
+    if (product.imageUrl == null || product.imageUrl!.isEmpty) {
+      debugPrint('📁 Sin imagen, usando placeholder para: ${product.title}');
       return Image.asset(
         'assets/images/ecomap_logo.png',
         width: double.infinity,
@@ -807,9 +850,9 @@ class _ProductCard extends StatelessWidget {
       );
     }
 
-    // Si está vacío
-    if (product.imageUrl.isEmpty) {
-      debugPrint('📁 URL vacía, usando asset local para: ${product.title}');
+    // Si es un asset local
+    if (product.imageUrl!.startsWith('assets/')) {
+      debugPrint('📁 Usando asset local para: ${product.title}');
       return Image.asset(
         'assets/images/ecomap_logo.png',
         width: double.infinity,
@@ -820,7 +863,7 @@ class _ProductCard extends StatelessWidget {
     // Las imágenes del backend vienen como URLs de S3 o URLs externas
     debugPrint('🌐 Cargando desde red: ${product.imageUrl}');
     return Image.network(
-      product.imageUrl,
+      product.imageUrl!,
       width: double.infinity,
       fit: BoxFit.cover,
       loadingBuilder: (context, child, loadingProgress) {

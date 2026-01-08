@@ -41,12 +41,12 @@ class _InstitutionRewardsScreenState extends State<InstitutionRewardsScreen> {
     }
   }
 
-  Future<void> _navigateToDetail(Reward reward) async {
+  Future<void> _navigateToDetail(Reward reward, bool isRedeemed) async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (context) => BlocProvider.value(
           value: context.read<RewardsBloc>(),
-          child: RewardDetailPage(reward: reward),
+          child: RewardDetailPage(reward: reward, isRedeemed: isRedeemed),
         ),
       ),
     );
@@ -194,6 +194,7 @@ class _InstitutionRewardsScreenState extends State<InstitutionRewardsScreen> {
                     Expanded(
                       child: RewardGridWidget(
                         rewards: state.rewards,
+                        boughtRewardIds: state.boughtRewardIds,
                         onRewardTap: _navigateToDetail,
                       ),
                     ),

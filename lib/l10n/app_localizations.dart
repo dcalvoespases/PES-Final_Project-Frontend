@@ -664,6 +664,12 @@ abstract class AppLocalizations {
   /// **'There was a problem with the server. Please try again later.'**
   String get serverProblemTryAgain;
 
+  /// No description provided for @productNoLongerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is no longer available for reservation.'**
+  String get productNoLongerAvailable;
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
@@ -766,6 +772,12 @@ abstract class AppLocalizations {
   /// **'Only logged users can create products.'**
   String get loginToCreateProduct;
 
+  /// No description provided for @loginToTradeProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Only logged users can trade products.'**
+  String get loginToTradeProduct;
+
   /// No description provided for @productCreated.
   ///
   /// In en, this message translates to:
@@ -781,7 +793,7 @@ abstract class AppLocalizations {
   /// No description provided for @createReward.
   ///
   /// In en, this message translates to:
-  /// **'Create reward'**
+  /// **'Create Reward'**
   String get createReward;
 
   /// No description provided for @rewardInfoDescription.
@@ -1378,6 +1390,84 @@ abstract class AppLocalizations {
   /// **'Active products'**
   String get activeProductsSectionTitle;
 
+  /// No description provided for @tradeHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade History'**
+  String get tradeHistoryTitle;
+
+  /// No description provided for @noCompletedTrades.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed trades'**
+  String get noCompletedTrades;
+
+  /// No description provided for @noPendingTrades.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending trades'**
+  String get noPendingTrades;
+
+  /// No description provided for @noCancelledTrades.
+  ///
+  /// In en, this message translates to:
+  /// **'No cancelled trades'**
+  String get noCancelledTrades;
+
+  /// No description provided for @noTrades.
+  ///
+  /// In en, this message translates to:
+  /// **'No trades'**
+  String get noTrades;
+
+  /// No description provided for @unknownStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknownStatus;
+
+  /// No description provided for @rateTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate trade'**
+  String get rateTransaction;
+
+  /// No description provided for @rateUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate user'**
+  String get rateUser;
+
+  /// No description provided for @rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get rating;
+
+  /// No description provided for @comment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get comment;
+
+  /// No description provided for @writeYourComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your comment...'**
+  String get writeYourComment;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
+
+  /// No description provided for @valorationCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating submitted successfully'**
+  String get valorationCreated;
+
   /// No description provided for @errorLabel.
   ///
   /// In en, this message translates to:
@@ -1677,6 +1767,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rewards'**
   String get rewards;
+
+  /// No description provided for @redeemedTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeemed'**
+  String get redeemedTab;
 
   /// No description provided for @reward.
   ///
@@ -2481,6 +2577,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reward created successfully'**
   String get rewardCreatedSuccess;
+
+  /// No description provided for @tradeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade'**
+  String get tradeButton;
+
+  /// No description provided for @notEnoughEcoPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have enough EcoPoints for this product.'**
+  String get notEnoughEcoPoints;
+
+  /// No description provided for @reservationSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Product reserved successfully.'**
+  String get reservationSuccess;
+
+  /// No description provided for @reservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservations'**
+  String get reservations;
+
+  /// No description provided for @reservationsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservations'**
+  String get reservationsHeader;
+
+  /// No description provided for @errorLoadingReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading reservations'**
+  String get errorLoadingReservations;
+
+  /// No description provided for @noReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no reservations'**
+  String get noReservations;
+
+  /// No description provided for @unknownProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown product'**
+  String get unknownProduct;
+
+  /// No description provided for @unknownUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown user'**
+  String get unknownUser;
+
+  /// No description provided for @goToProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to product'**
+  String get goToProduct;
+
+  /// No description provided for @confirmReservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirmReservation;
+
+  /// No description provided for @cancelReservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelReservation;
+
+  /// No description provided for @confirmRedeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Redeem'**
+  String get confirmRedeem;
+
+  /// No description provided for @cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get cost;
+
+  /// No description provided for @yourPointsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your points'**
+  String get yourPointsLabel;
+
+  /// No description provided for @notEnoughPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough points'**
+  String get notEnoughPoints;
+
+  /// No description provided for @redeemSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem successful!'**
+  String get redeemSuccess;
+
+  /// No description provided for @redeemSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have successfully redeemed the reward:\n\"{rewardName}\"'**
+  String redeemSuccessMessage(Object rewardName);
+
+  /// No description provided for @viewMyHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'View my history'**
+  String get viewMyHistory;
+
+  /// No description provided for @redeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem'**
+  String get redeem;
+
+  /// No description provided for @costInEcoPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost in EcoPoints'**
+  String get costInEcoPoints;
+
+  /// No description provided for @redeemSuccessSnackBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward redeemed successfully!'**
+  String get redeemSuccessSnackBar;
+
+  /// No description provided for @errorLoadingRewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading rewards'**
+  String get errorLoadingRewards;
+
+  /// No description provided for @redeemIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem your EcoPoints for amazing rewards'**
+  String get redeemIntro;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// No description provided for @redeemReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem Reward'**
+  String get redeemReward;
+
+  /// No description provided for @alreadyRedeemed.
+  ///
+  /// In en, this message translates to:
+  /// **'Already redeemed'**
+  String get alreadyRedeemed;
+
+  /// No description provided for @transactionTypeEarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get transactionTypeEarn;
+
+  /// No description provided for @transactionTypeSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get transactionTypeSpend;
+
+  /// No description provided for @transactionSourceSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get transactionSourceSale;
+
+  /// No description provided for @transactionSourceRecycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recycling'**
+  String get transactionSourceRecycle;
+
+  /// No description provided for @transactionSourceRedeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem'**
+  String get transactionSourceRedeem;
+
+  /// No description provided for @transactionSourceReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward'**
+  String get transactionSourceReward;
+
+  /// No description provided for @showToInstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this code to the institution to receive your reward'**
+  String get showToInstitution;
+
+  /// No description provided for @rewardPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward: '**
+  String get rewardPrefix;
 }
 
 class _AppLocalizationsDelegate

@@ -13,7 +13,7 @@ class EcoPointsMainScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const Color backgroundColor = Color(0xFFF5F5F5);
-    const Color darkGreen = Color(0xFF1B5E20);
+    const Color darkGreen = Color(0xFF4E8138);
     const Color accentGreen = Color(0xFF4E8138);
 
     return Scaffold(
@@ -22,7 +22,7 @@ class EcoPointsMainScreen extends StatelessWidget {
         backgroundColor: backgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black, size: 30),
+          icon: const Icon(Icons.arrow_back, color: Color(0xFF4E8138), size: 30),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -82,6 +82,8 @@ class EcoPointsMainScreen extends StatelessWidget {
 
           int currentPoints = 0;
           if (state is EcoPointsLoaded) {
+            currentPoints = state.currentPoints;
+          } else if (state is TransactionHistoryLoaded) {
             currentPoints = state.currentPoints;
           }
 

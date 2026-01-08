@@ -7,7 +7,14 @@ abstract class ProductCatalogEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class LoadCategories extends ProductCatalogEvent {}
+class LoadCategories extends ProductCatalogEvent {
+  final String languageCode;
+
+  const LoadCategories({required this.languageCode});
+
+  @override
+  List<Object?> get props => [languageCode];
+}
 
 class SearchProductsEvent extends ProductCatalogEvent {
   final String query;

@@ -12,17 +12,26 @@ class EcoPointTransactionModel extends EcoPointTransaction {
   factory EcoPointTransactionModel.fromJson(Map<String, dynamic> json) {
     // Mapeo de source a type
     final source = json['source'] as String?;
-    String type = 'earn'; // Por defecto
+    final amount = (json['amount'] ?? json['points'] ?? 0) as num;
+    String type = amount < 0 ? 'spend' : 'earn';
     
     if (source != null) {
-      if (source.contains('SALE') || source.contains('SPEND') || source.contains('REDEEM')) {
+      final upperSource = source.toUpperCase();
+      if (upperSource.contains('SALE') || 
+          upperSource.contains('SPEND') || 
+          upperSource.contains('REDEEM') ||
+          upperSource.contains('BUY') ||
+          upperSource.contains('PURCHASE') ||
+          upperSource.contains('CANJE') ||
+          upperSource.contains('BESCANVI') ||
+          upperSource.contains('REWARD')) {
         type = 'spend';
       }
     }
     
     return EcoPointTransactionModel(
       id: json['history_id'] ?? json['id'] ?? '',
-      points: (json['amount'] ?? json['points'] ?? 0).abs(),
+      points: amount.abs().toInt(),
       type: type,
       description: json['description'] ?? '',
       date: json['created_at'] != null 
