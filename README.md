@@ -1,110 +1,93 @@
-# peskaos_front
+# EcoMap Front-end ♻️ (`peskaos_front`)
 
-A new Flutter project.
-
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-
-
-
-## PRIOR EXECUTION
-
-Para que las traducciones funcionen **automáticamente** en Flutter, **todo texto traducible debe estar en los archivos `.arb`**, y en tu código Flutter solo debes usar *keys* de localización, **nunca texto literal**.
-
-# ✅ 1. Inserta el texto en los archivos `.arb`
-
-A lib/l10n tenim els fitxer app_car.arb, app_en.arb, app_es.arb que contenen els textos estàtics en català, anglès i castellà, respectivament.
-
-Quan vulguem traduir un text, afegirem una entrada al JSON de cada app_*.arb. ABANS D'AFEGIR L'ENTRADA, MIREM SI HI HA UNA LABEL JA PER AQUELL TEXT EN QUALSEVOL DELS FITXERS
-
-En tu carpeta:
-
-```
-lib/l10n/
-  app_en.arb
-  app_es.arb
-  app_ca.arb
-```
-
-Cada `.arb` tiene las mismas claves, pero con traducciones distintas:
-
-### Ejemplo (`app_en.arb`)
-
-```json
-{
-  "@@locale": "en",
-  "login_title": "Log in",
-  "welcome_message": "Welcome to EcoMap!"
-}
-```
-
-### Ejemplo (`app_es.arb`)
-
-```json
-{
-  "@@locale": "es",
-  "login_title": "Iniciar sesión",
-  "welcome_message": "¡Bienvenido a EcoMap!"
-}
-```
-
-### Ejemplo (`app_ca.arb`)
-
-```json
-{
-  "@@locale": "ca",
-  "login_title": "Iniciar sessió",
-  "welcome_message": "Benvingut a EcoMap!"
-}
-```
-
-⚠️ Importante:
-**La clave (`login_title`, `welcome_message`) debe ser EXACTAMENTE la misma en todos los idiomas.**
+**EcoMap** es el cliente móvil desarrollado con **Flutter** para una plataforma integral de reciclaje y sostenibilidad, diseñada específicamente para las regiones de **Navarra** y **Barcelona**. La aplicación permite a los usuarios localizar puntos limpios, gestionar recompensas (EcoPoints), escanear residuos y participar en una comunidad de intercambio sostenible (EcoTrader).
 
 ---
 
-# ✅ 2. Usar los textos traducidos en tu código Flutter
+## 🛠️ Stack Tecnológico y Versiones
 
-En lugar de hacer esto ❌:
+Este proyecto utiliza las siguientes tecnologías y versiones principales:
 
-```dart
-Text("Iniciar sesión");
-```
+* **Framework**: Flutter `^3.9.2`
+* **Gestión de Estado**: Flutter BLoC `^8.1.3`
+* **Inyección de Dependencias**: Get It `^7.6.4`
+* **Base de Datos Local**: Sqflite `^2.3.3+1`
+* **Comunicación en Tiempo Real**: Socket.io Client `^2.0.0`
+* **Red y API**: Dio `^5.3.3`
+* **Servicios Cloud**: Firebase (Auth, Core, Messaging)
+* **Versión del Proyecto**: `1.0.0+1`
 
-Debes hacer esto ✔️:
+---
 
-```dart
-Text(AppLocalizations.of(context)!.login_title);
-Text(AppLocalizations.of(context)!.welcome_message);
-```
+## ⚙️ Configuración del Entorno (.env)
 
-Así Flutter selecciona automáticamente el idioma correcto según el idioma del sistema
+El proyecto requiere variables de entorno para su correcto funcionamiento. Copia el archivo `.env.example` y renómbralo a `.env` en la raíz del proyecto, definiendo los siguientes valores:
 
-➡️ **todos los widgets que usen `AppLocalizations.of(context)` se actualizan automáticamente.**
+* `JWT_SECRET`: Clave secreta para la verificación de tokens.
+* `AI_SERVICE_API_KEY`: API Key para el servicio de inteligencia artificial de escaneo.
+* `apiIP`: Dirección IP del servidor backend.
+* `apiIPPort`: Puerto del servidor backend.
 
-# ✅ 3. Flutter generará automáticamente el getter
+---
 
-Un cop vulgeum executar l'aplicació, abans de fer flutter run, per generar la traducció, guardem els fitxer i executem:
+## 🌍 Localización y Traducciones
 
-    flutter pub get
+El proyecto soporta **Castellano**, **Catalán** e **Inglés**. Los textos se gestionan mediante archivos `.arb` en `lib/l10n/`.
+
+**Reglas de oro:**
+1.  **Nunca usar texto literal**: Usa siempre `AppLocalizations.of(context)!.tu_clave`.
+2.  **Regenerar traducciones**: Cada vez que añadas una clave nueva en los archivos `.arb`, ejecuta:
+    ```bash
     flutter gen-l10n
-    ...
+    ```
+
+---
+
+## 🏃 Cómo ejecutar el proyecto en Terminal
+
+Sigue estos pasos para compilar y lanzar la aplicación:
+
+1.  **Limpiar la build anterior:**
+    ```bash
+    flutter clean
+    ```
+2.  **Obtener dependencias:**
+    ```bash
+    flutter pub get
+    ```
+3.  **Generar código automático (Modelos y Traducciones):**
+    ```bash
+    flutter gen-l10n
+    flutter pub run build_runner build --delete-conflicting-outputs
+    ```
+4.  **Ejecutar en modo debug:**
+    ```bash
     flutter run
+    ```
 
+---
 
-Flutter generará en `app_localizations.dart`:
+## 🧪 Guía de Testing - Historial de Trades
 
-```dart
-String get login_title;
-String get welcome_message;
-```
+Esta sección detalla cómo verificar el correcto funcionamiento del **Historial de Intercambios (Trades)** en el perfil del usuario.
+
+### 1. Navegación
+1. Abre la app y navega al menú principal.
+2. Selecciona **"Perfil"**.
+3. Desplázate hacia abajo hasta la sección **"Historial de Trades"**.
+
+### 2. Verificación de Filtros
+Debes validar que los tres tabs de filtro funcionan correctamente:
+* **Completado**: Muestra trades finalizados con éxito. (Log esperado: `🟢 UserTradeHistoryService.getCompletedTrades`).
+* **Pendiente**: Muestra trades en espera. (Log esperado: `🟡 UserTradeHistoryService.getPendingTrades`).
+* **Cancelado**: Muestra trades anulados. (Log esperado: `🔴 UserTradeHistoryService.getCancelledTrades`).
+
+### 3. Checklist de Validación Visual
+* [ ] Aparece el contador de items en cada tab (ej: "Completado (5)").
+* [ ] Se muestra el estado del item ("Nuevo", "Poco usado", "Muy usado", "Mal estado").
+* [ ] Los EcoPoints de cada transacción se visualizan correctamente.
+* [ ] Si una categoría está vacía, aparece un mensaje descriptivo y un icono centrado.
+
+---
+
+**Desarrollado para fomentar la sostenibilidad y la economía circular. 🌍**
